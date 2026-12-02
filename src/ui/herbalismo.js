@@ -26,7 +26,9 @@
   var herbalEstoqueClearBtn = document.getElementById('herbal-estoque-clear');
   var herbalComprasMsg = document.getElementById('herbal-compras-msg');
   var herbalComprasPills = document.getElementById('herbal-compras-pills');
+  var herbalCopiarComprasBtn = document.getElementById('herbal-copiar-compras-btn');
   var herbalComboEl = null;
+  var ultimaListaComprasHerbal = null;
 
   var RAMOS_ESTOQUE_KEY = 'forjador-ramos-estoque-v1';
   var estoqueRamos = estoqueRamosVazio();
@@ -43,6 +45,8 @@
     if (!herbalComprasMsg || !herbalComprasPills) return;
     herbalComprasPills.innerHTML = '';
     var lc = calcListaComprasHerbal(typeof lista !== 'undefined' ? lista : [], estoqueRamos, state ? state.herbalArtesao !== false : true);
+    ultimaListaComprasHerbal = lc;
+    if (herbalCopiarComprasBtn) herbalCopiarComprasBtn.hidden = !(lc && lc.faltando && lc.faltando.length);
     if (!lc.qtdItens || !lc.ramosTotais.length) {
       herbalComprasMsg.textContent = 'Adicione receitas herbáceas à Lista da sessão para calcular quantos ramos faltam comprar.';
       return;
@@ -183,11 +187,33 @@
     herbalInfoBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
   });
 
-  function renderRamosTable() {
+  if (herbalCopiarComprasBtn) {
+    herbalCopiarComprasBtn.addEventListener('click', function () {
+      var lc = ultimaListaComprasHerbal;
+      if (!lc || !lc.faltando || !lc.faltando.length) return;
+      var linhas = ['**Lista de Compras (Herbalismo)** — ' + fmtMoeda(lc.custoFaltando) + (state && state.herbalArtesao !== false ? ' (Artesão −20%)' : '')];
+      lc.faltando.forEach(function (f) {
+        var r = RAMOS_MAP[f.id];
+        var nomeR = r ? r.nome : f.id;
+        var precoR = r ? fmtMoeda(r.preco * f.falta * (state && state.herbalArtesao !== false ? 0.8 : 1)) : '';
+        linhas.push('• ' + f.falta + '× Ramo ' + nomeR + (precoR ? ' (' + precoR + ')' : ''));
+      });
+      copiarTexto(linhas.join('\n')).then(function () {
+        morphBtn(herbalCopiarComprasBtn, ICON_CHECK + ' Copiada');
+        showToast('Lista de compras copiada.');
+      }, function () {
+        showToast('Não consegui copiar automaticamente neste navegador.');
+      });
+    });
+  }
+
+  function renderRamosTable(usedMap) {
     ramosGridEl.innerHTML = '';
+    var used = usedMap || {};
     RAMOS_DB.forEach(function (r) {
+      var qtdUsada = used[r.id] || 0;
       var row = document.createElement('div');
-      row.className = 'ramo-row';
+      row.className = 'ramo-row' + (qtdUsada > 0 ? ' is-used' : '');
       var top = document.createElement('div');
       top.className = 'ramo-row-top';
       var nm = document.createElement('span');
@@ -196,6 +222,12 @@
       dot.className = 'ramo-dot ramo-' + r.id;
       nm.appendChild(dot);
       nm.appendChild(document.createTextNode('Ramo ' + r.nome));
+      if (qtdUsada > 0) {
+        var badge = document.createElement('span');
+        badge.className = 'ramo-used-badge';
+        badge.textContent = 'Na receita (' + qtdUsada + '×)';
+        nm.appendChild(badge);
+      }
       var meta = document.createElement('span');
       meta.className = 'ramo-row-meta';
       meta.textContent = 'd20: ' + (r.min === r.max ? r.min : r.min + '–' + r.max) + ' · ' + fmtMoeda(r.preco) + ' (venda ' + fmtMoeda(r.preco / 2) + ')';
@@ -327,6 +359,13 @@
       }
     }
     renderListaComprasHerbal();
+    var usedRamosMap = {};
+    if (ch && ch.ramosNecessarios) {
+      ch.ramosNecessarios.forEach(function (rn) {
+        usedRamosMap[rn.id] = (usedRamosMap[rn.id] || 0) + rn.qtd;
+      });
+    }
+    renderRamosTable(usedRamosMap);
     var labelTxt = state.herbalModo === 'vendido'
       ? 'Preço de venda'
       : state.herbalOrigem === 'forragear'

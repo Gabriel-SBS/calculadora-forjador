@@ -430,8 +430,10 @@
 
   var favNomeInput = document.getElementById('favorito-nome');
   var favSaveBtn = document.getElementById('favorito-save-btn');
+  var favBuscaInput = document.getElementById('favoritos-busca');
   var favListEl = document.getElementById('favoritos-list');
   var favCountEl = document.getElementById('favoritos-count');
+  if (favBuscaInput) favBuscaInput.addEventListener('input', renderFavoritos);
 
   function saveFavoritos() {
     try { localStorage.setItem(FAVORITOS_KEY, JSON.stringify(favoritos)); } catch (e) {}
@@ -439,6 +441,7 @@
 
   function renderFavoritos() {
     if (favCountEl) favCountEl.textContent = favoritos.length + (favoritos.length === 1 ? ' salvo' : ' salvos');
+    if (favBuscaInput) favBuscaInput.hidden = favoritos.length < 2;
     if (!favListEl) return;
     favListEl.innerHTML = '';
     if (!favoritos.length) {
@@ -448,7 +451,23 @@
       favListEl.appendChild(p);
       return;
     }
+    var termo = favBuscaInput && favBuscaInput.value ? normalizeSearch(favBuscaInput.value) : '';
+    var filtrados = [];
     favoritos.forEach(function (fav, idx) {
+      if (!termo) { filtrados.push({ fav: fav, idx: idx }); return; }
+      var hay = normalizeSearch((fav.nome || '') + ' ' + (fav.oficina || '') + ' ' + (fav.resumo || ''));
+      if (hay.indexOf(termo) !== -1) filtrados.push({ fav: fav, idx: idx });
+    });
+    if (!filtrados.length) {
+      var p2 = document.createElement('p');
+      p2.className = 'mao-obra-note';
+      p2.textContent = 'Nenhum favorito encontrado para "' + favBuscaInput.value.trim() + '".';
+      favListEl.appendChild(p2);
+      return;
+    }
+    filtrados.forEach(function (entry) {
+      var fav = entry.fav;
+      var idx = entry.idx;
       var card = document.createElement('div');
       card.className = 'forj-card';
       var head = document.createElement('div');
@@ -457,7 +476,7 @@
       title.className = 'forj-card-title';
       var tag = document.createElement('span');
       tag.className = 'li-tag li-tag-' + (fav.oficina || 'forja');
-      tag.textContent = fav.oficina === 'bombas' ? 'Bombas' : fav.oficina === 'herbalismo' ? 'Herbal' : 'Forja';
+      tag.textContent = fav.oficina === 'bombas' ? 'Bombas' : fav.oficina === 'herbalismo' ? 'Herbal' : fav.oficina === 'arcano' ? 'Arcano' : 'Forja';
       title.appendChild(tag);
       title.appendChild(document.createTextNode(fav.nome));
       var acts = document.createElement('div');

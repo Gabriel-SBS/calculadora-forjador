@@ -520,6 +520,33 @@
     });
   });
 
+  var listaCopyDiscordBtnEl = document.getElementById('lista-copy-discord-btn');
+  if (listaCopyDiscordBtnEl) {
+    listaCopyDiscordBtnEl.addEventListener('click', function () {
+      if (!lista.length) return;
+      var t = totaisLista();
+      var linhas = ['**Lista da Sessão — Calculadora do Forjador**'];
+      lista.forEach(function (r) {
+        var q = r.qtd || 1;
+        var st = r.feito ? '✅' : '▫️';
+        var nome = (q > 1 ? q + '× ' : '') + r.nome;
+        var valor = fmtMoeda((r.po || 0) * q);
+        var hrs = r.horas ? ' · ' + fmtHorasForjador(r.horas * q) : '';
+        var sub = r.sub ? ' — *' + r.sub + '*' : '';
+        linhas.push(st + ' **' + nome + '** (' + valor + hrs + ')' + sub);
+      });
+      linhas.push('**Total:** ' + t.totalQtd + (t.totalQtd === 1 ? ' item' : ' itens') + ' · **' + fmtMoeda(t.po) + '**' +
+        (t.horas ? ' · ' + fmtHorasForjador(t.horas) : '') +
+        (t.kg > 0 ? ' · ' + fmtKg(t.kg) : ''));
+      copiarTexto(linhas.join('\n')).then(function () {
+        morphBtn(listaCopyDiscordBtnEl, ICON_CHECK + ' Copiada');
+        showToast('Lista formatada para Discord copiada.');
+      }, function () {
+        showToast('Não consegui copiar automaticamente neste navegador.');
+      });
+    });
+  }
+
   var listaShareBtnEl = document.getElementById('lista-share-btn');
   if (listaShareBtnEl) {
     listaShareBtnEl.addEventListener('click', function () {

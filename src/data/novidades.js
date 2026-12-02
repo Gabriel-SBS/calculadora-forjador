@@ -1,9 +1,23 @@
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v7.3';
+  var NOVIDADES_VERSAO = 'v7.4';
 
   var NOVIDADES = [
+    {
+      versao: 'v7.4',
+      titulo: 'Atalhos práticos em todas as oficinas',
+      novo: [
+        'Forja: botão "Encantar item →" para levar o equipamento direto para a aba Arcano & Alquimia em um clique, e filtro de busca nos Projetos Favoritos.',
+        'Arcano & Alquimia: verificação automática se o item da Forja já possui StarWood (Raro), StarStone (Muito Raro) ou StarMetal (Lendário).',
+        'Bombas: resumo tático em pílulas (CD de detonação, alcance, raio e pólvora) e contador de cargas de pólvora na mochila com botão de descontar.',
+        'Herbalismo: botão "Copiar lista de compras" e destaque automático dos ramos usados pela receita atual na Tabela dos 8 Ramos.',
+        'Lista da sessão: botão "Discord" para copiar a lista já formatada com negrito e marcadores.'
+      ],
+      alterado: [
+        'Etiqueta de oficina nos Projetos Favoritos agora diferencia itens da aba Arcano.'
+      ]
+    },
     {
       versao: 'v7.3',
       titulo: 'Ondas de choque nas explosões da aba Bombas',

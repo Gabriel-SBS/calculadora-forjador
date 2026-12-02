@@ -2578,6 +2578,86 @@
     .nov-latest-pill { margin-left: 0; }
   }
 
+  /* Melhorias v7.4: checagem de raridade Arcano, resumo tático Bombas, busca Favoritos e ramo usado */
+  .arcano-rar-check {
+    padding: 8px 12px;
+    margin: -6px 0 12px;
+    border-radius: 10px;
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.4;
+    border: 1px solid var(--border);
+  }
+  .arcano-rar-check.is-ok {
+    border-color: color-mix(in srgb, var(--good) 48%, var(--border));
+    background: color-mix(in srgb, var(--good) 11%, var(--surface-2));
+    color: var(--good);
+  }
+  .arcano-rar-check.is-warn {
+    border-color: color-mix(in srgb, var(--accent) 52%, var(--border));
+    background: color-mix(in srgb, var(--accent) 10%, var(--surface-2));
+    color: var(--accent);
+  }
+  .bm-tatico-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+    padding: 9px 10px;
+    border-radius: 10px;
+    border: 1px solid color-mix(in srgb, var(--accent) 32%, var(--border));
+    background: color-mix(in srgb, var(--accent) 6%, var(--surface-2));
+  }
+  .bm-t-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px;
+    border-radius: var(--r-pill);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+  .bm-t-pill strong {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 12px;
+    color: var(--text);
+  }
+  .bm-t-pill.is-hot strong { color: var(--accent); }
+  .bm-polv-stock-lbl {
+    font-size: 13px;
+    color: var(--text);
+  }
+  .bm-polv-stock-lbl strong {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+  .bm-polv-stock-lbl span {
+    color: var(--text-dim);
+    font-size: 12px;
+    margin-left: 4px;
+  }
+  .forj-fav-search {
+    width: 100%;
+    margin-bottom: 10px;
+  }
+  .ramo-row.is-used {
+    border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+    background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+  }
+  .ramo-used-badge {
+    margin-left: 6px;
+    padding: 1px 7px;
+    border-radius: var(--r-pill);
+    background: color-mix(in srgb, var(--accent) 16%, transparent);
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+  }
+
 </style>
 </head>
 <body>
@@ -2613,7 +2693,7 @@
         <button type="button" class="nov-btn" id="novidades-btn" title="Ver o que mudou em cada versão">
           <span class="nov-dot" aria-hidden="true"></span>
           <span>Novidades</span>
-          <span class="nov-btn-ver" id="novidades-ver">v7.3</span>
+          <span class="nov-btn-ver" id="novidades-ver">v7.4</span>
         </button>
       </div>
       <p class="sub" id="hero-sub">Custo de criação de um item, combinando o desconto de Artesão com a mão de obra dispensada pelo Forjador.</p>
@@ -3020,6 +3100,7 @@
           <span id="arcano-forja-resumo-txt">Nenhum item montado na Forja (ou marque "Encantar item que já possui").</span>
           <button type="button" class="btn-ghost li-open-btn" id="arcano-ir-forja-btn">Editar na Forja</button>
         </div>
+        <div class="arcano-rar-check" id="arcano-rar-check" hidden></div>
 
         <div class="field-group">
           <label for="magico-raridade">Raridade do item mágico</label>
@@ -3194,6 +3275,7 @@
           </div>
           <div id="bomba-combo-wrap"></div>
           <p class="equip-info" id="bomba-equip-info"></p>
+          <div class="bm-tatico-bar" id="bomba-tatico-bar" hidden></div>
           <div class="tipo-info" id="bomba-search-info" role="region" hidden>
             <p class="ti-head">Pesquisa de bombas (16 do Guia)</p>
             <ul>
@@ -3219,6 +3301,15 @@
           </div>
           <div id="bomba-polvora-wrap"></div>
           <p class="equip-info" id="bomba-polvora-info"></p>
+          <div class="forj-estoque-bar" id="bomba-polvora-stock-box">
+            <span class="bm-polv-stock-lbl">Pólvora na mochila: <strong id="bomba-polvora-stock-val">0</strong> <span id="bomba-polvora-stock-need"></span></span>
+            <span class="forj-ramo-stock-ctrl">
+              <button type="button" class="li-qty-btn" id="bm-polv-dec" aria-label="Remover 1 carga de pólvora">−</button>
+              <button type="button" class="li-qty-btn" id="bm-polv-inc" aria-label="Adicionar 1 carga de pólvora">+</button>
+              <button type="button" class="li-qty-btn li-qty-btn-wide" id="bm-polv-lote" title="Adicionar +2 cargas">+2</button>
+              <button type="button" class="btn-ghost li-open-btn" id="bm-polv-usar" hidden>Descontar</button>
+            </span>
+          </div>
           <div class="tipo-info" id="bomba-polvora-search-info" role="region" hidden>
             <p class="ti-head">Pesquisa de pólvoras para carga (11 do Guia)</p>
             <ul>
@@ -3623,6 +3714,7 @@
       <button type="button" class="btn-ghost btn-strong" id="add-lista-btn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg> Adicionar à lista</button>
       <button type="button" class="btn-ghost" id="copy-btn">Copiar resultado</button>
       <button type="button" class="btn-ghost" id="share-btn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11 4.93M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07L13 19.07"/></svg> Copiar link</button>
+      <button type="button" class="btn-ghost" id="forja-encantar-btn" hidden>Encantar item →</button>
     </div>
     <div class="result-help-row">
       <button type="button" class="btn-info" data-info-toggle="share-info" aria-expanded="false" aria-controls="share-info"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM12 8v.5M12 11v5"/></svg> Como funciona o compartilhamento?</button>
@@ -3683,7 +3775,10 @@
       </div>
       <div class="forj-estoque-grid" id="herbal-estoque-grid"></div>
       <div class="forj-compras-box" id="herbal-compras-box">
-        <p class="magicos-block-title">Lista de compras para a Lista da sessão</p>
+        <div class="label-row">
+          <p class="magicos-block-title" style="margin:0">Lista de compras para a Lista da sessão</p>
+          <button type="button" class="btn-ghost li-open-btn" id="herbal-copiar-compras-btn" hidden>Copiar lista de compras</button>
+        </div>
         <p class="magicos-note" id="herbal-compras-msg">Adicione receitas herbáceas à Lista da sessão para calcular quantos ramos faltam comprar.</p>
         <div class="recipe-ing" id="herbal-compras-pills"></div>
       </div>
@@ -3705,6 +3800,7 @@
       </div>
       <div class="lista-actions">
         <button type="button" class="btn-ghost" id="lista-copy-btn">Copiar lista</button>
+        <button type="button" class="btn-ghost" id="lista-copy-discord-btn" title="Copiar formatada com negrito e marcadores para Discord">Discord</button>
         <button type="button" class="btn-ghost" id="lista-share-btn">Copiar link</button>
         <button type="button" class="btn-reset" id="lista-clear-done-btn" hidden>limpar concluídos</button>
         <button type="button" class="btn-reset" id="lista-clear-btn">limpar</button>
@@ -3736,6 +3832,7 @@
         <input id="favorito-nome" type="text" placeholder="Nome do projeto (ex.: Espada de Prata, Óleo de Linhaça 5×)" aria-label="Nome do projeto favorito" />
         <button type="button" class="btn-ghost" id="favorito-save-btn">Salvar item atual</button>
       </div>
+      <input id="favoritos-busca" type="search" class="forj-fav-search" placeholder="Filtrar favoritos por nome ou oficina..." aria-label="Filtrar projetos favoritos" hidden />
       <div class="forj-card-list" id="favoritos-list"></div>
     </div>
   </details>
@@ -4569,9 +4666,23 @@
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v7.3';
+  var NOVIDADES_VERSAO = 'v7.4';
 
   var NOVIDADES = [
+    {
+      versao: 'v7.4',
+      titulo: 'Atalhos práticos em todas as oficinas',
+      novo: [
+        'Forja: botão "Encantar item →" para levar o equipamento direto para a aba Arcano & Alquimia em um clique, e filtro de busca nos Projetos Favoritos.',
+        'Arcano & Alquimia: verificação automática se o item da Forja já possui StarWood (Raro), StarStone (Muito Raro) ou StarMetal (Lendário).',
+        'Bombas: resumo tático em pílulas (CD de detonação, alcance, raio e pólvora) e contador de cargas de pólvora na mochila com botão de descontar.',
+        'Herbalismo: botão "Copiar lista de compras" e destaque automático dos ramos usados pela receita atual na Tabela dos 8 Ramos.',
+        'Lista da sessão: botão "Discord" para copiar a lista já formatada com negrito e marcadores.'
+      ],
+      alterado: [
+        'Etiqueta de oficina nos Projetos Favoritos agora diferencia itens da aba Arcano.'
+      ]
+    },
     {
       versao: 'v7.3',
       titulo: 'Ondas de choque nas explosões da aba Bombas',
@@ -6961,6 +7072,27 @@
         resumoTxt.textContent = 'Nenhum item montado na Forja (monte na aba Forja ou marque "Encantar item que já possui").';
       }
     }
+    var rarCheckEl = document.getElementById('arcano-rar-check');
+    if (rarCheckEl) {
+      var reqMap = { raro: 'StarWood', 'muito-raro': 'StarStone', lendario: 'StarMetal' };
+      var reqNome = reqMap[state.magicoRaridade];
+      if (!reqNome || state.magicoJaPossui) {
+        rarCheckEl.hidden = true;
+        rarCheckEl.className = 'arcano-rar-check';
+      } else {
+        var reqNorm = normalizeSearch(reqNome).replace(/\s+/g, '');
+        var temStar = (state.materials || []).some(function (m) {
+          var db = m.materialId ? materialById(m.materialId) : null;
+          var txt = normalizeSearch((db ? db.nome : '') + ' ' + (m.name || '') + ' ' + (m.materialId || '')).replace(/\s+/g, '');
+          return txt.indexOf(reqNorm) !== -1;
+        });
+        rarCheckEl.hidden = false;
+        rarCheckEl.className = 'arcano-rar-check ' + (temStar ? 'is-ok' : 'is-warn');
+        rarCheckEl.textContent = temStar
+          ? '✓ ' + reqNome + ' presente no item da Forja (requisito de raridade atendido).'
+          : '⚠ Raridade exige ' + reqNome + ' no item base — adicione na aba Forja ou marque "Encantar item que já possui".';
+      }
+    }
     var trResTxt = document.getElementById('transmut-forja-resumo-txt');
     if (trResTxt) {
       var pdeF = forjaBase(state).valor;
@@ -7198,8 +7330,27 @@
     if (typeof renderManutOptions === 'function') renderManutOptions();
   }
 
+  var forjaEncantarBtn = document.getElementById('forja-encantar-btn');
+  if (forjaEncantarBtn) {
+    forjaEncantarBtn.addEventListener('click', function () {
+      state.arcanoModo = 'encantar';
+      state.magicoJaPossui = false;
+      var jaPossuiSw = document.getElementById('magico-possui-switch');
+      if (jaPossuiSw) jaPossuiSw.setAttribute('aria-checked', 'false');
+      var segBtns = document.querySelectorAll('#arcano-modo-seg .seg-btn');
+      for (var i = 0; i < segBtns.length; i++) {
+        var on = segBtns[i].getAttribute('data-arcanomodo') === 'encantar';
+        segBtns[i].classList.toggle('active', on);
+        segBtns[i].setAttribute('aria-checked', on ? 'true' : 'false');
+      }
+      setOficina('arcano');
+      window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+    });
+  }
+
   function update() {
     applyProgressaoUI();
+    if (forjaEncantarBtn) forjaEncantarBtn.hidden = state.oficina !== 'forja' || !(forjaBase(state).valor > 0);
     if (state.oficina === 'arcano') { updateArcano(); return; }
     if (state.oficina === 'bombas') { updateBombas(); return; }
     if (state.oficina === 'herbalismo') { updateHerbalismo(); return; }
@@ -8496,6 +8647,33 @@
     });
   });
 
+  var listaCopyDiscordBtnEl = document.getElementById('lista-copy-discord-btn');
+  if (listaCopyDiscordBtnEl) {
+    listaCopyDiscordBtnEl.addEventListener('click', function () {
+      if (!lista.length) return;
+      var t = totaisLista();
+      var linhas = ['**Lista da Sessão — Calculadora do Forjador**'];
+      lista.forEach(function (r) {
+        var q = r.qtd || 1;
+        var st = r.feito ? '✅' : '▫️';
+        var nome = (q > 1 ? q + '× ' : '') + r.nome;
+        var valor = fmtMoeda((r.po || 0) * q);
+        var hrs = r.horas ? ' · ' + fmtHorasForjador(r.horas * q) : '';
+        var sub = r.sub ? ' — *' + r.sub + '*' : '';
+        linhas.push(st + ' **' + nome + '** (' + valor + hrs + ')' + sub);
+      });
+      linhas.push('**Total:** ' + t.totalQtd + (t.totalQtd === 1 ? ' item' : ' itens') + ' · **' + fmtMoeda(t.po) + '**' +
+        (t.horas ? ' · ' + fmtHorasForjador(t.horas) : '') +
+        (t.kg > 0 ? ' · ' + fmtKg(t.kg) : ''));
+      copiarTexto(linhas.join('\n')).then(function () {
+        morphBtn(listaCopyDiscordBtnEl, ICON_CHECK + ' Copiada');
+        showToast('Lista formatada para Discord copiada.');
+      }, function () {
+        showToast('Não consegui copiar automaticamente neste navegador.');
+      });
+    });
+  }
+
   var listaShareBtnEl = document.getElementById('lista-share-btn');
   if (listaShareBtnEl) {
     listaShareBtnEl.addEventListener('click', function () {
@@ -8747,10 +8925,82 @@
 
   var bombaComboWrap = document.getElementById('bomba-combo-wrap');
   var bombaEquipInfo = document.getElementById('bomba-equip-info');
+  var bombaTaticoBar = document.getElementById('bomba-tatico-bar');
   var bombaInfoBtn = document.getElementById('bomba-info-btn');
   var bombaTipoInfo = document.getElementById('bomba-tipo-info');
   var bombaPolvoraWrap = document.getElementById('bomba-polvora-wrap');
   var bombaPolvoraInfo = document.getElementById('bomba-polvora-info');
+  var bmPolvStockBox = document.getElementById('bomba-polvora-stock-box');
+  var bmPolvStockVal = document.getElementById('bomba-polvora-stock-val');
+  var bmPolvStockNeed = document.getElementById('bomba-polvora-stock-need');
+  var bmPolvDecBtn = document.getElementById('bm-polv-dec');
+  var bmPolvIncBtn = document.getElementById('bm-polv-inc');
+  var bmPolvLoteBtn = document.getElementById('bm-polv-lote');
+  var bmPolvUsarBtn = document.getElementById('bm-polv-usar');
+
+  var POLVORA_ESTOQUE_KEY = 'forjador-polvora-estoque-v1';
+  var estoquePolvora = 0;
+  try {
+    var rawPolv = localStorage.getItem(POLVORA_ESTOQUE_KEY);
+    if (rawPolv != null) estoquePolvora = Math.max(0, Math.floor(Number(rawPolv) || 0));
+  } catch (e) {}
+  function saveEstoquePolvora() {
+    try { localStorage.setItem(POLVORA_ESTOQUE_KEY, String(estoquePolvora)); } catch (e) {}
+  }
+  function renderEstoquePolvora(cargasNecessarias) {
+    if (!bmPolvStockVal) return;
+    bmPolvStockVal.textContent = String(estoquePolvora);
+    if (bmPolvDecBtn) bmPolvDecBtn.disabled = estoquePolvora <= 0;
+    var need = Math.max(0, Math.floor(cargasNecessarias || 0));
+    if (bmPolvStockNeed) {
+      bmPolvStockNeed.textContent = need > 0 ? '(precisa de ' + need + (need === 1 ? ' carga)' : ' cargas)') : '';
+    }
+    if (bmPolvStockBox) {
+      bmPolvStockBox.classList.toggle('is-warn', need > 0 && estoquePolvora < need);
+    }
+    if (bmPolvUsarBtn) {
+      bmPolvUsarBtn.hidden = need <= 0;
+      bmPolvUsarBtn.textContent = 'Descontar ' + need;
+    }
+  }
+  if (bmPolvDecBtn) bmPolvDecBtn.addEventListener('click', function () {
+    if (estoquePolvora <= 0) return;
+    estoquePolvora--;
+    saveEstoquePolvora();
+    if (state && state.oficina === 'bombas') updateBombas();
+    else renderEstoquePolvora(0);
+  });
+  if (bmPolvIncBtn) bmPolvIncBtn.addEventListener('click', function () {
+    estoquePolvora = Math.min(999, estoquePolvora + 1);
+    saveEstoquePolvora();
+    if (state && state.oficina === 'bombas') updateBombas();
+    else renderEstoquePolvora(0);
+  });
+  if (bmPolvLoteBtn) bmPolvLoteBtn.addEventListener('click', function () {
+    estoquePolvora = Math.min(999, estoquePolvora + 2);
+    saveEstoquePolvora();
+    if (state && state.oficina === 'bombas') updateBombas();
+    else renderEstoquePolvora(0);
+  });
+  if (bmPolvUsarBtn) bmPolvUsarBtn.addEventListener('click', function () {
+    var cb = calcBombas();
+    var need = cb ? ((cb.cargasEfetivas || 1) * (cb.qtd || 1)) : 0;
+    if (!need) return;
+    if (estoquePolvora < need) {
+      showToast('Faltam ' + (need - estoquePolvora) + ' cargas de pólvora na mochila.');
+      return;
+    }
+    var prev = estoquePolvora;
+    estoquePolvora -= need;
+    saveEstoquePolvora();
+    updateBombas();
+    showToast(need + (need === 1 ? ' carga descontada' : ' cargas descontadas') + ' da mochila.', 'Desfazer', function () {
+      estoquePolvora = prev;
+      saveEstoquePolvora();
+      updateBombas();
+    });
+  });
+  renderEstoquePolvora(0);
   var bombaQtdInput = document.getElementById('bomba-qtd');
   var bombaQtdLabel = document.getElementById('bomba-qtd-label');
   var bombaInfoCard = document.getElementById('bomba-info-card');
@@ -8972,6 +9222,27 @@
       { txt: 'Raio ' + (cb.isBombinha ? '1,5 m / 1 alvo' : raioEfetivo) },
       { txt: 'TR ' + cb.b.tr }
     ]);
+    if (bombaTaticoBar) {
+      bombaTaticoBar.hidden = false;
+      bombaTaticoBar.innerHTML = '';
+      var cargasTotal = (cb.cargasEfetivas || 1) * (cb.qtd || 1);
+      var pills = [
+        { lbl: 'CD Detonação', val: cb.cdDetonacao + (cb.b.tr && cb.b.tr !== 'Nenhum' ? ' (' + cb.b.tr + ')' : ''), hot: true },
+        { lbl: 'Alcance', val: '12 m' },
+        { lbl: 'Raio', val: cb.isBombinha ? '1,5 m / 1 alvo' : raioEfetivo },
+        { lbl: 'Pólvora', val: cargasTotal + (cargasTotal === 1 ? ' carga' : ' cargas') }
+      ];
+      pills.forEach(function (pl) {
+        var sp = document.createElement('span');
+        sp.className = 'bm-t-pill' + (pl.hot ? ' is-hot' : '');
+        sp.appendChild(document.createTextNode(pl.lbl + ' '));
+        var st = document.createElement('strong');
+        st.textContent = pl.val;
+        sp.appendChild(st);
+        bombaTaticoBar.appendChild(sp);
+      });
+    }
+    renderEstoquePolvora((cb.cargasEfetivas || 1) * (cb.qtd || 1));
     if (bombaPolvoraInfo) {
       if (!state.bombaPolvora) {
         bombaPolvoraInfo.hidden = true;
@@ -9369,6 +9640,8 @@
     var cb = calcBombas();
     if (!cb) {
       bombaEquipInfo.hidden = true;
+      if (bombaTaticoBar) bombaTaticoBar.hidden = true;
+      renderEstoquePolvora(0);
       if (bombaPolvoraInfo) bombaPolvoraInfo.hidden = !state.bombaPolvora;
       showBmEmpty('Escolha uma bomba do Guia para calcular o custo.');
       return;
@@ -9636,7 +9909,9 @@
   var herbalEstoqueClearBtn = document.getElementById('herbal-estoque-clear');
   var herbalComprasMsg = document.getElementById('herbal-compras-msg');
   var herbalComprasPills = document.getElementById('herbal-compras-pills');
+  var herbalCopiarComprasBtn = document.getElementById('herbal-copiar-compras-btn');
   var herbalComboEl = null;
+  var ultimaListaComprasHerbal = null;
 
   var RAMOS_ESTOQUE_KEY = 'forjador-ramos-estoque-v1';
   var estoqueRamos = estoqueRamosVazio();
@@ -9653,6 +9928,8 @@
     if (!herbalComprasMsg || !herbalComprasPills) return;
     herbalComprasPills.innerHTML = '';
     var lc = calcListaComprasHerbal(typeof lista !== 'undefined' ? lista : [], estoqueRamos, state ? state.herbalArtesao !== false : true);
+    ultimaListaComprasHerbal = lc;
+    if (herbalCopiarComprasBtn) herbalCopiarComprasBtn.hidden = !(lc && lc.faltando && lc.faltando.length);
     if (!lc.qtdItens || !lc.ramosTotais.length) {
       herbalComprasMsg.textContent = 'Adicione receitas herbáceas à Lista da sessão para calcular quantos ramos faltam comprar.';
       return;
@@ -9793,11 +10070,33 @@
     herbalInfoBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
   });
 
-  function renderRamosTable() {
+  if (herbalCopiarComprasBtn) {
+    herbalCopiarComprasBtn.addEventListener('click', function () {
+      var lc = ultimaListaComprasHerbal;
+      if (!lc || !lc.faltando || !lc.faltando.length) return;
+      var linhas = ['**Lista de Compras (Herbalismo)** — ' + fmtMoeda(lc.custoFaltando) + (state && state.herbalArtesao !== false ? ' (Artesão −20%)' : '')];
+      lc.faltando.forEach(function (f) {
+        var r = RAMOS_MAP[f.id];
+        var nomeR = r ? r.nome : f.id;
+        var precoR = r ? fmtMoeda(r.preco * f.falta * (state && state.herbalArtesao !== false ? 0.8 : 1)) : '';
+        linhas.push('• ' + f.falta + '× Ramo ' + nomeR + (precoR ? ' (' + precoR + ')' : ''));
+      });
+      copiarTexto(linhas.join('\n')).then(function () {
+        morphBtn(herbalCopiarComprasBtn, ICON_CHECK + ' Copiada');
+        showToast('Lista de compras copiada.');
+      }, function () {
+        showToast('Não consegui copiar automaticamente neste navegador.');
+      });
+    });
+  }
+
+  function renderRamosTable(usedMap) {
     ramosGridEl.innerHTML = '';
+    var used = usedMap || {};
     RAMOS_DB.forEach(function (r) {
+      var qtdUsada = used[r.id] || 0;
       var row = document.createElement('div');
-      row.className = 'ramo-row';
+      row.className = 'ramo-row' + (qtdUsada > 0 ? ' is-used' : '');
       var top = document.createElement('div');
       top.className = 'ramo-row-top';
       var nm = document.createElement('span');
@@ -9806,6 +10105,12 @@
       dot.className = 'ramo-dot ramo-' + r.id;
       nm.appendChild(dot);
       nm.appendChild(document.createTextNode('Ramo ' + r.nome));
+      if (qtdUsada > 0) {
+        var badge = document.createElement('span');
+        badge.className = 'ramo-used-badge';
+        badge.textContent = 'Na receita (' + qtdUsada + '×)';
+        nm.appendChild(badge);
+      }
       var meta = document.createElement('span');
       meta.className = 'ramo-row-meta';
       meta.textContent = 'd20: ' + (r.min === r.max ? r.min : r.min + '–' + r.max) + ' · ' + fmtMoeda(r.preco) + ' (venda ' + fmtMoeda(r.preco / 2) + ')';
@@ -9937,6 +10242,13 @@
       }
     }
     renderListaComprasHerbal();
+    var usedRamosMap = {};
+    if (ch && ch.ramosNecessarios) {
+      ch.ramosNecessarios.forEach(function (rn) {
+        usedRamosMap[rn.id] = (usedRamosMap[rn.id] || 0) + rn.qtd;
+      });
+    }
+    renderRamosTable(usedRamosMap);
     var labelTxt = state.herbalModo === 'vendido'
       ? 'Preço de venda'
       : state.herbalOrigem === 'forragear'
@@ -10703,8 +11015,10 @@
 
   var favNomeInput = document.getElementById('favorito-nome');
   var favSaveBtn = document.getElementById('favorito-save-btn');
+  var favBuscaInput = document.getElementById('favoritos-busca');
   var favListEl = document.getElementById('favoritos-list');
   var favCountEl = document.getElementById('favoritos-count');
+  if (favBuscaInput) favBuscaInput.addEventListener('input', renderFavoritos);
 
   function saveFavoritos() {
     try { localStorage.setItem(FAVORITOS_KEY, JSON.stringify(favoritos)); } catch (e) {}
@@ -10712,6 +11026,7 @@
 
   function renderFavoritos() {
     if (favCountEl) favCountEl.textContent = favoritos.length + (favoritos.length === 1 ? ' salvo' : ' salvos');
+    if (favBuscaInput) favBuscaInput.hidden = favoritos.length < 2;
     if (!favListEl) return;
     favListEl.innerHTML = '';
     if (!favoritos.length) {
@@ -10721,7 +11036,23 @@
       favListEl.appendChild(p);
       return;
     }
+    var termo = favBuscaInput && favBuscaInput.value ? normalizeSearch(favBuscaInput.value) : '';
+    var filtrados = [];
     favoritos.forEach(function (fav, idx) {
+      if (!termo) { filtrados.push({ fav: fav, idx: idx }); return; }
+      var hay = normalizeSearch((fav.nome || '') + ' ' + (fav.oficina || '') + ' ' + (fav.resumo || ''));
+      if (hay.indexOf(termo) !== -1) filtrados.push({ fav: fav, idx: idx });
+    });
+    if (!filtrados.length) {
+      var p2 = document.createElement('p');
+      p2.className = 'mao-obra-note';
+      p2.textContent = 'Nenhum favorito encontrado para "' + favBuscaInput.value.trim() + '".';
+      favListEl.appendChild(p2);
+      return;
+    }
+    filtrados.forEach(function (entry) {
+      var fav = entry.fav;
+      var idx = entry.idx;
       var card = document.createElement('div');
       card.className = 'forj-card';
       var head = document.createElement('div');
@@ -10730,7 +11061,7 @@
       title.className = 'forj-card-title';
       var tag = document.createElement('span');
       tag.className = 'li-tag li-tag-' + (fav.oficina || 'forja');
-      tag.textContent = fav.oficina === 'bombas' ? 'Bombas' : fav.oficina === 'herbalismo' ? 'Herbal' : 'Forja';
+      tag.textContent = fav.oficina === 'bombas' ? 'Bombas' : fav.oficina === 'herbalismo' ? 'Herbal' : fav.oficina === 'arcano' ? 'Arcano' : 'Forja';
       title.appendChild(tag);
       title.appendChild(document.createTextNode(fav.nome));
       var acts = document.createElement('div');

@@ -61,7 +61,7 @@
         <button type="button" class="nov-btn" id="novidades-btn" title="Ver o que mudou em cada versão">
           <span class="nov-dot" aria-hidden="true"></span>
           <span>Novidades</span>
-          <span class="nov-btn-ver" id="novidades-ver">v7.3</span>
+          <span class="nov-btn-ver" id="novidades-ver">v7.4</span>
         </button>
       </div>
       <p class="sub" id="hero-sub">Custo de criação de um item, combinando o desconto de Artesão com a mão de obra dispensada pelo Forjador.</p>
@@ -468,6 +468,7 @@
           <span id="arcano-forja-resumo-txt">Nenhum item montado na Forja (ou marque "Encantar item que já possui").</span>
           <button type="button" class="btn-ghost li-open-btn" id="arcano-ir-forja-btn">Editar na Forja</button>
         </div>
+        <div class="arcano-rar-check" id="arcano-rar-check" hidden></div>
 
         <div class="field-group">
           <label for="magico-raridade">Raridade do item mágico</label>
@@ -642,6 +643,7 @@
           </div>
           <div id="bomba-combo-wrap"></div>
           <p class="equip-info" id="bomba-equip-info"></p>
+          <div class="bm-tatico-bar" id="bomba-tatico-bar" hidden></div>
           <div class="tipo-info" id="bomba-search-info" role="region" hidden>
             <p class="ti-head">Pesquisa de bombas (16 do Guia)</p>
             <ul>
@@ -667,6 +669,15 @@
           </div>
           <div id="bomba-polvora-wrap"></div>
           <p class="equip-info" id="bomba-polvora-info"></p>
+          <div class="forj-estoque-bar" id="bomba-polvora-stock-box">
+            <span class="bm-polv-stock-lbl">Pólvora na mochila: <strong id="bomba-polvora-stock-val">0</strong> <span id="bomba-polvora-stock-need"></span></span>
+            <span class="forj-ramo-stock-ctrl">
+              <button type="button" class="li-qty-btn" id="bm-polv-dec" aria-label="Remover 1 carga de pólvora">−</button>
+              <button type="button" class="li-qty-btn" id="bm-polv-inc" aria-label="Adicionar 1 carga de pólvora">+</button>
+              <button type="button" class="li-qty-btn li-qty-btn-wide" id="bm-polv-lote" title="Adicionar +2 cargas">+2</button>
+              <button type="button" class="btn-ghost li-open-btn" id="bm-polv-usar" hidden>Descontar</button>
+            </span>
+          </div>
           <div class="tipo-info" id="bomba-polvora-search-info" role="region" hidden>
             <p class="ti-head">Pesquisa de pólvoras para carga (11 do Guia)</p>
             <ul>
@@ -1071,6 +1082,7 @@
       <button type="button" class="btn-ghost btn-strong" id="add-lista-btn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg> Adicionar à lista</button>
       <button type="button" class="btn-ghost" id="copy-btn">Copiar resultado</button>
       <button type="button" class="btn-ghost" id="share-btn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11 4.93M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07L13 19.07"/></svg> Copiar link</button>
+      <button type="button" class="btn-ghost" id="forja-encantar-btn" hidden>Encantar item →</button>
     </div>
     <div class="result-help-row">
       <button type="button" class="btn-info" data-info-toggle="share-info" aria-expanded="false" aria-controls="share-info"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM12 8v.5M12 11v5"/></svg> Como funciona o compartilhamento?</button>
@@ -1131,7 +1143,10 @@
       </div>
       <div class="forj-estoque-grid" id="herbal-estoque-grid"></div>
       <div class="forj-compras-box" id="herbal-compras-box">
-        <p class="magicos-block-title">Lista de compras para a Lista da sessão</p>
+        <div class="label-row">
+          <p class="magicos-block-title" style="margin:0">Lista de compras para a Lista da sessão</p>
+          <button type="button" class="btn-ghost li-open-btn" id="herbal-copiar-compras-btn" hidden>Copiar lista de compras</button>
+        </div>
         <p class="magicos-note" id="herbal-compras-msg">Adicione receitas herbáceas à Lista da sessão para calcular quantos ramos faltam comprar.</p>
         <div class="recipe-ing" id="herbal-compras-pills"></div>
       </div>
@@ -1153,6 +1168,7 @@
       </div>
       <div class="lista-actions">
         <button type="button" class="btn-ghost" id="lista-copy-btn">Copiar lista</button>
+        <button type="button" class="btn-ghost" id="lista-copy-discord-btn" title="Copiar formatada com negrito e marcadores para Discord">Discord</button>
         <button type="button" class="btn-ghost" id="lista-share-btn">Copiar link</button>
         <button type="button" class="btn-reset" id="lista-clear-done-btn" hidden>limpar concluídos</button>
         <button type="button" class="btn-reset" id="lista-clear-btn">limpar</button>
@@ -1184,6 +1200,7 @@
         <input id="favorito-nome" type="text" placeholder="Nome do projeto (ex.: Espada de Prata, Óleo de Linhaça 5×)" aria-label="Nome do projeto favorito" />
         <button type="button" class="btn-ghost" id="favorito-save-btn">Salvar item atual</button>
       </div>
+      <input id="favoritos-busca" type="search" class="forj-fav-search" placeholder="Filtrar favoritos por nome ou oficina..." aria-label="Filtrar projetos favoritos" hidden />
       <div class="forj-card-list" id="favoritos-list"></div>
     </div>
   </details>

@@ -1086,6 +1086,27 @@
         resumoTxt.textContent = 'Nenhum item montado na Forja (monte na aba Forja ou marque "Encantar item que já possui").';
       }
     }
+    var rarCheckEl = document.getElementById('arcano-rar-check');
+    if (rarCheckEl) {
+      var reqMap = { raro: 'StarWood', 'muito-raro': 'StarStone', lendario: 'StarMetal' };
+      var reqNome = reqMap[state.magicoRaridade];
+      if (!reqNome || state.magicoJaPossui) {
+        rarCheckEl.hidden = true;
+        rarCheckEl.className = 'arcano-rar-check';
+      } else {
+        var reqNorm = normalizeSearch(reqNome).replace(/\s+/g, '');
+        var temStar = (state.materials || []).some(function (m) {
+          var db = m.materialId ? materialById(m.materialId) : null;
+          var txt = normalizeSearch((db ? db.nome : '') + ' ' + (m.name || '') + ' ' + (m.materialId || '')).replace(/\s+/g, '');
+          return txt.indexOf(reqNorm) !== -1;
+        });
+        rarCheckEl.hidden = false;
+        rarCheckEl.className = 'arcano-rar-check ' + (temStar ? 'is-ok' : 'is-warn');
+        rarCheckEl.textContent = temStar
+          ? '✓ ' + reqNome + ' presente no item da Forja (requisito de raridade atendido).'
+          : '⚠ Raridade exige ' + reqNome + ' no item base — adicione na aba Forja ou marque "Encantar item que já possui".';
+      }
+    }
     var trResTxt = document.getElementById('transmut-forja-resumo-txt');
     if (trResTxt) {
       var pdeF = forjaBase(state).valor;
@@ -1323,8 +1344,27 @@
     if (typeof renderManutOptions === 'function') renderManutOptions();
   }
 
+  var forjaEncantarBtn = document.getElementById('forja-encantar-btn');
+  if (forjaEncantarBtn) {
+    forjaEncantarBtn.addEventListener('click', function () {
+      state.arcanoModo = 'encantar';
+      state.magicoJaPossui = false;
+      var jaPossuiSw = document.getElementById('magico-possui-switch');
+      if (jaPossuiSw) jaPossuiSw.setAttribute('aria-checked', 'false');
+      var segBtns = document.querySelectorAll('#arcano-modo-seg .seg-btn');
+      for (var i = 0; i < segBtns.length; i++) {
+        var on = segBtns[i].getAttribute('data-arcanomodo') === 'encantar';
+        segBtns[i].classList.toggle('active', on);
+        segBtns[i].setAttribute('aria-checked', on ? 'true' : 'false');
+      }
+      setOficina('arcano');
+      window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+    });
+  }
+
   function update() {
     applyProgressaoUI();
+    if (forjaEncantarBtn) forjaEncantarBtn.hidden = state.oficina !== 'forja' || !(forjaBase(state).valor > 0);
     if (state.oficina === 'arcano') { updateArcano(); return; }
     if (state.oficina === 'bombas') { updateBombas(); return; }
     if (state.oficina === 'herbalismo') { updateHerbalismo(); return; }

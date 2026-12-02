@@ -13,10 +13,82 @@
 
   var bombaComboWrap = document.getElementById('bomba-combo-wrap');
   var bombaEquipInfo = document.getElementById('bomba-equip-info');
+  var bombaTaticoBar = document.getElementById('bomba-tatico-bar');
   var bombaInfoBtn = document.getElementById('bomba-info-btn');
   var bombaTipoInfo = document.getElementById('bomba-tipo-info');
   var bombaPolvoraWrap = document.getElementById('bomba-polvora-wrap');
   var bombaPolvoraInfo = document.getElementById('bomba-polvora-info');
+  var bmPolvStockBox = document.getElementById('bomba-polvora-stock-box');
+  var bmPolvStockVal = document.getElementById('bomba-polvora-stock-val');
+  var bmPolvStockNeed = document.getElementById('bomba-polvora-stock-need');
+  var bmPolvDecBtn = document.getElementById('bm-polv-dec');
+  var bmPolvIncBtn = document.getElementById('bm-polv-inc');
+  var bmPolvLoteBtn = document.getElementById('bm-polv-lote');
+  var bmPolvUsarBtn = document.getElementById('bm-polv-usar');
+
+  var POLVORA_ESTOQUE_KEY = 'forjador-polvora-estoque-v1';
+  var estoquePolvora = 0;
+  try {
+    var rawPolv = localStorage.getItem(POLVORA_ESTOQUE_KEY);
+    if (rawPolv != null) estoquePolvora = Math.max(0, Math.floor(Number(rawPolv) || 0));
+  } catch (e) {}
+  function saveEstoquePolvora() {
+    try { localStorage.setItem(POLVORA_ESTOQUE_KEY, String(estoquePolvora)); } catch (e) {}
+  }
+  function renderEstoquePolvora(cargasNecessarias) {
+    if (!bmPolvStockVal) return;
+    bmPolvStockVal.textContent = String(estoquePolvora);
+    if (bmPolvDecBtn) bmPolvDecBtn.disabled = estoquePolvora <= 0;
+    var need = Math.max(0, Math.floor(cargasNecessarias || 0));
+    if (bmPolvStockNeed) {
+      bmPolvStockNeed.textContent = need > 0 ? '(precisa de ' + need + (need === 1 ? ' carga)' : ' cargas)') : '';
+    }
+    if (bmPolvStockBox) {
+      bmPolvStockBox.classList.toggle('is-warn', need > 0 && estoquePolvora < need);
+    }
+    if (bmPolvUsarBtn) {
+      bmPolvUsarBtn.hidden = need <= 0;
+      bmPolvUsarBtn.textContent = 'Descontar ' + need;
+    }
+  }
+  if (bmPolvDecBtn) bmPolvDecBtn.addEventListener('click', function () {
+    if (estoquePolvora <= 0) return;
+    estoquePolvora--;
+    saveEstoquePolvora();
+    if (state && state.oficina === 'bombas') updateBombas();
+    else renderEstoquePolvora(0);
+  });
+  if (bmPolvIncBtn) bmPolvIncBtn.addEventListener('click', function () {
+    estoquePolvora = Math.min(999, estoquePolvora + 1);
+    saveEstoquePolvora();
+    if (state && state.oficina === 'bombas') updateBombas();
+    else renderEstoquePolvora(0);
+  });
+  if (bmPolvLoteBtn) bmPolvLoteBtn.addEventListener('click', function () {
+    estoquePolvora = Math.min(999, estoquePolvora + 2);
+    saveEstoquePolvora();
+    if (state && state.oficina === 'bombas') updateBombas();
+    else renderEstoquePolvora(0);
+  });
+  if (bmPolvUsarBtn) bmPolvUsarBtn.addEventListener('click', function () {
+    var cb = calcBombas();
+    var need = cb ? ((cb.cargasEfetivas || 1) * (cb.qtd || 1)) : 0;
+    if (!need) return;
+    if (estoquePolvora < need) {
+      showToast('Faltam ' + (need - estoquePolvora) + ' cargas de pólvora na mochila.');
+      return;
+    }
+    var prev = estoquePolvora;
+    estoquePolvora -= need;
+    saveEstoquePolvora();
+    updateBombas();
+    showToast(need + (need === 1 ? ' carga descontada' : ' cargas descontadas') + ' da mochila.', 'Desfazer', function () {
+      estoquePolvora = prev;
+      saveEstoquePolvora();
+      updateBombas();
+    });
+  });
+  renderEstoquePolvora(0);
   var bombaQtdInput = document.getElementById('bomba-qtd');
   var bombaQtdLabel = document.getElementById('bomba-qtd-label');
   var bombaInfoCard = document.getElementById('bomba-info-card');
@@ -238,6 +310,27 @@
       { txt: 'Raio ' + (cb.isBombinha ? '1,5 m / 1 alvo' : raioEfetivo) },
       { txt: 'TR ' + cb.b.tr }
     ]);
+    if (bombaTaticoBar) {
+      bombaTaticoBar.hidden = false;
+      bombaTaticoBar.innerHTML = '';
+      var cargasTotal = (cb.cargasEfetivas || 1) * (cb.qtd || 1);
+      var pills = [
+        { lbl: 'CD Detonação', val: cb.cdDetonacao + (cb.b.tr && cb.b.tr !== 'Nenhum' ? ' (' + cb.b.tr + ')' : ''), hot: true },
+        { lbl: 'Alcance', val: '12 m' },
+        { lbl: 'Raio', val: cb.isBombinha ? '1,5 m / 1 alvo' : raioEfetivo },
+        { lbl: 'Pólvora', val: cargasTotal + (cargasTotal === 1 ? ' carga' : ' cargas') }
+      ];
+      pills.forEach(function (pl) {
+        var sp = document.createElement('span');
+        sp.className = 'bm-t-pill' + (pl.hot ? ' is-hot' : '');
+        sp.appendChild(document.createTextNode(pl.lbl + ' '));
+        var st = document.createElement('strong');
+        st.textContent = pl.val;
+        sp.appendChild(st);
+        bombaTaticoBar.appendChild(sp);
+      });
+    }
+    renderEstoquePolvora((cb.cargasEfetivas || 1) * (cb.qtd || 1));
     if (bombaPolvoraInfo) {
       if (!state.bombaPolvora) {
         bombaPolvoraInfo.hidden = true;
@@ -635,6 +728,8 @@
     var cb = calcBombas();
     if (!cb) {
       bombaEquipInfo.hidden = true;
+      if (bombaTaticoBar) bombaTaticoBar.hidden = true;
+      renderEstoquePolvora(0);
       if (bombaPolvoraInfo) bombaPolvoraInfo.hidden = !state.bombaPolvora;
       showBmEmpty('Escolha uma bomba do Guia para calcular o custo.');
       return;
