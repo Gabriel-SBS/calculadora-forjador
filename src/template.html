@@ -1387,8 +1387,8 @@
     <div class="magicos-body">
       <div class="forj-hb-grid">
         <div class="field-group">
-          <label for="est-mat-nome">Material</label>
-          <input id="est-mat-nome" type="text" placeholder="Ex.: Ferro, Prata, Quitina" />
+          <span class="label" id="est-mat-nome-label">Material</span>
+          <div id="est-mat-nome-wrap"></div>
         </div>
         <div class="field-group">
           <label for="est-mat-kg">Peso (kg)</label>
@@ -1404,7 +1404,7 @@
         </div>
       </div>
       <div class="forj-inline-form">
-        <input id="est-mat-filter" type="text" placeholder="Filtrar estoque por nome ou nota..." aria-label="Filtrar estoque de matéria-prima" />
+        <input id="est-mat-filter" type="search" placeholder="Filtrar estoque por nome ou nota..." aria-label="Filtrar estoque de matéria-prima" />
       </div>
       <div class="forj-card-list" id="est-mat-list"></div>
     </div>

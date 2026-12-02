@@ -1225,7 +1225,7 @@
   } catch (e) {}
   if (!Array.isArray(estoqueMateriais)) estoqueMateriais = [];
 
-  var estMatNomeEl = document.getElementById('est-mat-nome');
+  var estMatWrapEl = document.getElementById('est-mat-nome-wrap');
   var estMatKgEl = document.getElementById('est-mat-kg');
   var estMatNotasEl = document.getElementById('est-mat-notas');
   var estMatAddBtn = document.getElementById('est-mat-add-btn');
@@ -1233,6 +1233,33 @@
   var estMatFilterEl = document.getElementById('est-mat-filter');
   var estMatListEl = document.getElementById('est-mat-list');
   var estMatBadgeEl = document.getElementById('estoque-mat-badge');
+  var estMatNomeVal = '';
+  var estMatComboEl = null;
+
+  if (estMatWrapEl) {
+    estMatComboEl = createCombo({
+      placeholder: 'Buscar material (Ferro, Prata, Quitina...)',
+      labelId: 'est-mat-nome-label',
+      value: '',
+      search: function (q) { return searchMaterials(q); },
+      group: function (m) { return { key: m.categoria }; },
+      badge: function (m) { return { text: m.tier, cls: 'tier-' + m.tier.toLowerCase() }; },
+      meta: function (m) { return m.mult + '×'; },
+      emptyText: 'Material fora do Guia — você pode clicar em Guardar mesmo assim.',
+      selectOnFocus: true,
+      openOnFocus: true,
+      openEmpty: true,
+      onInput: function (texto) { estMatNomeVal = texto || ''; },
+      onClear: function () { estMatNomeVal = ''; },
+      onPick: function (m) {
+        estMatNomeVal = m.nome;
+        if (estMatNotasEl && !estMatNotasEl.value.trim()) {
+          estMatNotasEl.value = 'Tier ' + m.tier + ' · ' + m.categoria;
+        }
+      }
+    });
+    estMatWrapEl.appendChild(estMatComboEl);
+  }
 
   function saveEstoqueMateriais() {
     try { localStorage.setItem(EST_MAT_KEY, JSON.stringify(estoqueMateriais)); } catch (e) {}
@@ -1323,7 +1350,8 @@
 
   if (estMatAddBtn) {
     estMatAddBtn.addEventListener('click', function () {
-      var nome = (estMatNomeEl && estMatNomeEl.value ? estMatNomeEl.value : '').trim();
+      var inputEl = estMatComboEl ? estMatComboEl.querySelector('input') : null;
+      var nome = (inputEl ? inputEl.value : estMatNomeVal || '').trim();
       if (!nome) { showToast('Informe o nome do material.'); return; }
       estoqueMateriais.push({
         id: Date.now().toString(36),
@@ -1331,7 +1359,9 @@
         kg: Math.max(0, num(estMatKgEl ? estMatKgEl.value : 1, 1)),
         notas: (estMatNotasEl && estMatNotasEl.value ? estMatNotasEl.value : '').trim()
       });
-      if (estMatNomeEl) estMatNomeEl.value = '';
+      estMatNomeVal = '';
+      if (estMatComboEl && estMatComboEl.setValue) estMatComboEl.setValue('');
+      else if (inputEl) inputEl.value = '';
       if (estMatNotasEl) estMatNotasEl.value = '';
       saveEstoqueMateriais();
       renderEstoqueMateriais();
