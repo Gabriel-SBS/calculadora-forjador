@@ -1272,7 +1272,10 @@
     estMatListEl.innerHTML = '';
     var q = normalizeSearch(estMatFilterEl ? estMatFilterEl.value : '');
     var vis = estoqueMateriais.filter(function (x) {
-      return !q || normalizeSearch((x.nome || '') + ' ' + (x.notas || '')).indexOf(q) !== -1;
+      if (!q) return true;
+      var mat = searchMaterials(x.nome || '')[0] || null;
+      var extra = mat ? (' ' + mat.categoria + ' tier ' + mat.tier + ' ' + mat.tier) : '';
+      return normalizeSearch((x.nome || '') + ' ' + (x.notas || '') + extra).indexOf(q) !== -1;
     });
     if (!vis.length) {
       var p = document.createElement('p');
@@ -1283,13 +1286,20 @@
     }
     vis.forEach(function (it) {
       var idx = estoqueMateriais.indexOf(it);
+      var matDb = searchMaterials(it.nome || '')[0] || null;
       var card = document.createElement('div');
       card.className = 'forj-card';
       var head = document.createElement('div');
       head.className = 'forj-card-head';
       var title = document.createElement('span');
       title.className = 'forj-card-title';
-      title.textContent = it.nome;
+      if (matDb && matDb.tier) {
+        var tb = document.createElement('span');
+        tb.className = 'tier-badge tier-' + matDb.tier.toLowerCase();
+        tb.textContent = matDb.tier;
+        title.appendChild(tb);
+      }
+      title.appendChild(document.createTextNode(it.nome));
       var meta = document.createElement('span');
       meta.className = 'forj-card-meta';
       meta.textContent = fmtKg(it.kg || 0);

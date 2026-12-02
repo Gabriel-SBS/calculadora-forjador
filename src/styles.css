@@ -2035,12 +2035,24 @@
     flex-wrap: wrap;
     margin-bottom: 10px;
   }
-  .forj-inline-form input[type="text"] { flex: 1 1 200px; min-width: 0; }
+  .forj-inline-form input[type="text"],
+  .forj-inline-form input[type="search"] { flex: 1 1 200px; min-width: 0; width: 100%; }
   .forj-nivel-lbl { font-size: 13px; font-weight: 600; color: var(--text); }
   .forj-hb-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 10px;
+  }
+  .forj-est-grid {
+    display: grid;
+    grid-template-columns: minmax(210px, 2fr) 96px minmax(140px, 1.2fr) auto;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  @media (max-width: 680px) {
+    .forj-est-grid { grid-template-columns: 1fr 1fr; }
+    .forj-est-grid .field-group:first-child,
+    .forj-est-grid .field-group:last-child { grid-column: 1 / -1; }
   }
   @media (max-width: 600px) {
     .forj-hb-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
