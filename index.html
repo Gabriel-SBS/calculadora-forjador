@@ -358,7 +358,7 @@
     box-shadow: 0 1px 0 color-mix(in srgb, var(--ember-hot) 15%, transparent);
   }
   .hero-text { display: flex; flex-direction: column; gap: var(--sp-2); min-width: 0; }
-  .hero-title-row { display: flex; align-items: center; gap: var(--sp-3); }
+  .hero-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px var(--sp-3); }
   .hero-mark {
     width: 38px;
     height: 38px;
@@ -1929,7 +1929,8 @@
       will-change: auto;
     }
     .btn-ghost.is-morphing { filter: none; }
-    .seg-btn:active, .btn-ghost:active, .btn-chip:active, .btn-remove:active, .theme-btn:active, .toast-btn:active, .btn-info:active, .btn-reset:active, .mods-summary:active, .magicos-summary:active, .explain > summary:active, .forj-talentos-inline > summary:active, .switch:active, .cost-bar:active { transform: none; }
+    .seg-btn:active, .btn-ghost:active, .btn-chip:active, .btn-remove:active, .theme-btn:active, .toast-btn:active, .btn-info:active, .btn-reset:active, .mods-summary:active, .magicos-summary:active, .explain > summary:active, .forj-talentos-inline > summary:active, .nov-btn:active, .nov-close:active, .nov-old-summary:active, .switch:active, .cost-bar:active { transform: none; }
+    .nov-dialog[open] .nov-card { animation: fade-in 160ms ease both; }
     .mat-clear-btn:active { transform: translateY(-50%); }
     .theme-btn svg { transform: none !important; }
     .toast, .toast.show { transform: translate(-50%, 0); }
@@ -1953,7 +1954,9 @@
     .mat-option:hover { background: var(--surface-2); }
     .mod-item:hover { background: color-mix(in srgb, var(--accent) 7%, transparent); }
     .toast-btn:hover { background: color-mix(in srgb, var(--bg) 12%, transparent); }
-    .mods-summary:hover, .magicos-summary:hover, .explain > summary:hover, .forj-talentos-inline > summary:hover { color: var(--accent); }
+    .mods-summary:hover, .magicos-summary:hover, .explain > summary:hover, .forj-talentos-inline > summary:hover, .nov-old-summary:hover { color: var(--accent); }
+    .nov-btn:hover { border-color: var(--accent); color: var(--text); background: color-mix(in srgb, var(--accent) 8%, var(--surface)); }
+    .nov-close:hover { color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
     .ramo-row:hover { border-color: var(--border-strong); }
     .li-check:hover { border-color: var(--accent); }
     .li-qty-btn:hover:not(:disabled) { color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
@@ -2325,6 +2328,256 @@
     font-size: 11px;
   }
 
+  /* Botão e modal "O que tem de novo" */
+  .nov-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: var(--r-pill);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-dim);
+    font-family: var(--font-body);
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    line-height: 1.2;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    transition: border-color var(--t-fast), background-color var(--t-fast), color var(--t-fast), transform var(--t-press) var(--ease-out);
+  }
+  .nov-btn:active { transform: scale(0.97); }
+  .nov-btn-ver {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 11px;
+    color: var(--accent);
+    padding: 1px 6px;
+    border-radius: var(--r-pill);
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+  }
+  .nov-dot {
+    display: none;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+  }
+  .nov-btn.has-unread .nov-dot { display: inline-block; }
+  .nov-btn.has-unread {
+    border-color: color-mix(in srgb, var(--accent) 50%, var(--border));
+    color: var(--text);
+  }
+
+  .nov-dialog {
+    padding: 16px;
+    border: none;
+    background: transparent;
+    max-width: 620px;
+    width: calc(100% - 24px);
+    max-height: calc(100dvh - 32px);
+    overflow: visible;
+    color: var(--text);
+  }
+  .nov-dialog::backdrop {
+    background: rgba(15, 12, 10, 0.56);
+    backdrop-filter: blur(4px);
+  }
+  .nov-card {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100dvh - 64px);
+    border-radius: 16px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    box-shadow: var(--shadow-lift);
+    overflow: hidden;
+  }
+  .nov-dialog[open] .nov-card {
+    animation: nov-in 210ms var(--ease-out) both;
+  }
+  @keyframes nov-in {
+    from { opacity: 0; transform: translateY(8px) scale(0.975); }
+    to { opacity: 1; transform: none; }
+  }
+  .nov-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 18px 20px 14px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .nov-head h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 26px;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    line-height: 1.05;
+    color: var(--text);
+  }
+  .nov-sub {
+    margin: 3px 0 0;
+    font-size: var(--fs-sm);
+    color: var(--text-dim);
+  }
+  .nov-close {
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--surface-2);
+    color: var(--text-dim);
+    cursor: pointer;
+    transition: color var(--t-fast), background-color var(--t-fast), transform var(--t-press) var(--ease-out);
+  }
+  .nov-close:active { transform: scale(0.95); }
+  .nov-body {
+    padding: 16px 20px 20px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .nov-release {
+    border: 1px solid color-mix(in srgb, var(--accent) 42%, var(--border));
+    background: color-mix(in srgb, var(--accent) 5%, var(--surface-2));
+    border-radius: 12px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .nov-rel-head {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .nov-ver-badge {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: var(--r-pill);
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+  .nov-ver-badge.is-dim {
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+    color: var(--accent);
+  }
+  .nov-rel-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .nov-latest-pill {
+    margin-left: auto;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 2px 8px;
+    border-radius: var(--r-pill);
+    border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+    color: var(--accent);
+  }
+  .nov-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .nov-tag {
+    display: inline-block;
+    width: fit-content;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 2px 8px;
+    border-radius: 6px;
+  }
+  .nov-tag.is-novo {
+    background: color-mix(in srgb, var(--good) 16%, transparent);
+    color: var(--good);
+  }
+  .nov-tag.is-alt {
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+    color: var(--accent);
+  }
+  .nov-list {
+    margin: 0;
+    padding-left: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 13.5px;
+    line-height: 1.45;
+    color: var(--text);
+  }
+  .nov-old {
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    background: var(--surface);
+    padding: 10px 14px;
+  }
+  .nov-old-summary {
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    font-size: 13.5px;
+    color: var(--text);
+    border-radius: var(--r-sm);
+    transition: color var(--t-fast), transform var(--t-press) var(--ease-out);
+  }
+  .nov-old-summary:active { transform: scale(0.985); }
+  .nov-old-summary::-webkit-details-marker { display: none; }
+  .nov-old-summary::before {
+    content: '';
+    flex-shrink: 0;
+    width: 6px;
+    height: 6px;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: rotate(-45deg);
+    transition: transform 220ms var(--ease-out);
+  }
+  .nov-old[open] .nov-old-summary::before {
+    transform: translateY(-2px) rotate(45deg);
+  }
+  .nov-old-title {
+    min-width: 0;
+    color: var(--text-dim);
+    font-weight: 500;
+  }
+  .nov-old-body {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  @media (max-width: 560px) {
+    .nov-dialog { padding: 8px; width: calc(100% - 12px); }
+    .nov-head { padding: 14px 16px 12px; }
+    .nov-body { padding: 14px 16px 16px; }
+    .nov-release { padding: 12px 13px; }
+    .nov-latest-pill { margin-left: 0; }
+  }
+
 </style>
 </head>
 <body>
@@ -2357,6 +2610,11 @@
           </svg>
         </span>
         <h1 id="hero-title">Calculadora do Forjador</h1>
+        <button type="button" class="nov-btn" id="novidades-btn" title="Ver o que mudou em cada versão">
+          <span class="nov-dot" aria-hidden="true"></span>
+          <span>Novidades</span>
+          <span class="nov-btn-ver" id="novidades-ver">v7.2</span>
+        </button>
       </div>
       <p class="sub" id="hero-sub">Custo de criação de um item, combinando o desconto de Artesão com a mão de obra dispensada pelo Forjador.</p>
     </div>
@@ -3715,6 +3973,7 @@
   <footer class="foot">
     <p id="formula-note">(PDE × desconto) × (Σ multiplicadores × desconto) ÷ divisor</p>
     <div class="foot-actions">
+      <button type="button" class="btn-reset" id="novidades-foot-btn">o que tem de novo</button>
       <button type="button" class="btn-reset" id="backup-export-btn">exportar backup (.json)</button>
       <button type="button" class="btn-reset" id="backup-import-btn">importar backup</button>
       <input id="backup-file-input" type="file" accept=".json,application/json" hidden />
@@ -3735,6 +3994,21 @@
   <span id="toast-msg"></span>
   <button type="button" class="toast-btn" id="toast-undo" hidden></button>
 </div>
+
+<dialog class="nov-dialog" id="novidades-dialog" aria-labelledby="novidades-title">
+  <div class="nov-card">
+    <header class="nov-head">
+      <div>
+        <h2 id="novidades-title">O que tem de novo</h2>
+        <p class="nov-sub">Histórico de atualizações da Calculadora do Forjador</p>
+      </div>
+      <button type="button" class="nov-close" id="novidades-close" aria-label="Fechar novidades" title="Fechar">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <div class="nov-body" id="novidades-body"></div>
+  </div>
+</dialog>
 
 <script>
 (function () {
@@ -4290,6 +4564,94 @@
       id: 'perfume_herbal', categoria: 'Disfarce, Tintas e Social', nome: 'Perfume Herbal', preco: 5, rende: '240 ml',
       ramos: [{ id: 'laranja', qtd: 1 }],
       efeito: 'Por 1 hora, concede vantagem em Carisma (Persuasão) ao Influenciar Humanoide Indiferente a até 1,5 m.'
+    }
+  ];
+  // Histórico de atualizações exibido no modal "O que tem de novo".
+  // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
+  // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
+  var NOVIDADES_VERSAO = 'v7.2';
+
+  var NOVIDADES = [
+    {
+      versao: 'v7.2',
+      titulo: 'Histórico de novidades e ajustes visuais',
+      novo: [
+        'Janela "O que tem de novo" acessível pelo topo e pelo rodapé, com todas as atualizações separadas entre novidades e alterações.',
+        'Aviso discreto de atualização nova que some assim que você abre para ler.'
+      ],
+      alterado: [
+        'Aba ativa no celular voltou a destacar com cor e contraste corretos nas 4 oficinas.',
+        'Botão "+ Adicionar à lista" agora mostra "Adicionado" legível ao confirmar.',
+        'Estoque dos 8 Ramos com mais espaço entre o nome da cor e os botões de quantidade.',
+        'Barra do topo no celular sem divisores sobrando quando quebra de linha e contadores alinhados à direita nos blocos recolhíveis.'
+      ]
+    },
+    {
+      versao: 'v7.1',
+      titulo: 'Partículas arcanas e ajustes de uso diário',
+      novo: [
+        'Partículas exclusivas na aba Arcano & Alquimia: nuvens de éter, micro-cristais facetados e estrelas cintilantes quando o Modo Arcano está ligado.',
+        'Barra de Talentos de Arquétipo (Arquétipo Extra, p. 211, e Arquétipo Duplo, p. 214) liberando recursos de um segundo arquétipo.',
+        'Equipamentos Homebrew (armas, armaduras e escudos próprios da mesa) integrados na Forja e no backup.',
+        'Resumo de Economia de Ação do Forjador mostrando recursos ativos do seu nível e arquétipo.'
+      ],
+      alterado: [
+        'Transmutação do Alquimista agora aceita PDE avulso além de itens da Forja.',
+        'Lista da sessão ganhou botões "Abrir" (recarrega o item no formulário) e "Copiar" em cada entrada.',
+        'Comparador de materiais passou a exibir as vantagens de cada material lado a lado.',
+        'Todos os campos de busca abrem a lista completa ao clicar no campo vazio.'
+      ]
+    },
+    {
+      versao: 'v7.0',
+      titulo: 'Aba Arcano & Alquimia, Progressão e Manutenção do Grupo',
+      novo: [
+        'Nova 4ª aba "Arcano & Alquimia" com encantamento de Itens Mágicos (p. 169), barra de Conjuração da Forja Arcana (CD e ataque) e Transmutação do Alquimista (p. 130–131).',
+        'Modo Progressão no topo com Nível (1–20), Arquétipo e BP automático, mostrando só o que seu personagem já liberou.',
+        'Manutenção Diária no Grupo (Aprimoramento Meticuloso, p. 126–127) para registrar itens aprimorados do grupo com duração de 24h.',
+        'Botão "Descanso longo (+1d)" para avançar o dia na oficina e controlar o downtime.'
+      ],
+      alterado: [
+        'Barra de oficinas reorganizada para 4 abas (Forja, Arcano & Alquimia, Bombas e Herbalismo), virando grade 2×2 no celular.',
+        'Opções de nível alto na Forja ficam protegidas pela Progressão e não entram na conta antes do nível exigido.'
+      ]
+    },
+    {
+      versao: 'v6.3',
+      titulo: 'Estoque de ramos, Downtime, Favoritos e Homebrew',
+      novo: [
+        'Estoque dos 8 Ramos no Herbalismo com opção "Do estoque" e Lista de Compras automática para a Lista da sessão.',
+        'Projetos Favoritos para salvar receitas frequentes e recarregar em um clique.',
+        'Materiais Homebrew com cadastro, edição e inclusão automática na busca e na Forja.',
+        'Controle de horas de Downtime (+4h) na Lista da sessão, Referência Rápida dos 20 níveis e Backup completo em arquivo .json.'
+      ],
+      alterado: [
+        'Rodapé reorganizado com exportação e importação de backup ao lado de restaurar padrão.'
+      ]
+    },
+    {
+      versao: 'v6.0',
+      titulo: 'Oficinas de Bombas e Herbalismo',
+      novo: [
+        'Aba Bombas & Munições com cálculo de pólvora, cargas especiais e CD de detonação (8 + DES + BP com Mestre das Bombas).',
+        'Aba Herbalismo & Poções com as 23 receitas do Guia (p. 148–150), tabela dos 8 ramos e modos de compra ou forrageamento.'
+      ],
+      alterado: [
+        'Cada oficina ganhou paleta própria, ícone dedicado e partículas temáticas no fundo.',
+        'Lista da sessão passou a reunir itens de todas as oficinas no mesmo resumo.'
+      ]
+    },
+    {
+      versao: 'v5.0',
+      titulo: 'Forja completa do Guia de Xyleff Sualky',
+      novo: [
+        'Catálogo completo de equipamentos, materiais (Tiers D a S), modificações, dureza e peso em kg.',
+        'Desconto de Artesão (duas compras ou uma compra), Obra-Prima, Pressa, Com Ajudante, venda com margem e conserto.',
+        'Comparativo de preços contra ferreiro comum, Lista da sessão com "Desfazer" e compartilhamento por link.'
+      ],
+      alterado: [
+        'Arredondamento fiel em PO, PP e PC (sem electro nem platina) com piso mínimo de 1 PC.'
+      ]
     }
   ];
   var DIACRITICS_RE = new RegExp(String.fromCharCode(0x5b) + String.fromCharCode(0x0300) + '-' + String.fromCharCode(0x036f) + String.fromCharCode(0x5d), 'g');
@@ -9753,6 +10115,152 @@
     saveState();
     update();
   });
+  // Modal "O que tem de novo" — histórico de versões fora das 4 oficinas
+  (function initNovidades() {
+    var KEY_VISTO = 'forjador-novidades-visto';
+    var dialog = document.getElementById('novidades-dialog');
+    var body = document.getElementById('novidades-body');
+    var btnTop = document.getElementById('novidades-btn');
+    var btnFoot = document.getElementById('novidades-foot-btn');
+    var btnClose = document.getElementById('novidades-close');
+    var verTop = document.getElementById('novidades-ver');
+    if (!dialog || !body || typeof NOVIDADES === 'undefined' || !NOVIDADES.length) return;
+
+    function getVisto() {
+      try { return localStorage.getItem(KEY_VISTO) || ''; } catch (e) { return ''; }
+    }
+    function marcarVisto() {
+      try { localStorage.setItem(KEY_VISTO, NOVIDADES_VERSAO); } catch (e) {}
+      if (btnTop) btnTop.classList.remove('has-unread');
+    }
+
+    if (verTop) verTop.textContent = NOVIDADES_VERSAO;
+    if (btnTop && getVisto() !== NOVIDADES_VERSAO) {
+      btnTop.classList.add('has-unread');
+    }
+
+    function criarBlocoLista(titulo, itens, classeTag) {
+      if (!itens || !itens.length) return null;
+      var sec = document.createElement('div');
+      sec.className = 'nov-group';
+
+      var tag = document.createElement('span');
+      tag.className = 'nov-tag ' + classeTag;
+      tag.textContent = titulo;
+      sec.appendChild(tag);
+
+      var ul = document.createElement('ul');
+      ul.className = 'nov-list';
+      for (var i = 0; i < itens.length; i++) {
+        var li = document.createElement('li');
+        li.textContent = itens[i];
+        ul.appendChild(li);
+      }
+      sec.appendChild(ul);
+      return sec;
+    }
+
+    function renderConteudo() {
+      body.textContent = '';
+      for (var i = 0; i < NOVIDADES.length; i++) {
+        var rel = NOVIDADES[i];
+        var isAtual = i === 0;
+
+        if (isAtual) {
+          var card = document.createElement('article');
+          card.className = 'nov-release is-latest';
+
+          var head = document.createElement('div');
+          head.className = 'nov-rel-head';
+
+          var badge = document.createElement('span');
+          badge.className = 'nov-ver-badge';
+          badge.textContent = rel.versao;
+          head.appendChild(badge);
+
+          var h3 = document.createElement('h3');
+          h3.className = 'nov-rel-title';
+          h3.textContent = rel.titulo;
+          head.appendChild(h3);
+
+          var pill = document.createElement('span');
+          pill.className = 'nov-latest-pill';
+          pill.textContent = 'Atual';
+          head.appendChild(pill);
+
+          card.appendChild(head);
+
+          var blNovo = criarBlocoLista('O que chegou de novo', rel.novo, 'is-novo');
+          if (blNovo) card.appendChild(blNovo);
+
+          var blAlt = criarBlocoLista('O que foi alterado', rel.alterado, 'is-alt');
+          if (blAlt) card.appendChild(blAlt);
+
+          body.appendChild(card);
+        } else {
+          var det = document.createElement('details');
+          det.className = 'nov-old';
+
+          var sum = document.createElement('summary');
+          sum.className = 'nov-old-summary';
+
+          var b = document.createElement('span');
+          b.className = 'nov-ver-badge is-dim';
+          b.textContent = rel.versao;
+          sum.appendChild(b);
+
+          var t = document.createElement('span');
+          t.className = 'nov-old-title';
+          t.textContent = rel.titulo;
+          sum.appendChild(t);
+
+          det.appendChild(sum);
+
+          var inner = document.createElement('div');
+          inner.className = 'nov-old-body';
+
+          var blN = criarBlocoLista('O que chegou de novo', rel.novo, 'is-novo');
+          if (blN) inner.appendChild(blN);
+
+          var blA = criarBlocoLista('O que foi alterado', rel.alterado, 'is-alt');
+          if (blA) inner.appendChild(blA);
+
+          det.appendChild(inner);
+          body.appendChild(det);
+        }
+      }
+    }
+
+    var renderizado = false;
+    function abrir() {
+      if (!renderizado) {
+        renderConteudo();
+        renderizado = true;
+      }
+      marcarVisto();
+      if (typeof dialog.showModal === 'function') {
+        if (!dialog.open) dialog.showModal();
+      } else {
+        dialog.setAttribute('open', '');
+      }
+    }
+    function fechar() {
+      if (typeof dialog.close === 'function') {
+        if (dialog.open) dialog.close();
+      } else {
+        dialog.removeAttribute('open');
+      }
+    }
+
+    if (btnTop) btnTop.addEventListener('click', abrir);
+    if (btnFoot) btnFoot.addEventListener('click', abrir);
+    if (btnClose) btnClose.addEventListener('click', fechar);
+
+    // Fecha ao clicar no fundo escuro fora do cartão do modal
+    dialog.addEventListener('click', function (ev) {
+      if (ev.target === dialog) fechar();
+    });
+  })();
   function hydrateOficinas() {
     if (!bombaComboEl) {
       bombaComboEl = buildCatalogCombo(

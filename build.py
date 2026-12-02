@@ -22,6 +22,7 @@ APP_PARTS = [
     SRC / "data" / "bombas.js",
     SRC / "data" / "ramos.js",
     SRC / "data" / "herbalismo.js",
+    SRC / "data" / "novidades.js",
     SRC / "core" / "util.js",
     SRC / "core" / "icones.js",
     SRC / "regras" / "estado.js",
@@ -36,6 +37,7 @@ APP_PARTS = [
     SRC / "ui" / "oficinas.js",
     SRC / "ui" / "bombas.js",
     SRC / "ui" / "herbalismo.js",
+    SRC / "ui" / "novidades.js",
     SRC / "ui" / "init.js",
 ]
 
