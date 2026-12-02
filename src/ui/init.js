@@ -1241,10 +1241,12 @@
       placeholder: 'Buscar material (Ferro, Prata, Quitina...)',
       labelId: 'est-mat-nome-label',
       value: '',
-      search: function (q) { return searchMaterials(q); },
-      group: function (m) { return { key: m.categoria }; },
-      badge: function (m) { return { text: m.tier, cls: 'tier-' + m.tier.toLowerCase() }; },
-      meta: function (m) { return m.mult + '×'; },
+      search: searchMaterials,
+      group: function (m) { return { key: m.categoria + ' · Tier ' + m.tier, tier: m.tier }; },
+      meta: function (m) {
+        var modTxt = m.mod && m.mod !== '+0' && m.mod !== '0' ? ' · ' + m.mod : '';
+        return '×' + m.mult + modTxt;
+      },
       emptyText: 'Material fora do Guia — você pode clicar em Guardar mesmo assim.',
       selectOnFocus: true,
       openOnFocus: true,
@@ -1295,7 +1297,8 @@
       title.className = 'forj-card-title';
       if (matDb && matDb.tier) {
         var tb = document.createElement('span');
-        tb.className = 'tier-badge tier-' + matDb.tier.toLowerCase();
+        tb.className = 'tier-badge';
+        tb.setAttribute('data-tier', matDb.tier);
         tb.textContent = matDb.tier;
         title.appendChild(tb);
       }
