@@ -304,17 +304,15 @@
     bombaDetalhesSection.hidden = false;
     bombaDetalhesTitle.textContent = 'Receita e efeitos da bomba';
     var raioEfetivo = (cb.p.id === 'poderosa' && !cb.isBombinha) ? cb.b.raio + ' (×2 Poderosa)' : cb.b.raio;
-    renderEquipChips(bombaEquipInfo, [
-      { txt: fmtMoeda(cb.b.preco), main: true },
-      { txt: 'CD Fab. ' + cb.b.cd },
-      { txt: 'Raio ' + (cb.isBombinha ? '1,5 m / 1 alvo' : raioEfetivo) },
-      { txt: 'TR ' + cb.b.tr }
-    ]);
+    bombaEquipInfo.hidden = true;
+    bombaEquipInfo.innerHTML = '';
     if (bombaTaticoBar) {
       bombaTaticoBar.hidden = false;
       bombaTaticoBar.innerHTML = '';
       var cargasTotal = (cb.cargasEfetivas || 1) * (cb.qtd || 1);
       var pills = [
+        { lbl: 'Base', val: fmtMoeda(cb.b.preco) },
+        { lbl: 'CD Fab.', val: String(cb.b.cd) },
         { lbl: 'CD Detonação', val: cb.cdDetonacao + (cb.b.tr && cb.b.tr !== 'Nenhum' ? ' (' + cb.b.tr + ')' : ''), hot: true },
         { lbl: 'Alcance', val: '12 m' },
         { lbl: 'Raio', val: cb.isBombinha ? '1,5 m / 1 alvo' : raioEfetivo },

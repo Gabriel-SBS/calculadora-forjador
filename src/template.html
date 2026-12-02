@@ -1398,10 +1398,10 @@
           <label for="est-mat-notas">Notas / origem</label>
           <input id="est-mat-notas" type="text" placeholder="Ex.: Tier C, Besouro" />
         </div>
-        <div class="field-group" style="display:flex;align-items:flex-end;gap:6px">
-          <button type="button" class="btn-ghost btn-strong" id="est-mat-add-btn" style="flex:1">Guardar</button>
-          <button type="button" class="btn-ghost" id="est-mat-kit-btn" title="Adiciona 15 kg de matéria-prima inicial do 1º nível (p. 124)">Kit nv. 1</button>
-        </div>
+      </div>
+      <div class="forj-hb-actions">
+        <button type="button" class="btn-ghost btn-strong" id="est-mat-add-btn">Guardar na mochila</button>
+        <button type="button" class="btn-ghost" id="est-mat-kit-btn" title="Adiciona 15 kg de matéria-prima inicial do 1º nível (p. 124)">Kit nv. 1 (+15 kg)</button>
       </div>
       <div class="forj-inline-form">
         <input id="est-mat-filter" type="search" placeholder="Filtrar estoque por nome, tier (ex.: tier b), categoria ou nota..." aria-label="Filtrar estoque de matéria-prima" />
@@ -1410,12 +1410,12 @@
     </div>
   </details>
 
-  <details class="magicos" id="forj-eco-details" data-oficina-panel="forja">
+  <details class="magicos" id="forj-eco-details">
     <summary class="magicos-summary">Economia de Ação e Habilidades Ativas <span class="magicos-sub">(resumo do nível e arquétipo)</span></summary>
     <div class="magicos-body" id="forj-eco-body"></div>
   </details>
 
-  <details class="magicos" id="forj-ref-details" data-oficina-panel="forja">
+  <details class="magicos" id="forj-ref-details">
     <summary class="magicos-summary">Referência Rápida do Forjador <span class="magicos-sub">(progressão 1–20 e marcos do Guia)</span> <span class="mods-total" id="forj-ref-badge">Nv. 1 · BP +2</span></summary>
     <div class="magicos-body">
       <div class="forj-inline-form">
