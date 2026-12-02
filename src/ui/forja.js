@@ -1090,7 +1090,7 @@
     if (rarCheckEl) {
       var reqMap = { raro: 'StarWood', 'muito-raro': 'StarStone', lendario: 'StarMetal' };
       var reqNome = reqMap[state.magicoRaridade];
-      if (!reqNome || state.magicoJaPossui) {
+      if (!reqNome || state.encantarExistente) {
         rarCheckEl.hidden = true;
         rarCheckEl.className = 'arcano-rar-check';
       } else {
@@ -1348,12 +1348,12 @@
   if (forjaEncantarBtn) {
     forjaEncantarBtn.addEventListener('click', function () {
       state.arcanoModo = 'encantar';
-      state.magicoJaPossui = false;
-      var jaPossuiSw = document.getElementById('magico-possui-switch');
+      state.encantarExistente = false;
+      var jaPossuiSw = document.getElementById('encantar-switch');
       if (jaPossuiSw) jaPossuiSw.setAttribute('aria-checked', 'false');
       var segBtns = document.querySelectorAll('#arcano-modo-seg .seg-btn');
       for (var i = 0; i < segBtns.length; i++) {
-        var on = segBtns[i].getAttribute('data-arcanomodo') === 'encantar';
+        var on = segBtns[i].getAttribute('data-amodo') === 'encantar';
         segBtns[i].classList.toggle('active', on);
         segBtns[i].setAttribute('aria-checked', on ? 'true' : 'false');
       }

@@ -786,7 +786,7 @@
     border-radius: var(--r-sm);
     border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border));
     background: color-mix(in srgb, var(--accent) 9%, var(--surface-2));
-    color: var(--ink);
+    color: var(--text);
     font-size: 12.5px;
     line-height: 1.45;
   }
@@ -7076,7 +7076,7 @@
     if (rarCheckEl) {
       var reqMap = { raro: 'StarWood', 'muito-raro': 'StarStone', lendario: 'StarMetal' };
       var reqNome = reqMap[state.magicoRaridade];
-      if (!reqNome || state.magicoJaPossui) {
+      if (!reqNome || state.encantarExistente) {
         rarCheckEl.hidden = true;
         rarCheckEl.className = 'arcano-rar-check';
       } else {
@@ -7334,12 +7334,12 @@
   if (forjaEncantarBtn) {
     forjaEncantarBtn.addEventListener('click', function () {
       state.arcanoModo = 'encantar';
-      state.magicoJaPossui = false;
-      var jaPossuiSw = document.getElementById('magico-possui-switch');
+      state.encantarExistente = false;
+      var jaPossuiSw = document.getElementById('encantar-switch');
       if (jaPossuiSw) jaPossuiSw.setAttribute('aria-checked', 'false');
       var segBtns = document.querySelectorAll('#arcano-modo-seg .seg-btn');
       for (var i = 0; i < segBtns.length; i++) {
-        var on = segBtns[i].getAttribute('data-arcanomodo') === 'encantar';
+        var on = segBtns[i].getAttribute('data-amodo') === 'encantar';
         segBtns[i].classList.toggle('active', on);
         segBtns[i].setAttribute('aria-checked', on ? 'true' : 'false');
       }
@@ -12056,6 +12056,7 @@
         state: state,
         lista: lista,
         estoqueRamos: estoqueRamos,
+        estoquePolvora: estoquePolvora,
         favoritos: favoritos,
         manutGrupo: manutGrupo,
         estoqueMateriais: estoqueMateriais,
@@ -12108,6 +12109,11 @@
             estoqueRamos = Object.assign(estoqueRamosVazio(), data.estoqueRamos);
             saveEstoqueRamos();
             renderEstoqueRamos();
+          }
+          if (typeof data.estoquePolvora === 'number' && isFinite(data.estoquePolvora)) {
+            estoquePolvora = Math.max(0, Math.floor(data.estoquePolvora));
+            saveEstoquePolvora();
+            renderEstoquePolvora(0);
           }
           if (Array.isArray(data.favoritos)) {
             favoritos = data.favoritos;

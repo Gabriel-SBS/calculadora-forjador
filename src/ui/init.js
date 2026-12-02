@@ -1471,6 +1471,7 @@
         state: state,
         lista: lista,
         estoqueRamos: estoqueRamos,
+        estoquePolvora: estoquePolvora,
         favoritos: favoritos,
         manutGrupo: manutGrupo,
         estoqueMateriais: estoqueMateriais,
@@ -1523,6 +1524,11 @@
             estoqueRamos = Object.assign(estoqueRamosVazio(), data.estoqueRamos);
             saveEstoqueRamos();
             renderEstoqueRamos();
+          }
+          if (typeof data.estoquePolvora === 'number' && isFinite(data.estoquePolvora)) {
+            estoquePolvora = Math.max(0, Math.floor(data.estoquePolvora));
+            saveEstoquePolvora();
+            renderEstoquePolvora(0);
           }
           if (Array.isArray(data.favoritos)) {
             favoritos = data.favoritos;
