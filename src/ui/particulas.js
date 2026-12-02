@@ -98,7 +98,7 @@
   var PALETTE_CACHE = {};
   var HALOS = [], BOKEH = [];
   var activeOficina = document.documentElement.getAttribute('data-oficina') || 'forja';
-  var leaves = [], smokes = [], glows = [], glowCooldown = 0.4, grains = [], microSparks = [], wisps = [];
+  var leaves = [], smokes = [], glows = [], glowCooldown = 0.4, grains = [], microSparks = [], wisps = [], shockwaves = [];
   var arcanoClouds = [], arcanoStars = [], arcanoCrystals = [];
 
   function arcanoSideX() {
@@ -159,20 +159,37 @@
     ctx.restore();
   }
 
-  // Névoa e grãos de pólvora (aba Bombas)
+  // Névoa, ondas de choque e grãos de pólvora (aba Bombas)
+  function spawnShockwave(x, y, maxR, duration, amber, big) {
+    shockwaves.push({
+      x: x, y: y,
+      r0: big ? 16 : 4,
+      maxR: maxR,
+      life: 0,
+      duration: duration,
+      amber: amber,
+      big: big
+    });
+  }
+
   function spawnGlow(initial) {
     var side = Math.random() < 0.78;
     var gx = side
       ? (Math.random() < 0.5 ? W * (0.04 + Math.random() * 0.22) : W * (0.74 + Math.random() * 0.22))
       : W * (0.24 + Math.random() * 0.52);
     var gy = H * (0.16 + Math.random() * 0.68);
+    var r = 140 + Math.random() * 170;
+    var amber = Math.random() < 0.45;
     glows.push({
       x: gx, y: gy,
-      r: 140 + Math.random() * 170,
+      r: r,
       life: initial ? Math.random() * 0.5 : 0,
       speed: 0.32 + Math.random() * 0.26, // ~2-3s por ciclo
-      amber: Math.random() < 0.45
+      amber: amber
     });
+    if (!initial) {
+      spawnShockwave(gx, gy, r * 1.15, 1.15 + Math.random() * 0.4, amber, true);
+    }
   }
 
   function spawnGrain(anywhere) {
@@ -290,6 +307,7 @@
       glows.length = 0;
       microSparks.length = 0;
       wisps.length = 0;
+      shockwaves.length = 0;
       resize();
       if (key === 'bombas') { spawnGlow(true); spawnGlow(true); }
       if (reduce) draw();
@@ -476,6 +494,7 @@
 
         if (gr.igniteTimer <= 0 && gr.y > H * 0.1 && gr.y < H * 0.88 && gr.x > 30 && gr.x < W - 30) {
           gr.igniting = 0.001;
+          spawnShockwave(gr.x, gr.y, 28 + Math.random() * 18, 0.42 + Math.random() * 0.14, true, false);
           for (var ms = 0; ms < 3; ms++) {
             var ma = Math.random() * Math.PI * 2;
             var mv = 54 + Math.random() * 88;
@@ -497,6 +516,12 @@
         ms2.vy += 140 * dt;
         ms2.life += dt;
         if (ms2.life >= ms2.maxLife) microSparks.splice(mi, 1);
+      }
+
+      for (var swi = shockwaves.length - 1; swi >= 0; swi--) {
+        var sw = shockwaves[swi];
+        sw.life += dt / sw.duration;
+        if (sw.life >= 1) shockwaves.splice(swi, 1);
       }
 
       // Faíscas ao escolher item raro (Forja.sparksAt)
@@ -690,6 +715,24 @@
       }
       ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = 'source-over';
+
+      // Ondas de choque dos clarões e dos grãos estourando
+      for (var swi2 = 0; swi2 < shockwaves.length; swi2++) {
+        var sw2 = shockwaves[swi2];
+        var ease = 1 - Math.pow(1 - sw2.life, 3);
+        var radSw = sw2.r0 + (sw2.maxR - sw2.r0) * ease;
+        var fadeSw = Math.pow(1 - sw2.life, 1.5);
+        var rgbSw = sw2.amber
+          ? (dark ? '255,196,104' : '198,74,22')
+          : (dark ? '238,88,72' : '172,32,34');
+        ctx.save();
+        ctx.strokeStyle = 'rgba(' + rgbSw + ',' + (fadeSw * (sw2.big ? (dark ? 0.28 : 0.24) : (dark ? 0.55 : 0.45))).toFixed(3) + ')';
+        ctx.lineWidth = sw2.big ? (2.2 - ease * 1.2) : (1.7 - ease * 0.9);
+        ctx.beginPath();
+        ctx.arc(sw2.x, sw2.y, radSw, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
 
       // Rastro de fumaça dos grãos
       for (var wi = 0; wi < wisps.length; wi++) {

@@ -1,9 +1,19 @@
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v7.2';
+  var NOVIDADES_VERSAO = 'v7.3';
 
   var NOVIDADES = [
+    {
+      versao: 'v7.3',
+      titulo: 'Ondas de choque nas explosões da aba Bombas',
+      novo: [
+        'Ondas de choque nas partículas da aba Bombas: anel largo expandindo nos clarões de fundo e micro-onda rápida toda vez que um grão de pólvora acende.'
+      ],
+      alterado: [
+        'Efeito de fundo da aba Bombas mantém a fumaça e os grãos originais, agora com impacto visual em cada detonação.'
+      ]
+    },
     {
       versao: 'v7.2',
       titulo: 'Histórico de novidades e ajustes visuais',
