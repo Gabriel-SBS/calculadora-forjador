@@ -32,7 +32,7 @@ function approx(actual, expected, eps = 1e-6) {
 }
 
 function estado(mudancas = {}) {
-  return Object.assign(app.estadoPadrao(), mudancas);
+  return Object.assign(app.estadoPadrao(), { modoProgressao: false }, mudancas);
 }
 
 function linhaMaterial(id) {
@@ -395,4 +395,61 @@ test('Arcano & Alquimia: encantamento e transmutação calculam custo, tempo e a
   assert.equal(tr.erro, null);
   approx(tr.custo, 0);
   assert.equal(tr.tempo, 8);
+});
+
+test('Progressão segura: flags de nível alto são ignoradas no cálculo quando nível é menor', () => {
+  const s = estado({
+    modoProgressao: true,
+    nivelForjador: 5,
+    arquetipoForjador: 'batalha',
+    pde: '50',
+    materials: [ACO],
+    melhorDosMelhores: true,
+    excalibur: true,
+    peritoItensMagicos: true
+  });
+  const fc = app.forjaCalc(s);
+  approx(fc.sumMat, 30); // Não dobrou com Melhor dos Melhores (nv. 14)
+  assert.equal(app.forjaMaxMateriais(s), 4); // Não liberou Excalibur (nv. 20)
+  const enc = app.arcanoEncantarCalc(Object.assign({}, s, { magicoRaridade: 'raro', encantarExistente: true }));
+  approx(enc.custoEnc, 2000); // Não dividiu por 2 com Perito (nv. 10)
+});
+
+test('Talentos de Arquétipo (Extra p. 211 e Duplo p. 214) liberam recursos de outro arquétipo', () => {
+  const extra = app.forjadorProgresso(6, 'arcano', { arquetiposExtras: ['alquimista'] });
+  assert.equal(extra.temTransmutacao, true);
+  assert.equal(extra.transmutNivelMax, 3);
+  assert.equal(extra.itensPorHoraManut, 2);
+
+  const duplo = app.forjadorProgresso(19, 'batalha', { arquetipoDuplo: 'alquimista' });
+  assert.equal(duplo.pedraFilosofal, true);
+  assert.equal(duplo.transmutNivelMax, 13);
+  assert.equal(duplo.temArq('batalha', 17), true);
+});
+
+test('Equipamentos Homebrew e PDE avulso em Transmutação funcionam nas regras puras', () => {
+  app.HOMEBREW_EQUIPS.push({ nome: 'Escudo Besouro', tipo: 'armadura', grupo: 'Homebrew da mesa', pde: 20, pesoKg: 1.5, homebrew: true });
+  try {
+    assert.equal(app.equipByNome('Escudo Besouro').pde, 20);
+    assert.ok(app.searchEquip('besouro').some(e => e.nome === 'Escudo Besouro'));
+  } finally {
+    app.HOMEBREW_EQUIPS.length = 0;
+  }
+  const tr = app.arcanoTransmutCalc(estado({
+    pde: '',
+    transmutPdeCustom: '40',
+    transmutNivel: '7',
+    transmutOrigemId: 'metal_ferro',
+    transmutDestinoId: 'metal_aco'
+  }));
+  assert.equal(tr.erro, null);
+  approx(tr.custo, 600);
+});
+
+test('Resumo de Economia de Ação do Forjador inclui recursos do nível e arquétipo', () => {
+  const res = app.calcResumoForjador(estado({ nivelForjador: 14, arquetipoForjador: 'batalha' }));
+  assert.ok(res.acao.some(t => /Ataque Extra/i.test(t)));
+  assert.ok(res.bonus.some(t => /Assistente de Campo/i.test(t)));
+  assert.ok(res.descanso.some(t => /Aprimoramento Meticuloso/i.test(t)));
+  assert.ok(res.passivo.some(t => /Prodígio/i.test(t)));
 });

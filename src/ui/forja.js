@@ -40,7 +40,10 @@
     }
     if (!Array.isArray(merged.mods)) merged.mods = [];
     if (!Array.isArray(merged.compMats) || merged.compMats.length !== 3) merged.compMats = ['', '', ''];
+    if (!Array.isArray(merged.arquetiposExtras)) merged.arquetiposExtras = [];
+    if (merged.arquetipoForjador === 'bombas') merged.arquetipoForjador = 'geral';
     merged.nivelForjador = Math.max(1, Math.min(20, Math.floor(num(merged.nivelForjador, 1))));
+    merged.modIntForjador = Math.floor(num(merged.modIntForjador, 0));
     return merged;
   }
 
@@ -251,11 +254,21 @@
       removeBtn.addEventListener('click', function () {
         if (row.classList.contains('is-leaving')) return;
         function doRemove() {
-          state.materials.splice(idx, 1);
+          var removedMat = state.materials.splice(idx, 1)[0];
           newRowIndex = -1;
           saveState();
           renderMaterials();
           update();
+          updateMagicos();
+          if (removedMat && (removedMat.name || removedMat.materialId)) {
+            showToast('Material removido: ' + (removedMat.name || removedMat.materialId), 'Desfazer', function () {
+              state.materials.splice(Math.min(idx, state.materials.length), 0, removedMat);
+              saveState();
+              renderMaterials();
+              update();
+              updateMagicos();
+            });
+          }
         }
         if (reduceMotion) { doRemove(); return; }
         row.classList.add('is-leaving');
@@ -1073,6 +1086,12 @@
         resumoTxt.textContent = 'Nenhum item montado na Forja (monte na aba Forja ou marque "Encantar item que já possui").';
       }
     }
+    var trResTxt = document.getElementById('transmut-forja-resumo-txt');
+    if (trResTxt) {
+      var pdeF = forjaBase(state).valor;
+      var nmF = state.equipNome || (pdeF > 0 ? 'Item PDE ' + fmtMoeda(pdeF) : 'nenhum item na Forja');
+      trResTxt.textContent = 'Forja atual: ' + nmF + (pdeF > 0 ? ' (PDE ' + fmtMoeda(pdeF) + ')' : '');
+    }
 
     updateMagicos();
 
@@ -1203,12 +1222,19 @@
 
   function applyProgressaoUI() {
     var isProg = state.modoProgressao !== false;
-    var prog = forjadorProgresso(state.nivelForjador, state.arquetipoForjador);
+    var prog = forjadorProgresso(state.nivelForjador, state.arquetipoForjador, state);
     var progSwitch = document.getElementById('prog-switch');
     var perfilNivel = document.getElementById('perfil-nivel');
     var perfilArq = document.getElementById('perfil-arquetipo');
     var perfilBp = document.getElementById('perfil-bp-badge');
     var perfilHint = document.getElementById('perfil-prog-hint');
+    var talDetails = document.getElementById('forj-talentos-arq-details');
+    var talDuploWrap = document.getElementById('forj-arq-duplo-wrap');
+    var talDuploSel = document.getElementById('forj-arq-duplo-sel');
+    var talBadge = document.getElementById('forj-talentos-arq-badge');
+    var conjBox = document.getElementById('arcano-conj-box');
+    var conjBadge = document.getElementById('arcano-conj-badge');
+    var modIntIn = document.getElementById('perfil-mod-int');
 
     if (progSwitch) progSwitch.setAttribute('aria-checked', isProg ? 'true' : 'false');
     if (perfilNivel && document.activeElement !== perfilNivel) perfilNivel.value = prog.nivel;
@@ -1218,6 +1244,35 @@
       perfilHint.textContent = isProg
         ? 'Progressão ativa (exibindo recursos do ' + prog.nivel + 'º nv.)'
         : 'Modo livre (todos os recursos visíveis)';
+    }
+    if (talDetails) {
+      talDetails.hidden = isProg && prog.nivel < 4;
+      var exCount = (state.arquetiposExtras || []).length;
+      if (talBadge) {
+        var bParts = [];
+        if (exCount) bParts.push(exCount + (exCount === 1 ? ' extra' : ' extras'));
+        if (prog.nivel >= 19 && state.arquetipoDuplo) bParts.push('duplo');
+        talBadge.textContent = bParts.length ? '(' + bParts.join(' · ') + ')' : '(p. 211 / 214)';
+      }
+      Array.prototype.forEach.call(document.querySelectorAll('#forj-arq-extras-chips [data-extra-arq]'), function (btn) {
+        var id = btn.getAttribute('data-extra-arq');
+        var on = (state.arquetiposExtras || []).indexOf(id) !== -1;
+        btn.classList.toggle('active', on);
+        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    }
+    if (talDuploWrap) talDuploWrap.hidden = isProg && prog.nivel < 19;
+    if (talDuploSel) talDuploSel.value = state.arquetipoDuplo || '';
+
+    if (conjBox) {
+      var showConj = !isProg || !!prog.magiaArcana;
+      conjBox.hidden = !showConj;
+      if (modIntIn && document.activeElement !== modIntIn) modIntIn.value = state.modIntForjador || 0;
+      if (conjBadge) {
+        var mInt = Math.floor(num(state.modIntForjador, 0));
+        var atk = prog.bp + mInt;
+        conjBadge.textContent = 'CD ' + (8 + prog.bp + mInt) + ' · ' + (atk >= 0 ? '+' : '') + atk;
+      }
     }
 
     if (isProg) {
@@ -1238,12 +1293,12 @@
     // Arcano & Alquimia: switches por nível/arquétipo
     var peritoSet = document.getElementById('perito-setting');
     var especSet = document.getElementById('especialista-setting');
+    var arcAutoSet = document.getElementById('arcano-auto-setting');
     var versadoSet = document.getElementById('versado-setting');
-    var autoNote = document.getElementById('magico-auto-note');
     if (peritoSet) peritoSet.hidden = isProg && !prog.perito;
     if (especSet) especSet.hidden = isProg && !prog.especialista;
+    if (arcAutoSet) arcAutoSet.hidden = isProg && !prog.criacoesAutomaticas;
     if (versadoSet) versadoSet.hidden = isProg && !prog.versado;
-    if (autoNote) autoNote.hidden = isProg && !prog.criacoesAutomaticas;
 
     // Transmutação (Alquimista)
     var trLock = document.getElementById('transmut-prog-lock');
@@ -1263,6 +1318,9 @@
     } else if (transmutNivelSelect) {
       Array.prototype.forEach.call(transmutNivelSelect.options, function (opt) { opt.disabled = false; });
     }
+
+    if (typeof renderEconomiaForjador === 'function') renderEconomiaForjador();
+    if (typeof renderManutOptions === 'function') renderManutOptions();
   }
 
   function update() {
@@ -1488,6 +1546,16 @@
         card.appendChild(line);
       });
 
+      if (r.mat.vantagens || r.mat.desvantagens) {
+        var vBox = document.createElement('p');
+        vBox.className = 'cm-vant';
+        var vTxt = (r.mat.vantagens || '').trim();
+        var dTxt = (r.mat.desvantagens || '').trim();
+        if (vTxt.length > 130) vTxt = vTxt.slice(0, 127) + '…';
+        vBox.textContent = (vTxt ? '+ ' + vTxt : '') + (dTxt ? (vTxt ? ' · − ' : '− ') + (dTxt.length > 70 ? dTxt.slice(0, 67) + '…' : dTxt) : '');
+        card.appendChild(vBox);
+      }
+
       var useBtn = document.createElement('button');
       useBtn.type = 'button';
       useBtn.className = 'btn-ghost cm-use-btn';
@@ -1511,8 +1579,7 @@
   }
 
   function showEquipInfo() {
-    var e = null;
-    EQUIP_DB.forEach(function (x) { if (x.nome === state.equipNome) e = x; });
+    var e = equipByNome(state.equipNome);
     if (!e) { equipInfo.hidden = true; equipInfo.innerHTML = ''; return; }
     var chips = [
       { txt: e.grupo, main: true },
@@ -1898,9 +1965,11 @@
     });
   });
 
+  var arcanoAutoSwitch = document.getElementById('arcano-auto-switch');
   function syncAutoSwitches() {
     var val = state.criacoesAutomaticas ? 'true' : 'false';
     if (autoForjSwitch) autoForjSwitch.setAttribute('aria-checked', val);
+    if (arcanoAutoSwitch) arcanoAutoSwitch.setAttribute('aria-checked', val);
   }
   function toggleCriacoesAutomaticas() {
     state.criacoesAutomaticas = !state.criacoesAutomaticas;
@@ -1910,6 +1979,7 @@
     updateMagicos();
   }
   if (autoForjSwitch) autoForjSwitch.addEventListener('click', toggleCriacoesAutomaticas);
+  if (arcanoAutoSwitch) arcanoAutoSwitch.addEventListener('click', toggleCriacoesAutomaticas);
 
   excaliburSwitch.addEventListener('click', function () {
     state.excalibur = !state.excalibur;

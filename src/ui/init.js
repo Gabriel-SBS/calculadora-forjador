@@ -467,7 +467,16 @@
       loadBtn.className = 'btn-ghost li-open-btn';
       loadBtn.textContent = 'Carregar';
       loadBtn.addEventListener('click', function () {
+        var keep = {
+          nivelForjador: state.nivelForjador,
+          arquetipoForjador: state.arquetipoForjador,
+          modoProgressao: state.modoProgressao,
+          modIntForjador: state.modIntForjador,
+          arquetiposExtras: state.arquetiposExtras,
+          arquetipoDuplo: state.arquetipoDuplo
+        };
         state = mergeEstado(JSON.parse(JSON.stringify(fav.snapshot)));
+        Object.assign(state, keep);
         saveState();
         hydrateForm();
         window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
@@ -546,6 +555,9 @@
   var hbMultEl = document.getElementById('hb-mat-mult');
   var hbModEl = document.getElementById('hb-mat-mod');
   var hbDurEl = document.getElementById('hb-mat-dur');
+  var hbPesoEl = document.getElementById('hb-mat-peso');
+  var hbVivoEl = document.getElementById('hb-mat-vivo');
+  var hbPesadoEl = document.getElementById('hb-mat-pesado');
   var hbVantEl = document.getElementById('hb-mat-vant');
   var hbSaveBtn = document.getElementById('hb-mat-save-btn');
   var hbExportBtn = document.getElementById('hb-mat-export-btn');
@@ -560,7 +572,8 @@
         return {
           id: m.id, nome: m.nome, categoria: m.categoria, tier: m.tier,
           mult: m.mult, mod: m.mod, dureza: m.dureza, vantagens: m.vantagens || '',
-          desvantagens: m.desvantagens || '', homebrew: true
+          desvantagens: m.desvantagens || '', pesoMult: m.pesoMult || 1,
+          materialVivo: !!m.materialVivo, forcaPesado: !!m.forcaPesado, homebrew: true
         };
       });
       localStorage.setItem(HB_MAT_KEY, JSON.stringify(clean));
@@ -620,6 +633,9 @@
         if (hbMultEl) hbMultEl.value = m.mult != null ? m.mult : 20;
         if (hbModEl) hbModEl.value = m.mod || '+0';
         if (hbDurEl) hbDurEl.value = m.dureza || 'd8';
+        if (hbPesoEl) hbPesoEl.value = String(m.pesoMult || 1);
+        if (hbVivoEl) hbVivoEl.value = m.materialVivo ? '1' : '0';
+        if (hbPesadoEl) hbPesadoEl.value = m.forcaPesado ? '1' : '0';
         if (hbVantEl) hbVantEl.value = m.vantagens || '';
         if (hbSaveBtn) hbSaveBtn.textContent = 'Atualizar material';
         if (hbNomeEl) hbNomeEl.focus();
@@ -681,6 +697,9 @@
         mult: mult,
         mod: modTxt,
         dureza: hbDurEl ? hbDurEl.value : 'd8',
+        pesoMult: hbPesoEl ? (Number(hbPesoEl.value) || 1) : 1,
+        materialVivo: hbVivoEl ? hbVivoEl.value === '1' : false,
+        forcaPesado: hbPesadoEl ? hbPesadoEl.value === '1' : false,
         vantagens: (hbVantEl && hbVantEl.value ? hbVantEl.value : '').trim(),
         desvantagens: '',
         homebrew: true
@@ -751,6 +770,9 @@
               mult: Math.max(0, num(c.mult, 20)),
               mod: String(c.mod || '+0'),
               dureza: DUREZA_RANK[c.dureza] ? c.dureza : 'd8',
+              pesoMult: Number(c.pesoMult) || 1,
+              materialVivo: !!c.materialVivo,
+              forcaPesado: !!c.forcaPesado,
               vantagens: String(c.vantagens || ''),
               desvantagens: String(c.desvantagens || ''),
               homebrew: true
@@ -834,6 +856,588 @@
   }
   renderForjadorRef();
 
+  // Equipamentos Homebrew (cadastrar, editar, usar, exportar e importar JSON deduplicado)
+  var HB_EQ_KEY = 'forjador-homebrew-equips-v1';
+  var hbEqEditIdx = -1;
+  try {
+    var rawHbEq = localStorage.getItem(HB_EQ_KEY);
+    var parsedHbEq = rawHbEq ? JSON.parse(rawHbEq) : [];
+    if (Array.isArray(parsedHbEq)) {
+      HOMEBREW_EQUIPS.length = 0;
+      parsedHbEq.forEach(function (e) { if (e && e.nome) HOMEBREW_EQUIPS.push(e); });
+    }
+  } catch (e) {}
+
+  var hbEqNomeEl = document.getElementById('hb-eq-nome');
+  var hbEqTipoEl = document.getElementById('hb-eq-tipo');
+  var hbEqPdeEl = document.getElementById('hb-eq-pde');
+  var hbEqPesoEl = document.getElementById('hb-eq-peso');
+  var hbEqSaveBtn = document.getElementById('hb-eq-save-btn');
+  var hbEqExportBtn = document.getElementById('hb-eq-export-btn');
+  var hbEqImportBtn = document.getElementById('hb-eq-import-btn');
+  var hbEqFileInput = document.getElementById('hb-eq-file-input');
+  var hbEqListEl = document.getElementById('hb-eq-list');
+  var hbEqCountEl = document.getElementById('hb-equip-count');
+
+  function saveHomebrewEquips() {
+    try { localStorage.setItem(HB_EQ_KEY, JSON.stringify(HOMEBREW_EQUIPS)); } catch (e) {}
+  }
+
+  function renderHomebrewEquips() {
+    if (hbEqCountEl) hbEqCountEl.textContent = HOMEBREW_EQUIPS.length + (HOMEBREW_EQUIPS.length === 1 ? ' salvo' : ' salvos');
+    if (!hbEqListEl) return;
+    hbEqListEl.innerHTML = '';
+    if (!HOMEBREW_EQUIPS.length) {
+      var p = document.createElement('p');
+      p.className = 'mao-obra-note';
+      p.textContent = 'Nenhum equipamento homebrew cadastrado ainda. Itens salvos aparecem na busca de Equipamentos da Forja.';
+      hbEqListEl.appendChild(p);
+      return;
+    }
+    HOMEBREW_EQUIPS.forEach(function (eq, idx) {
+      var card = document.createElement('div');
+      card.className = 'forj-card';
+      var head = document.createElement('div');
+      head.className = 'forj-card-head';
+      var title = document.createElement('span');
+      title.className = 'forj-card-title';
+      title.textContent = eq.nome;
+      var meta = document.createElement('span');
+      meta.className = 'forj-card-meta';
+      meta.textContent = (eq.tipo === 'armadura' ? 'Armadura/Escudo' : 'Arma/Foco') + ' · PDE ' + fmtMoeda(eq.pde) + (eq.pesoKg != null ? ' · ' + fmtKg(eq.pesoKg) : '');
+      title.appendChild(meta);
+      var acts = document.createElement('div');
+      acts.className = 'forj-card-actions';
+      var editBtn = document.createElement('button');
+      editBtn.type = 'button';
+      editBtn.className = 'btn-ghost li-open-btn';
+      editBtn.textContent = 'Editar';
+      editBtn.addEventListener('click', function () {
+        hbEqEditIdx = idx;
+        if (hbEqNomeEl) hbEqNomeEl.value = eq.nome || '';
+        if (hbEqTipoEl) hbEqTipoEl.value = eq.tipo === 'armadura' ? 'armadura' : 'arma';
+        if (hbEqPdeEl) hbEqPdeEl.value = eq.pde != null ? eq.pde : 15;
+        if (hbEqPesoEl) hbEqPesoEl.value = eq.pesoKg != null ? eq.pesoKg : 1.5;
+        if (hbEqSaveBtn) hbEqSaveBtn.textContent = 'Atualizar equipamento';
+        if (hbEqNomeEl) hbEqNomeEl.focus();
+      });
+      var useBtn = document.createElement('button');
+      useBtn.type = 'button';
+      useBtn.className = 'btn-ghost li-open-btn';
+      useBtn.textContent = 'Usar';
+      useBtn.addEventListener('click', function () {
+        state.equipNome = eq.nome;
+        state.pde = eq.pde;
+        state.pdeMoeda = 'po';
+        state.tipoItem = eq.tipo === 'armadura' ? 'armadura' : 'arma';
+        saveState();
+        hydrateForm();
+        showToast('Equipamento aplicado: ' + eq.nome);
+      });
+      var rmBtn = document.createElement('button');
+      rmBtn.type = 'button';
+      rmBtn.className = 'btn-remove';
+      rmBtn.innerHTML = ICON_X;
+      rmBtn.setAttribute('aria-label', 'Remover equipamento homebrew ' + eq.nome);
+      rmBtn.addEventListener('click', function () {
+        var rem = HOMEBREW_EQUIPS.splice(idx, 1)[0];
+        if (hbEqEditIdx === idx) { hbEqEditIdx = -1; if (hbEqSaveBtn) hbEqSaveBtn.textContent = 'Salvar equipamento'; }
+        else if (hbEqEditIdx > idx) hbEqEditIdx--;
+        saveHomebrewEquips();
+        renderHomebrewEquips();
+        showToast('Equipamento removido: ' + rem.nome, 'Desfazer', function () {
+          HOMEBREW_EQUIPS.splice(idx, 0, rem);
+          saveHomebrewEquips();
+          renderHomebrewEquips();
+        });
+      });
+      acts.appendChild(editBtn);
+      acts.appendChild(useBtn);
+      acts.appendChild(rmBtn);
+      head.appendChild(title);
+      head.appendChild(acts);
+      card.appendChild(head);
+      hbEqListEl.appendChild(card);
+    });
+  }
+
+  if (hbEqSaveBtn) {
+    hbEqSaveBtn.addEventListener('click', function () {
+      var nome = (hbEqNomeEl && hbEqNomeEl.value ? hbEqNomeEl.value : '').trim();
+      if (!nome) { showToast('Informe o nome do equipamento homebrew.'); return; }
+      var editando = hbEqEditIdx >= 0 && HOMEBREW_EQUIPS[hbEqEditIdx];
+      var reg = {
+        nome: nome,
+        tipo: hbEqTipoEl && hbEqTipoEl.value === 'armadura' ? 'armadura' : 'arma',
+        grupo: 'Homebrew da mesa',
+        pde: Math.max(0, num(hbEqPdeEl ? hbEqPdeEl.value : 15, 15)),
+        pesoKg: Math.max(0, num(hbEqPesoEl ? hbEqPesoEl.value : 1.5, 1.5)),
+        peso: '',
+        homebrew: true
+      };
+      if (editando) {
+        HOMEBREW_EQUIPS[hbEqEditIdx] = reg;
+        hbEqEditIdx = -1;
+        hbEqSaveBtn.textContent = 'Salvar equipamento';
+      } else {
+        HOMEBREW_EQUIPS.push(reg);
+      }
+      if (hbEqNomeEl) hbEqNomeEl.value = '';
+      saveHomebrewEquips();
+      renderHomebrewEquips();
+      showToast((editando ? 'Equipamento homebrew atualizado: ' : 'Equipamento homebrew salvo na busca: ') + nome);
+    });
+  }
+  if (hbEqExportBtn) {
+    hbEqExportBtn.addEventListener('click', function () {
+      if (!HOMEBREW_EQUIPS.length) { showToast('Cadastre ao menos 1 equipamento homebrew para exportar.'); return; }
+      var blob = new Blob([JSON.stringify({ app: APP_ID, tipo: 'homebrew-equips', v: APP_LINK_V, equipamentos: HOMEBREW_EQUIPS }, null, 2)], { type: 'application/json' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'forjador-homebrew-equipamentos.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      showToast('Equipamentos homebrew exportados em JSON.');
+    });
+  }
+  if (hbEqImportBtn && hbEqFileInput) {
+    hbEqImportBtn.addEventListener('click', function () { hbEqFileInput.click(); });
+    hbEqFileInput.addEventListener('change', function () {
+      var file = hbEqFileInput.files && hbEqFileInput.files[0];
+      hbEqFileInput.value = '';
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        try {
+          var data = JSON.parse(String(reader.result || ''));
+          var arr = Array.isArray(data) ? data : (data && Array.isArray(data.equipamentos) ? data.equipamentos : null);
+          if (!arr || !arr.length) { showToast('Arquivo JSON sem equipamentos válidos.'); return; }
+          var added = 0, updated = 0;
+          arr.forEach(function (c) {
+            if (!c || !c.nome) return;
+            var nm = String(c.nome).trim();
+            if (!nm) return;
+            var norm = normalizeSearch(nm);
+            var idx = -1;
+            for (var i = 0; i < HOMEBREW_EQUIPS.length; i++) {
+              if (normalizeSearch(HOMEBREW_EQUIPS[i].nome) === norm) { idx = i; break; }
+            }
+            var entry = {
+              nome: nm,
+              tipo: c.tipo === 'armadura' ? 'armadura' : 'arma',
+              grupo: 'Homebrew da mesa',
+              pde: Math.max(0, num(c.pde, 15)),
+              pesoKg: Math.max(0, num(c.pesoKg, 1)),
+              peso: '',
+              homebrew: true
+            };
+            if (idx !== -1) { HOMEBREW_EQUIPS[idx] = entry; updated++; }
+            else { HOMEBREW_EQUIPS.push(entry); added++; }
+          });
+          saveHomebrewEquips();
+          renderHomebrewEquips();
+          showToast('Equipamentos homebrew: ' + [added ? added + ' importado(s)' : '', updated ? updated + ' atualizado(s)' : ''].filter(Boolean).join(', ') + '.');
+        } catch (e) {
+          showToast('Não foi possível ler o JSON de equipamentos.');
+        }
+      };
+      reader.readAsText(file);
+    });
+  }
+  renderHomebrewEquips();
+
+  // Manutenção Diária no Grupo (Aprimoramento Meticuloso, p. 126–127)
+  var MANUT_KEY = 'forjador-manut-v1';
+  var manutGrupo = [];
+  try {
+    var rawMan = localStorage.getItem(MANUT_KEY);
+    if (rawMan) manutGrupo = JSON.parse(rawMan);
+  } catch (e) {}
+  if (!Array.isArray(manutGrupo)) manutGrupo = [];
+
+  var manutNomeEl = document.getElementById('manut-item-nome');
+  var manutAp1El = document.getElementById('manut-ap1-sel');
+  var manutAp2El = document.getElementById('manut-ap2-sel');
+  var manutAddBtn = document.getElementById('manut-add-btn');
+  var manutCopyBtn = document.getElementById('manut-copy-btn');
+  var manutClearBtn = document.getElementById('manut-clear-btn');
+  var manutListEl = document.getElementById('manut-grupo-list');
+  var manutBadgeEl = document.getElementById('manut-grupo-badge');
+  var manutNoteEl = document.getElementById('manut-grupo-note');
+
+  function saveManutGrupo() {
+    try { localStorage.setItem(MANUT_KEY, JSON.stringify(manutGrupo)); } catch (e) {}
+  }
+
+  function renderManutOptions() {
+    if (!manutAp1El || !manutAp2El || !state) return;
+    var isProg = state.modoProgressao !== false;
+    var prog = forjadorProgresso(state.nivelForjador, state.arquetipoForjador, state);
+    var listaAp = isProg ? prog.aprimoramentos : APRIMORAMENTOS_DB;
+    var cur1 = manutAp1El.value;
+    var cur2 = manutAp2El.value;
+    manutAp1El.innerHTML = '';
+    manutAp2El.innerHTML = '<option value="">2º aprimoramento (opcional)</option>';
+    listaAp.forEach(function (ap) {
+      var o1 = document.createElement('option');
+      o1.value = ap.id;
+      o1.textContent = ap.nome;
+      manutAp1El.appendChild(o1);
+      var o2 = document.createElement('option');
+      o2.value = ap.id;
+      o2.textContent = ap.nome;
+      manutAp2El.appendChild(o2);
+    });
+    if (cur1) manutAp1El.value = cur1;
+    if (cur2) manutAp2El.value = cur2;
+    if (manutNoteEl) {
+      manutNoteEl.textContent = prog.itensPorHoraManut > 0
+        ? 'No ' + prog.nivel + 'º nível você aprimora ' + prog.itensPorHoraManut + (prog.itensPorHoraManut === 1 ? ' item/hora' : ' itens/hora') + ' (máx. 2 aprimoramentos por item · dura 24h).'
+        : 'Aprimoramento Meticuloso libera no 3º nível (1 item/h; 2/h no nv. 6; 3/h no nv. 9 · dura 24h).';
+    }
+    renderManutGrupo();
+  }
+
+  function apNomeById(id) {
+    for (var i = 0; i < APRIMORAMENTOS_DB.length; i++) if (APRIMORAMENTOS_DB[i].id === id) return APRIMORAMENTOS_DB[i].nome;
+    return id;
+  }
+
+  function renderManutGrupo() {
+    if (!manutListEl) return;
+    var prog = forjadorProgresso(state ? state.nivelForjador : 1, state ? state.arquetipoForjador : 'geral', state);
+    var porHora = Math.max(1, prog.itensPorHoraManut || 1);
+    var horasManut = manutGrupo.length ? Math.ceil(manutGrupo.length / porHora) : 0;
+    if (manutBadgeEl) {
+      manutBadgeEl.textContent = manutGrupo.length + (manutGrupo.length === 1 ? ' item' : ' itens') + (horasManut ? ' · ' + horasManut + 'h' : '');
+    }
+    if (manutClearBtn) manutClearBtn.hidden = !manutGrupo.length;
+    manutListEl.innerHTML = '';
+    if (!manutGrupo.length) {
+      var p = document.createElement('p');
+      p.className = 'mao-obra-note';
+      p.textContent = 'Nenhum item em manutenção diária. Adicione as armas/armaduras do grupo para controlar os buffs de 24h.';
+      manutListEl.appendChild(p);
+      return;
+    }
+    manutGrupo.forEach(function (it, idx) {
+      var card = document.createElement('div');
+      card.className = 'forj-card';
+      var head = document.createElement('div');
+      head.className = 'forj-card-head';
+      var title = document.createElement('span');
+      title.className = 'forj-card-title';
+      title.textContent = it.nome;
+      var rmBtn = document.createElement('button');
+      rmBtn.type = 'button';
+      rmBtn.className = 'btn-remove';
+      rmBtn.innerHTML = ICON_X;
+      rmBtn.setAttribute('aria-label', 'Remover ' + it.nome + ' da manutenção');
+      rmBtn.addEventListener('click', function () {
+        var rem = manutGrupo.splice(idx, 1)[0];
+        saveManutGrupo();
+        renderManutGrupo();
+        showToast('Item removido da manutenção: ' + rem.nome, 'Desfazer', function () {
+          manutGrupo.splice(idx, 0, rem);
+          saveManutGrupo();
+          renderManutGrupo();
+        });
+      });
+      head.appendChild(title);
+      head.appendChild(rmBtn);
+      card.appendChild(head);
+      var desc = document.createElement('p');
+      desc.className = 'forj-card-desc';
+      desc.textContent = (it.aps || []).map(apNomeById).join(' + ') + ' · dura 24h';
+      card.appendChild(desc);
+      manutListEl.appendChild(card);
+    });
+  }
+
+  if (manutAddBtn) {
+    manutAddBtn.addEventListener('click', function () {
+      var nome = (manutNomeEl && manutNomeEl.value ? manutNomeEl.value : '').trim();
+      if (!nome) { showToast('Informe o item e dono para manutenção.'); return; }
+      var aps = [];
+      if (manutAp1El && manutAp1El.value) aps.push(manutAp1El.value);
+      if (manutAp2El && manutAp2El.value) aps.push(manutAp2El.value);
+      if (!aps.length) { showToast('Escolha ao menos 1 aprimoramento.'); return; }
+      manutGrupo.push({ id: Date.now().toString(36), nome: nome, aps: aps });
+      if (manutNomeEl) manutNomeEl.value = '';
+      if (manutAp2El) manutAp2El.value = '';
+      saveManutGrupo();
+      renderManutGrupo();
+      showToast('Manutenção registrada: ' + nome);
+    });
+  }
+  if (manutCopyBtn) {
+    manutCopyBtn.addEventListener('click', function () {
+      if (!manutGrupo.length) { showToast('Adicione itens à manutenção antes de copiar.'); return; }
+      var prog = forjadorProgresso(state.nivelForjador, state.arquetipoForjador, state);
+      var horas = Math.ceil(manutGrupo.length / Math.max(1, prog.itensPorHoraManut || 1));
+      var txt = '**Manutenção Diária (Aprimoramento Meticuloso · ' + horas + 'h · 24h)**\n' +
+        manutGrupo.map(function (it) { return '• ' + it.nome + ': ' + (it.aps || []).map(apNomeById).join(' + '); }).join('\n');
+      copiarTexto(txt).then(function () { showToast('Resumo de manutenção copiado.'); });
+    });
+  }
+  if (manutClearBtn) {
+    manutClearBtn.addEventListener('click', function () {
+      var prev = JSON.stringify(manutGrupo);
+      manutGrupo = [];
+      saveManutGrupo();
+      renderManutGrupo();
+      showToast('Manutenção diária limpa.', 'Desfazer', function () {
+        manutGrupo = JSON.parse(prev);
+        saveManutGrupo();
+        renderManutGrupo();
+      });
+    });
+  }
+
+  // Estoque de Matéria-Prima (Mochila de Forja)
+  var EST_MAT_KEY = 'forjador-estoque-mat-v1';
+  var estoqueMateriais = [];
+  try {
+    var rawEm = localStorage.getItem(EST_MAT_KEY);
+    if (rawEm) estoqueMateriais = JSON.parse(rawEm);
+  } catch (e) {}
+  if (!Array.isArray(estoqueMateriais)) estoqueMateriais = [];
+
+  var estMatNomeEl = document.getElementById('est-mat-nome');
+  var estMatKgEl = document.getElementById('est-mat-kg');
+  var estMatNotasEl = document.getElementById('est-mat-notas');
+  var estMatAddBtn = document.getElementById('est-mat-add-btn');
+  var estMatKitBtn = document.getElementById('est-mat-kit-btn');
+  var estMatFilterEl = document.getElementById('est-mat-filter');
+  var estMatListEl = document.getElementById('est-mat-list');
+  var estMatBadgeEl = document.getElementById('estoque-mat-badge');
+
+  function saveEstoqueMateriais() {
+    try { localStorage.setItem(EST_MAT_KEY, JSON.stringify(estoqueMateriais)); } catch (e) {}
+  }
+
+  function renderEstoqueMateriais() {
+    var totalKg = estoqueMateriais.reduce(function (t, x) { return t + Math.max(0, num(x.kg, 0)); }, 0);
+    if (estMatBadgeEl) estMatBadgeEl.textContent = fmtKg(totalKg);
+    if (!estMatListEl) return;
+    estMatListEl.innerHTML = '';
+    var q = normalizeSearch(estMatFilterEl ? estMatFilterEl.value : '');
+    var vis = estoqueMateriais.filter(function (x) {
+      return !q || normalizeSearch((x.nome || '') + ' ' + (x.notas || '')).indexOf(q) !== -1;
+    });
+    if (!vis.length) {
+      var p = document.createElement('p');
+      p.className = 'mao-obra-note';
+      p.textContent = estoqueMateriais.length ? 'Nenhum material bate com o filtro.' : 'Mochila vazia. Use "Kit nv. 1" para adicionar os 15 kg iniciais (p. 124).';
+      estMatListEl.appendChild(p);
+      return;
+    }
+    vis.forEach(function (it) {
+      var idx = estoqueMateriais.indexOf(it);
+      var card = document.createElement('div');
+      card.className = 'forj-card';
+      var head = document.createElement('div');
+      head.className = 'forj-card-head';
+      var title = document.createElement('span');
+      title.className = 'forj-card-title';
+      title.textContent = it.nome;
+      var meta = document.createElement('span');
+      meta.className = 'forj-card-meta';
+      meta.textContent = fmtKg(it.kg || 0);
+      title.appendChild(meta);
+      var acts = document.createElement('div');
+      acts.className = 'forj-card-actions';
+      var useBtn = document.createElement('button');
+      useBtn.type = 'button';
+      useBtn.className = 'btn-ghost li-open-btn';
+      useBtn.textContent = 'Usar na Forja';
+      useBtn.addEventListener('click', function () {
+        var found = searchMaterials(it.nome)[0] || null;
+        var row = found
+          ? { materialId: found.id, name: found.nome, mult: String(found.mult), tier: found.tier }
+          : { materialId: '', name: it.nome, mult: '', tier: 'C' };
+        var slot = -1;
+        for (var i = 0; i < state.materials.length; i++) {
+          if (!state.materials[i].materialId && !state.materials[i].name) { slot = i; break; }
+        }
+        if (slot !== -1) state.materials[slot] = row;
+        else if (state.materials.length < maxMaterials()) state.materials.push(row);
+        else state.materials[state.materials.length - 1] = row;
+        state.materiaisPossuidos = true;
+        saveState();
+        hydrateForm();
+        setOficina('forja');
+        showToast(it.nome + ' aplicado na Forja ("Já tenho os materiais" ligado).');
+      });
+      var rmBtn = document.createElement('button');
+      rmBtn.type = 'button';
+      rmBtn.className = 'btn-remove';
+      rmBtn.innerHTML = ICON_X;
+      rmBtn.setAttribute('aria-label', 'Remover ' + it.nome + ' do estoque');
+      rmBtn.addEventListener('click', function () {
+        var rem = estoqueMateriais.splice(idx, 1)[0];
+        saveEstoqueMateriais();
+        renderEstoqueMateriais();
+        showToast('Removido do estoque: ' + rem.nome, 'Desfazer', function () {
+          estoqueMateriais.splice(idx, 0, rem);
+          saveEstoqueMateriais();
+          renderEstoqueMateriais();
+        });
+      });
+      acts.appendChild(useBtn);
+      acts.appendChild(rmBtn);
+      head.appendChild(title);
+      head.appendChild(acts);
+      card.appendChild(head);
+      if (it.notas) {
+        var desc = document.createElement('p');
+        desc.className = 'forj-card-desc';
+        desc.textContent = it.notas;
+        card.appendChild(desc);
+      }
+      estMatListEl.appendChild(card);
+    });
+  }
+
+  if (estMatAddBtn) {
+    estMatAddBtn.addEventListener('click', function () {
+      var nome = (estMatNomeEl && estMatNomeEl.value ? estMatNomeEl.value : '').trim();
+      if (!nome) { showToast('Informe o nome do material.'); return; }
+      estoqueMateriais.push({
+        id: Date.now().toString(36),
+        nome: nome,
+        kg: Math.max(0, num(estMatKgEl ? estMatKgEl.value : 1, 1)),
+        notas: (estMatNotasEl && estMatNotasEl.value ? estMatNotasEl.value : '').trim()
+      });
+      if (estMatNomeEl) estMatNomeEl.value = '';
+      if (estMatNotasEl) estMatNotasEl.value = '';
+      saveEstoqueMateriais();
+      renderEstoqueMateriais();
+      showToast('Guardado no estoque: ' + nome);
+    });
+  }
+  if (estMatKitBtn) {
+    estMatKitBtn.addEventListener('click', function () {
+      estoqueMateriais.push({ id: Date.now().toString(36), nome: 'Ferro', kg: 10, notas: 'Kit inicial nv. 1 (Tier C, p. 124)' });
+      estoqueMateriais.push({ id: Date.now().toString(36) + 'b', nome: 'Cobre', kg: 5, notas: 'Kit inicial nv. 1 (Tier D, p. 124)' });
+      saveEstoqueMateriais();
+      renderEstoqueMateriais();
+      showToast('Kit inicial nv. 1 (15 kg) adicionado ao estoque.');
+    });
+  }
+  if (estMatFilterEl) estMatFilterEl.addEventListener('input', renderEstoqueMateriais);
+  renderEstoqueMateriais();
+
+  // Economia de Ação e Habilidades Ativas
+  var ecoBodyEl = document.getElementById('forj-eco-body');
+  function renderEconomiaForjador() {
+    if (!ecoBodyEl || !state) return;
+    var res = calcResumoForjador(state);
+    ecoBodyEl.innerHTML = '';
+    [
+      { titulo: 'Ação', itens: res.acao },
+      { titulo: 'Ação Bônus', itens: res.bonus },
+      { titulo: 'Oficina e Descanso', itens: res.descanso },
+      { titulo: 'Passivo / Permanente', itens: res.passivo }
+    ].forEach(function (bl) {
+      if (!bl.itens || !bl.itens.length) return;
+      var wrap = document.createElement('div');
+      wrap.className = 'forj-eco-group';
+      var t = document.createElement('span');
+      t.className = 'forj-eco-title';
+      t.textContent = bl.titulo;
+      var ul = document.createElement('ul');
+      ul.className = 'forj-eco-list';
+      bl.itens.forEach(function (txt) {
+        var li = document.createElement('li');
+        li.textContent = txt;
+        ul.appendChild(li);
+      });
+      wrap.appendChild(t);
+      wrap.appendChild(ul);
+      ecoBodyEl.appendChild(wrap);
+    });
+  }
+
+  // Talentos de Arquétipo, Mod INT Forja Arcana, Transmutação PDE avulso, Comparador e Descanso Longo
+  Array.prototype.forEach.call(document.querySelectorAll('#forj-arq-extras-chips [data-extra-arq]'), function (btn) {
+    btn.addEventListener('click', function () {
+      var id = btn.getAttribute('data-extra-arq');
+      var arr = Array.isArray(state.arquetiposExtras) ? state.arquetiposExtras.slice() : [];
+      var i = arr.indexOf(id);
+      if (i !== -1) arr.splice(i, 1); else arr.push(id);
+      state.arquetiposExtras = arr;
+      saveState();
+      update();
+    });
+  });
+  var talDuploSelEl = document.getElementById('forj-arq-duplo-sel');
+  if (talDuploSelEl) {
+    talDuploSelEl.addEventListener('change', function () {
+      state.arquetipoDuplo = talDuploSelEl.value || '';
+      saveState();
+      update();
+    });
+  }
+  var modIntInputEl = document.getElementById('perfil-mod-int');
+  if (modIntInputEl) {
+    modIntInputEl.addEventListener('input', function () {
+      state.modIntForjador = Math.floor(num(modIntInputEl.value, 0));
+      saveState();
+      update();
+    });
+  }
+  var trPdeCustomEl = document.getElementById('transmut-pde-custom');
+  if (trPdeCustomEl) {
+    trPdeCustomEl.value = state.transmutPdeCustom || '';
+    trPdeCustomEl.addEventListener('input', function () {
+      state.transmutPdeCustom = trPdeCustomEl.value;
+      saveState();
+      update();
+    });
+  }
+  var trIrForjaBtn = document.getElementById('transmut-ir-forja-btn');
+  if (trIrForjaBtn) {
+    trIrForjaBtn.addEventListener('click', function () {
+      setOficina('forja');
+      window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+    });
+  }
+  var compUsarAtualBtn = document.getElementById('comp-usar-atual-btn');
+  if (compUsarAtualBtn) {
+    compUsarAtualBtn.addEventListener('click', function () {
+      var firstMat = (state.materials || []).filter(function (m) { return !!m.materialId; })[0];
+      if (!firstMat) { showToast('Escolha um material na Forja primeiro.'); return; }
+      state.compMats[0] = firstMat.materialId;
+      saveState();
+      if (window._compMatCombos && window._compMatCombos[0]) window._compMatCombos[0]._sync();
+      renderCompMateriais();
+      showToast('Material atual colocado no slot 1 do Comparador.');
+    });
+  }
+  var descansoLongoBtn = document.getElementById('forj-descanso-longo-btn');
+  if (descansoLongoBtn) {
+    descansoLongoBtn.addEventListener('click', function () {
+      var prevManut = JSON.stringify(manutGrupo);
+      var tinhaManut = manutGrupo.length;
+      manutGrupo = [];
+      saveManutGrupo();
+      renderManutGrupo();
+      var msg = 'Descanso longo (+1 dia): ' + (tinhaManut ? tinhaManut + ' item(ns) de manutenção (24h) limpos · ' : '') + 'lembre de reaplicar Aprimoramento Meticuloso e checar Óleo de Linhaça (7 dias).';
+      showToast(msg, tinhaManut ? 'Desfazer' : '', tinhaManut ? function () {
+        manutGrupo = JSON.parse(prevManut);
+        saveManutGrupo();
+        renderManutGrupo();
+      } : null, 8000);
+    });
+  }
+
+  renderEconomiaForjador();
+  renderManutOptions();
+
   // Backup completo (.json) no rodapé
   var backupExportBtn = document.getElementById('backup-export-btn');
   var backupImportBtn = document.getElementById('backup-import-btn');
@@ -849,11 +1453,15 @@
         lista: lista,
         estoqueRamos: estoqueRamos,
         favoritos: favoritos,
+        manutGrupo: manutGrupo,
+        estoqueMateriais: estoqueMateriais,
+        homebrewEquips: HOMEBREW_EQUIPS,
         homebrewMateriais: HOMEBREW_MATERIALS.map(function (m) {
           return {
             id: m.id, nome: m.nome, categoria: m.categoria, tier: m.tier,
             mult: m.mult, mod: m.mod, dureza: m.dureza, vantagens: m.vantagens || '',
-            desvantagens: m.desvantagens || '', homebrew: true
+            desvantagens: m.desvantagens || '', pesoMult: m.pesoMult || 1,
+            materialVivo: !!m.materialVivo, forcaPesado: !!m.forcaPesado, homebrew: true
           };
         })
       };
@@ -901,6 +1509,22 @@
             favoritos = data.favoritos;
             saveFavoritos();
             renderFavoritos();
+          }
+          if (Array.isArray(data.manutGrupo)) {
+            manutGrupo = data.manutGrupo;
+            saveManutGrupo();
+            renderManutGrupo();
+          }
+          if (Array.isArray(data.estoqueMateriais)) {
+            estoqueMateriais = data.estoqueMateriais;
+            saveEstoqueMateriais();
+            renderEstoqueMateriais();
+          }
+          if (Array.isArray(data.homebrewEquips)) {
+            HOMEBREW_EQUIPS.length = 0;
+            data.homebrewEquips.forEach(function (e) { if (e && e.nome) HOMEBREW_EQUIPS.push(e); });
+            saveHomebrewEquips();
+            renderHomebrewEquips();
           }
           if (Array.isArray(data.homebrewMateriais)) {
             HOMEBREW_MATERIALS.length = 0;

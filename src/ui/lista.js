@@ -291,17 +291,65 @@
         btnOpen.type = 'button';
         btnOpen.className = 'btn-ghost li-open-btn';
         btnOpen.textContent = 'Abrir';
-        btnOpen.title = 'Recarregar este item na calculadora';
+        btnOpen.title = 'Recarregar este item na calculadora mantendo seu perfil atual';
         btnOpen.addEventListener('click', function () {
           var parsed = decodeJsonB64(r.snap);
           if (!linkDesteApp(parsed)) return;
+          var keep = {
+            nivelForjador: state.nivelForjador,
+            arquetipoForjador: state.arquetipoForjador,
+            modoProgressao: state.modoProgressao,
+            modIntForjador: state.modIntForjador,
+            arquetiposExtras: state.arquetiposExtras,
+            arquetipoDuplo: state.arquetipoDuplo
+          };
           state = typeof mergeEstado === 'function' ? mergeEstado(parsed) : Object.assign(JSON.parse(JSON.stringify(DEFAULTS)), parsed);
+          Object.assign(state, keep);
           saveState();
           hydrateForm();
           window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
           showToast(r.nome + ' carregado na calculadora.');
         });
         qtyWrap.appendChild(btnOpen);
+      }
+      var btnCopyItem = document.createElement('button');
+      btnCopyItem.type = 'button';
+      btnCopyItem.className = 'btn-ghost li-open-btn';
+      btnCopyItem.textContent = 'Copiar';
+      btnCopyItem.title = 'Copiar apenas este item para o chat';
+      btnCopyItem.addEventListener('click', function () {
+        copiarTexto(textoResumo(r)).then(function () {
+          showToast(r.nome + ' copiado.');
+        }, function () {
+          showToast('Não consegui copiar automaticamente.');
+        });
+      });
+      qtyWrap.appendChild(btnCopyItem);
+
+      if (!r.feito && r.horas != null) {
+        var btnDtItem = document.createElement('button');
+        btnDtItem.type = 'button';
+        btnDtItem.className = 'btn-ghost li-open-btn';
+        btnDtItem.textContent = '+4h';
+        btnDtItem.title = 'Avançar 4h de trabalho neste item específico';
+        btnDtItem.addEventListener('click', function () {
+          var prev = JSON.stringify(lista);
+          var tot = r.horas * Math.max(1, r.qtd || 1);
+          var ja = Math.max(0, num(r.horasFeitas, 0));
+          r.horasFeitas = +Math.min(tot, ja + 4).toFixed(2);
+          if (r.horasFeitas >= tot - 0.001) {
+            r.horasFeitas = tot;
+            r.feito = true;
+          }
+          salvarLista();
+          renderLista();
+          showToast('+4h aplicadas em ' + r.nome + (r.feito ? ' (concluído!)' : '') + '.', 'Desfazer', function () {
+            lista = JSON.parse(prev);
+            salvarLista();
+            renderLista();
+          });
+        });
+        qtyWrap.appendChild(btnDtItem);
       }
 
       info.appendChild(nome);

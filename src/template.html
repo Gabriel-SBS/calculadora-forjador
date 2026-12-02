@@ -116,14 +116,37 @@
     <div class="forj-perfil-item forj-perfil-arq">
       <label for="perfil-arquetipo">Arquétipo</label>
       <select id="perfil-arquetipo">
-        <option value="geral">Geral / Outro</option>
+        <option value="geral">Geral / Sem arquétipo</option>
+        <option value="batalha">Forjado na Batalha</option>
         <option value="arcano">Forja Arcana</option>
         <option value="alquimista">Forjador Alquimista</option>
-        <option value="bombas">Mestre das Bombas</option>
       </select>
     </div>
     <span class="forj-perfil-bp" id="perfil-bp-badge">BP +2</span>
+    <button type="button" class="btn-ghost li-open-btn" id="forj-descanso-longo-btn" title="Limpa aprimoramentos expirados (24h) e lembra manutenção diária">Descanso longo (+1d)</button>
     <span class="forj-perfil-hint" id="perfil-prog-hint">Progressão ativa</span>
+    <details class="forj-talentos-inline" id="forj-talentos-arq-details" hidden>
+      <summary>Talentos de Arquétipo <span class="forj-card-meta" id="forj-talentos-arq-badge">(p. 211 / 214)</span></summary>
+      <div class="forj-talentos-body">
+        <div class="forj-talentos-row">
+          <span class="forj-downtime-label">Arquétipo Extra (nv. 4+, recurso nv. 3):</span>
+          <div class="lucro-presets" id="forj-arq-extras-chips" role="group" aria-label="Arquétipo Extra">
+            <button type="button" class="btn-chip" data-extra-arq="batalha">Forjado na Batalha</button>
+            <button type="button" class="btn-chip" data-extra-arq="arcano">Forja Arcana</button>
+            <button type="button" class="btn-chip" data-extra-arq="alquimista">Alquimista</button>
+          </div>
+        </div>
+        <div class="forj-talentos-row" id="forj-arq-duplo-wrap" hidden>
+          <label for="forj-arq-duplo-sel" class="forj-downtime-label">Arquétipo Duplo (nv. 19+, completo):</label>
+          <select id="forj-arq-duplo-sel">
+            <option value="">Nenhum</option>
+            <option value="batalha">Forjado na Batalha</option>
+            <option value="arcano">Forja Arcana</option>
+            <option value="alquimista">Forjador Alquimista</option>
+          </select>
+        </div>
+      </div>
+    </details>
   </section>
 
   <main class="conteudo" id="conteudo">
@@ -428,6 +451,14 @@
           </div>
         </header>
 
+        <div class="arcano-forja-box" id="arcano-conj-box" hidden>
+          <div class="forj-perfil-item">
+            <label for="perfil-mod-int">Conjuração Forja Arcana (INT)</label>
+            <input id="perfil-mod-int" type="number" min="-5" max="10" step="1" value="0" inputmode="numeric" />
+          </div>
+          <span class="forj-perfil-bp" id="arcano-conj-badge">CD 10 · +2</span>
+        </div>
+
         <div class="arcano-forja-box" id="arcano-forja-resumo">
           <span id="arcano-forja-resumo-txt">Nenhum item montado na Forja (ou marque "Encantar item que já possui").</span>
           <button type="button" class="btn-ghost li-open-btn" id="arcano-ir-forja-btn">Editar na Forja</button>
@@ -503,6 +534,17 @@
               </button>
             </div>
           </div>
+          <div class="setting" id="arcano-auto-setting">
+            <div class="toggle-row">
+              <div class="toggle-label">
+                <span class="t-name">Criações Automáticas</span>
+                <span class="t-sub">17º nível de Forja Arcana: ferramenta automatizada reduz tempo de itens mágicos e materiais raros (÷2)</span>
+              </div>
+              <button type="button" class="switch" id="arcano-auto-switch" role="switch" aria-checked="false" aria-label="Criações Automáticas em itens mágicos">
+                <span class="knob"></span>
+              </button>
+            </div>
+          </div>
           <div class="setting" id="versado-setting">
             <div class="toggle-row">
               <div class="toggle-label">
@@ -515,7 +557,6 @@
             </div>
           </div>
         </div>
-        <p class="magicos-note" id="magico-auto-note">Criações Automáticas (Forja Arcana nv. 17) é ativado em <strong>Forja → Nível alto</strong> e vale também para encantamentos.</p>
         <div id="magico-result" class="mg-result"></div>
       </section>
     </div>
@@ -530,13 +571,23 @@
         </header>
         <p class="mg-warning" id="transmut-prog-lock" hidden>Transmutação é exclusiva do arquétipo <strong>Forjador Alquimista</strong> (a partir do 3º nível). Troque o arquétipo acima ou desligue <em>Progressão</em> no topo para consultar livremente.</p>
         <div id="transmut-form-body">
-          <div class="field-group">
-            <label for="transmut-nivel">Nível da característica</label>
-            <select id="transmut-nivel">
-              <option value="3">3º: Transmutação (Tier D/C, mesma categoria)</option>
-              <option value="7">7º: Avançada (qualquer categoria, até Tier B)</option>
-              <option value="13">13º: Suprema (D/C/B grátis, Tier A permitido)</option>
-            </select>
+          <div class="arcano-forja-box" id="transmut-forja-resumo">
+            <span id="transmut-forja-resumo-txt">PDE atual da Forja: 0 PO</span>
+            <button type="button" class="btn-ghost li-open-btn" id="transmut-ir-forja-btn">Editar na Forja</button>
+          </div>
+          <div class="mg-grid">
+            <div class="field-group">
+              <label for="transmut-nivel">Nível da característica</label>
+              <select id="transmut-nivel">
+                <option value="3">3º: Transmutação (Tier D/C, mesma categoria)</option>
+                <option value="7">7º: Avançada (qualquer categoria, até Tier B)</option>
+                <option value="13">13º: Suprema (D/C/B grátis, Tier A permitido)</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="transmut-pde-custom">PDE avulso (opcional, PO)</label>
+              <input id="transmut-pde-custom" type="number" min="0" step="0.01" placeholder="Usa PDE da Forja se vazio" inputmode="decimal" />
+            </div>
           </div>
           <div class="mg-grid">
             <div class="field-group">
@@ -1137,7 +1188,10 @@
     <div class="magicos-body">
       <div class="label-row">
         <span class="label">Escolha até 3 materiais do Guia</span>
-        <button type="button" class="btn-info" data-info-toggle="comp-mat-info" aria-expanded="false" aria-controls="comp-mat-info"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM12 8v.5M12 11v5"/></svg> Como funciona?</button>
+        <div class="forj-card-actions">
+          <button type="button" class="btn-ghost li-open-btn" id="comp-usar-atual-btn">Usar material atual</button>
+          <button type="button" class="btn-info" data-info-toggle="comp-mat-info" aria-expanded="false" aria-controls="comp-mat-info"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM12 8v.5M12 11v5"/></svg> Como funciona?</button>
+        </div>
       </div>
       <div class="tipo-info" id="comp-mat-info" role="region" hidden>
         <p class="ti-head">Comparador de Materiais</p>
@@ -1216,9 +1270,33 @@
           </select>
         </div>
       </div>
-      <div class="field-group">
-        <label for="hb-mat-vant">Vantagens / observações (opcional)</label>
-        <input id="hb-mat-vant" type="text" placeholder="Ex.: +1d4 de dano radiante contra mortos-vivos" />
+      <div class="forj-hb-grid">
+        <div class="field-group">
+          <label for="hb-mat-peso">Peso do material</label>
+          <select id="hb-mat-peso">
+            <option value="1" selected>Normal (×1)</option>
+            <option value="0.5">Leve (÷2)</option>
+            <option value="2">Pesado (×2)</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label for="hb-mat-vivo">Material Vivo</label>
+          <select id="hb-mat-vivo">
+            <option value="0" selected>Não</option>
+            <option value="1">Sim (conserto 0 PO)</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label for="hb-mat-pesado">Força Pesado (+8h)</label>
+          <select id="hb-mat-pesado">
+            <option value="0" selected>Não</option>
+            <option value="1">Sim (+8h / +2 FOR)</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label for="hb-mat-vant">Vantagens / notas</label>
+          <input id="hb-mat-vant" type="text" placeholder="Ex.: +1d4 radiante" />
+        </div>
       </div>
       <div class="forj-hb-actions">
         <button type="button" class="btn-ghost btn-strong" id="hb-mat-save-btn">Salvar material</button>
@@ -1230,13 +1308,97 @@
     </div>
   </details>
 
+  <details class="magicos" id="hb-equip-details" data-oficina-panel="forja">
+    <summary class="magicos-summary">Equipamentos Homebrew <span class="magicos-sub">(armas, armaduras e escudos próprios da mesa)</span> <span class="mods-total" id="hb-equip-count">0 salvos</span></summary>
+    <div class="magicos-body">
+      <div class="forj-hb-grid">
+        <div class="field-group">
+          <label for="hb-eq-nome">Nome do equipamento</label>
+          <input id="hb-eq-nome" type="text" placeholder="Ex.: Escudo Besouro-Hércules" />
+        </div>
+        <div class="field-group">
+          <label for="hb-eq-tipo">Tipo</label>
+          <select id="hb-eq-tipo">
+            <option value="arma">Arma / Foco</option>
+            <option value="armadura">Armadura / Escudo</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label for="hb-eq-pde">PDE (PO)</label>
+          <input id="hb-eq-pde" type="number" min="0" step="0.5" value="15" inputmode="decimal" />
+        </div>
+        <div class="field-group">
+          <label for="hb-eq-peso">Peso (kg)</label>
+          <input id="hb-eq-peso" type="number" min="0" step="0.1" value="1.5" inputmode="decimal" />
+        </div>
+      </div>
+      <div class="forj-hb-actions">
+        <button type="button" class="btn-ghost btn-strong" id="hb-eq-save-btn">Salvar equipamento</button>
+        <button type="button" class="btn-ghost" id="hb-eq-export-btn">Exportar JSON</button>
+        <button type="button" class="btn-ghost" id="hb-eq-import-btn">Importar JSON</button>
+        <input id="hb-eq-file-input" type="file" accept=".json,application/json" hidden />
+      </div>
+      <div class="forj-card-list" id="hb-eq-list"></div>
+    </div>
+  </details>
+
+  <details class="magicos" id="manut-grupo-details" data-oficina-panel="forja">
+    <summary class="magicos-summary">Manutenção Diária no Grupo <span class="magicos-sub">(Aprimoramento Meticuloso · p. 126–127)</span> <span class="mods-total" id="manut-grupo-badge">0 itens</span></summary>
+    <div class="magicos-body">
+      <p class="magicos-note" id="manut-grupo-note">Disponível a partir do 3º nível (1 item/h; 2/h no nv. 6; 3/h no nv. 9). Cada item suporta até 2 aprimoramentos por 24h.</p>
+      <div class="forj-inline-form">
+        <input id="manut-item-nome" type="text" placeholder="Item e dono (ex.: Espada Longa do Jordan)" aria-label="Nome do item para manutenção" />
+        <select id="manut-ap1-sel" aria-label="Primeiro aprimoramento"></select>
+        <select id="manut-ap2-sel" aria-label="Segundo aprimoramento (opcional)"></select>
+        <button type="button" class="btn-ghost" id="manut-add-btn">Adicionar</button>
+      </div>
+      <div class="forj-hb-actions">
+        <button type="button" class="btn-ghost" id="manut-copy-btn">Copiar manutenção</button>
+        <button type="button" class="btn-reset" id="manut-clear-btn" hidden>limpar tudo</button>
+      </div>
+      <div class="forj-card-list" id="manut-grupo-list"></div>
+    </div>
+  </details>
+
+  <details class="magicos" id="estoque-mat-details" data-oficina-panel="forja">
+    <summary class="magicos-summary">Estoque de Matéria-Prima <span class="magicos-sub">(mochila de minérios, ossos e quitina)</span> <span class="mods-total" id="estoque-mat-badge">0 kg</span></summary>
+    <div class="magicos-body">
+      <div class="forj-hb-grid">
+        <div class="field-group">
+          <label for="est-mat-nome">Material</label>
+          <input id="est-mat-nome" type="text" placeholder="Ex.: Ferro, Prata, Quitina" />
+        </div>
+        <div class="field-group">
+          <label for="est-mat-kg">Peso (kg)</label>
+          <input id="est-mat-kg" type="number" min="0" step="0.25" value="5" inputmode="decimal" />
+        </div>
+        <div class="field-group">
+          <label for="est-mat-notas">Notas / origem</label>
+          <input id="est-mat-notas" type="text" placeholder="Ex.: Tier C, Besouro" />
+        </div>
+        <div class="field-group" style="display:flex;align-items:flex-end;gap:6px">
+          <button type="button" class="btn-ghost btn-strong" id="est-mat-add-btn" style="flex:1">Guardar</button>
+          <button type="button" class="btn-ghost" id="est-mat-kit-btn" title="Adiciona 15 kg de matéria-prima inicial do 1º nível (p. 124)">Kit nv. 1</button>
+        </div>
+      </div>
+      <div class="forj-inline-form">
+        <input id="est-mat-filter" type="text" placeholder="Filtrar estoque por nome ou nota..." aria-label="Filtrar estoque de matéria-prima" />
+      </div>
+      <div class="forj-card-list" id="est-mat-list"></div>
+    </div>
+  </details>
+
+  <details class="magicos" id="forj-eco-details" data-oficina-panel="forja">
+    <summary class="magicos-summary">Economia de Ação e Habilidades Ativas <span class="magicos-sub">(resumo do nível e arquétipo)</span></summary>
+    <div class="magicos-body" id="forj-eco-body"></div>
+  </details>
+
   <details class="magicos" id="forj-ref-details" data-oficina-panel="forja">
     <summary class="magicos-summary">Referência Rápida do Forjador <span class="magicos-sub">(progressão 1–20 e marcos do Guia)</span> <span class="mods-total" id="forj-ref-badge">Nv. 1 · BP +2</span></summary>
     <div class="magicos-body">
       <div class="forj-inline-form">
-        <label for="forj-nivel-input" class="forj-nivel-lbl">Seu nível de Forjador</label>
-        <input id="forj-nivel-input" type="number" min="1" max="20" step="1" value="1" inputmode="numeric" style="max-width:88px" />
-        <button type="button" class="btn-ghost" id="forj-aplicar-nivel-btn" title="Liga automaticamente Perito (10+), Melhor dos Melhores (14+), Versado (18+) e sincroniza BP em Bombas">Sincronizar nível</button>
+        <span class="magicos-note" style="margin:0;flex:1">Acompanha o nível selecionado na barra do topo.</span>
+        <button type="button" class="btn-ghost" id="forj-aplicar-nivel-btn" title="Liga automaticamente Perito (10+), Melhor dos Melhores (14+), Versado (18+) e sincroniza BP em Bombas">Sincronizar opções do nível</button>
       </div>
       <div class="forj-ref-wrap">
         <table class="forj-ref-table">

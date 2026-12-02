@@ -115,6 +115,12 @@ Achou um número diferente do livro? Abra uma issue dizendo o item, os materiais
 
 ## O que mudou em cada versão
 
+### v7.1
+- **Manutenção Diária no Grupo (Aprimoramento Meticuloso, p. 126–127):** cadastre armas, armaduras, escudos e focos do grupo, marque até 2 aprimoramentos por item (filtrados pelo nível e arquétipo), veja quantas horas o grupo precisa no descanso e copie o resumo para o chat.
+- **Estoque de Matéria-Prima (Mochila de Forja) e Equipamentos Homebrew:** controle seus quilos de minérios, ossos e quitina (com *Kit nv. 1* de 15 kg e botão *Usar na Forja* já marcando *Já tenho os materiais*) e cadastre, edite e exporte equipamentos próprios da mesa em `.json`. Materiais Homebrew agora também suportam **Material Vivo**, **multiplicador de peso** (`÷2`/`×2`) e **Força Pesado (+8h)**.
+- **Arquétipos oficiais, Talentos de Arquétipo e Descanso longo:** o perfil passou a usar os 3 arquétipos oficiais do livro (*Forjado na Batalha*, *Forja Arcana* e *Alquimista*), ganhou suporte a *Arquétipo Extra* (p. 211) e *Arquétipo Duplo* (p. 214), botão **Descanso longo (+1d)** no topo e bloqueio seguro na Progressão (baixar o nível não deixa mais habilidades antigas ativas no cálculo).
+- **Arcano & Alquimia, Comparador e Lista mais práticos:** switch *Criações Automáticas* direto na aba Arcano, bloco de **Conjuração da Forja Arcana** (CD/Ataque com INT), resumo da Forja e campo de PDE avulso em Transmutação, vantagens resumidas e botão *Usar material atual* no Comparador, **Economia de Ação**, tabela 1–20 completa sem campo duplicado, botão **Copiar** e **`+4h`** individuais na Lista da sessão, **Abrir** preservando o perfil do personagem, **`+2` (Forragear)** no estoque de ramos e *Desfazer* ao remover material na Forja.
+
 ### v7.0
 - **4ª aba Arcano & Alquimia:** Itens Mágicos (p. 169) e Transmutação do Alquimista (p. 130–131) saíram do rodapé da Forja e ganharam oficina própria com paleta arcana, resumo do item montado na Forja, painel lateral de custo/tempo, cópia para o chat, link compartilhado e envio direto para a *Lista da sessão*.
 - **Perfil do Forjador e Modo Progressão:** barra de **Nível (1–20)** e **Arquétipo** (*Geral*, *Forja Arcana*, *Alquimista* e *Mestre das Bombas*) combinada com o switch **Progressão** no topo. Com Progressão ligada, a tela exibe apenas os recursos já liberados pelo nível/arquétipo e sincroniza automaticamente o BP de Bombas e o nível de Transmutação; desligando, tudo fica livre para consulta.

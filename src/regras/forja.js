@@ -17,57 +17,147 @@
   var TIERS_RAROS = { A: 1, S: 1 };
 
   var HOMEBREW_MATERIALS = [];
+  var HOMEBREW_EQUIPS = [];
 
   var FORJADOR_NIVEIS = [
-    { nivel: 1, bp: 2, recursos: 'Trabalhador Itinerante (paga só matéria-prima, ÷2 custo, 2/3 tempo, 12h/dia)' },
-    { nivel: 2, bp: 2, recursos: 'Melhorias e proficiências de oficina' },
-    { nivel: 3, bp: 2, recursos: 'Arquétipo de Forjador · Alquimista: Transmutação (Tier D/C, mesma categoria)' },
-    { nivel: 4, bp: 2, recursos: 'Incremento no Valor de Habilidade (ou Talento Artesão −20%)' },
-    { nivel: 5, bp: 3, recursos: 'Ataque Extra / evolução de oficina' },
-    { nivel: 6, bp: 3, recursos: 'Recurso de Arquétipo' },
-    { nivel: 7, bp: 3, recursos: 'Alquimista: Transmutação Avançada (qualquer categoria, até Tier B)' },
+    { nivel: 1, bp: 2, recursos: 'Trabalhador Itinerante (÷2 custo, 2/3 tempo, 12h/dia), Itens Iniciais Bônus, Maestria e Proficiência em Armas' },
+    { nivel: 2, bp: 2, recursos: 'Trabalho Braçal (8h + 25 PO → 1d100 PO), Prodígio (2× BP ferramentas, crít. 17–20 em obras-primas)' },
+    { nivel: 3, bp: 2, recursos: 'Aprimoramento Meticuloso (1 item/h, 24h), Arquétipo de Forjador (Batalha / Arcana / Alquimista)' },
+    { nivel: 4, bp: 2, recursos: 'Incremento no Valor de Habilidade (ou Talento)' },
+    { nivel: 5, bp: 3, recursos: 'Ataque Extra · Trabalho Braçal sobe para 2d100 PO' },
+    { nivel: 6, bp: 3, recursos: 'Aprimoramento Avançado (2 itens/h · Embalsamento, Aprimoramento Ferramenteiro)' },
+    { nivel: 7, bp: 3, recursos: 'Recurso de Arquétipo (Batalha: Assistente de Campo · Alquimista: Transmutação Avançada até Tier B)' },
     { nivel: 8, bp: 3, recursos: 'Incremento no Valor de Habilidade' },
-    { nivel: 9, bp: 4, recursos: 'Evolução de oficina' },
-    { nivel: 10, bp: 4, recursos: 'Perito em Itens Mágicos (custo de criação de itens mágicos ÷2)' },
-    { nivel: 11, bp: 4, recursos: 'Evolução de combate / forja' },
+    { nivel: 9, bp: 4, recursos: 'Aprimoramento Sublime (3 itens/h · Melhoria Sublime +1 somável) · Trabalho Braçal 3d100 PO' },
+    { nivel: 10, bp: 4, recursos: 'Perito em Itens Mágicos (custo ÷2, até 4 itens sintonizados)' },
+    { nivel: 11, bp: 4, recursos: 'Aprimoramento Reluzente' },
     { nivel: 12, bp: 4, recursos: 'Incremento no Valor de Habilidade' },
-    { nivel: 13, bp: 5, recursos: 'Forja Arcana: Especialista (tempo ÷4 comum/incomum) · Alquimista: Transmutação Suprema (Tier A)' },
-    { nivel: 14, bp: 5, recursos: 'O Melhor dos Melhores (2× material para criar Obra-Prima +1)' },
-    { nivel: 15, bp: 5, recursos: 'Evolução de oficina' },
+    { nivel: 13, bp: 5, recursos: 'Recurso de Arquétipo (Batalha: Aprimorar Aprimoramento · Arcana: Especialista ÷4 · Alquimista: Transmutação Suprema) · Trabalho Braçal 4d100 PO' },
+    { nivel: 14, bp: 5, recursos: 'O Melhor dos Melhores (2× material → Obra-Prima +1; domina receitas Tier A e S)' },
+    { nivel: 15, bp: 5, recursos: 'Aprimoramento de Maestria Dupla' },
     { nivel: 16, bp: 5, recursos: 'Incremento no Valor de Habilidade' },
-    { nivel: 17, bp: 6, recursos: 'Forja Arcana: Criações Automáticas (tempo ÷2 em Tier A/S e mágicos) · Alquimista: Pedra Filosofal' },
+    { nivel: 17, bp: 6, recursos: 'Recurso de Arquétipo (Batalha: Aprimorar Velocidade · Arcana: Criações Automáticas ÷2 · Alquimista: Pedra Filosofal) · Trabalho Braçal 5d100 PO' },
     { nivel: 18, bp: 6, recursos: 'Versado em Itens Mágicos (tempo de criação de itens mágicos ÷2)' },
     { nivel: 19, bp: 6, recursos: 'Incremento no Valor de Habilidade / Dádiva Épica' },
     { nivel: 20, bp: 6, recursos: 'Excalibur (até 6 materiais em arma/foco, tempo de 1 Tier S, Lendário sem StarMetal)' }
   ];
 
-  function forjadorProgresso(nivel, arquetipo) {
+  var APRIMORAMENTOS_DB = [
+    { id: 'dano', nome: 'Aumento de Dano', nivel: 3, arq: '', alvo: 'Qualquer arma', desc: 'Sobe 1 degrau no dado de dano base (repetível; Batalha nv. 13 sobe até 2d12).' },
+    { id: 'critico', nome: 'Aprimoramento de Crítico', nivel: 3, arq: '', alvo: 'Qualquer arma', desc: 'Crítico 19–20 (ou 18–20; Batalha nv. 13 chega a 17–20).' },
+    { id: 'defesa', nome: 'Aprimoramento de Defesa', nivel: 3, arq: '', alvo: 'Armadura ou Escudo', desc: 'RD −1 em dano físico (Batalha nv. 13: RD −2; repetível).' },
+    { id: 'arcano', nome: 'Aprimoramento Arcano', nivel: 3, arq: '', alvo: 'Foco de Conjuração', desc: 'Foco passa a aceitar críticos em magias (e permite Crítico).' },
+    { id: 'alcance', nome: 'Alcance Aumentado', nivel: 3, arq: 'batalha', alvo: 'Arma à distância / Arremesso', desc: 'Distância longa passa a ser distância normal.' },
+    { id: 'embalsamento', nome: 'Embalsamento', nivel: 6, arq: '', alvo: 'Qualquer item', desc: '0,25 kg de material adiciona o efeito dele por 24h (até 5 materiais; Alquimista nv. 13 troca efeitos).' },
+    { id: 'ferramenteiro', nome: 'Aprimoramento Ferramenteiro', nivel: 6, arq: '', alvo: 'Ferramentas de artesão', desc: 'Vantagem em todos os testes com o conjunto aprimorado.' },
+    { id: 'sublime', nome: 'Melhoria Sublime (+1)', nivel: 9, arq: '', alvo: 'Qualquer item', desc: 'Item recebe +1 somável a qualquer outro bônus (pode chegar a +4).' },
+    { id: 'ca_batalha', nome: 'Aprimoramento de CA (+2)', nivel: 13, arq: 'batalha', alvo: 'Qualquer armadura', desc: 'Armadura recebe +2 de CA durante 24h.' },
+    { id: 'ataque_batalha', nome: 'Aprimoramento de Ataque', nivel: 17, arq: 'batalha', alvo: 'Qualquer arma', desc: 'Concede 1 ataque extra ao usar a ação de Ataque com esta arma.' }
+  ];
+
+  function forjadorProgresso(nivel, arquetipo, opts) {
     var nv = Math.max(1, Math.min(20, Math.floor(num(nivel, 1))));
     var arq = arquetipo || 'geral';
+    if (arq === 'bombas') arq = 'geral';
+    var extras = (opts && Array.isArray(opts.arquetiposExtras)) ? opts.arquetiposExtras : [];
+    var duplo = (opts && nv >= 19 && opts.arquetipoDuplo) ? opts.arquetipoDuplo : '';
     var lin = FORJADOR_NIVEIS[nv - 1] || FORJADOR_NIVEIS[0];
-    var isArcano = arq === 'arcano';
-    var isAlquimista = arq === 'alquimista';
-    var isBombas = arq === 'bombas';
-    var transmutNivelMax = !isAlquimista || nv < 3 ? 0 : (nv >= 13 ? 13 : (nv >= 7 ? 7 : 3));
+
+    function temArq(id, minNivel) {
+      if (nv < minNivel) return false;
+      if (arq === id) return true;
+      if (duplo === id) return true;
+      if (minNivel <= 3 && nv >= 4 && extras.indexOf(id) !== -1) return true;
+      return false;
+    }
+
+    var isBatalha3 = temArq('batalha', 3);
+    var isArcano3 = temArq('arcano', 3);
+    var isAlq3 = temArq('alquimista', 3);
+    var isAlq7 = temArq('alquimista', 7);
+    var isAlq13 = temArq('alquimista', 13);
+    var transmutNivelMax = !isAlq3 ? 0 : (isAlq13 ? 13 : (isAlq7 ? 7 : 3));
+    var itensPorHoraManut = nv < 3 ? 0 : (nv >= 9 ? 3 : (nv >= 6 ? 2 : 1));
+    var trabalhoBracalDados = nv >= 17 ? '5d100' : (nv >= 13 ? '4d100' : (nv >= 9 ? '3d100' : (nv >= 5 ? '2d100' : '1d100')));
+    var modInt = opts ? Math.floor(num(opts.modIntForjador, 0)) : 0;
+
+    var aprimoramentos = APRIMORAMENTOS_DB.filter(function (ap) {
+      if (nv < ap.nivel) return false;
+      if (ap.arq && !temArq(ap.arq, ap.nivel)) return false;
+      return true;
+    });
+
     return {
       nivel: nv,
       bp: lin.bp,
       arquetipo: arq,
+      temArq: temArq,
       perito: nv >= 10,
-      especialista: isArcano && nv >= 13,
+      especialista: temArq('arcano', 13),
       melhorDosMelhores: nv >= 14,
-      criacoesAutomaticas: isArcano && nv >= 17,
-      pedraFilosofal: isAlquimista && nv >= 17,
+      criacoesAutomaticas: temArq('arcano', 17),
+      pedraFilosofal: temArq('alquimista', 17),
       versado: nv >= 18,
       excalibur: nv >= 20,
       transmutNivelMax: transmutNivelMax,
       temTransmutacao: transmutNivelMax > 0,
       temNivelAlto: nv >= 14,
-      temMestreBombas: isBombas && nv >= 3
+      temBatalha: isBatalha3,
+      temArcano: isArcano3,
+      magiaArcana: isArcano3 ? { cd: 8 + lin.bp + modInt, ataque: lin.bp + modInt, modInt: modInt } : null,
+      itensPorHoraManut: itensPorHoraManut,
+      trabalhoBracalDados: trabalhoBracalDados,
+      aprimoramentos: aprimoramentos
     };
   }
 
+  // Quando o Modo Progressão está ativo, garante que flags acima do nível/arquétipo não vazem para as contas
+  function estadoEfetivoProgressao(s) {
+    if (!s || s.modoProgressao === false) return s;
+    var prog = forjadorProgresso(s.nivelForjador, s.arquetipoForjador, s);
+    return Object.assign({}, s, {
+      peritoItensMagicos: !!(s.peritoItensMagicos && prog.perito),
+      especialistaItensMagicos: !!(s.especialistaItensMagicos && prog.especialista),
+      melhorDosMelhores: !!(s.melhorDosMelhores && prog.melhorDosMelhores),
+      criacoesAutomaticas: !!(s.criacoesAutomaticas && prog.criacoesAutomaticas),
+      versadoItensMagicos: !!(s.versadoItensMagicos && prog.versado),
+      excalibur: !!(s.excalibur && prog.excalibur)
+    });
+  }
+
+  function calcResumoForjador(s) {
+    var prog = forjadorProgresso(s.nivelForjador, s.arquetipoForjador, s);
+    var acao = ['Atacar com arma' + (prog.nivel >= 5 ? ' (Ataque Extra: 2 ataques, nv. 5)' : '')];
+    if (prog.temArq('batalha', 17)) acao.push('Aprimoramento de Ataque: +1 ataque extra com a arma aprimorada (nv. 17)');
+    if (prog.temArcano) acao.push('Conjurar magia da Forja Arcana (CD ' + prog.magiaArcana.cd + ' · Atq ' + (prog.magiaArcana.ataque >= 0 ? '+' : '') + prog.magiaArcana.ataque + ')');
+    if (prog.pedraFilosofal) acao.push('Pedra Filosofal: trocar material não-vivo do item por outro do mesmo tier/categoria (nv. 17)');
+
+    var bonus = [];
+    if (prog.temArq('batalha', 7)) bonus.push('Assistente de Campo: Ajudar como ação bônus (inclusive em TR, nv. 7)');
+    bonus.push('Tomar poção ou aplicar veneno herbáceo (recomendação D&D 2024, p. 148)');
+
+    var descanso = [
+      'Trabalhador Itinerante: paga só matéria-prima (÷2), trabalha em 2/3 do tempo e até 12h/dia sem exaustão (p. 125)',
+      'Desencantar item mágico: 8h → próximo item mágico da mesma raridade leva metade do tempo (p. 125)'
+    ];
+    if (prog.nivel >= 2) descanso.push('Trabalho Braçal: 8h + 25 PO em cidade → ' + prog.trabalhoBracalDados + ' PO (p. 126)');
+    if (prog.itensPorHoraManut > 0) descanso.push('Aprimoramento Meticuloso: ' + prog.itensPorHoraManut + (prog.itensPorHoraManut === 1 ? ' item/hora' : ' itens/hora') + ', até 2 aprimoramentos/item por 24h (p. 126–127)');
+    if (prog.temTransmutacao) descanso.push('Transmutação (Alquimista nv. ' + prog.transmutNivelMax + '): 1h–8h para mudar material até 30 cm³ (p. 130–131)');
+
+    var passivo = [
+      'Lupa de Inspeção: 1 min de exame = Identificação sem gastar espaço (p. 125)',
+      'Braseiro Eterno: forja portátil em qualquer lugar (p. 125)'
+    ];
+    if (prog.nivel >= 2) passivo.push('Prodígio: 2× BP (+' + (prog.bp * 2) + ') em ferramentas, substitui perícia, detalhes sem teste e crít. 17–20 em obras-primas (p. 126)');
+    if (prog.perito) passivo.push('Perito em Itens Mágicos: custo ÷2 e até 4 sintonizações (nv. 10)');
+    if (prog.melhorDosMelhores) passivo.push('O Melhor dos Melhores: domina receitas Tier A/S e faz Obra-Prima com 2× material (nv. 14)');
+    if (prog.excalibur) passivo.push('Excalibur: até 6 materiais em arma/foco e Lendário sem StarMetal (nv. 20)');
+
+    return { prog: prog, acao: acao, bonus: bonus, descanso: descanso, passivo: passivo };
+  }
+
   function arcanoEncantarCalc(s) {
+    s = estadoEfetivoProgressao(s);
     var raridadeAtual = s.magicoRaridade || 'comum';
     var t = RARIDADE_TABELA[raridadeAtual] || null;
     var elegivelEspecialista = raridadeAtual === 'comum' || raridadeAtual === 'incomum';
@@ -149,7 +239,9 @@
     if (rDestino < rOrigem) {
       return { erro: 'Só é possível manter o tier ou subir, não regredir.', origem: origem, destino: destino, nivel: nivel };
     }
-    var pde = forjaBase(s).valor;
+    var pdeForja = forjaBase(s).valor;
+    var pdeCustom = Math.max(0, num(s.transmutPdeCustom, 0));
+    var pde = pdeCustom > 0 ? pdeCustom : pdeForja;
     var custo = 0.5 * pde * destino.mult;
     var complexa = rOrigem >= 2 || rDestino >= 2;
     var tempo = complexa ? 8 : 1 + (rDestino - rOrigem);
@@ -186,8 +278,13 @@
     return null;
   }
 
+  function todosEquips() {
+    return HOMEBREW_EQUIPS.concat(EQUIP_DB);
+  }
+
   function equipByNome(nome) {
     if (!nome) return null;
+    for (var h = 0; h < HOMEBREW_EQUIPS.length; h++) if (HOMEBREW_EQUIPS[h].nome === nome) return HOMEBREW_EQUIPS[h];
     for (var i = 0; i < EQUIP_DB.length; i++) if (EQUIP_DB[i].nome === nome) return EQUIP_DB[i];
     return null;
   }
@@ -216,16 +313,17 @@
     return out;
   }
 
-  // Armas e armaduras do Guia (munições ficam na oficina de Bombas)
+  // Armas e armaduras do Guia + Homebrew (munições ficam na oficina de Bombas)
   function searchEquip(q) {
     q = normalizeSearch(q);
-    return EQUIP_DB.filter(function (e) {
+    return todosEquips().filter(function (e) {
       if (e.tipo !== 'arma' && e.tipo !== 'armadura') return false;
-      return !q || normalizeSearch(e.nome + ' ' + e.grupo).indexOf(q) !== -1;
+      return !q || normalizeSearch(e.nome + ' ' + (e.grupo || '') + (e.homebrew ? ' homebrew' : '')).indexOf(q) !== -1;
     });
   }
 
   function forjaMaxMateriais(s) {
+    s = estadoEfetivoProgressao(s);
     return s && s.excalibur && s.tipoItem === 'arma' ? 6 : 4;
   }
 
@@ -248,6 +346,7 @@
   }
 
   function forjaCalc(s) {
+    s = estadoEfetivoProgressao(s);
     var base = forjaBase(s);
     var pde = base.valor;
     var sumMat = s.materials.reduce(function (t, m) { return t + Math.max(0, num(m.mult, 0)); }, 0);
@@ -319,6 +418,7 @@
 
   // Tempo de produção (p. 125, 130 e 171–172)
   function forjaTempo(s) {
+    s = estadoEfetivoProgressao(s);
     var tipo = s.tipoItem;
     var totalHoras, nota;
 
@@ -388,6 +488,7 @@
   }
 
   function forjaItemProps(s) {
+    s = estadoEfetivoProgressao(s);
     var known = s.materials
       .map(function (m) { return m.materialId ? materialById(m.materialId) : null; })
       .filter(Boolean);
@@ -432,6 +533,7 @@
 
   // Comparador: o mesmo item feito só com um material
   function forjaMaterialUnico(s, mat) {
+    s = estadoEfetivoProgressao(s);
     var pde = forjaBase(s).valor;
     var sumMat = mat.mult * (s.melhorDosMelhores ? 2 : 1);
     var disc = s.artesao ? (1 - ARTESAO_DESCONTO / 100) : 1;

@@ -5,8 +5,12 @@
     oficina: 'forja',
     nivelForjador: 1,
     arquetipoForjador: 'geral',
+    modIntForjador: 0,
+    arquetiposExtras: [],
+    arquetipoDuplo: '',
     modoProgressao: true,
     arcanoModo: 'encantar',
+    transmutPdeCustom: '',
     pde: '',
     pdeMoeda: 'po',
     materials: [

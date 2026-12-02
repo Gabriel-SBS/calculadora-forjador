@@ -102,9 +102,22 @@
         renderEstoqueRamos();
         if (state && state.oficina === 'herbalismo') updateHerbalismo();
       });
+      var bFor = document.createElement('button');
+      bFor.type = 'button';
+      bFor.className = 'li-qty-btn li-qty-btn-wide';
+      bFor.textContent = '+2';
+      bFor.title = 'Forragear (+2 ramos por teste CD 14)';
+      bFor.setAttribute('aria-label', 'Forragear +2 ramos ' + r.nome);
+      bFor.addEventListener('click', function () {
+        estoqueRamos[r.id] = Math.min(999, (estoqueRamos[r.id] || 0) + 2);
+        saveEstoqueRamos();
+        renderEstoqueRamos();
+        if (state && state.oficina === 'herbalismo') updateHerbalismo();
+      });
       ctrl.appendChild(bDec);
       ctrl.appendChild(vEl);
       ctrl.appendChild(bInc);
+      ctrl.appendChild(bFor);
       card.appendChild(nm);
       card.appendChild(ctrl);
       herbalEstoqueGrid.appendChild(card);
