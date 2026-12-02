@@ -3848,6 +3848,52 @@
     </div>
   </details>
 
+  <details class="magicos" id="estoque-mat-details" data-oficina-panel="forja">
+    <summary class="magicos-summary">Estoque de Matéria-Prima <span class="magicos-sub">(mochila de minérios, ossos e quitina)</span> <span class="mods-total" id="estoque-mat-badge">0 kg</span></summary>
+    <div class="magicos-body">
+      <div class="forj-est-grid">
+        <div class="field-group">
+          <span class="label" id="est-mat-nome-label">Material</span>
+          <div id="est-mat-nome-wrap"></div>
+        </div>
+        <div class="field-group">
+          <label for="est-mat-kg">Peso (kg)</label>
+          <input id="est-mat-kg" type="number" min="0" step="0.25" value="5" inputmode="decimal" />
+        </div>
+        <div class="field-group">
+          <label for="est-mat-notas">Notas / origem</label>
+          <input id="est-mat-notas" type="text" placeholder="Ex.: Tier C, Besouro" />
+        </div>
+      </div>
+      <div class="forj-hb-actions">
+        <button type="button" class="btn-ghost btn-strong" id="est-mat-add-btn">Guardar na mochila</button>
+        <button type="button" class="btn-ghost" id="est-mat-kit-btn" title="Adiciona 15 kg de matéria-prima inicial do 1º nível (p. 124)">Kit nv. 1 (+15 kg)</button>
+      </div>
+      <div class="forj-inline-form">
+        <input id="est-mat-filter" type="search" placeholder="Filtrar estoque por nome, tier (ex.: tier b), categoria ou nota..." aria-label="Filtrar estoque de matéria-prima" />
+      </div>
+      <div class="forj-card-list" id="est-mat-list"></div>
+    </div>
+  </details>
+
+  <details class="magicos" id="manut-grupo-details" data-oficina-panel="forja">
+    <summary class="magicos-summary">Manutenção Diária no Grupo <span class="magicos-sub">(Aprimoramento Meticuloso · p. 126–127)</span> <span class="mods-total" id="manut-grupo-badge">0 itens</span></summary>
+    <div class="magicos-body">
+      <p class="magicos-note" id="manut-grupo-note">Disponível a partir do 3º nível (1 item/h; 2/h no nv. 6; 3/h no nv. 9). Cada item suporta até 2 aprimoramentos por 24h.</p>
+      <div class="forj-inline-form">
+        <input id="manut-item-nome" type="text" placeholder="Item e dono (ex.: Espada Longa do Jordan)" aria-label="Nome do item para manutenção" />
+        <select id="manut-ap1-sel" aria-label="Primeiro aprimoramento"></select>
+        <select id="manut-ap2-sel" aria-label="Segundo aprimoramento (opcional)"></select>
+        <button type="button" class="btn-ghost" id="manut-add-btn">Adicionar</button>
+      </div>
+      <div class="forj-hb-actions">
+        <button type="button" class="btn-ghost" id="manut-copy-btn">Copiar manutenção</button>
+        <button type="button" class="btn-reset" id="manut-clear-btn" hidden>limpar tudo</button>
+      </div>
+      <div class="forj-card-list" id="manut-grupo-list"></div>
+    </div>
+  </details>
+
   <details class="magicos" id="comp-mat-details" data-oficina-panel="forja">
     <summary class="magicos-summary">Comparar Materiais Lado a Lado <span class="magicos-sub">(até 3 materiais no item atual)</span></summary>
     <div class="magicos-body">
@@ -3881,6 +3927,29 @@
         </div>
       </div>
       <div class="cm-grid" id="comp-mat-grid"></div>
+    </div>
+  </details>
+
+  <details class="magicos" id="forj-eco-details">
+    <summary class="magicos-summary">Economia de Ação e Habilidades Ativas <span class="magicos-sub">(resumo do nível e arquétipo)</span></summary>
+    <div class="magicos-body" id="forj-eco-body"></div>
+  </details>
+
+  <details class="magicos" id="forj-ref-details">
+    <summary class="magicos-summary">Referência Rápida do Forjador <span class="magicos-sub">(progressão 1–20 e marcos do Guia)</span> <span class="mods-total" id="forj-ref-badge">Nv. 1 · BP +2</span></summary>
+    <div class="magicos-body">
+      <div class="forj-inline-form">
+        <span class="magicos-note" style="margin:0;flex:1">Acompanha o nível selecionado na barra do topo.</span>
+        <button type="button" class="btn-ghost" id="forj-aplicar-nivel-btn" title="Liga automaticamente Perito (10+), Melhor dos Melhores (14+), Versado (18+) e sincroniza BP em Bombas">Sincronizar opções do nível</button>
+      </div>
+      <div class="forj-ref-wrap">
+        <table class="forj-ref-table">
+          <thead>
+            <tr><th>Nível</th><th>BP</th><th>Marcos da Classe (p. 124–131)</th></tr>
+          </thead>
+          <tbody id="forj-ref-tbody"></tbody>
+        </table>
+      </div>
     </div>
   </details>
 
@@ -4004,75 +4073,6 @@
         <input id="hb-eq-file-input" type="file" accept=".json,application/json" hidden />
       </div>
       <div class="forj-card-list" id="hb-eq-list"></div>
-    </div>
-  </details>
-
-  <details class="magicos" id="manut-grupo-details" data-oficina-panel="forja">
-    <summary class="magicos-summary">Manutenção Diária no Grupo <span class="magicos-sub">(Aprimoramento Meticuloso · p. 126–127)</span> <span class="mods-total" id="manut-grupo-badge">0 itens</span></summary>
-    <div class="magicos-body">
-      <p class="magicos-note" id="manut-grupo-note">Disponível a partir do 3º nível (1 item/h; 2/h no nv. 6; 3/h no nv. 9). Cada item suporta até 2 aprimoramentos por 24h.</p>
-      <div class="forj-inline-form">
-        <input id="manut-item-nome" type="text" placeholder="Item e dono (ex.: Espada Longa do Jordan)" aria-label="Nome do item para manutenção" />
-        <select id="manut-ap1-sel" aria-label="Primeiro aprimoramento"></select>
-        <select id="manut-ap2-sel" aria-label="Segundo aprimoramento (opcional)"></select>
-        <button type="button" class="btn-ghost" id="manut-add-btn">Adicionar</button>
-      </div>
-      <div class="forj-hb-actions">
-        <button type="button" class="btn-ghost" id="manut-copy-btn">Copiar manutenção</button>
-        <button type="button" class="btn-reset" id="manut-clear-btn" hidden>limpar tudo</button>
-      </div>
-      <div class="forj-card-list" id="manut-grupo-list"></div>
-    </div>
-  </details>
-
-  <details class="magicos" id="estoque-mat-details" data-oficina-panel="forja">
-    <summary class="magicos-summary">Estoque de Matéria-Prima <span class="magicos-sub">(mochila de minérios, ossos e quitina)</span> <span class="mods-total" id="estoque-mat-badge">0 kg</span></summary>
-    <div class="magicos-body">
-      <div class="forj-est-grid">
-        <div class="field-group">
-          <span class="label" id="est-mat-nome-label">Material</span>
-          <div id="est-mat-nome-wrap"></div>
-        </div>
-        <div class="field-group">
-          <label for="est-mat-kg">Peso (kg)</label>
-          <input id="est-mat-kg" type="number" min="0" step="0.25" value="5" inputmode="decimal" />
-        </div>
-        <div class="field-group">
-          <label for="est-mat-notas">Notas / origem</label>
-          <input id="est-mat-notas" type="text" placeholder="Ex.: Tier C, Besouro" />
-        </div>
-      </div>
-      <div class="forj-hb-actions">
-        <button type="button" class="btn-ghost btn-strong" id="est-mat-add-btn">Guardar na mochila</button>
-        <button type="button" class="btn-ghost" id="est-mat-kit-btn" title="Adiciona 15 kg de matéria-prima inicial do 1º nível (p. 124)">Kit nv. 1 (+15 kg)</button>
-      </div>
-      <div class="forj-inline-form">
-        <input id="est-mat-filter" type="search" placeholder="Filtrar estoque por nome, tier (ex.: tier b), categoria ou nota..." aria-label="Filtrar estoque de matéria-prima" />
-      </div>
-      <div class="forj-card-list" id="est-mat-list"></div>
-    </div>
-  </details>
-
-  <details class="magicos" id="forj-eco-details">
-    <summary class="magicos-summary">Economia de Ação e Habilidades Ativas <span class="magicos-sub">(resumo do nível e arquétipo)</span></summary>
-    <div class="magicos-body" id="forj-eco-body"></div>
-  </details>
-
-  <details class="magicos" id="forj-ref-details">
-    <summary class="magicos-summary">Referência Rápida do Forjador <span class="magicos-sub">(progressão 1–20 e marcos do Guia)</span> <span class="mods-total" id="forj-ref-badge">Nv. 1 · BP +2</span></summary>
-    <div class="magicos-body">
-      <div class="forj-inline-form">
-        <span class="magicos-note" style="margin:0;flex:1">Acompanha o nível selecionado na barra do topo.</span>
-        <button type="button" class="btn-ghost" id="forj-aplicar-nivel-btn" title="Liga automaticamente Perito (10+), Melhor dos Melhores (14+), Versado (18+) e sincroniza BP em Bombas">Sincronizar opções do nível</button>
-      </div>
-      <div class="forj-ref-wrap">
-        <table class="forj-ref-table">
-          <thead>
-            <tr><th>Nível</th><th>BP</th><th>Marcos da Classe (p. 124–131)</th></tr>
-          </thead>
-          <tbody id="forj-ref-tbody"></tbody>
-        </table>
-      </div>
     </div>
   </details>
 
