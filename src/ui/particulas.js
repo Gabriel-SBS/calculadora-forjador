@@ -99,6 +99,65 @@
   var HALOS = [], BOKEH = [];
   var activeOficina = document.documentElement.getAttribute('data-oficina') || 'forja';
   var leaves = [], smokes = [], glows = [], glowCooldown = 0.4, grains = [], microSparks = [], wisps = [];
+  var arcanoClouds = [], arcanoStars = [], arcanoCrystals = [];
+
+  function arcanoSideX() {
+    if (W < 760) return 20 + Math.random() * Math.max(1, W - 40);
+    return Math.random() < 0.75
+      ? (Math.random() < 0.5 ? 30 + Math.random() * (W * 0.24) : W * 0.74 + Math.random() * (W * 0.24))
+      : W * 0.26 + Math.random() * (W * 0.48);
+  }
+  function spawnArcanoCloud() {
+    return {
+      x: arcanoSideX(),
+      y: Math.random() * H,
+      r: 130 + Math.random() * 100,
+      vx: (Math.random() - 0.5) * 12,
+      vy: (Math.random() - 0.5) * 10,
+      gold: Math.random() < 0.34
+    };
+  }
+  function spawnArcanoStar() {
+    return {
+      x: Math.random() * W,
+      y: Math.random() * H,
+      size: 4 + Math.random() * 7,
+      life: Math.random(),
+      speed: 0.15 + Math.random() * 0.15,
+      gold: Math.random() < 0.42
+    };
+  }
+  function spawnArcanoCrystal(anywhere) {
+    return {
+      x: arcanoSideX(),
+      y: anywhere ? Math.random() * H : H + 20 + Math.random() * 30,
+      size: 4.5 + Math.random() * 5,
+      ratio: 0.46 + Math.random() * 0.16,
+      rot: Math.random() * Math.PI * 2,
+      vr: (Math.random() - 0.5) * 0.44,
+      vy: -(5 + Math.random() * 9),
+      vx: (Math.random() - 0.5) * 8,
+      gold: Math.random() < 0.32,
+      phase: Math.random() * Math.PI * 2,
+      glintSpd: 1.4 + Math.random() * 1.2
+    };
+  }
+  function drawStar4(x, y, s, alpha, col) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.fillStyle = rgba(col, alpha);
+    ctx.beginPath();
+    var inner = s * 0.22;
+    for (var i = 0; i < 8; i++) {
+      var r = i % 2 === 0 ? s : inner;
+      var a = (i * Math.PI) / 4;
+      if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+      else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
 
   // Névoa e grãos de pólvora (aba Bombas)
   function spawnGlow(initial) {
@@ -315,6 +374,15 @@
       spawnGlow(true);
       spawnGlow(true);
     }
+    var act = W < 600 ? 4 : 6;
+    while (arcanoClouds.length < act) arcanoClouds.push(spawnArcanoCloud());
+    if (arcanoClouds.length > act) arcanoClouds.length = act;
+    var ast = W < 600 ? 16 : 26;
+    while (arcanoStars.length < ast) arcanoStars.push(spawnArcanoStar());
+    if (arcanoStars.length > ast) arcanoStars.length = ast;
+    var acrt = W < 600 ? 12 : 22;
+    while (arcanoCrystals.length < acrt) arcanoCrystals.push(spawnArcanoCrystal(true));
+    if (arcanoCrystals.length > acrt) arcanoCrystals.length = acrt;
   }
 
   function burst(x, y, n, color) {
@@ -442,6 +510,46 @@
         spk.x += spk.vx * dt;
         spk.y += spk.vy * dt;
         if (spk.life > spk.maxLife) sparks.splice(sj, 1);
+      }
+      return;
+    }
+
+    if (activeOficina === 'arcano') {
+      for (var ci = 0; ci < arcanoClouds.length; ci++) {
+        var n = arcanoClouds[ci];
+        n.x += n.vx * dt; n.y += n.vy * dt;
+        if (n.x < -n.r) n.x = W + n.r;
+        if (n.x > W + n.r) n.x = -n.r;
+        if (n.y < -n.r) n.y = H + n.r;
+        if (n.y > H + n.r) n.y = -n.r;
+      }
+      for (var cri = 0; cri < arcanoCrystals.length; cri++) {
+        var cr = arcanoCrystals[cri];
+        cr.y += cr.vy * dt; cr.x += cr.vx * dt; cr.rot += cr.vr * dt;
+        if (cr.y < -20) arcanoCrystals[cri] = spawnArcanoCrystal(false);
+        else if (cr.x < -20) cr.x = W + 20;
+        else if (cr.x > W + 20) cr.x = -20;
+      }
+      for (var sti = 0; sti < arcanoStars.length; sti++) {
+        var st = arcanoStars[sti];
+        st.life += st.speed * dt;
+        if (st.life >= 1) {
+          st.life = 0;
+          st.x = Math.random() * W;
+          st.y = Math.random() * H;
+          st.size = 4 + Math.random() * 7;
+        }
+      }
+      for (var sj2 = sparks.length - 1; sj2 >= 0; sj2--) {
+        var spk2 = sparks[sj2];
+        spk2.px = spk2.x; spk2.py = spk2.y;
+        spk2.life += dt;
+        spk2.vy += 520 * dt;
+        spk2.vx *= Math.pow(0.18, dt);
+        spk2.vy *= Math.pow(0.5, dt);
+        spk2.x += spk2.vx * dt;
+        spk2.y += spk2.vy * dt;
+        if (spk2.life > spk2.maxLife) sparks.splice(sj2, 1);
       }
       return;
     }
@@ -654,6 +762,91 @@
           ctx.lineWidth = sp.r * (0.6 + kk * 0.8);
           var sx = sp.x - (sp.x - sp.px) * 2.5, sy = sp.y - (sp.y - sp.py) * 2.5;
           ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sp.x, sp.y); ctx.stroke();
+        }
+      }
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = 'source-over';
+      return;
+    }
+
+    if (activeOficina === 'arcano') {
+      var cViolet = dark ? [184, 138, 245] : [109, 63, 181];
+      var cGold = dark ? [242, 200, 108] : [178, 126, 28];
+
+      // Névoa suave de éter
+      for (var ci2 = 0; ci2 < arcanoClouds.length; ci2++) {
+        var n2 = arcanoClouds[ci2];
+        var ncol = n2.gold ? cGold : cViolet;
+        var ngrd = ctx.createRadialGradient(n2.x, n2.y, 0, n2.x, n2.y, n2.r);
+        ngrd.addColorStop(0, rgba(ncol, dark ? 0.11 : 0.09));
+        ngrd.addColorStop(1, rgba(ncol, 0));
+        ctx.fillStyle = ngrd;
+        ctx.beginPath(); ctx.arc(n2.x, n2.y, n2.r, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // Micro-cristais lapidados (4 facetas sombreadas + halo + brilho especular)
+      for (var cri2 = 0; cri2 < arcanoCrystals.length; cri2++) {
+        var cr2 = arcanoCrystals[cri2];
+        var ccol = cr2.gold ? cGold : cViolet;
+        var cw = cr2.size * cr2.ratio, ch = cr2.size;
+        var glint = 0.55 + 0.45 * Math.sin(t * cr2.glintSpd + cr2.phase);
+
+        var chalo = ctx.createRadialGradient(cr2.x, cr2.y, 0, cr2.x, cr2.y, cr2.size * 2.2);
+        chalo.addColorStop(0, rgba(ccol, (dark ? 0.22 : 0.14) * glint));
+        chalo.addColorStop(1, rgba(ccol, 0));
+        ctx.fillStyle = chalo;
+        ctx.beginPath(); ctx.arc(cr2.x, cr2.y, cr2.size * 2.2, 0, Math.PI * 2); ctx.fill();
+
+        ctx.save();
+        ctx.translate(cr2.x, cr2.y);
+        ctx.rotate(cr2.rot);
+
+        ctx.fillStyle = rgba([255, 255, 255], (dark ? 0.52 : 0.65) * glint);
+        ctx.beginPath(); ctx.moveTo(0, -ch); ctx.lineTo(0, 0); ctx.lineTo(-cw, 0); ctx.closePath(); ctx.fill();
+
+        ctx.fillStyle = rgba(ccol, (dark ? 0.46 : 0.42) * glint);
+        ctx.beginPath(); ctx.moveTo(0, -ch); ctx.lineTo(cw, 0); ctx.lineTo(0, 0); ctx.closePath(); ctx.fill();
+
+        ctx.fillStyle = rgba(ccol, (dark ? 0.34 : 0.34) * glint);
+        ctx.beginPath(); ctx.moveTo(-cw, 0); ctx.lineTo(0, 0); ctx.lineTo(0, ch); ctx.closePath(); ctx.fill();
+
+        ctx.fillStyle = rgba([ccol[0] * 0.6, ccol[1] * 0.6, ccol[2] * 0.7], (dark ? 0.42 : 0.45) * glint);
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(cw, 0); ctx.lineTo(0, ch); ctx.closePath(); ctx.fill();
+
+        ctx.strokeStyle = rgba([255, 255, 255], (dark ? 0.48 : 0.55) * glint);
+        ctx.lineWidth = 0.75;
+        ctx.beginPath();
+        ctx.moveTo(0, -ch); ctx.lineTo(cw, 0); ctx.lineTo(0, ch); ctx.lineTo(-cw, 0); ctx.closePath();
+        ctx.stroke();
+
+        if (glint > 0.86) {
+          drawStar4(0, -ch * 0.65, cr2.size * 0.45, (glint - 0.86) * 5.5, [255, 255, 255]);
+        }
+        ctx.restore();
+      }
+
+      // Estrelas de 4 pontas pulsando suavemente
+      for (var sti2 = 0; sti2 < arcanoStars.length; sti2++) {
+        var st2 = arcanoStars[sti2];
+        var pulse = Math.sin(st2.life * Math.PI);
+        var scol = st2.gold ? cGold : cViolet;
+        drawStar4(st2.x, st2.y, st2.size * (0.55 + 0.5 * pulse), pulse * (dark ? 0.82 : 0.68), scol);
+      }
+
+      // Faíscas ao escolher item raro (Forja.sparksAt)
+      if (sparks.length) {
+        ctx.globalCompositeOperation = dark ? 'lighter' : 'source-over';
+        var dimA = dark ? 1 : 0.85;
+        for (var sj3 = 0; sj3 < sparks.length; sj3++) {
+          var sp3 = sparks[sj3];
+          var kk3 = 1 - sp3.life / sp3.maxLife;
+          if (kk3 <= 0) continue;
+          var sc3 = sp3.violet ? [225, 200, 255] : rampColor(0.55 + kk3 * 0.45);
+          ctx.globalAlpha = kk3 * dimA;
+          ctx.strokeStyle = rgba(sc3, 1);
+          ctx.lineWidth = sp3.r * (0.6 + kk3 * 0.8);
+          var sx3 = sp3.x - (sp3.x - sp3.px) * 2.5, sy3 = sp3.y - (sp3.y - sp3.py) * 2.5;
+          ctx.beginPath(); ctx.moveTo(sx3, sy3); ctx.lineTo(sp3.x, sp3.y); ctx.stroke();
         }
       }
       ctx.globalAlpha = 1;
