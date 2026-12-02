@@ -2969,7 +2969,7 @@
           <div class="toggle-row">
             <div class="toggle-label">
               <span class="t-name">Obra-Prima</span>
-              <span class="t-sub">20 natural no teste (17–20 com Prodígio, nível 2): +1 no modificador, máx. +3</span>
+              <span class="t-sub" id="obra-prima-sub">20 natural no teste (17–20 com Prodígio, nível 2): +1 no modificador, máx. +3</span>
             </div>
             <button type="button" class="switch" id="obra-switch" role="switch" aria-checked="false" aria-label="Obra-Prima">
               <span class="knob"></span>
@@ -3139,7 +3139,7 @@
               </button>
             </div>
           </div>
-          <div class="setting">
+          <div class="setting" id="desencantado-setting">
             <div class="toggle-row">
               <div class="toggle-label">
                 <span class="t-name">Energia de item desencantado</span>
@@ -3530,7 +3530,7 @@
             <div class="toggle-row">
               <div class="toggle-label">
                 <span class="t-name">Obra-Prima</span>
-                <span class="t-sub">20 natural (17–20 com Prodígio): +1 no modificador, máx. +3</span>
+                <span class="t-sub" id="bm-obra-prima-sub">20 natural (17–20 com Prodígio): +1 no modificador, máx. +3</span>
               </div>
               <button type="button" class="switch" id="bm-obra-switch" role="switch" aria-checked="false" aria-label="Obra-Prima">
                 <span class="knob"></span>
@@ -7291,30 +7291,59 @@
       if (typeof bombaBpInput !== 'undefined' && bombaBpInput) bombaBpInput.value = prog.bp;
     }
 
-    // Forja: Nível alto (14–20)
+    // Forja: Nível alto (14–20), Manutenção Diária (nv. 3+) e texto de Prodígio (nv. 2+)
     var highDet = document.getElementById('forj-high-details');
     var melhorSet = document.getElementById('melhor-setting');
     var autoSet = document.getElementById('auto-forj-setting');
     var excalSet = document.getElementById('excalibur-setting');
+    var manutDet = document.getElementById('manut-grupo-details');
+    var descansoBtn = document.getElementById('forj-descanso-longo-btn');
+    var obraSub = document.getElementById('obra-prima-sub');
+    var bmObraSub = document.getElementById('bm-obra-prima-sub');
     if (highDet) highDet.hidden = isProg && !prog.temNivelAlto;
     if (melhorSet) melhorSet.hidden = isProg && !prog.melhorDosMelhores;
     if (autoSet) autoSet.hidden = isProg && !prog.criacoesAutomaticas;
     if (excalSet) excalSet.hidden = isProg && !prog.excalibur;
+    if (manutDet) manutDet.hidden = (state.oficina !== 'forja') || (isProg && prog.nivel < 3);
+    if (descansoBtn) descansoBtn.hidden = isProg && prog.nivel < 3;
+    if (obraSub) {
+      obraSub.textContent = (!isProg || prog.nivel >= 2)
+        ? '17–20 com Prodígio (nv. 2+): +1 no modificador, máx. +3'
+        : '20 natural no teste: +1 no modificador, máx. +3';
+    }
+    if (bmObraSub) {
+      bmObraSub.textContent = (!isProg || prog.nivel >= 2)
+        ? '17–20 com Prodígio (nv. 2+): +1 no modificador, máx. +3'
+        : '20 natural no teste: +1 no modificador, máx. +3';
+    }
 
     // Arcano & Alquimia: switches por nível/arquétipo
+    var desencSet = document.getElementById('desencantado-setting');
     var peritoSet = document.getElementById('perito-setting');
     var especSet = document.getElementById('especialista-setting');
     var arcAutoSet = document.getElementById('arcano-auto-setting');
     var versadoSet = document.getElementById('versado-setting');
+    if (desencSet) desencSet.hidden = isProg && !prog.magiaArcana;
     if (peritoSet) peritoSet.hidden = isProg && !prog.perito;
     if (especSet) especSet.hidden = isProg && !prog.especialista;
     if (arcAutoSet) arcAutoSet.hidden = isProg && !prog.criacoesAutomaticas;
     if (versadoSet) versadoSet.hidden = isProg && !prog.versado;
 
-    // Transmutação (Alquimista)
+    // Transmutação (Alquimista): oculta sub-aba quando personagem não tem Transmutação
+    var arcanoSeg = document.getElementById('arcano-modo-seg');
     var trLock = document.getElementById('transmut-prog-lock');
     var trBody = document.getElementById('transmut-form-body');
     var lockTr = isProg && !prog.temTransmutacao;
+    if (arcanoSeg) arcanoSeg.hidden = lockTr;
+    if (lockTr && state.arcanoModo === 'transmutar') {
+      state.arcanoModo = 'encantar';
+      var amBtns = document.querySelectorAll('#arcano-modo-seg .seg-btn');
+      for (var ai = 0; ai < amBtns.length; ai++) {
+        var amOn = amBtns[ai].getAttribute('data-amodo') === 'encantar';
+        amBtns[ai].classList.toggle('active', amOn);
+        amBtns[ai].setAttribute('aria-checked', amOn ? 'true' : 'false');
+      }
+    }
     if (trLock) trLock.hidden = !lockTr;
     if (trBody) trBody.hidden = lockTr;
     if (isProg && prog.temTransmutacao && transmutNivelSelect) {
