@@ -1134,32 +1134,6 @@
     <p class="production-note">Forragear leva 1 hora (teste de Natureza ou Sobrevivência CD 14 → role 1d20 na tabela abaixo e ganhe 2 ramos). Herbolários renovam o estoque diariamente com 1d20 por cor e 1d4 por quantidade (p. 148).</p>
   </section>
 
-  <details class="magicos" id="herbal-estoque-details" data-oficina-panel="herbalismo" hidden>
-    <summary class="magicos-summary">Estoque dos 8 Ramos e Lista de Compras <span class="mods-total" id="herbal-estoque-badge">0 ramos</span></summary>
-    <div class="magicos-body">
-      <div class="label-row">
-        <span class="label">Ramos na mochila</span>
-        <button type="button" class="btn-reset" id="herbal-estoque-clear">zerar estoque</button>
-      </div>
-      <div class="forj-estoque-grid" id="herbal-estoque-grid"></div>
-      <div class="forj-compras-box" id="herbal-compras-box">
-        <div class="label-row">
-          <p class="magicos-block-title" style="margin:0">Lista de compras para a Lista da sessão</p>
-          <button type="button" class="btn-ghost li-open-btn" id="herbal-copiar-compras-btn" hidden>Copiar lista de compras</button>
-        </div>
-        <p class="magicos-note" id="herbal-compras-msg">Adicione receitas herbáceas à Lista da sessão para calcular quantos ramos faltam comprar.</p>
-        <div class="recipe-ing" id="herbal-compras-pills"></div>
-      </div>
-    </div>
-  </details>
-
-  <details class="magicos" id="herbal-ramos-details" data-oficina-panel="herbalismo" hidden>
-    <summary class="magicos-summary">Tabela dos 8 Ramos <span class="magicos-sub">(p. 148 · venda pela metade do preço)</span></summary>
-    <div class="magicos-body">
-      <div class="ramos-grid" id="ramos-grid"></div>
-    </div>
-  </details>
-
   <section class="lista" id="lista-section" aria-labelledby="lista-title" hidden>
     <div class="lista-head">
       <div class="lista-title-wrap">
@@ -1202,6 +1176,25 @@
       </div>
       <input id="favoritos-busca" type="search" class="forj-fav-search" placeholder="Filtrar favoritos por nome ou oficina..." aria-label="Filtrar projetos favoritos" hidden />
       <div class="forj-card-list" id="favoritos-list"></div>
+    </div>
+  </details>
+
+  <details class="magicos" id="herbal-estoque-details" data-oficina-panel="herbalismo" hidden>
+    <summary class="magicos-summary">Estoque dos 8 Ramos e Lista de Compras <span class="mods-total" id="herbal-estoque-badge">0 ramos</span></summary>
+    <div class="magicos-body">
+      <div class="label-row">
+        <span class="label">Ramos na mochila</span>
+        <button type="button" class="btn-reset" id="herbal-estoque-clear">zerar estoque</button>
+      </div>
+      <div class="forj-estoque-grid" id="herbal-estoque-grid"></div>
+      <div class="forj-compras-box" id="herbal-compras-box">
+        <div class="label-row">
+          <p class="magicos-block-title" style="margin:0">Lista de compras para a Lista da sessão</p>
+          <button type="button" class="btn-ghost li-open-btn" id="herbal-copiar-compras-btn" hidden>Copiar lista de compras</button>
+        </div>
+        <p class="magicos-note" id="herbal-compras-msg">Adicione receitas herbáceas à Lista da sessão para calcular quantos ramos faltam comprar.</p>
+        <div class="recipe-ing" id="herbal-compras-pills"></div>
+      </div>
     </div>
   </details>
 
@@ -1284,6 +1277,13 @@
         </div>
       </div>
       <div class="cm-grid" id="comp-mat-grid"></div>
+    </div>
+  </details>
+
+  <details class="magicos" id="herbal-ramos-details" data-oficina-panel="herbalismo" hidden>
+    <summary class="magicos-summary">Tabela dos 8 Ramos <span class="magicos-sub">(p. 148 · venda pela metade do preço)</span></summary>
+    <div class="magicos-body">
+      <div class="ramos-grid" id="ramos-grid"></div>
     </div>
   </details>
 
