@@ -1042,11 +1042,6 @@
     font-weight: 600;
   }
   .btn-strong .ico { stroke: currentColor; }
-  .btn-strong.is-confirmed {
-    background: var(--good);
-    border-color: var(--good);
-    color: var(--accent-ink);
-  }
   .btn-ghost.is-morphing {
     filter: blur(1.8px);
     opacity: .72;
@@ -1057,6 +1052,12 @@
   .btn-ghost.is-confirmed {
     border-color: color-mix(in srgb, var(--good) 55%, var(--border));
     color: var(--good);
+  }
+  .btn-ghost.btn-strong.is-confirmed,
+  .btn-strong.is-confirmed {
+    background: var(--good);
+    border-color: var(--good);
+    color: var(--accent-ink);
   }
 
   /* Lista da sessão */
@@ -1109,10 +1110,12 @@
   .li-sub { font-size: var(--fs-xs); color: var(--text-dim); }
   .li-qty {
     display: inline-flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 2px;
     margin-top: 2px;
     width: fit-content;
+    max-width: 100%;
     border: 1px solid var(--border);
     border-radius: var(--r-pill);
     background: var(--surface-2);
@@ -1488,9 +1491,11 @@
     padding: var(--sp-5);
     list-style: none;
     display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
-    gap: var(--sp-2);
+    gap: 4px 10px;
   }
+  .magicos-summary .mods-total { margin-left: auto; flex-shrink: 0; }
   .magicos-sub { text-transform: none; font-weight: 400; letter-spacing: 0; }
   .magicos-body { padding: 0 var(--sp-5) var(--sp-5); display: flex; flex-direction: column; gap: var(--sp-5); }
   .magicos-block {
@@ -1838,6 +1843,7 @@
     .btn-remove { min-width: 40px; min-height: 40px; }
     .li-check { width: 32px; height: 32px; }
     .li-qty-btn { width: 32px; height: 32px; }
+    .li-qty-btn-wide { width: auto; padding: 0 9px; }
     .theme-btn { width: 38px; height: 38px; flex-shrink: 0; }
     .btn-info, .btn-reset { min-height: 36px; padding-left: var(--sp-2); padding-right: var(--sp-2); }
     .btn-chip { min-height: 36px; padding: 6px 13px; }
@@ -1891,12 +1897,12 @@
     /* pausa efeitos decorativos */
     .prop-chip.chip-obra::after, .prop-chip.chip-excalibur::after, .forja-on .forge-glow { animation: none; }
     /* reduz movimento */
-    .switch .knob, .theme-btn svg, .c-bar span, .mods-summary::before, .magicos-summary::before, .explain > summary::before, .seg-pill {
+    .switch .knob, .theme-btn svg, .c-bar span, .mods-summary::before, .magicos-summary::before, .explain > summary::before, .forj-talentos-inline > summary::before, .seg-pill {
       transition-property: opacity, background-color, color, border-color;
       will-change: auto;
     }
     .btn-ghost.is-morphing { filter: none; }
-    .seg-btn:active, .btn-ghost:active, .btn-chip:active, .btn-remove:active, .theme-btn:active, .toast-btn:active, .btn-info:active, .btn-reset:active, .mods-summary:active, .magicos-summary:active, .explain > summary:active, .switch:active, .cost-bar:active { transform: none; }
+    .seg-btn:active, .btn-ghost:active, .btn-chip:active, .btn-remove:active, .theme-btn:active, .toast-btn:active, .btn-info:active, .btn-reset:active, .mods-summary:active, .magicos-summary:active, .explain > summary:active, .forj-talentos-inline > summary:active, .switch:active, .cost-bar:active { transform: none; }
     .mat-clear-btn:active { transform: translateY(-50%); }
     .theme-btn svg { transform: none !important; }
     .toast, .toast.show { transform: translate(-50%, 0); }
@@ -1920,7 +1926,7 @@
     .mat-option:hover { background: var(--surface-2); }
     .mod-item:hover { background: color-mix(in srgb, var(--accent) 7%, transparent); }
     .toast-btn:hover { background: color-mix(in srgb, var(--bg) 12%, transparent); }
-    .mods-summary:hover, .magicos-summary:hover, .explain > summary:hover { color: var(--accent); }
+    .mods-summary:hover, .magicos-summary:hover, .explain > summary:hover, .forj-talentos-inline > summary:hover { color: var(--accent); }
     .ramo-row:hover { border-color: var(--border-strong); }
     .li-check:hover { border-color: var(--accent); }
     .li-qty-btn:hover:not(:disabled) { color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
@@ -1933,6 +1939,12 @@
   @media (max-width: 560px) {
     .segmented.seg-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .segmented.seg-4 .seg-pill { display: none; }
+    .segmented.seg-4 .seg-btn.active {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-radius: 8px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, .2), inset 0 1px 0 rgba(255, 255, 255, .2);
+    }
   }
   .forj-estoque-bar {
     display: flex;
@@ -1954,7 +1966,7 @@
   }
   .forj-estoque-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
     gap: 8px;
     margin: 8px 0 14px;
   }
@@ -1965,8 +1977,8 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
-    padding: 8px 10px;
+    gap: 10px;
+    padding: 8px 12px;
     border: 1px solid var(--border);
     border-radius: 10px;
     background: var(--surface);
@@ -1988,7 +2000,8 @@
   .forj-ramo-stock-val {
     min-width: 24px;
     text-align: center;
-    font-family: 'JetBrains Mono', monospace;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
     font-weight: 600;
     font-size: 13px;
   }
@@ -2009,7 +2022,7 @@
   .forj-downtime-label {
     font-size: 12px;
     font-weight: 600;
-    color: var(--muted);
+    color: var(--text-dim);
     margin-right: 2px;
   }
   .forj-inline-form {
@@ -2064,7 +2077,7 @@
   }
   .forj-card-meta {
     font-size: 12px;
-    color: var(--muted);
+    color: var(--text-dim);
     font-weight: 500;
   }
   .forj-card-actions {
@@ -2075,7 +2088,7 @@
   .forj-card-desc {
     margin: 6px 0 0;
     font-size: 12.5px;
-    color: var(--muted);
+    color: var(--text-dim);
     line-height: 1.45;
   }
   .forj-ref-wrap {
@@ -2096,7 +2109,7 @@
   .forj-ref-table th {
     background: var(--surface-2);
     font-weight: 700;
-    color: var(--muted);
+    color: var(--text-dim);
     font-size: 11.5px;
     text-transform: uppercase;
     letter-spacing: 0.03em;
@@ -2149,7 +2162,8 @@
     width: 66px;
     height: 34px;
     padding: 4px 8px;
-    font-family: 'JetBrains Mono', monospace;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
     font-weight: 600;
     text-align: center;
   }
@@ -2169,7 +2183,8 @@
     border-radius: 999px;
     background: color-mix(in srgb, var(--accent) 14%, transparent);
     color: var(--accent);
-    font-family: 'JetBrains Mono', monospace;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
     font-size: 12px;
     font-weight: 700;
   }
@@ -2193,7 +2208,15 @@
     color: var(--text);
   }
   @media (max-width: 560px) {
-    .view-bar { flex-wrap: wrap; gap: 6px; }
+    .view-bar {
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px 14px;
+      border-radius: 14px;
+      padding: 8px 12px;
+    }
+    .view-bar .view-sep { display: none; }
+    .view-bar .view-switch { flex: 0 1 auto; border-left: none; padding-left: 0; }
     .forj-perfil-hint { margin-left: 0; width: 100%; }
   }
   .forj-talentos-inline {
@@ -2205,8 +2228,29 @@
   }
   .forj-talentos-inline > summary {
     cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
     font-weight: 600;
     color: var(--text);
+    border-radius: var(--r-sm);
+    transition: color var(--t-fast), transform var(--t-press) var(--ease-out);
+  }
+  .forj-talentos-inline > summary:active { transform: scale(0.985); }
+  .forj-talentos-inline > summary::-webkit-details-marker { display: none; }
+  .forj-talentos-inline > summary::before {
+    content: '';
+    flex-shrink: 0;
+    width: 6px;
+    height: 6px;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: rotate(-45deg);
+    transition: transform 220ms var(--ease-out);
+  }
+  .forj-talentos-inline[open] > summary::before {
+    transform: translateY(-2px) rotate(45deg);
   }
   .forj-talentos-body {
     display: flex;
