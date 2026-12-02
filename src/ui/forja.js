@@ -1246,6 +1246,7 @@
     var prog = forjadorProgresso(state.nivelForjador, state.arquetipoForjador, state);
     var progSwitch = document.getElementById('prog-switch');
     var perfilNivel = document.getElementById('perfil-nivel');
+    var perfilArqWrap = document.getElementById('perfil-arquetipo-wrap');
     var perfilArq = document.getElementById('perfil-arquetipo');
     var perfilBp = document.getElementById('perfil-bp-badge');
     var perfilHint = document.getElementById('perfil-prog-hint');
@@ -1259,11 +1260,14 @@
 
     if (progSwitch) progSwitch.setAttribute('aria-checked', isProg ? 'true' : 'false');
     if (perfilNivel && document.activeElement !== perfilNivel) perfilNivel.value = prog.nivel;
+    if (perfilArqWrap) perfilArqWrap.hidden = isProg && prog.nivel < 3;
     if (perfilArq) perfilArq.value = prog.arquetipo;
     if (perfilBp) perfilBp.textContent = 'BP +' + prog.bp;
     if (perfilHint) {
       perfilHint.textContent = isProg
-        ? 'Progressão ativa (exibindo recursos do ' + prog.nivel + 'º nv.)'
+        ? (prog.nivel < 3
+          ? 'Progressão ativa (' + prog.nivel + 'º nv. · arquétipo libera no 3º)'
+          : 'Progressão ativa (exibindo recursos do ' + prog.nivel + 'º nv.)')
         : 'Modo livre (todos os recursos visíveis)';
     }
     if (talDetails) {
