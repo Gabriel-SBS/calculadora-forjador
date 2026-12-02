@@ -170,6 +170,7 @@
       emptyText: 'Nenhum material encontrado. O nome fica salvo como material personalizado.',
       enterPicksFirst: false,
       openOnFocus: true,
+      openEmpty: true,
       sparks: function (m) { return m.tier === 'S' ? 'purple' : m.tier === 'A' ? true : null; },
       onInput: function (texto) { digitou(texto); },
       onClear: function () { digitou(''); },
@@ -808,6 +809,8 @@
       meta: function (m) { return 'Tier ' + m.tier; },
       emptyText: null,
       selectOnFocus: true,
+      openOnFocus: true,
+      openEmpty: true,
       onInput: function () { onPick(''); },
       onClear: function () { onPick(''); },
       onPick: function (m) { onPick(m.id); }
@@ -1311,11 +1314,13 @@
       placeholder: 'Buscar arma, armadura, escudo ou foco',
       labelId: 'equip-label',
       value: state.equipNome || '',
-      search: function (q) { return searchEquip(q).slice(0, 60); },
+      search: function (q) { return searchEquip(q); },
       group: function (e) { return { key: e.grupo }; },
       meta: function (e) { return fmtMoeda(e.pde) + (e.pesoKg != null ? ' · ' + fmtKg(e.pesoKg) : ''); },
       emptyText: 'Nenhum equipamento encontrado. Digite o PDE à mão logo abaixo.',
       selectOnFocus: true,
+      openOnFocus: true,
+      openEmpty: true,
       onInput: function () { soltarEquip(); saveState(); },
       onClear: function () {
         soltarEquip();

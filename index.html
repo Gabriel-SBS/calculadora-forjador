@@ -4079,16 +4079,15 @@
 
   function searchMaterials(query) {
     var q = normalizeSearch(query);
-    if (!q) return [];
     var out = [];
     HOMEBREW_MATERIALS.forEach(function (m) {
       if (!m._blob) prepareMaterialBlob(m);
-      if (m._blob.indexOf(q) !== -1) out.push(m);
+      if (!q || m._blob.indexOf(q) !== -1) out.push(m);
     });
     CATEGORIA_ORDER.forEach(function (categoria) {
       TIER_ORDER.forEach(function (tier) {
         MATERIALS_DB.forEach(function (m) {
-          if (m.categoria === categoria && m.tier === tier && m._blob.indexOf(q) !== -1) out.push(m);
+          if (m.categoria === categoria && m.tier === tier && (!q || m._blob.indexOf(q) !== -1)) out.push(m);
         });
       });
     });
@@ -4098,9 +4097,9 @@
   // Armas e armaduras do Guia (munições ficam na oficina de Bombas)
   function searchEquip(q) {
     q = normalizeSearch(q);
-    if (!q) return [];
     return EQUIP_DB.filter(function (e) {
-      return (e.tipo === 'arma' || e.tipo === 'armadura') && normalizeSearch(e.nome + ' ' + e.grupo).indexOf(q) !== -1;
+      if (e.tipo !== 'arma' && e.tipo !== 'armadura') return false;
+      return !q || normalizeSearch(e.nome + ' ' + e.grupo).indexOf(q) !== -1;
     });
   }
 
@@ -4972,6 +4971,7 @@
       emptyText: 'Nenhum material encontrado. O nome fica salvo como material personalizado.',
       enterPicksFirst: false,
       openOnFocus: true,
+      openEmpty: true,
       sparks: function (m) { return m.tier === 'S' ? 'purple' : m.tier === 'A' ? true : null; },
       onInput: function (texto) { digitou(texto); },
       onClear: function () { digitou(''); },
@@ -5610,6 +5610,8 @@
       meta: function (m) { return 'Tier ' + m.tier; },
       emptyText: null,
       selectOnFocus: true,
+      openOnFocus: true,
+      openEmpty: true,
       onInput: function () { onPick(''); },
       onClear: function () { onPick(''); },
       onPick: function (m) { onPick(m.id); }
@@ -6113,11 +6115,13 @@
       placeholder: 'Buscar arma, armadura, escudo ou foco',
       labelId: 'equip-label',
       value: state.equipNome || '',
-      search: function (q) { return searchEquip(q).slice(0, 60); },
+      search: function (q) { return searchEquip(q); },
       group: function (e) { return { key: e.grupo }; },
       meta: function (e) { return fmtMoeda(e.pde) + (e.pesoKg != null ? ' · ' + fmtKg(e.pesoKg) : ''); },
       emptyText: 'Nenhum equipamento encontrado. Digite o PDE à mão logo abaixo.',
       selectOnFocus: true,
+      openOnFocus: true,
+      openEmpty: true,
       onInput: function () { soltarEquip(); saveState(); },
       onClear: function () {
         soltarEquip();
@@ -7254,8 +7258,8 @@
       search: function (q) {
         var nq = normalizeSearch(q);
         var arr = getLista();
-        if (!nq) return arr.slice(0, 60);
-        return arr.filter(function (it) { return catalogSearchBlob(it).indexOf(nq) !== -1; }).slice(0, 60);
+        if (!nq) return arr;
+        return arr.filter(function (it) { return catalogSearchBlob(it).indexOf(nq) !== -1; });
       },
       group: function (it) {
         if (!it.categoria) return null;
@@ -7264,15 +7268,15 @@
       meta: formatMeta,
       emptyText: 'Nenhum item encontrado.',
       selectOnFocus: true,
-      openOnFocus: !!(optsExtra && optsExtra.openEmpty),
-      openEmpty: !!(optsExtra && optsExtra.openEmpty),
+      openOnFocus: true,
+      openEmpty: true,
       restore: nomeSalvo,
       sparks: function (it) {
         if (it.tier === 'S' || it.id === 'santa_granada') return 'purple';
         return (it.tier === 'A' || it.destaque || it.preco >= 100) ? true : null;
       },
       onInput: function (texto) {
-        if (!texto.trim() && onClear) { onClear(); if (!(optsExtra && optsExtra.openEmpty)) return false; }
+        if (!texto.trim() && onClear) { onClear(); }
       },
       onClear: onClear,
       onPick: onPick

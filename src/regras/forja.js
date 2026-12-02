@@ -71,16 +71,15 @@
 
   function searchMaterials(query) {
     var q = normalizeSearch(query);
-    if (!q) return [];
     var out = [];
     HOMEBREW_MATERIALS.forEach(function (m) {
       if (!m._blob) prepareMaterialBlob(m);
-      if (m._blob.indexOf(q) !== -1) out.push(m);
+      if (!q || m._blob.indexOf(q) !== -1) out.push(m);
     });
     CATEGORIA_ORDER.forEach(function (categoria) {
       TIER_ORDER.forEach(function (tier) {
         MATERIALS_DB.forEach(function (m) {
-          if (m.categoria === categoria && m.tier === tier && m._blob.indexOf(q) !== -1) out.push(m);
+          if (m.categoria === categoria && m.tier === tier && (!q || m._blob.indexOf(q) !== -1)) out.push(m);
         });
       });
     });
@@ -90,9 +89,9 @@
   // Armas e armaduras do Guia (munições ficam na oficina de Bombas)
   function searchEquip(q) {
     q = normalizeSearch(q);
-    if (!q) return [];
     return EQUIP_DB.filter(function (e) {
-      return (e.tipo === 'arma' || e.tipo === 'armadura') && normalizeSearch(e.nome + ' ' + e.grupo).indexOf(q) !== -1;
+      if (e.tipo !== 'arma' && e.tipo !== 'armadura') return false;
+      return !q || normalizeSearch(e.nome + ' ' + e.grupo).indexOf(q) !== -1;
     });
   }
 
