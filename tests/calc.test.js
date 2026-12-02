@@ -351,3 +351,48 @@ test('Tabela de referência rápida do Forjador cobre os 20 níveis', () => {
   assert.equal(app.FORJADOR_NIVEIS[0].bp, 2);
   assert.equal(app.FORJADOR_NIVEIS[19].bp, 6);
 });
+
+test('Progressão do Forjador libera habilidades conforme nível e arquétipo', () => {
+  const nv3 = app.forjadorProgresso(3, 'alquimista');
+  assert.equal(nv3.bp, 2);
+  assert.equal(nv3.temTransmutacao, true);
+  assert.equal(nv3.transmutNivelMax, 3);
+  assert.equal(nv3.perito, false);
+  assert.equal(nv3.temNivelAlto, false);
+
+  const nv17Arc = app.forjadorProgresso(17, 'arcano');
+  assert.equal(nv17Arc.bp, 6);
+  assert.equal(nv17Arc.perito, true);
+  assert.equal(nv17Arc.especialista, true);
+  assert.equal(nv17Arc.melhorDosMelhores, true);
+  assert.equal(nv17Arc.criacoesAutomaticas, true);
+  assert.equal(nv17Arc.pedraFilosofal, false);
+  assert.equal(nv17Arc.excalibur, false);
+
+  const nv20Alq = app.forjadorProgresso(20, 'alquimista');
+  assert.equal(nv20Alq.pedraFilosofal, true);
+  assert.equal(nv20Alq.transmutNivelMax, 13);
+  assert.equal(nv20Alq.excalibur, true);
+});
+
+test('Arcano & Alquimia: encantamento e transmutação calculam custo, tempo e avisos', () => {
+  const enc = app.arcanoEncantarCalc(estado({
+    pde: '50',
+    materials: [ACO],
+    magicoRaridade: 'raro',
+    peritoItensMagicos: true,
+    encantarExistente: true
+  }));
+  approx(enc.custoEnc, 1000);
+  assert.equal(enc.faltaMaterial, true);
+
+  const tr = app.arcanoTransmutCalc(estado({
+    pde: '50',
+    transmutNivel: '13',
+    transmutOrigemId: 'metal_ferro',
+    transmutDestinoId: 'metal_aco'
+  }));
+  assert.equal(tr.erro, null);
+  approx(tr.custo, 0);
+  assert.equal(tr.tempo, 8);
+});

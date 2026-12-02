@@ -4,6 +4,9 @@
   var DEFAULTS = {
     oficina: 'forja',
     nivelForjador: 1,
+    arquetipoForjador: 'geral',
+    modoProgressao: true,
+    arcanoModo: 'encantar',
     pde: '',
     pdeMoeda: 'po',
     materials: [

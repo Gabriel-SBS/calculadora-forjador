@@ -8,11 +8,12 @@ Fiz esta calculadora para a minha mesa de D&D 5e, onde jogo com a classe **Forja
 
 ## Como usar
 
-No topo da página ficam as três abas do Guia:
+No topo da página ficam o switch de **Progressão** (ligado por padrão), a barra de **Nível e Arquétipo** do personagem e as quatro abas do Guia:
 
-- **Forja de Equipamento:** armas, armaduras, escudos, focos de conjuração e instrumentos musicais.
-- **Bombas e Munições:** as 16 bombas e bombinhas (p. 216–220), munições (inclusive de armas de fogo e canhão, p. 159–160) e as 11 pólvoras do Guia.
-- **Herbalismo e Poções:** as 23 receitas herbáceas e a tabela dos 8 ramos (p. 148–150), com referência de forrageamento, estoque de herbolário e limite de receitas memorizadas.
+- **Forja:** armas, armaduras, escudos, focos de conjuração e instrumentos musicais, com materiais, modificações, comparador lado a lado e materiais homebrew.
+- **Arcano & Alquimia:** criação e encantamento de **Itens Mágicos** (p. 169) com vínculo ao item da Forja e **Transmutação de Material** do Alquimista (p. 130–131), com painel de custo/tempo próprio e envio para a Lista da sessão.
+- **Bombas:** as 16 bombas e bombinhas (p. 216–220), munições (inclusive de armas de fogo e canhão, p. 159–160) e as 11 pólvoras do Guia.
+- **Herbalismo:** as 23 receitas herbáceas, controle de estoque dos 8 ramos (p. 148–150) e lista de compras automática para a Lista da sessão.
 
 Na **Forja de Equipamento**:
 
@@ -113,6 +114,11 @@ A calculadora não decide nada que o Guia deixa para o Mestre: o tempo de itens 
 Achou um número diferente do livro? Abra uma issue dizendo o item, os materiais e a página.
 
 ## O que mudou em cada versão
+
+### v7.0
+- **4ª aba Arcano & Alquimia:** Itens Mágicos (p. 169) e Transmutação do Alquimista (p. 130–131) saíram do rodapé da Forja e ganharam oficina própria com paleta arcana, resumo do item montado na Forja, painel lateral de custo/tempo, cópia para o chat, link compartilhado e envio direto para a *Lista da sessão*.
+- **Perfil do Forjador e Modo Progressão:** barra de **Nível (1–20)** e **Arquétipo** (*Geral*, *Forja Arcana*, *Alquimista* e *Mestre das Bombas*) combinada com o switch **Progressão** no topo. Com Progressão ligada, a tela exibe apenas os recursos já liberados pelo nível/arquétipo e sincroniza automaticamente o BP de Bombas e o nível de Transmutação; desligando, tudo fica livre para consulta.
+- **Buscas completas ao tocar:** todos os campos de busca das 4 oficinas agora abrem a lista completa ao clicar, mesmo vazios.
 
 ### v6.3
 - **Estoque dos 8 Ramos e Lista de Compras no Herbalismo:** entrou a opção *Do estoque* junto a *Comprar ramos*, *Forrageados* e *Comprar pronto*, com controle de quantidade por ramo na mochila, desconto em 1 clique (com *Desfazer*) e lista automática dos ramos que faltam comprar para as receitas pendentes na *Lista da sessão*.

@@ -187,6 +187,7 @@
     hydrateOficinas();
     setArtesao(state.artesao !== false, true);
     setOficina(state.oficina || 'forja', true);
+    if (typeof syncArcanoModoBtns === 'function') syncArcanoModoBtns();
     update();
     updateMagicos();
   }
@@ -265,15 +266,82 @@
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (ev.target && ev.target.isContentEditable)) return;
     var sel = state.oficina === 'herbalismo'
       ? '#herbal-combo-wrap .mat-search'
-      : state.oficina === 'bombas'
-        ? (state.bmTipo === 'municao' ? '#bm-mun-mat-wrap .mat-search' : state.bmTipo === 'polvora' ? '#bm-polv-wrap .mat-search' : '#bomba-combo-wrap .mat-search')
-        : '#equip-wrap .mat-search';
+      : state.oficina === 'arcano'
+        ? '#transmut-origem-wrap .mat-search'
+        : state.oficina === 'bombas'
+          ? (state.bmTipo === 'municao' ? '#bm-mun-mat-wrap .mat-search' : state.bmTipo === 'polvora' ? '#bm-polv-wrap .mat-search' : '#bomba-combo-wrap .mat-search')
+          : '#equip-wrap .mat-search';
     var input = document.querySelector(sel);
     if (!input || input.offsetParent === null) return;
     ev.preventDefault();
     input.focus();
     input.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
   });
+
+  // Perfil do Forjador (Nível + Arquétipo) e Modo Progressão no topo
+  var progSwitchEl = document.getElementById('prog-switch');
+  var perfilNivelEl = document.getElementById('perfil-nivel');
+  var perfilArqEl = document.getElementById('perfil-arquetipo');
+  var arcanoModoBtns = Array.prototype.slice.call(document.querySelectorAll('#arcano-modo-seg .seg-btn'));
+  var arcanoIrForjaBtn = document.getElementById('arcano-ir-forja-btn');
+
+  function syncArcanoModoBtns() {
+    var m = state.arcanoModo || 'encantar';
+    Array.prototype.forEach.call(document.querySelectorAll('#arcano-modo-seg .seg-btn'), function (b) {
+      var on = b.getAttribute('data-amodo') === m;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-checked', on ? 'true' : 'false');
+    });
+  }
+  syncArcanoModoBtns();
+
+  if (progSwitchEl) {
+    progSwitchEl.addEventListener('click', function () {
+      state.modoProgressao = state.modoProgressao === false;
+      saveState();
+      update();
+      showToast(state.modoProgressao ? 'Modo Progressão ativado (mostra só o liberado no seu nível).' : 'Modo livre ativado (todas as opções visíveis).');
+    });
+  }
+  if (perfilNivelEl) {
+    perfilNivelEl.addEventListener('input', function () {
+      state.nivelForjador = Math.max(1, Math.min(20, Math.floor(num(perfilNivelEl.value, 1))));
+      var prog = forjadorProgresso(state.nivelForjador, state.arquetipoForjador);
+      if (state.modoProgressao !== false && prog.temTransmutacao) {
+        state.transmutNivel = String(prog.transmutNivelMax);
+        if (transmutNivelSelect) transmutNivelSelect.value = state.transmutNivel;
+      }
+      saveState();
+      if (typeof renderForjadorRef === 'function') renderForjadorRef();
+      update();
+    });
+  }
+  if (perfilArqEl) {
+    perfilArqEl.addEventListener('change', function () {
+      state.arquetipoForjador = perfilArqEl.value || 'geral';
+      var prog = forjadorProgresso(state.nivelForjador, state.arquetipoForjador);
+      if (state.modoProgressao !== false && prog.temTransmutacao) {
+        state.transmutNivel = String(prog.transmutNivelMax);
+        if (transmutNivelSelect) transmutNivelSelect.value = state.transmutNivel;
+      }
+      saveState();
+      update();
+    });
+  }
+  arcanoModoBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      state.arcanoModo = btn.getAttribute('data-amodo') === 'transmutar' ? 'transmutar' : 'encantar';
+      syncArcanoModoBtns();
+      saveState();
+      update();
+    });
+  });
+  if (arcanoIrForjaBtn) {
+    arcanoIrForjaBtn.addEventListener('click', function () {
+      setOficina('forja');
+      window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+    });
+  }
 
   // Limpar apenas o item atual sem mexer nas opções do personagem
   var limparForjaBtn = document.getElementById('limpar-forja-btn');
@@ -741,6 +809,7 @@
       state.nivelForjador = Math.max(1, Math.min(20, Math.floor(num(refNivelInput.value, 1))));
       saveState();
       renderForjadorRef();
+      update();
     });
   }
   if (refAplicarBtn) {

@@ -10,6 +10,11 @@
 
   function resumoAtual() {
     var snap = encodeShareState();
+    if (state.oficina === 'arcano') {
+      var ra = typeof resumoArcanoAtual === 'function' ? resumoArcanoAtual() : null;
+      if (ra) ra.snap = snap;
+      return ra;
+    }
     if (state.oficina === 'bombas') {
       var rb = resumoBombaAtual();
       if (rb) rb.snap = snap;
@@ -64,6 +69,13 @@
     var qPrefix = q > 1 ? q + '× ' : '';
     var valorTotal = (r.valor || 0) * q;
     var horasTotal = r.horas != null ? r.horas * q : null;
+    if (r.oficina === 'arcano') {
+      var la = [prefixDone + qPrefix + r.nome];
+      la.push('Custo: ' + fmtMoeda(valorTotal));
+      if (horasTotal != null) la.push('Tempo: ' + fmtHorasForjador(horasTotal));
+      if (r.detalhes) la.push(r.detalhes);
+      return la.join('\n');
+    }
     if (r.oficina === 'bombas') {
       var lb = [prefixDone + qPrefix + r.nome];
       lb.push((r.venda ? 'Preço de venda: ' : 'Custo: ') + fmtMoeda(valorTotal) + (r.rende ? ' (' + r.rende + ')' : ''));
@@ -229,14 +241,16 @@
       var ofi = r.oficina || 'forja';
       var tag = document.createElement('span');
       tag.className = 'li-tag li-tag-' + ofi;
-      tag.textContent = ofi === 'bombas'
-        ? (r.subtipo === 'municao' ? 'Munição' : r.subtipo === 'polvora' ? 'Pólvora' : 'Bomba')
-        : ofi === 'herbalismo' ? 'Herbal' : 'Forja';
+      tag.textContent = ofi === 'arcano'
+        ? (r.subtipo === 'transmutar' ? 'Alquimia' : 'Arcano')
+        : ofi === 'bombas'
+          ? (r.subtipo === 'municao' ? 'Munição' : r.subtipo === 'polvora' ? 'Pólvora' : 'Bomba')
+          : ofi === 'herbalismo' ? 'Herbal' : 'Forja';
       nome.appendChild(tag);
       nome.appendChild(document.createTextNode(r.nome + (r.mod != null ? ' ' + fmtMod(r.mod) : '')));
       var sub = document.createElement('span');
       sub.className = 'li-sub';
-      if (ofi === 'bombas' || ofi === 'herbalismo') {
+      if (ofi === 'arcano' || ofi === 'bombas' || ofi === 'herbalismo') {
         sub.textContent = [r.rende ? 'rende ' + r.rende : '', r.detalhes || ''].filter(Boolean).join(' · ');
       } else {
         sub.textContent = [r.excalibur ? 'Excalibur' : '', (r.mats || []).join(' + '), r.obra ? 'Obra-Prima' : '', r.pressa ? 'Pressa' : '', (r.mods || []).length ? r.mods.length + (r.mods.length === 1 ? ' modificação' : ' modificações') : '', r.rende ? 'rende ' + r.rende : '']

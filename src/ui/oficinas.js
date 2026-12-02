@@ -5,6 +5,11 @@
       sub: 'Armas, armaduras, escudos, focos e instrumentos do Guia, com cálculo de custo, materiais e tempo de forja.',
       forjaLabel: 'Modo forja'
     },
+    arcano: {
+      title: 'Arcano & Alquimia',
+      sub: 'Criação e encantamento de Itens Mágicos (p. 169) e Transmutação de Materiais do Alquimista (p. 130–131).',
+      forjaLabel: 'Modo arcano'
+    },
     bombas: {
       title: 'Bombas e Munições',
       sub: 'As 16 bombas e bombinhas (p. 216–220), munições com modificações (p. 160) e as 11 pólvoras do Guia.',
@@ -26,7 +31,7 @@
   var oficinaPanels = Array.prototype.slice.call(document.querySelectorAll('[data-oficina-panel]'));
 
   function setOficina(ofi, silent) {
-    if (ofi !== 'forja' && ofi !== 'bombas' && ofi !== 'herbalismo') ofi = 'forja';
+    if (ofi !== 'forja' && ofi !== 'arcano' && ofi !== 'bombas' && ofi !== 'herbalismo') ofi = 'forja';
     state.oficina = ofi;
     document.documentElement.setAttribute('data-oficina', ofi);
     try { localStorage.setItem(OFICINA_KEY, ofi); } catch (e) {}

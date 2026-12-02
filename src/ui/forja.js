@@ -900,8 +900,10 @@
     magicoResultEl.appendChild(mgLine('Custo total', fmtMoeda(custoEnc + custoItem)));
     magicoResultEl.appendChild(mgLine('Tempo do encantamento', (excaliburLendario ? '0h' : fmtHorasDias(horas)) + (notasTempo.length ? ' · ' + notasTempo.join(', ') : '')));
     if (!state.encantarExistente) {
-      if (lastForjadorHoras != null) {
-        var totalMagHoras = lastForjadorHoras + horas;
+      var ftCheck = forjaTempo(state);
+      var hForja = ftCheck && !ftCheck.semTempo ? ftCheck.horasEfetivas : lastForjadorHoras;
+      if (hForja != null) {
+        var totalMagHoras = hForja + horas;
         magicoResultEl.appendChild(mgLine('Tempo total (fabricação + encantamento)', fmt(totalMagHoras) + 'h (' + Math.ceil(totalMagHoras / FORJADOR_HORAS_DIA) + ' dias de ' + FORJADOR_HORAS_DIA + 'h do Forjador)'));
       } else {
         magicoResultEl.appendChild(mgLine('Tempo de fabricação do item', 'veja Tempo de Produção, somado ao do encantamento'));
@@ -954,6 +956,16 @@
     transmutResultEl.appendChild(mgLine('Tempo de trabalho', fmt(tempoTransmut) + 'h' + (complexa ? ' (Tier B ou A: 8h por material transformado)' : ' (Tier D/C: 1h + 1h por tier acima)')));
     syncMagicosBadge();
   }
+
+  // Atualiza painel Arcano também quando algum controle interno dele dispara updateMagicos()
+  var _origUpdateMagicos = updateMagicos;
+  updateMagicos = function () {
+    _origUpdateMagicos();
+    if (state && state.oficina === 'arcano' && !window._inUpdateArcano) {
+      window._inUpdateArcano = true;
+      try { updateArcano(); } finally { window._inUpdateArcano = false; }
+    }
+  };
 
   function syncMagicosBadge() {
     if (!magicosActiveCountEl) return;
@@ -1040,7 +1052,222 @@
 
   var pdeMoedaEl = document.getElementById('pde-moeda');
   var kpiTimeLabelEl = document.getElementById('kpi-time-label');
+  function updateArcano() {
+    var modo = state.arcanoModo || 'encantar';
+    var viewEnc = document.getElementById('arcano-view-encantar');
+    var viewTr = document.getElementById('arcano-view-transmutar');
+    if (viewEnc) viewEnc.hidden = modo !== 'encantar';
+    if (viewTr) viewTr.hidden = modo !== 'transmutar';
+
+    var resumoTxt = document.getElementById('arcano-forja-resumo-txt');
+    var enc = arcanoEncantarCalc(state);
+    if (resumoTxt) {
+      if (enc.temItemForja) {
+        var matsNomes = (state.materials || []).filter(function (m) { return m.name || m.materialId; }).map(function (m) {
+          var db = m.materialId ? materialById(m.materialId) : null;
+          return db ? db.nome : m.name;
+        }).join(' + ');
+        var nmItem = state.equipNome || ('Item PDE ' + fmt(forjaBase(state).valor));
+        resumoTxt.textContent = 'Item da Forja: ' + nmItem + (matsNomes ? ' de ' + matsNomes : '') + ' · ' + fmtMoeda(enc.custoItem) + (enc.horasItem != null ? ' · ' + fmt(enc.horasItem) + 'h' : '');
+      } else {
+        resumoTxt.textContent = 'Nenhum item montado na Forja (monte na aba Forja ou marque "Encantar item que já possui").';
+      }
+    }
+
+    updateMagicos();
+
+    if (modo === 'transmutar') {
+      var tr = arcanoTransmutCalc(state);
+      var labelTr = 'Custo da transmutação';
+      compareSection.hidden = true;
+      if (tr.erro) {
+        resultCard.classList.add('is-empty');
+        resultEmptyEl.textContent = tr.erro;
+        resultEmptyEl.hidden = false;
+        document.getElementById('cost-bar').classList.add('is-empty');
+        animateResult(0);
+        resultLabel.textContent = labelTr;
+        cbLabel.textContent = labelTr;
+        if (kpiTimeLabelEl) kpiTimeLabelEl.textContent = 'Tempo de transmutação';
+        resultTimeEl.textContent = '—';
+        resultTimeSubEl.textContent = '';
+        cbTime.textContent = '';
+        resultPropsEl.hidden = true;
+        breakdownEl.innerHTML = '';
+        formulaNote.textContent = 'Transmutação (p. 130–131) · Forjador Alquimista · metade do valor no material de destino';
+        return;
+      }
+      resultCard.classList.remove('is-empty');
+      resultEmptyEl.hidden = true;
+      document.getElementById('cost-bar').classList.remove('is-empty');
+      animateResult(tr.custo);
+      resultLabel.textContent = labelTr;
+      cbLabel.textContent = labelTr;
+      if (kpiTimeLabelEl) kpiTimeLabelEl.textContent = 'Tempo de transmutação';
+      resultTimeEl.textContent = fmt(tr.tempo) + 'h';
+      resultTimeSubEl.textContent = tr.complexa ? '· Tier B/A (8h)' : '· Tier D/C';
+      cbTime.textContent = resultTimeEl.textContent + ' ' + resultTimeSubEl.textContent;
+
+      resultPropsEl.innerHTML = '';
+      resultPropsEl.hidden = false;
+      resultPropsEl.appendChild(propChip('Origem', tr.origem.nome + ' (Tier ' + tr.origem.tier + ')'));
+      resultPropsEl.appendChild(propChip('Destino', tr.destino.nome + ' (Tier ' + tr.destino.tier + ')'));
+      resultPropsEl.appendChild(propChip('Alquimista', tr.nivel + 'º nível'));
+
+      breakdownEl.innerHTML = '';
+      breakdownEl.appendChild(bRow('PDE do item (da Forja)', fmtMoeda(tr.pde)));
+      breakdownEl.appendChild(bRow('Multiplicador do destino (' + tr.destino.nome + ')', '× ' + fmt(tr.destino.mult)));
+      breakdownEl.appendChild(bRow(tr.notaCusto, fmtMoeda(tr.custo), true));
+      formulaNote.textContent = 'Transmutação (p. 130–131) · Forjador Alquimista · até 30 cm³';
+      return;
+    }
+
+    // Modo Encantar Item Mágico
+    var labelEnc = state.encantarExistente ? 'Custo do encantamento' : 'Custo total (item + magia)';
+    compareSection.hidden = true;
+    resultCard.classList.remove('is-empty');
+    resultEmptyEl.hidden = true;
+    document.getElementById('cost-bar').classList.remove('is-empty');
+    animateResult(enc.total);
+    resultLabel.textContent = labelEnc;
+    cbLabel.textContent = labelEnc;
+    if (kpiTimeLabelEl) kpiTimeLabelEl.textContent = state.encantarExistente ? 'Tempo do encantamento' : 'Tempo total';
+    resultTimeEl.textContent = fmt(enc.horasTotal) + 'h';
+    var diasEnc = Math.ceil(enc.horasTotal / FORJADOR_HORAS_DIA);
+    resultTimeSubEl.textContent = enc.horasTotal > 0 ? ('· ' + diasEnc + (diasEnc === 1 ? ' dia' : ' dias') + ' de 12h') : '· instantâneo (Excalibur)';
+    cbTime.textContent = resultTimeEl.textContent + ' ' + resultTimeSubEl.textContent;
+
+    var rarTxt = magicoRaridadeSelect && magicoRaridadeSelect.selectedIndex >= 0
+      ? magicoRaridadeSelect.options[magicoRaridadeSelect.selectedIndex].text
+      : enc.raridade;
+    resultPropsEl.innerHTML = '';
+    resultPropsEl.hidden = false;
+    resultPropsEl.appendChild(propChip('Raridade', rarTxt));
+    resultPropsEl.appendChild(propChip('Encantamento', fmtMoeda(enc.custoEnc)));
+    if (enc.excaliburLendario) {
+      var exChip = propChip('Excalibur', 'Sem StarMetal · +0h');
+      exChip.classList.add('chip-obra');
+      resultPropsEl.appendChild(exChip);
+    } else if (enc.faltaMaterial) {
+      var wChip = propChip('Exige', enc.materialExigido);
+      wChip.classList.add('chip-warn');
+      resultPropsEl.appendChild(wChip);
+    }
+
+    breakdownEl.innerHTML = '';
+    breakdownEl.appendChild(bRow('Encantamento (' + rarTxt + ')' + (state.peritoItensMagicos ? ' · ÷2 Perito' : ''), fmtMoeda(enc.custoEnc)));
+    if (!state.encantarExistente) {
+      breakdownEl.appendChild(bRow('Fabricação do item (Forja)', enc.temItemForja ? fmtMoeda(enc.custoItem) : '0 PO (sem item na Forja)'));
+    }
+    if (enc.notasTempo.length) {
+      breakdownEl.appendChild(bRow('Redutores de tempo', enc.notasTempo.join(', ')));
+    }
+    breakdownEl.appendChild(bRow(labelEnc, fmtMoeda(enc.total), true));
+    formulaNote.textContent = 'Itens Mágicos (p. 169) · Trabalhador Itinerante não reduz tempo de encantamento';
+  }
+
+  function resumoArcanoAtual() {
+    var modo = state.arcanoModo || 'encantar';
+    if (modo === 'transmutar') {
+      var tr = arcanoTransmutCalc(state);
+      if (tr.erro) return null;
+      return {
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        oficina: 'arcano',
+        subtipo: 'transmutar',
+        nome: 'Transmutação: ' + tr.origem.nome + ' → ' + tr.destino.nome,
+        mats: [],
+        mods: [],
+        valor: tr.custo,
+        horas: tr.tempo,
+        detalhes: 'Alquimista nv. ' + tr.nivel + ' · ' + tr.notaCusto
+      };
+    }
+    var enc = arcanoEncantarCalc(state);
+    var rarTxt = magicoRaridadeSelect && magicoRaridadeSelect.selectedIndex >= 0
+      ? magicoRaridadeSelect.options[magicoRaridadeSelect.selectedIndex].text
+      : enc.raridade;
+    var baseNome = state.equipNome || 'Item Mágico';
+    return {
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      oficina: 'arcano',
+      subtipo: 'encantar',
+      nome: baseNome + ' (' + rarTxt + ')',
+      mats: [],
+      mods: [],
+      valor: enc.total,
+      horas: enc.horasTotal,
+      detalhes: (state.encantarExistente ? 'Só encantamento' : 'Item + encantamento') + (enc.notasTempo.length ? ' · ' + enc.notasTempo.join(', ') : '')
+    };
+  }
+
+  function applyProgressaoUI() {
+    var isProg = state.modoProgressao !== false;
+    var prog = forjadorProgresso(state.nivelForjador, state.arquetipoForjador);
+    var progSwitch = document.getElementById('prog-switch');
+    var perfilNivel = document.getElementById('perfil-nivel');
+    var perfilArq = document.getElementById('perfil-arquetipo');
+    var perfilBp = document.getElementById('perfil-bp-badge');
+    var perfilHint = document.getElementById('perfil-prog-hint');
+
+    if (progSwitch) progSwitch.setAttribute('aria-checked', isProg ? 'true' : 'false');
+    if (perfilNivel && document.activeElement !== perfilNivel) perfilNivel.value = prog.nivel;
+    if (perfilArq) perfilArq.value = prog.arquetipo;
+    if (perfilBp) perfilBp.textContent = 'BP +' + prog.bp;
+    if (perfilHint) {
+      perfilHint.textContent = isProg
+        ? 'Progressão ativa (exibindo recursos do ' + prog.nivel + 'º nv.)'
+        : 'Modo livre (todos os recursos visíveis)';
+    }
+
+    if (isProg) {
+      state.bombaBp = prog.bp;
+      if (typeof bombaBpInput !== 'undefined' && bombaBpInput) bombaBpInput.value = prog.bp;
+    }
+
+    // Forja: Nível alto (14–20)
+    var highDet = document.getElementById('forj-high-details');
+    var melhorSet = document.getElementById('melhor-setting');
+    var autoSet = document.getElementById('auto-forj-setting');
+    var excalSet = document.getElementById('excalibur-setting');
+    if (highDet) highDet.hidden = isProg && !prog.temNivelAlto;
+    if (melhorSet) melhorSet.hidden = isProg && !prog.melhorDosMelhores;
+    if (autoSet) autoSet.hidden = isProg && !prog.criacoesAutomaticas;
+    if (excalSet) excalSet.hidden = isProg && !prog.excalibur;
+
+    // Arcano & Alquimia: switches por nível/arquétipo
+    var peritoSet = document.getElementById('perito-setting');
+    var especSet = document.getElementById('especialista-setting');
+    var versadoSet = document.getElementById('versado-setting');
+    var autoNote = document.getElementById('magico-auto-note');
+    if (peritoSet) peritoSet.hidden = isProg && !prog.perito;
+    if (especSet) especSet.hidden = isProg && !prog.especialista;
+    if (versadoSet) versadoSet.hidden = isProg && !prog.versado;
+    if (autoNote) autoNote.hidden = isProg && !prog.criacoesAutomaticas;
+
+    // Transmutação (Alquimista)
+    var trLock = document.getElementById('transmut-prog-lock');
+    var trBody = document.getElementById('transmut-form-body');
+    var lockTr = isProg && !prog.temTransmutacao;
+    if (trLock) trLock.hidden = !lockTr;
+    if (trBody) trBody.hidden = lockTr;
+    if (isProg && prog.temTransmutacao && transmutNivelSelect) {
+      var curTr = parseInt(state.transmutNivel, 10) || 3;
+      if (curTr > prog.transmutNivelMax) {
+        state.transmutNivel = String(prog.transmutNivelMax);
+        transmutNivelSelect.value = state.transmutNivel;
+      }
+      Array.prototype.forEach.call(transmutNivelSelect.options, function (opt) {
+        opt.disabled = parseInt(opt.value, 10) > prog.transmutNivelMax;
+      });
+    } else if (transmutNivelSelect) {
+      Array.prototype.forEach.call(transmutNivelSelect.options, function (opt) { opt.disabled = false; });
+    }
+  }
+
   function update() {
+    applyProgressaoUI();
+    if (state.oficina === 'arcano') { updateArcano(); return; }
     if (state.oficina === 'bombas') { updateBombas(); return; }
     if (state.oficina === 'herbalismo') { updateHerbalismo(); return; }
     if (kpiTimeLabelEl) kpiTimeLabelEl.textContent = 'Tempo do Forjador';

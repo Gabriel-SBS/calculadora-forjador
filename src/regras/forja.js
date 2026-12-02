@@ -41,6 +41,136 @@
     { nivel: 20, bp: 6, recursos: 'Excalibur (até 6 materiais em arma/foco, tempo de 1 Tier S, Lendário sem StarMetal)' }
   ];
 
+  function forjadorProgresso(nivel, arquetipo) {
+    var nv = Math.max(1, Math.min(20, Math.floor(num(nivel, 1))));
+    var arq = arquetipo || 'geral';
+    var lin = FORJADOR_NIVEIS[nv - 1] || FORJADOR_NIVEIS[0];
+    var isArcano = arq === 'arcano';
+    var isAlquimista = arq === 'alquimista';
+    var isBombas = arq === 'bombas';
+    var transmutNivelMax = !isAlquimista || nv < 3 ? 0 : (nv >= 13 ? 13 : (nv >= 7 ? 7 : 3));
+    return {
+      nivel: nv,
+      bp: lin.bp,
+      arquetipo: arq,
+      perito: nv >= 10,
+      especialista: isArcano && nv >= 13,
+      melhorDosMelhores: nv >= 14,
+      criacoesAutomaticas: isArcano && nv >= 17,
+      pedraFilosofal: isAlquimista && nv >= 17,
+      versado: nv >= 18,
+      excalibur: nv >= 20,
+      transmutNivelMax: transmutNivelMax,
+      temTransmutacao: transmutNivelMax > 0,
+      temNivelAlto: nv >= 14,
+      temMestreBombas: isBombas && nv >= 3
+    };
+  }
+
+  function arcanoEncantarCalc(s) {
+    var raridadeAtual = s.magicoRaridade || 'comum';
+    var t = RARIDADE_TABELA[raridadeAtual] || null;
+    var elegivelEspecialista = raridadeAtual === 'comum' || raridadeAtual === 'incomum';
+    var excaliburLendario = !!(s.excalibur && s.tipoItem === 'arma' && raridadeAtual === 'lendario');
+
+    var custoBase = t ? t.custo : num(s.magicoCustoBase, 0);
+    var tempoBase = t ? t.horas : num(s.magicoTempoBase, 0);
+
+    var custoEnc = Math.max(0, custoBase);
+    if (s.peritoItensMagicos) custoEnc /= 2;
+    custoEnc = minimoPc(custoEnc);
+
+    var horasEnc = Math.max(0, tempoBase);
+    var notasTempo = [];
+    if (excaliburLendario) {
+      horasEnc = 0;
+      notasTempo.push('Excalibur: +0h para o efeito lendário (p. 128)');
+    } else {
+      if (s.especialistaItensMagicos && elegivelEspecialista) { horasEnc /= 4; notasTempo.push('÷4 Especialista'); }
+      if (s.criacoesAutomaticas) { horasEnc /= 2; notasTempo.push('÷2 Criações Automáticas'); }
+      if (s.versadoItensMagicos) { horasEnc /= 2; notasTempo.push('÷2 Versado'); }
+      if (s.desencantado) { horasEnc /= 2; notasTempo.push('÷2 item desencantado'); }
+    }
+
+    var fc = forjaCalc(s);
+    var ft = forjaTempo(s);
+    var temItemForja = fc.pde > 0 && fc.sumMat > 0;
+    var custoItem = s.encantarExistente ? 0 : (temItemForja ? fc.final : 0);
+    var horasItem = s.encantarExistente ? 0 : (ft && !ft.semTempo ? ft.horasEfetivas : null);
+    var total = minimoPc(custoEnc + custoItem);
+    var horasTotal = s.encantarExistente ? horasEnc : (horasItem != null ? horasItem + horasEnc : horasEnc);
+
+    var faltaMaterial = false;
+    var materialExigido = '';
+    if (t && t.material && !excaliburLendario) {
+      var temMaterial = (s.materials || []).some(function (m) { return t.material.indexOf(m.materialId) !== -1; });
+      if (!temMaterial) {
+        faltaMaterial = true;
+        materialExigido = RARIDADE_MATERIAL_NOME[raridadeAtual] || '';
+      }
+    }
+
+    return {
+      raridade: raridadeAtual,
+      tabela: t,
+      custoEnc: custoEnc,
+      custoItem: custoItem,
+      temItemForja: temItemForja,
+      total: total,
+      horasEnc: horasEnc,
+      horasItem: horasItem,
+      horasTotal: horasTotal,
+      notasTempo: notasTempo,
+      excaliburLendario: excaliburLendario,
+      faltaMaterial: faltaMaterial,
+      materialExigido: materialExigido
+    };
+  }
+
+  function arcanoTransmutCalc(s) {
+    var nivel = parseInt(s.transmutNivel, 10) || 3;
+    var origem = materialById(s.transmutOrigemId);
+    var destino = materialById(s.transmutDestinoId);
+    if (!origem || !destino) {
+      return { erro: 'Escolha o material de origem e o material de destino.', origem: origem, destino: destino, nivel: nivel };
+    }
+    var rOrigem = TIER_ORDER.indexOf(origem.tier);
+    var rDestino = TIER_ORDER.indexOf(destino.tier);
+    var maxTier = nivel >= 13 ? 3 : (nivel >= 7 ? 2 : 1);
+    if (nivel < 7 && origem.categoria !== destino.categoria) {
+      return {
+        erro: 'No 3º nível os materiais precisam ser da mesma categoria (' + origem.categoria + ' → ' + destino.categoria + '). A Transmutação Avançada (7º) libera isso.',
+        origem: origem, destino: destino, nivel: nivel
+      };
+    }
+    if (rOrigem > maxTier || rDestino > maxTier) {
+      return { erro: 'Neste nível o limite é Tier ' + TIER_ORDER[maxTier] + '.', origem: origem, destino: destino, nivel: nivel };
+    }
+    if (rDestino < rOrigem) {
+      return { erro: 'Só é possível manter o tier ou subir, não regredir.', origem: origem, destino: destino, nivel: nivel };
+    }
+    var pde = forjaBase(s).valor;
+    var custo = 0.5 * pde * destino.mult;
+    var complexa = rOrigem >= 2 || rDestino >= 2;
+    var tempo = complexa ? 8 : 1 + (rDestino - rOrigem);
+    var notaCusto = 'metade do valor do equipamento no material de destino';
+    if (nivel >= 13 && rDestino <= 2 && rOrigem <= 2) {
+      custo = 0;
+      notaCusto = 'Transmutação Suprema: grátis até Tier B';
+    }
+    return {
+      erro: null,
+      origem: origem,
+      destino: destino,
+      nivel: nivel,
+      pde: pde,
+      custo: minimoPc(custo),
+      tempo: tempo,
+      complexa: complexa,
+      notaCusto: notaCusto
+    };
+  }
+
   function todosMateriais() {
     return HOMEBREW_MATERIALS.concat(MATERIALS_DB);
   }

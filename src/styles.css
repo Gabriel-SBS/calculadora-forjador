@@ -107,6 +107,50 @@
     --shadow-lift: 0 10px 32px rgba(0,0,0,.5);
   }
 
+  :root[data-oficina="arcano"] {
+    --bg: #eae6ef;
+    --surface: #f7f4fa;
+    --surface-2: #ede8f4;
+    --border: #d5cce0;
+    --border-strong: #b6a6c9;
+    --text: #221c29;
+    --text-dim: #625670;
+    --accent: #6d3fb5;
+    --accent-ink: #faf7ff;
+    --ember: #8c52d6;
+    --ember-hot: #e8b8ff;
+    --shadow: 0 1px 2px rgba(34,28,41,.07), 0 4px 14px rgba(34,28,41,.07);
+    --shadow-lift: 0 8px 28px rgba(34,28,41,.2);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root[data-oficina="arcano"]:not([data-theme="light"]) {
+      --bg: #16141c;
+      --surface: #201d28;
+      --surface-2: #292534;
+      --border: #3a3448;
+      --border-strong: #534a66;
+      --text: #ece6f5;
+      --text-dim: #a498b8;
+      --accent: #b48be8;
+      --accent-ink: #181322;
+      --ember: #a66ef0;
+      --ember-hot: #f0d0ff;
+    }
+  }
+  :root[data-oficina="arcano"][data-theme="dark"] {
+    --bg: #16141c;
+    --surface: #201d28;
+    --surface-2: #292534;
+    --border: #3a3448;
+    --border-strong: #534a66;
+    --text: #ece6f5;
+    --text-dim: #a498b8;
+    --accent: #b48be8;
+    --accent-ink: #181322;
+    --ember: #a66ef0;
+    --ember-hot: #f0d0ff;
+  }
+
   :root[data-oficina="bombas"] {
     --bg: #ebe7e5;
     --surface: #f7f4f2;
@@ -1517,6 +1561,7 @@
   .hero-mark .mark-ico { display: none; }
   :root:not([data-oficina]) .hero-mark .mark-forja,
   :root[data-oficina="forja"] .hero-mark .mark-forja,
+  :root[data-oficina="arcano"] .hero-mark .mark-arcano,
   :root[data-oficina="bombas"] .hero-mark .mark-bombas,
   :root[data-oficina="herbalismo"] .hero-mark .mark-herbalismo {
     display: block;
@@ -1674,13 +1719,16 @@
     vertical-align: middle;
   }
   .li-tag-forja { background: color-mix(in srgb, #b0551f 16%, transparent); color: #b0551f; }
+  .li-tag-arcano { background: color-mix(in srgb, #6d3fb5 16%, transparent); color: #6d3fb5; }
   .li-tag-bombas { background: color-mix(in srgb, #a82c2c 16%, transparent); color: #a82c2c; }
   .li-tag-herbalismo { background: color-mix(in srgb, #2c6b44 16%, transparent); color: #2c6b44; }
   :root[data-theme="dark"] .li-tag-forja { color: #e08a44; background: color-mix(in srgb, #e08a44 18%, transparent); }
+  :root[data-theme="dark"] .li-tag-arcano { color: #b48be8; background: color-mix(in srgb, #b48be8 18%, transparent); }
   :root[data-theme="dark"] .li-tag-bombas { color: #e05a52; background: color-mix(in srgb, #e05a52 18%, transparent); }
   :root[data-theme="dark"] .li-tag-herbalismo { color: #68b884; background: color-mix(in srgb, #68b884 18%, transparent); }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) .li-tag-forja { color: #e08a44; background: color-mix(in srgb, #e08a44 18%, transparent); }
+    :root:not([data-theme="light"]) .li-tag-arcano { color: #b48be8; background: color-mix(in srgb, #b48be8 18%, transparent); }
     :root:not([data-theme="light"]) .li-tag-bombas { color: #e05a52; background: color-mix(in srgb, #e05a52 18%, transparent); }
     :root:not([data-theme="light"]) .li-tag-herbalismo { color: #68b884; background: color-mix(in srgb, #68b884 18%, transparent); }
   }
@@ -2069,4 +2117,82 @@
     font-size: 11.5px;
     color: var(--accent);
     margin-top: 2px;
+  }
+
+  /* Barra de Perfil do Forjador (Nível + Arquétipo + BP) e resumo da aba Arcano */
+  .forj-perfil-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+    padding: 10px 14px;
+    margin: 0 0 18px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+  }
+  .forj-perfil-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .forj-perfil-item label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin: 0;
+  }
+  .forj-perfil-item input {
+    width: 66px;
+    height: 34px;
+    padding: 4px 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 600;
+    text-align: center;
+  }
+  .forj-perfil-arq { flex: 1 1 180px; min-width: 0; }
+  .forj-perfil-arq select {
+    height: 34px;
+    padding: 4px 10px;
+    font-size: 13.5px;
+    min-width: 0;
+    width: 100%;
+    max-width: 220px;
+  }
+  .forj-perfil-bp {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+    color: var(--accent);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .forj-perfil-hint {
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-left: auto;
+  }
+  .arcano-forja-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 10px 12px;
+    margin-bottom: 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    font-size: 13px;
+    color: var(--text);
+  }
+  @media (max-width: 560px) {
+    .view-bar { flex-wrap: wrap; gap: 6px; }
+    .forj-perfil-hint { margin-left: 0; width: 100%; }
   }
