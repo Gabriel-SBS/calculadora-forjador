@@ -174,25 +174,31 @@
     try { localStorage.setItem(LISTA_KEY, JSON.stringify(lista)); } catch (e) {}
   }
   function totaisLista() {
-    var po = 0, horas = 0, semTempo = 0, pendPo = 0, pendHoras = 0, feitos = 0, totalQtd = 0, kg = 0, pendKg = 0;
+    var po = 0, horas = 0, semTempo = 0, pendPo = 0, pendHoras = 0, feitasHoras = 0, feitos = 0, totalQtd = 0, kg = 0, pendKg = 0;
     lista.forEach(function (r) {
       var q = Math.max(1, r.qtd || 1);
       var v = (r.valor || 0) * q;
       var h = r.horas != null ? r.horas * q : null;
+      var hf = h != null ? Math.min(h, Math.max(0, num(r.horasFeitas, 0))) : 0;
       var w = r.pesoKg != null ? r.pesoKg * q : 0;
       po += v;
       kg += w;
       totalQtd += q;
-      if (h != null) horas += h; else semTempo++;
+      if (h != null) {
+        horas += h;
+        feitasHoras += r.feito ? h : hf;
+      } else {
+        semTempo++;
+      }
       if (r.feito) {
         feitos++;
       } else {
         pendPo += v;
         pendKg += w;
-        if (h != null) pendHoras += h;
+        if (h != null) pendHoras += Math.max(0, h - hf);
       }
     });
-    return { po: po, horas: horas, semTempo: semTempo, pendPo: pendPo, pendHoras: pendHoras, feitos: feitos, totalQtd: totalQtd, kg: kg, pendKg: pendKg };
+    return { po: po, horas: horas, semTempo: semTempo, pendPo: pendPo, pendHoras: pendHoras, feitasHoras: feitasHoras, feitos: feitos, totalQtd: totalQtd, kg: kg, pendKg: pendKg };
   }
 
   function renderLista() {
@@ -275,7 +281,7 @@
         btnOpen.addEventListener('click', function () {
           var parsed = decodeJsonB64(r.snap);
           if (!linkDesteApp(parsed)) return;
-          state = Object.assign(JSON.parse(JSON.stringify(DEFAULTS)), parsed);
+          state = typeof mergeEstado === 'function' ? mergeEstado(parsed) : Object.assign(JSON.parse(JSON.stringify(DEFAULTS)), parsed);
           saveState();
           hydrateForm();
           window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
@@ -295,9 +301,17 @@
       v.textContent = fmtMoeda((r.valor || 0) * q) + (r.conserto ? ' (conserto)' : r.venda ? ' (venda)' : '');
       var h = document.createElement('span');
       h.className = 'li-horas';
-      h.textContent = r.horas != null ? fmt(r.horas * q) + 'h' : 'tempo: Mestre';
+      var hTotal = r.horas != null ? r.horas * q : null;
+      var hFeitas = hTotal != null ? Math.min(hTotal, Math.max(0, num(r.horasFeitas, 0))) : 0;
+      h.textContent = hTotal != null ? fmt(hTotal) + 'h' : 'tempo: Mestre';
       nums.appendChild(v);
       nums.appendChild(h);
+      if (!r.feito && hTotal != null && hFeitas > 0) {
+        var progEl = document.createElement('span');
+        progEl.className = 'li-prog';
+        progEl.textContent = fmt(hFeitas) + '/' + fmt(hTotal) + 'h (faltam ' + fmt(Math.max(0, hTotal - hFeitas)) + 'h)';
+        nums.appendChild(progEl);
+      }
       var rm = document.createElement('button');
       rm.type = 'button';
       rm.className = 'btn-remove';
@@ -326,6 +340,10 @@
       listaItemsEl.appendChild(li);
     });
     var t = totaisLista();
+    var dtBar = document.getElementById('lista-downtime-bar');
+    var dtReset = document.getElementById('lista-dt-reset');
+    if (dtBar) dtBar.hidden = !(t.pendHoras > 0 || t.feitasHoras > 0);
+    if (dtReset) dtReset.hidden = !lista.some(function (r) { return !r.feito && num(r.horasFeitas, 0) > 0; });
     var clearDoneBtnEl = document.getElementById('lista-clear-done-btn');
     if (clearDoneBtnEl) clearDoneBtnEl.hidden = t.feitos === 0;
     listaTotalEl.innerHTML = '';
@@ -342,15 +360,71 @@
     listaTotalEl.appendChild(tl);
     listaTotalEl.appendChild(tv);
     if (th.textContent) listaTotalEl.appendChild(th);
-    if (t.feitos > 0) {
+    if (t.feitos > 0 || (t.feitasHoras > 0 && t.pendHoras > 0)) {
       var tp = document.createElement('span');
       tp.className = 'lt-pend';
       tp.textContent = t.feitos === lista.length
         ? 'Todos os itens marcados como fabricados.'
         : 'Pendente (' + (lista.length - t.feitos) + '): ' + fmtMoeda(t.pendPo) +
-          (t.pendHoras ? ' · ' + fmtHorasForjador(t.pendHoras) : '') +
+          (t.pendHoras ? ' · ' + fmtHorasForjador(t.pendHoras) + ' restantes' : '') +
           (t.pendKg > 0 ? ' · ' + fmtKg(t.pendKg) : '');
       listaTotalEl.appendChild(tp);
+    }
+    if (typeof renderListaComprasHerbal === 'function') renderListaComprasHerbal();
+  }
+
+  var dtBarEl = document.getElementById('lista-downtime-bar');
+  if (dtBarEl) {
+    Array.prototype.forEach.call(dtBarEl.querySelectorAll('[data-dt-horas]'), function (btn) {
+      btn.addEventListener('click', function () {
+        var addH = Number(btn.getAttribute('data-dt-horas')) || 0;
+        if (addH <= 0) return;
+        var prev = JSON.stringify(lista);
+        var restante = addH;
+        var concluidos = 0;
+        lista.forEach(function (r) {
+          if (restante <= 0 || r.feito || r.horas == null) return;
+          var tot = r.horas * Math.max(1, r.qtd || 1);
+          var ja = Math.max(0, num(r.horasFeitas, 0));
+          var falta = Math.max(0, tot - ja);
+          if (falta <= 0) return;
+          var usar = Math.min(falta, restante);
+          r.horasFeitas = +(ja + usar).toFixed(2);
+          restante -= usar;
+          if (r.horasFeitas >= tot - 0.001) {
+            r.horasFeitas = tot;
+            r.feito = true;
+            concluidos++;
+          }
+        });
+        if (restante === addH) {
+          showToast('Nenhum item pendente com tempo definido na lista.');
+          return;
+        }
+        salvarLista();
+        renderLista();
+        var aplicadas = +(addH - restante).toFixed(2);
+        var msg = 'Downtime: +' + fmt(aplicadas) + 'h aplicadas' + (concluidos ? ' (' + concluidos + (concluidos === 1 ? ' item concluído' : ' itens concluídos') + ')' : '') + '.';
+        showToast(msg, 'Desfazer', function () {
+          lista = JSON.parse(prev);
+          salvarLista();
+          renderLista();
+        });
+      });
+    });
+    var dtResetBtn = document.getElementById('lista-dt-reset');
+    if (dtResetBtn) {
+      dtResetBtn.addEventListener('click', function () {
+        var prev = JSON.stringify(lista);
+        lista.forEach(function (r) { if (!r.feito) r.horasFeitas = 0; });
+        salvarLista();
+        renderLista();
+        showToast('Horas de downtime zeradas nos itens pendentes.', 'Desfazer', function () {
+          lista = JSON.parse(prev);
+          salvarLista();
+          renderLista();
+        });
+      });
     }
   }
 
@@ -435,6 +509,15 @@
     var m = q.match(/[?&]l=([A-Za-z0-9_-]+)/);
     if (!m) return;
     var parsed = decodeJsonB64(m[1]);
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed) && !linkDesteApp(parsed)) {
+      try {
+        if (window.history && window.history.replaceState) window.history.replaceState(null, '', window.location.pathname);
+      } catch (e) {}
+      setTimeout(function () {
+        showToast('Este link pertence a outra calculadora e foi ignorado.');
+      }, 200);
+      return;
+    }
     // Links antigos mandavam a lista pura; os novos vêm com app e versão
     var itens = Array.isArray(parsed) ? parsed : (linkDesteApp(parsed) && Array.isArray(parsed.itens) ? parsed.itens : null);
     if (itens) itens = itens.filter(function (r) { return r && typeof r === 'object' && typeof r.nome === 'string'; });

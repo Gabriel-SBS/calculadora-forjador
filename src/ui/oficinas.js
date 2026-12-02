@@ -94,18 +94,21 @@
     return it._catBlob;
   }
 
-  function buildCatalogCombo(items, getInitial, placeholder, labelId, formatMeta, onPick, onClear) {
+  function buildCatalogCombo(items, getInitial, placeholder, labelId, formatMeta, onPick, onClear, optsExtra) {
     function nomeSalvo() {
       var cur = getInitial();
       return cur ? cur.nome : '';
     }
+    var getLista = typeof items === 'function' ? items : function () { return items; };
     var wrap = createCombo({
       placeholder: placeholder,
       labelId: labelId,
       value: nomeSalvo(),
       search: function (q) {
         var nq = normalizeSearch(q);
-        return items.filter(function (it) { return catalogSearchBlob(it).indexOf(nq) !== -1; }).slice(0, 60);
+        var arr = getLista();
+        if (!nq) return arr.slice(0, 60);
+        return arr.filter(function (it) { return catalogSearchBlob(it).indexOf(nq) !== -1; }).slice(0, 60);
       },
       group: function (it) {
         if (!it.categoria) return null;
@@ -114,13 +117,15 @@
       meta: formatMeta,
       emptyText: 'Nenhum item encontrado.',
       selectOnFocus: true,
+      openOnFocus: !!(optsExtra && optsExtra.openEmpty),
+      openEmpty: !!(optsExtra && optsExtra.openEmpty),
       restore: nomeSalvo,
       sparks: function (it) {
         if (it.tier === 'S' || it.id === 'santa_granada') return 'purple';
         return (it.tier === 'A' || it.destaque || it.preco >= 100) ? true : null;
       },
       onInput: function (texto) {
-        if (!texto.trim() && onClear) { onClear(); return false; }
+        if (!texto.trim() && onClear) { onClear(); if (!(optsExtra && optsExtra.openEmpty)) return false; }
       },
       onClear: onClear,
       onPick: onPick

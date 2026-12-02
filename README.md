@@ -114,6 +114,14 @@ Achou um número diferente do livro? Abra uma issue dizendo o item, os materiais
 
 ## O que mudou em cada versão
 
+### v6.3
+- **Estoque dos 8 Ramos e Lista de Compras no Herbalismo:** entrou a opção *Do estoque* junto a *Comprar ramos*, *Forrageados* e *Comprar pronto*, com controle de quantidade por ramo na mochila, desconto em 1 clique (com *Desfazer*) e lista automática dos ramos que faltam comprar para as receitas pendentes na *Lista da sessão*.
+- **Downtime na Lista da sessão:** botões `+4h`, `+8h` e `+12h (1 dia)` abatem horas trabalhadas nos projetos pendentes em sequência, mostrando o progresso por item e marcando como fabricado quando o tempo fecha.
+- **Projetos Favoritos e `limpar item`:** dá para salvar receitas frequentes de qualquer oficina para recarregar em 1 clique, e limpar só o item atual sem apagar as opções do personagem (Artesão, DES/BP e recursos de nível alto).
+- **Materiais Homebrew:** bloco na Forja para cadastrar, editar, aplicar direto no formulário e exportar/importar materiais da mesa em `.json` (sem duplicar ao reimportar), aparecendo também na busca de munições e no Comparador Lado a Lado.
+- **Referência Rápida do Forjador (1–20):** tabela recolhível com o BP e os marcos da classe e botão para sincronizar automaticamente *Perito*, *O Melhor dos Melhores*, *Versado* e o BP de Bombas conforme o nível.
+- **Backup completo `.json` e polimentos:** exportação e restauração de todos os dados no rodapé, listas curtas (Bombas, Pólvoras e Receitas Herbáceas) abrindo ao tocar no campo vazio, aviso amigável ao abrir link de outra calculadora (`?s=`/`?l=`), `mergeEstado()` unificado e checagem de visibilidade no atalho `/`.
+
 ### v6.2
 - Só organização, nada muda na tela nem nas contas: os arquivos que o Cozinheiro vai copiar deixaram de depender da Forja. `APP_ID` foi para `regras/estado.js`, os ícones para `core/icones.js`, o desconto do Artesão para `regras/comum.js`, e o `tema.js` lê a chave do tema no `<html>` e a cor da barra do navegador direto do CSS.
 

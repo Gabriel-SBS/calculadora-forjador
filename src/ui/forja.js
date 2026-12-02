@@ -2,6 +2,7 @@
   var state = null;
 
   var loadedFromShare = false;
+  var foreignShareRejected = false;
 
   function encodeShareState() {
     var diff = { app: APP_ID, v: APP_LINK_V, oficina: state.oficina || 'forja' };
@@ -16,36 +17,44 @@
     var m = (window.location.search || '').match(/[?&]s=([A-Za-z0-9_-]+)/);
     if (!m) return null;
     var parsed = decodeJsonB64(m[1]);
-    return linkDesteApp(parsed) ? parsed : null;
+    if (!parsed || typeof parsed !== 'object') return null;
+    if (!linkDesteApp(parsed)) {
+      foreignShareRejected = true;
+      return null;
+    }
+    return parsed;
+  }
+
+  function mergeEstado(raw) {
+    var merged = JSON.parse(JSON.stringify(DEFAULTS));
+    if (!raw || typeof raw !== 'object') return merged;
+    Object.keys(raw).forEach(function (k) {
+      if (k in DEFAULTS) merged[k] = raw[k];
+    });
+    if (!Array.isArray(merged.materials) || !merged.materials.length) {
+      merged.materials = JSON.parse(JSON.stringify(DEFAULTS.materials));
+    } else {
+      merged.materials = merged.materials.map(function (m) {
+        return Object.assign({ materialId: '', name: '', mult: '', tier: '' }, (m && typeof m === 'object') ? m : {});
+      });
+    }
+    if (!Array.isArray(merged.mods)) merged.mods = [];
+    if (!Array.isArray(merged.compMats) || merged.compMats.length !== 3) merged.compMats = ['', '', ''];
+    merged.nivelForjador = Math.max(1, Math.min(20, Math.floor(num(merged.nivelForjador, 1))));
+    return merged;
   }
 
   function loadState() {
     var shared = decodeShareState();
     if (shared) {
-      var fromUrl = JSON.parse(JSON.stringify(DEFAULTS));
-      Object.keys(shared).forEach(function (k) {
-        if (k in DEFAULTS) fromUrl[k] = shared[k];
-      });
-      if (!Array.isArray(fromUrl.materials) || !fromUrl.materials.length) {
-        fromUrl.materials = JSON.parse(JSON.stringify(DEFAULTS.materials));
-      }
-      if (!Array.isArray(fromUrl.mods)) fromUrl.mods = [];
-      if (!Array.isArray(fromUrl.compMats)) fromUrl.compMats = ['', '', ''];
       loadedFromShare = true;
-      return fromUrl;
+      return mergeEstado(shared);
     }
     try {
       var raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return JSON.parse(JSON.stringify(DEFAULTS));
       var parsed = JSON.parse(raw);
-      if (!parsed || !Array.isArray(parsed.materials) || !parsed.materials.length) {
-        return JSON.parse(JSON.stringify(DEFAULTS));
-      }
-      var merged = JSON.parse(JSON.stringify(DEFAULTS));
-      Object.keys(parsed).forEach(function (k) { merged[k] = parsed[k]; });
-      if (!Array.isArray(merged.mods)) merged.mods = [];
-      if (!Array.isArray(merged.compMats) || merged.compMats.length !== 3) merged.compMats = ['', '', ''];
-      return merged;
+      return mergeEstado(parsed);
     } catch (e) {
       return JSON.parse(JSON.stringify(DEFAULTS));
     }

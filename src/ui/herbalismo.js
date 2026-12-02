@@ -18,7 +18,143 @@
   var herbalQtdPresetBtns = Array.prototype.slice.call(document.querySelectorAll('#herbal-qtd-presets .btn-chip'));
   var herbalLucroPresetBtns = Array.prototype.slice.call(document.querySelectorAll('#herbal-lucro-presets .btn-chip'));
   var ramosGridEl = document.getElementById('ramos-grid');
+  var herbalEstoqueBar = document.getElementById('herbal-estoque-bar');
+  var herbalEstoqueMsg = document.getElementById('herbal-estoque-msg');
+  var herbalDescontarBtn = document.getElementById('herbal-descontar-btn');
+  var herbalEstoqueBadge = document.getElementById('herbal-estoque-badge');
+  var herbalEstoqueGrid = document.getElementById('herbal-estoque-grid');
+  var herbalEstoqueClearBtn = document.getElementById('herbal-estoque-clear');
+  var herbalComprasMsg = document.getElementById('herbal-compras-msg');
+  var herbalComprasPills = document.getElementById('herbal-compras-pills');
   var herbalComboEl = null;
+
+  var RAMOS_ESTOQUE_KEY = 'forjador-ramos-estoque-v1';
+  var estoqueRamos = estoqueRamosVazio();
+  try {
+    var rawEst = localStorage.getItem(RAMOS_ESTOQUE_KEY);
+    if (rawEst) estoqueRamos = Object.assign(estoqueRamosVazio(), JSON.parse(rawEst));
+  } catch (e) {}
+
+  function saveEstoqueRamos() {
+    try { localStorage.setItem(RAMOS_ESTOQUE_KEY, JSON.stringify(estoqueRamos)); } catch (e) {}
+  }
+
+  function renderListaComprasHerbal() {
+    if (!herbalComprasMsg || !herbalComprasPills) return;
+    herbalComprasPills.innerHTML = '';
+    var lc = calcListaComprasHerbal(typeof lista !== 'undefined' ? lista : [], estoqueRamos, state ? state.herbalArtesao !== false : true);
+    if (!lc.qtdItens || !lc.ramosTotais.length) {
+      herbalComprasMsg.textContent = 'Adicione receitas herbáceas à Lista da sessão para calcular quantos ramos faltam comprar.';
+      return;
+    }
+    if (!lc.faltando.length) {
+      herbalComprasMsg.textContent = 'Seu estoque já cobre todos os ramos das ' + lc.qtdItens + (lc.qtdItens === 1 ? ' receita pendente' : ' receitas pendentes') + ' na Lista da sessão.';
+    } else {
+      herbalComprasMsg.textContent = 'Faltam comprar para ' + lc.qtdItens + (lc.qtdItens === 1 ? ' receita pendente' : ' receitas pendentes') + ' (' + fmtMoeda(lc.custoFaltando) + (state && state.herbalArtesao !== false ? ' com Artesão −20%' : '') + '):';
+      lc.faltando.forEach(function (f) {
+        herbalComprasPills.appendChild(makeRamoPill(f.id, f.falta));
+      });
+    }
+  }
+
+  function renderEstoqueRamos() {
+    if (!herbalEstoqueGrid) return;
+    var total = 0;
+    herbalEstoqueGrid.innerHTML = '';
+    RAMOS_DB.forEach(function (r) {
+      var val = Math.max(0, Math.floor(num(estoqueRamos[r.id], 0)));
+      estoqueRamos[r.id] = val;
+      total += val;
+      var card = document.createElement('div');
+      card.className = 'forj-ramo-stock';
+      var nm = document.createElement('span');
+      nm.className = 'forj-ramo-stock-name';
+      var dot = document.createElement('span');
+      dot.className = 'ramo-dot ramo-' + r.id;
+      nm.appendChild(dot);
+      nm.appendChild(document.createTextNode(r.nome));
+      var ctrl = document.createElement('span');
+      ctrl.className = 'forj-ramo-stock-ctrl';
+      var bDec = document.createElement('button');
+      bDec.type = 'button';
+      bDec.className = 'li-qty-btn';
+      bDec.textContent = '−';
+      bDec.disabled = val <= 0;
+      bDec.setAttribute('aria-label', 'Remover 1 ramo ' + r.nome);
+      bDec.addEventListener('click', function () {
+        if (estoqueRamos[r.id] <= 0) return;
+        estoqueRamos[r.id]--;
+        saveEstoqueRamos();
+        renderEstoqueRamos();
+        if (state && state.oficina === 'herbalismo') updateHerbalismo();
+      });
+      var vEl = document.createElement('span');
+      vEl.className = 'forj-ramo-stock-val';
+      vEl.textContent = String(val);
+      var bInc = document.createElement('button');
+      bInc.type = 'button';
+      bInc.className = 'li-qty-btn';
+      bInc.textContent = '+';
+      bInc.setAttribute('aria-label', 'Adicionar 1 ramo ' + r.nome);
+      bInc.addEventListener('click', function () {
+        estoqueRamos[r.id] = Math.min(999, (estoqueRamos[r.id] || 0) + 1);
+        saveEstoqueRamos();
+        renderEstoqueRamos();
+        if (state && state.oficina === 'herbalismo') updateHerbalismo();
+      });
+      ctrl.appendChild(bDec);
+      ctrl.appendChild(vEl);
+      ctrl.appendChild(bInc);
+      card.appendChild(nm);
+      card.appendChild(ctrl);
+      herbalEstoqueGrid.appendChild(card);
+    });
+    if (herbalEstoqueBadge) herbalEstoqueBadge.textContent = total + (total === 1 ? ' ramo' : ' ramos');
+    renderListaComprasHerbal();
+  }
+
+  if (herbalEstoqueClearBtn) {
+    herbalEstoqueClearBtn.addEventListener('click', function () {
+      var prev = Object.assign({}, estoqueRamos);
+      estoqueRamos = estoqueRamosVazio();
+      saveEstoqueRamos();
+      renderEstoqueRamos();
+      if (state && state.oficina === 'herbalismo') updateHerbalismo();
+      showToast('Estoque de ramos zerado.', 'Desfazer', function () {
+        estoqueRamos = prev;
+        saveEstoqueRamos();
+        renderEstoqueRamos();
+        if (state && state.oficina === 'herbalismo') updateHerbalismo();
+      });
+    });
+  }
+
+  if (herbalDescontarBtn) {
+    herbalDescontarBtn.addEventListener('click', function () {
+      var ch = calcHerbal();
+      if (!ch || !ch.ramosNecessarios.length) return;
+      var prev = Object.assign({}, estoqueRamos);
+      var res = descontarRamosEstoque(estoqueRamos, ch.ramosNecessarios);
+      if (!res.ok) {
+        var faltas = res.faltando.map(function (f) {
+          var r = RAMOS_MAP[f.id];
+          return f.falta + '× ' + (r ? r.nome : f.id);
+        }).join(', ');
+        showToast('Faltam ramos no estoque: ' + faltas + '.');
+        return;
+      }
+      estoqueRamos = res.novoEstoque;
+      saveEstoqueRamos();
+      renderEstoqueRamos();
+      updateHerbalismo();
+      showToast('Ramos descontados do estoque.', 'Desfazer', function () {
+        estoqueRamos = prev;
+        saveEstoqueRamos();
+        renderEstoqueRamos();
+        updateHerbalismo();
+      });
+    });
+  }
 
   herbalTipoInfo.innerHTML =
     '<p class="ti-head">Sistema de Herbalismo · p. 148–150</p>' +
@@ -154,19 +290,39 @@
     herbalLucroWrap.hidden = state.herbalModo !== 'vendido';
     if (herbalAjudanteSetting) herbalAjudanteSetting.hidden = state.herbalOrigem === 'comprar-pronto';
     if (herbalArtesaoSub) {
-      herbalArtesaoSub.textContent = state.herbalOrigem === 'forragear'
+      herbalArtesaoSub.textContent = (state.herbalOrigem === 'forragear' || state.herbalOrigem === 'estoque')
         ? 'Vale só na venda ou se a receita tiver item base extra'
         : 'Desconto na compra de ramos ou itens herbáceos não-mágicos';
     }
     syncHerbalPresets();
     var ch = calcHerbal();
+    if (herbalEstoqueBar) {
+      var showEstBar = state.herbalOrigem === 'estoque' && ch && ch.ramosNecessarios.length > 0;
+      herbalEstoqueBar.hidden = !showEstBar;
+      if (showEstBar) {
+        var chkEst = descontarRamosEstoque(estoqueRamos, ch.ramosNecessarios);
+        herbalEstoqueBar.classList.toggle('is-warn', !chkEst.ok);
+        if (chkEst.ok) {
+          herbalEstoqueMsg.textContent = 'Todos os ramos necessários estão disponíveis no estoque.';
+        } else {
+          var flt = chkEst.faltando.map(function (f) {
+            var r = RAMOS_MAP[f.id];
+            return f.falta + '× ' + (r ? r.nome : f.id);
+          }).join(', ');
+          herbalEstoqueMsg.textContent = 'Faltam no estoque: ' + flt + '.';
+        }
+      }
+    }
+    renderListaComprasHerbal();
     var labelTxt = state.herbalModo === 'vendido'
       ? 'Preço de venda'
       : state.herbalOrigem === 'forragear'
         ? 'Custo (ramos forrageados)'
-        : state.herbalOrigem === 'comprar-pronto'
-          ? 'Custo para comprar pronto'
-          : 'Custo comprando os ramos';
+        : state.herbalOrigem === 'estoque'
+          ? 'Custo (ramos do estoque)'
+          : state.herbalOrigem === 'comprar-pronto'
+            ? 'Custo para comprar pronto'
+            : 'Custo comprando os ramos';
     if (!ch) {
       herbalEquipInfo.hidden = true;
       herbalDetalhesSection.hidden = true;
@@ -224,8 +380,12 @@
       breakdownEl.appendChild(bRow('Preço em loja (' + ch.qtd + '× ' + fmtMoeda(ch.h.preco) + ')', fmtMoeda(ch.precoLojaTotal)));
     } else {
       breakdownEl.appendChild(bRow(
-        state.herbalOrigem === 'forragear' ? 'Ramos forrageados (1h / teste CD 14)' : 'Ramos necessários (' + ch.qtd + '× ' + fmtMoeda(ch.ramosUnit) + ')',
-        state.herbalOrigem === 'forragear' ? 'grátis' : fmtMoeda(ch.ramosUnit * ch.qtd)
+        state.herbalOrigem === 'forragear'
+          ? 'Ramos forrageados (1h / teste CD 14)'
+          : state.herbalOrigem === 'estoque'
+            ? 'Ramos do seu estoque'
+            : 'Ramos necessários (' + ch.qtd + '× ' + fmtMoeda(ch.ramosUnit) + ')',
+        (state.herbalOrigem === 'forragear' || state.herbalOrigem === 'estoque') ? 'grátis' : fmtMoeda(ch.ramosUnit * ch.qtd)
       ));
       if (ch.extraUnit > 0) {
         breakdownEl.appendChild(bRow('Item base adicional (' + ch.h.extraText + ')', fmtMoeda(ch.extraUnit * ch.qtd)));
@@ -271,6 +431,8 @@
     return {
       id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
       oficina: 'herbalismo',
+      herbalId: ch.h.id,
+      herbalQtd: ch.qtd,
       nome: (ch.qtd > 1 ? ch.qtd + '× ' : '') + ch.h.nome,
       mats: [],
       mods: [],
@@ -278,9 +440,10 @@
       venda: state.herbalModo === 'vendido',
       horas: ch.horas,
       rende: ch.qtd > 1 ? ch.qtd + '× (' + ch.h.rende + ')' : ch.h.rende,
-      detalhes: state.herbalOrigem === 'forragear' ? 'Ramos forrageados' : state.herbalOrigem === 'comprar-pronto' ? 'Comprado pronto' : 'Ramos comprados'
+      detalhes: state.herbalOrigem === 'forragear' ? 'Ramos forrageados' : state.herbalOrigem === 'estoque' ? 'Ramos do estoque' : state.herbalOrigem === 'comprar-pronto' ? 'Comprado pronto' : 'Ramos comprados'
     };
   }
+  renderEstoqueRamos();
 
   herbalQtdInput.addEventListener('input', function () { state.herbalQtd = Math.max(1, Math.floor(num(herbalQtdInput.value, 1))); saveState(); update(); });
   herbalOrigemBtns.forEach(function (btn) {

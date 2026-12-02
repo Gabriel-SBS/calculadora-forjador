@@ -311,3 +311,43 @@ test('Herbalismo: venda com ramos forrageados usa a base de mercado', () => {
   const c = app.herbalCalc(estado({ herbalId: 'oleo_linhaca', herbalOrigem: 'forragear', herbalModo: 'vendido', herbalLucro: 50 }));
   approx(c.final, c.custoRamosCheio * 0.8 * 1.5);
 });
+
+test('Herbalismo: origem estoque zera ramos, desconta estoque e gera lista de compras', () => {
+  const est = app.estoqueRamosVazio();
+  est.vermelho = 1;
+  const c = app.herbalCalc(estado({ herbalId: 'cura_menor', herbalOrigem: 'estoque' }));
+  approx(c.final, 0);
+  const desc = app.descontarRamosEstoque(est, c.ramosNecessarios);
+  assert.equal(desc.ok, false);
+  assert.ok(desc.faltando.length >= 1);
+
+  const lc = app.calcListaComprasHerbal([
+    { oficina: 'herbalismo', herbalId: 'cura_menor', herbalQtd: 1, qtd: 1, feito: false },
+    { oficina: 'herbalismo', herbalId: 'cura_menor', herbalQtd: 1, qtd: 1, feito: true }
+  ], est, true);
+  assert.equal(lc.qtdItens, 1);
+  assert.ok(lc.faltando.length >= 1);
+  assert.ok(lc.custoFaltando > 0);
+});
+
+test('Materiais Homebrew integram com materialById, searchMaterials e forjaCalc', () => {
+  const hb = { id: 'hb_teste', nome: 'Aço Solar', categoria: 'Metais', tier: 'B', mult: 40, mod: '+2', dureza: 'd12', homebrew: true };
+  app.prepareMaterialBlob(hb);
+  app.HOMEBREW_MATERIALS.push(hb);
+  try {
+    assert.equal(app.materialById('hb_teste').nome, 'Aço Solar');
+    assert.ok(app.searchMaterials('solar').some(m => m.id === 'hb_teste'));
+    const s = estado({ pde: '50', materials: [{ materialId: 'hb_teste', name: 'Aço Solar', mult: '40', tier: 'B' }] });
+    const calc = app.forjaCalc(s);
+    approx(calc.cheio, 2000);
+    assert.equal(app.forjaItemProps(s).mod, 2);
+  } finally {
+    app.HOMEBREW_MATERIALS.length = 0;
+  }
+});
+
+test('Tabela de referência rápida do Forjador cobre os 20 níveis', () => {
+  assert.equal(app.FORJADOR_NIVEIS.length, 20);
+  assert.equal(app.FORJADOR_NIVEIS[0].bp, 2);
+  assert.equal(app.FORJADOR_NIVEIS[19].bp, 6);
+});

@@ -104,6 +104,7 @@
           <h2 id="sec-item">Item</h2>
           <p>Escolha do Guia ou digite o PDE à mão</p>
         </div>
+        <button type="button" class="btn-reset" id="limpar-forja-btn" title="Limpa item, PDE, materiais e modificações mantendo as opções do Forjador">limpar item</button>
       </header>
 
       <div class="field-group">
@@ -379,6 +380,7 @@
           <h2 id="sec-bomba">Bombas, Munições e Pólvora</h2>
           <p id="bm-sub">Escolha entre as 16 bombas, munições com modificações ou pólvoras do Guia</p>
         </div>
+        <button type="button" class="btn-reset" id="limpar-bomba-btn" title="Limpa bomba, munição ou pólvora atual mantendo DES, BP e Artesão">limpar item</button>
       </header>
 
       <div class="field-group">
@@ -704,6 +706,7 @@
           <h2 id="sec-herbal">Receita Herbal</h2>
           <p>Escolha uma das 23 receitas do Guia (p. 148–150)</p>
         </div>
+        <button type="button" class="btn-reset" id="limpar-herbal-btn" title="Limpa a receita atual mantendo Artesão e Ajudante">limpar item</button>
       </header>
 
       <div class="field-group">
@@ -739,10 +742,15 @@
           <span class="label" id="herbal-origem-label">Origem dos ramos</span>
           <button type="button" class="btn-info" id="herbal-info-btn" aria-expanded="false" aria-controls="herbal-tipo-info"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM12 8v.5M12 11v5"/></svg> Como funciona?</button>
         </div>
-        <div class="segmented seg-3" id="herbal-origem-seg" role="radiogroup" aria-labelledby="herbal-origem-label">
+        <div class="segmented seg-4" id="herbal-origem-seg" role="radiogroup" aria-labelledby="herbal-origem-label">
           <button type="button" class="seg-btn active" data-horigem="comprar-ramos" role="radio" aria-checked="true">Comprar ramos</button>
           <button type="button" class="seg-btn" data-horigem="forragear" role="radio" aria-checked="false">Forrageados</button>
+          <button type="button" class="seg-btn" data-horigem="estoque" role="radio" aria-checked="false">Do estoque</button>
           <button type="button" class="seg-btn" data-horigem="comprar-pronto" role="radio" aria-checked="false">Comprar pronto</button>
+        </div>
+        <div class="forj-estoque-bar" id="herbal-estoque-bar" hidden>
+          <span id="herbal-estoque-msg"></span>
+          <button type="button" class="btn-ghost" id="herbal-descontar-btn">Descontar do estoque</button>
         </div>
         <div class="tipo-info" id="herbal-tipo-info" role="region" hidden></div>
       </div>
@@ -877,6 +885,22 @@
     <p class="production-note">Forragear leva 1 hora (teste de Natureza ou Sobrevivência CD 14 → role 1d20 na tabela abaixo e ganhe 2 ramos). Herbolários renovam o estoque diariamente com 1d20 por cor e 1d4 por quantidade (p. 148).</p>
   </section>
 
+  <details class="magicos" id="herbal-estoque-details" data-oficina-panel="herbalismo" hidden>
+    <summary class="magicos-summary">Estoque dos 8 Ramos e Lista de Compras <span class="mods-total" id="herbal-estoque-badge">0 ramos</span></summary>
+    <div class="magicos-body">
+      <div class="label-row">
+        <span class="label">Ramos na mochila</span>
+        <button type="button" class="btn-reset" id="herbal-estoque-clear">zerar estoque</button>
+      </div>
+      <div class="forj-estoque-grid" id="herbal-estoque-grid"></div>
+      <div class="forj-compras-box" id="herbal-compras-box">
+        <p class="magicos-block-title">Lista de compras para a Lista da sessão</p>
+        <p class="magicos-note" id="herbal-compras-msg">Adicione receitas herbáceas à Lista da sessão para calcular quantos ramos faltam comprar.</p>
+        <div class="recipe-ing" id="herbal-compras-pills"></div>
+      </div>
+    </div>
+  </details>
+
   <details class="magicos" id="herbal-ramos-details" data-oficina-panel="herbalismo" hidden>
     <summary class="magicos-summary">Tabela dos 8 Ramos <span class="magicos-sub">(p. 148 · venda pela metade do preço)</span></summary>
     <div class="magicos-body">
@@ -906,8 +930,26 @@
       </ul>
     </div>
     <ul class="lista-items" id="lista-items"></ul>
+    <div class="forj-downtime-bar" id="lista-downtime-bar" hidden>
+      <span class="forj-downtime-label">Downtime:</span>
+      <button type="button" class="btn-chip" data-dt-horas="4">+4h</button>
+      <button type="button" class="btn-chip" data-dt-horas="8">+8h</button>
+      <button type="button" class="btn-chip" data-dt-horas="12">+12h (1 dia)</button>
+      <button type="button" class="btn-reset" id="lista-dt-reset" hidden>zerar horas</button>
+    </div>
     <div class="lista-total" id="lista-total"></div>
   </section>
+
+  <details class="magicos" id="favoritos-details">
+    <summary class="magicos-summary">Projetos Favoritos <span class="magicos-sub">(recarregue receitas frequentes em 1 clique)</span> <span class="mods-total" id="favoritos-count">0 salvos</span></summary>
+    <div class="magicos-body">
+      <div class="forj-inline-form">
+        <input id="favorito-nome" type="text" placeholder="Nome do projeto (ex.: Espada de Prata, Óleo de Linhaça 5×)" aria-label="Nome do projeto favorito" />
+        <button type="button" class="btn-ghost" id="favorito-save-btn">Salvar item atual</button>
+      </div>
+      <div class="forj-card-list" id="favoritos-list"></div>
+    </div>
+  </details>
 
   <details class="magicos" id="comp-mat-details" data-oficina-panel="forja">
     <summary class="magicos-summary">Comparar Materiais Lado a Lado <span class="magicos-sub">(até 3 materiais no item atual)</span></summary>
@@ -1049,11 +1091,100 @@
     </div>
   </details>
 
+  <details class="magicos" id="hb-mat-details" data-oficina-panel="forja">
+    <summary class="magicos-summary">Materiais Homebrew <span class="magicos-sub">(cadastre, edite e exporte materiais da sua mesa)</span> <span class="mods-total" id="hb-mat-count">0 salvos</span></summary>
+    <div class="magicos-body">
+      <div class="mg-grid">
+        <div class="field-group">
+          <label for="hb-mat-nome">Nome do material</label>
+          <input id="hb-mat-nome" type="text" placeholder="Ex.: Aço Estelar" />
+        </div>
+        <div class="field-group">
+          <label for="hb-mat-cat">Categoria</label>
+          <select id="hb-mat-cat">
+            <option value="Metais">Metais</option>
+            <option value="Vegetais">Vegetais</option>
+            <option value="Geológicos">Geológicos</option>
+            <option value="Orgânicos">Orgânicos</option>
+          </select>
+        </div>
+      </div>
+      <div class="forj-hb-grid">
+        <div class="field-group">
+          <label for="hb-mat-tier">Tier</label>
+          <select id="hb-mat-tier">
+            <option value="D">Tier D</option>
+            <option value="C" selected>Tier C</option>
+            <option value="B">Tier B</option>
+            <option value="A">Tier A</option>
+            <option value="S">Tier S</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label for="hb-mat-mult">Multiplicador</label>
+          <input id="hb-mat-mult" type="number" min="0" step="0.5" value="20" inputmode="decimal" />
+        </div>
+        <div class="field-group">
+          <label for="hb-mat-mod">Modificador</label>
+          <input id="hb-mat-mod" type="text" value="+1" placeholder="+0, +1, +2" />
+        </div>
+        <div class="field-group">
+          <label for="hb-mat-dur">Dureza</label>
+          <select id="hb-mat-dur">
+            <option value="d4">d4</option>
+            <option value="d6">d6</option>
+            <option value="d8" selected>d8</option>
+            <option value="d10">d10</option>
+            <option value="d12">d12</option>
+            <option value="d20">d20</option>
+            <option value="d100">d100</option>
+            <option value="∞">∞</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-group">
+        <label for="hb-mat-vant">Vantagens / observações (opcional)</label>
+        <input id="hb-mat-vant" type="text" placeholder="Ex.: +1d4 de dano radiante contra mortos-vivos" />
+      </div>
+      <div class="forj-hb-actions">
+        <button type="button" class="btn-ghost btn-strong" id="hb-mat-save-btn">Salvar material</button>
+        <button type="button" class="btn-ghost" id="hb-mat-export-btn">Exportar JSON</button>
+        <button type="button" class="btn-ghost" id="hb-mat-import-btn">Importar JSON</button>
+        <input id="hb-mat-file-input" type="file" accept=".json,application/json" hidden />
+      </div>
+      <div class="forj-card-list" id="hb-mat-list"></div>
+    </div>
+  </details>
+
+  <details class="magicos" id="forj-ref-details" data-oficina-panel="forja">
+    <summary class="magicos-summary">Referência Rápida do Forjador <span class="magicos-sub">(progressão 1–20 e marcos do Guia)</span> <span class="mods-total" id="forj-ref-badge">Nv. 1 · BP +2</span></summary>
+    <div class="magicos-body">
+      <div class="forj-inline-form">
+        <label for="forj-nivel-input" class="forj-nivel-lbl">Seu nível de Forjador</label>
+        <input id="forj-nivel-input" type="number" min="1" max="20" step="1" value="1" inputmode="numeric" style="max-width:88px" />
+        <button type="button" class="btn-ghost" id="forj-aplicar-nivel-btn" title="Liga automaticamente Perito (10+), Melhor dos Melhores (14+), Versado (18+) e sincroniza BP em Bombas">Sincronizar nível</button>
+      </div>
+      <div class="forj-ref-wrap">
+        <table class="forj-ref-table">
+          <thead>
+            <tr><th>Nível</th><th>BP</th><th>Marcos da Classe (p. 124–131)</th></tr>
+          </thead>
+          <tbody id="forj-ref-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </details>
+
   </main>
 
   <footer class="foot">
     <p id="formula-note">(PDE × desconto) × (Σ multiplicadores × desconto) ÷ divisor</p>
-    <button type="button" class="btn-reset" id="reset-btn">restaurar padrão</button>
+    <div class="foot-actions">
+      <button type="button" class="btn-reset" id="backup-export-btn">exportar backup (.json)</button>
+      <button type="button" class="btn-reset" id="backup-import-btn">importar backup</button>
+      <input id="backup-file-input" type="file" accept=".json,application/json" hidden />
+      <button type="button" class="btn-reset" id="reset-btn">restaurar padrão</button>
+    </div>
   </footer>
 </div>
 

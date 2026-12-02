@@ -16,7 +16,40 @@
   // "Materiais exóticos e raros do mundo ... tier A e tier S" (p. 128)
   var TIERS_RAROS = { A: 1, S: 1 };
 
+  var HOMEBREW_MATERIALS = [];
+
+  var FORJADOR_NIVEIS = [
+    { nivel: 1, bp: 2, recursos: 'Trabalhador Itinerante (paga só matéria-prima, ÷2 custo, 2/3 tempo, 12h/dia)' },
+    { nivel: 2, bp: 2, recursos: 'Melhorias e proficiências de oficina' },
+    { nivel: 3, bp: 2, recursos: 'Arquétipo de Forjador · Alquimista: Transmutação (Tier D/C, mesma categoria)' },
+    { nivel: 4, bp: 2, recursos: 'Incremento no Valor de Habilidade (ou Talento Artesão −20%)' },
+    { nivel: 5, bp: 3, recursos: 'Ataque Extra / evolução de oficina' },
+    { nivel: 6, bp: 3, recursos: 'Recurso de Arquétipo' },
+    { nivel: 7, bp: 3, recursos: 'Alquimista: Transmutação Avançada (qualquer categoria, até Tier B)' },
+    { nivel: 8, bp: 3, recursos: 'Incremento no Valor de Habilidade' },
+    { nivel: 9, bp: 4, recursos: 'Evolução de oficina' },
+    { nivel: 10, bp: 4, recursos: 'Perito em Itens Mágicos (custo de criação de itens mágicos ÷2)' },
+    { nivel: 11, bp: 4, recursos: 'Evolução de combate / forja' },
+    { nivel: 12, bp: 4, recursos: 'Incremento no Valor de Habilidade' },
+    { nivel: 13, bp: 5, recursos: 'Forja Arcana: Especialista (tempo ÷4 comum/incomum) · Alquimista: Transmutação Suprema (Tier A)' },
+    { nivel: 14, bp: 5, recursos: 'O Melhor dos Melhores (2× material para criar Obra-Prima +1)' },
+    { nivel: 15, bp: 5, recursos: 'Evolução de oficina' },
+    { nivel: 16, bp: 5, recursos: 'Incremento no Valor de Habilidade' },
+    { nivel: 17, bp: 6, recursos: 'Forja Arcana: Criações Automáticas (tempo ÷2 em Tier A/S e mágicos) · Alquimista: Pedra Filosofal' },
+    { nivel: 18, bp: 6, recursos: 'Versado em Itens Mágicos (tempo de criação de itens mágicos ÷2)' },
+    { nivel: 19, bp: 6, recursos: 'Incremento no Valor de Habilidade / Dádiva Épica' },
+    { nivel: 20, bp: 6, recursos: 'Excalibur (até 6 materiais em arma/foco, tempo de 1 Tier S, Lendário sem StarMetal)' }
+  ];
+
+  function todosMateriais() {
+    return HOMEBREW_MATERIALS.concat(MATERIALS_DB);
+  }
+
   function materialById(id) {
+    if (!id) return null;
+    for (var h = 0; h < HOMEBREW_MATERIALS.length; h++) {
+      if (HOMEBREW_MATERIALS[h].id === id) return HOMEBREW_MATERIALS[h];
+    }
     for (var i = 0; i < MATERIALS_DB.length; i++) {
       if (MATERIALS_DB[i].id === id) return MATERIALS_DB[i];
     }
@@ -29,15 +62,21 @@
     return null;
   }
 
-  MATERIALS_DB.forEach(function (m) {
+  function prepareMaterialBlob(m) {
     var aliases = CATEGORIA_ALIASES[m.categoria] || [];
-    m._blob = normalizeSearch(m.nome + ' ' + m.categoria + ' tier ' + m.tier + ' ' + aliases.join(' '));
-  });
+    m._blob = normalizeSearch((m.nome || '') + ' ' + (m.categoria || '') + ' tier ' + (m.tier || '') + ' ' + aliases.join(' ') + (m.homebrew ? ' homebrew' : ''));
+  }
+
+  MATERIALS_DB.forEach(prepareMaterialBlob);
 
   function searchMaterials(query) {
     var q = normalizeSearch(query);
     if (!q) return [];
     var out = [];
+    HOMEBREW_MATERIALS.forEach(function (m) {
+      if (!m._blob) prepareMaterialBlob(m);
+      if (m._blob.indexOf(q) !== -1) out.push(m);
+    });
     CATEGORIA_ORDER.forEach(function (categoria) {
       TIER_ORDER.forEach(function (tier) {
         MATERIALS_DB.forEach(function (m) {

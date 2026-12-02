@@ -3,6 +3,7 @@
 
   var DEFAULTS = {
     oficina: 'forja',
+    nivelForjador: 1,
     pde: '',
     pdeMoeda: 'po',
     materials: [
