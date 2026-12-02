@@ -10,39 +10,42 @@ Fiz esta calculadora para a minha mesa de D&D 5e, onde jogo com a classe **Forja
 
 No topo da página ficam o switch de **Progressão** (ligado por padrão), a barra de **Nível e Arquétipo** do personagem e as quatro abas do Guia:
 
-- **Forja:** armas, armaduras, escudos, focos de conjuração e instrumentos musicais, com materiais, modificações, comparador lado a lado e materiais homebrew.
-- **Arcano & Alquimia:** criação e encantamento de **Itens Mágicos** (p. 169) com vínculo ao item da Forja e **Transmutação de Material** do Alquimista (p. 130–131), com painel de custo/tempo próprio e envio para a Lista da sessão.
+- **Forja:** armas, armaduras, escudos, focos de conjuração e instrumentos musicais, com materiais, modificações, comparador lado a lado, materiais e equipamentos homebrew, **Manutenção Diária no Grupo** (*Aprimoramento Meticuloso*, p. 126–127), **Estoque de Matéria-Prima**, **Economia de Ação** e tabela 1–20.
+- **Arcano & Alquimia:** criação e encantamento de **Itens Mágicos** (p. 169) com vínculo ao item da Forja, **Conjuração da Forja Arcana** (CD/Ataque com INT) e **Transmutação de Material** do Alquimista (p. 130–131, com campo opcional de PDE avulso), com painel de custo/tempo próprio e envio para a Lista da sessão.
 - **Bombas:** as 16 bombas e bombinhas (p. 216–220), munições (inclusive de armas de fogo e canhão, p. 159–160) e as 11 pólvoras do Guia.
-- **Herbalismo:** as 23 receitas herbáceas, controle de estoque dos 8 ramos (p. 148–150) e lista de compras automática para a Lista da sessão.
+- **Herbalismo:** as 23 receitas herbáceas, controle de estoque dos 8 ramos (com botão `+2` para forragear e opção *Do estoque* com desconto em 1 clique) e lista de compras automática para a Lista da sessão.
+
+Logo abaixo das abas fica a barra de **Perfil do Forjador** com **Nível (1–20)**, **Arquétipo** (*Forjado na Batalha*, *Forja Arcana* ou *Alquimista*), **BP**, botão **Descanso longo (+1d)** (limpa aprimoramentos expirados de 24h) e **Talentos de Arquétipo** (*Arquétipo Extra* p. 211 e *Arquétipo Duplo* p. 214). Com **Progressão** ligada no topo, a tela mostra só o que o seu personagem já liberou e impede que habilidades acima do nível entrem na conta.
 
 Na **Forja de Equipamento**:
 
-1. Em **Equipamento do Guia**, digite parte do nome (como "espada longa", "cota de malha" ou "orbe") ou a categoria ("armas", "armaduras", "escudos", "focos", "instrumentos"). O PDE, o tipo e o peso são preenchidos sozinhos. Se o item não estiver na lista, digite o PDE à mão.
-   Em todas as buscas, o botão **Como funciona a pesquisa?** mostra o que dá para digitar (nome sem acento, categoria, tier, tipo de material, CD, salvaguarda, efeito ou cor do ramo), e **Como funciona?** resume as regras com as páginas do Guia.
-2. Em **Materiais**, busque pelo nome ("aço", "prata", "coral", "pedra filosofal"), pelo tier ("tier d" a "tier s") ou pelo tipo ("metal", "vegetal", "geologico", "organico"). Dá para juntar até 4 materiais no mesmo item (ou até 6 na **Excalibur**, do 20º nível).
-3. Em **O Forjador**, ligue o que vale para o seu personagem. Em **Custo** ficam o talento Artesão (com escolha entre duas compras de −36% ou uma de −20%, sincronizada com *Bombas e Munições*) e se você já tem os materiais; em **Tempo e qualidade**, Pressa, Obra-Prima, **Com ajudante** (que corta o tempo pela metade no painel e na lista) e o bloco recolhível **Nível alto (14–20)** com O Melhor dos Melhores, Criações Automáticas e Excalibur.
-4. Em **Finalidade**, escolha entre **Uso próprio**, **Para venda** (com margem de lucro e atalhos rápidos de `25%`, `50%` e `100%`, disponível nas três abas) ou **Consertar quebrado** (metade do valor do item, p. 173, com a mão de obra dividida por 2 pelo Trabalhador Itinerante).
+1. Em **Equipamento do Guia**, clique no campo para ver a lista completa ou digite parte do nome ("espada longa", "cota de malha", "orbe") ou a categoria ("armas", "armaduras", "escudos", "focos", "instrumentos"). O PDE, o tipo e o peso são preenchidos sozinhos. Todas as buscas da calculadora abrem a lista completa ao clicar e contam com botão **limpar item** para começar outra peça sem apagar as opções do personagem.
+2. Em **Materiais**, busque pelo nome ("aço", "prata", "coral", "pedra filosofal"), pelo tier ("tier d" a "tier s") ou pelo tipo ("metal", "vegetal", "geologico", "organico"). Dá para juntar até 4 materiais no mesmo item (ou até 6 na **Excalibur**, do 20º nível) ou cadastrar materiais e equipamentos próprios da mesa nos blocos **Homebrew** (com suporte a Material Vivo, peso `÷2`/`×2` e exportação/importação `.json`).
+3. Em **O Forjador**, ligue o que vale para o seu personagem. Em **Custo** ficam o talento Artesão (com escolha entre duas compras de −36% ou uma de −20%, sincronizada com *Bombas e Munições*) e se você já tem os materiais; em **Tempo e qualidade**, Pressa, Obra-Prima, **Com ajudante** (que corta o tempo pela metade no painel e na lista) e o bloco **Nível alto (14–20)** com O Melhor dos Melhores, Criações Automáticas e Excalibur.
+4. Em **Finalidade**, escolha entre **Uso próprio**, **Para venda** (com margem de lucro e atalhos rápidos de `25%`, `50%` e `100%`) ou **Consertar quebrado** (metade do valor do item, p. 173, com a mão de obra dividida por 2 pelo Trabalhador Itinerante).
 5. O custo e o tempo aparecem no painel de resultado (no computador ele fica fixo na lateral; no celular, uma barra no rodapé mostra os dois enquanto você rola). Logo abaixo vêm a conta passo a passo, a comparação com loja, alquimista ou ferreiro comum e os detalhes de vantagens, receitas ou tempo de produção.
 
 Os valores aparecem em moedas do D&D: peças de ouro (PO), prata (PP) e cobre (PC), com 1 PO = 10 PP = 100 PC, arredondados para a peça de cobre. Uma flecha, por exemplo, custa 5 PC, e não 0,05 PO. Como não existe moeda menor, **1 PC é o menor custo possível**: um item que dá 0,32 PC na conta sai a 1 PC, e a conta mostra essa linha. Electro e platina ficam de fora porque o Livro do Jogador diz que são incomuns em transações.
 
 Os campos de preço (PDE, PDE da munição e custo do encantamento) têm um seletor **PO / PP / PC** ao lado. Dá para digitar `5` em PC em vez de `0,05` em PO; a calculadora converte sozinha, e o link compartilhado guarda a moeda escolhida.
 
-Os valores ficam salvos no seu navegador, então dá para fechar a página e voltar depois.
+Os valores ficam salvos no navegador e dá para exportar ou importar um **backup completo em `.json`** no rodapé (levando estado, lista, estoque de ramos, estoque de matéria-prima, manutenção do grupo, favoritos e itens homebrew entre celular e PC).
 
-### Copiar, compartilhar e montar uma lista
+### Copiar, compartilhar, lista e favoritos
 
 - **Copiar resultado** gera um texto pronto para colar no Discord ou no WhatsApp da mesa, com item, materiais, custo, tempo, modificador e dureza.
-- **Copiar link** gera um endereço (`?s=...`) com a oficina, o item, os materiais e as opções preenchidos. Quem abrir o link vê a mesma conta no navegador.
-- **Adicionar à lista** guarda o item atual na **Lista da sessão**, que soma o custo, o tempo (um item feito depois do outro) e o peso em kg de todos os itens. Dá para mudar a quantidade (`−` e `+`) direto na lista, clicar em **Abrir** para recarregar um item salvo na calculadora, marcar o que já ficou pronto (separando o pendente do total) e apagar só os itens concluídos. A lista também pode ser copiada em texto, enviada por link (`?l=...`) e fica salva no navegador até você limpar.
+- **Copiar link** gera um endereço (`?s=...`) com a oficina, o item, os materiais e as opções preenchidos. Quem abrir o link vê a mesma conta no navegador (links da Calculadora do Cozinheiro são ignorados com aviso).
+- **Adicionar à lista** guarda o item atual na **Lista da sessão**, que soma custo, tempo e peso em kg de todas as oficinas. Dá para ajustar quantidade (`−` e `+`), clicar em **Abrir** (mantendo o perfil atual do personagem), **Copiar** um item isolado, usar os botões de **Downtime** (`+4h`, `+8h`, `+12h / 1 dia` gerais ou `+4h` em um item específico), marcar o que já ficou pronto, enviar a lista por link (`?l=...`) e apagar só os concluídos.
+- **Projetos Favoritos** guarda receitas frequentes de qualquer oficina para recarregar em 1 clique sem misturar com as encomendas pendentes da sessão.
 
 ## Aparência
 
-No topo da página há três controles:
+No topo da página há quatro controles:
 
 - **Tema (lua / sol):** troca entre o tema diurno e o noturno, numa onda que sai do botão. Na primeira visita a calculadora segue o tema do seu sistema; depois lembra a sua escolha.
+- **Progressão:** mostra só os recursos liberados para o nível e arquétipo atuais ou abre tudo para consulta livre.
 - **Mostrar dureza:** esconde a Dureza do item pronto, para mesas que não usam a regra opcional de quebra de equipamentos.
-- **Modo forja / pólvora / jardim:** liga a animação ambiente no fundo da página, mudando conforme a oficina ativa (**brasas subindo** na Forja, **névoa de pólvora com clarões abafados e grãos inflamando** em Bombas e Munições, e **folhas botânicas caindo** em Herbalismo e Poções). Vem desligado e é só enfeite: não muda nenhuma conta.
+- **Modo forja / arcano / pólvora / jardim:** liga a animação ambiente no fundo da página, mudando conforme a oficina ativa (**brasas** na Forja, **faíscas arcanas** em Arcano & Alquimia, **névoa de pólvora** em Bombas e **folhas botânicas** em Herbalismo). Vem desligado e é só enfeite: não muda nenhuma conta.
 
 Se o sistema estiver com "reduzir movimento" ligado, a troca de tema é instantânea e as brasas ficam paradas. No Firefox a troca de tema também é instantânea, porque ele ainda não tem suporte à animação.
 
