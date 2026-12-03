@@ -5121,9 +5121,21 @@
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v8.0';
+  var NOVIDADES_VERSAO = 'v8.1';
 
   var NOVIDADES = [
+    {
+      versao: 'v8.1',
+      titulo: 'Organização interna dos módulos e mais testes',
+      novo: [
+        'As regras de Carteira, Durabilidade e Estoque de Matéria-Prima ganharam camada própria e testes unitários (agora são 42 testes rodando no Node).',
+        'Suíte ponta a ponta no navegador (tests/e2e.js) conferindo Enciclopédia, Receitas Descobertas, Forjar + Pagar, Carteira, Durabilidade, Descanso Longo, Cartão PNG e Herbalismo.'
+      ],
+      alterado: [
+        'Dividi o antigo init.js (de mais de 2.300 linhas) em módulos menores: homebrew.js, inventario.js, sessao.js, backup.js e init.js. Nada muda na tela, mas fica bem mais fácil manter e evoluir o projeto.',
+        'Cache offline atualizado para forjador-v8-1.'
+      ]
+    },
     {
       versao: 'v8.0',
       titulo: 'Cartão de Item (PNG e Markdown), Enciclopédia, Receitas Descobertas e aviso de atualização',
@@ -6323,6 +6335,117 @@
       disc: disc, proprio: proprio, baseVenda: baseVenda, lucroPct: lucroPct, lucroValor: lucroValor,
       final: minimoPc(final), subiuPara1pc: minimoPc(final) !== final, horas: horas
     };
+  }
+  // Regras puras de Carteira (PO/PP/PC), Durabilidade (p. 172–173) e Estoque de Matéria-Prima
+  var DUR_ESCALA = ['Quebrado', 'd4', 'd6', 'd8', 'd10', 'd12', 'd20', 'd100'];
+
+  function durabilidadePasso(atualDado, maxDado, delta) {
+    if (maxDado === '∞') return '∞';
+    var maxIdx = DUR_ESCALA.indexOf(maxDado);
+    if (maxIdx < 1) maxIdx = 3;
+    var curIdx = DUR_ESCALA.indexOf(atualDado);
+    if (curIdx < 0) curIdx = maxIdx;
+    var nextIdx = Math.max(0, Math.min(maxIdx, curIdx + (delta || 0)));
+    return DUR_ESCALA[nextIdx];
+  }
+
+  function carteiraParaPc(c) {
+    if (!c || typeof c !== 'object') return 0;
+    return Math.max(0, Math.floor(num(c.po, 0))) * 100 +
+      Math.max(0, Math.floor(num(c.pp, 0))) * 10 +
+      Math.max(0, Math.floor(num(c.pc, 0)));
+  }
+
+  function pcParaMoedas(totalPc) {
+    var t = Math.max(0, Math.round(num(totalPc, 0)));
+    return {
+      po: Math.floor(t / 100),
+      pp: Math.floor((t % 100) / 10),
+      pc: t % 10
+    };
+  }
+
+  function aplicarDeltaCarteira(c, deltaPc) {
+    var d = Math.round(num(deltaPc, 0));
+    var atual = carteiraParaPc(c);
+    if (d < 0 && atual + d < 0) {
+      return { ok: false, atualPc: atual, faltamPc: Math.abs(atual + d), novoSaldo: pcParaMoedas(atual) };
+    }
+    return { ok: true, atualPc: atual, faltamPc: 0, novoSaldo: pcParaMoedas(atual + d) };
+  }
+
+  function calcConsumoEstoquePure(s, estoqueArr) {
+    if (!s || !Array.isArray(estoqueArr)) return { ok: false, motivo: 'sem-estado', msg: '' };
+    var peso = forjaPeso(s);
+    if (!peso || !(peso.finalKg > 0)) {
+      return {
+        ok: false,
+        motivo: 'sem-peso',
+        msg: 'Selecione um equipamento com peso na Forja para descontar automaticamente (ou use −1 / −0,5 nos cards).'
+      };
+    }
+    var mats = (s.materials || []).map(function (row) {
+      var m = row.materialId ? materialById(row.materialId) : null;
+      return m ? m.nome : (row.name || '').trim();
+    }).filter(Boolean);
+    if (!mats.length) {
+      return {
+        ok: false,
+        motivo: 'sem-material',
+        msg: 'Escolha ao menos um material na Forja para descontar do estoque.'
+      };
+    }
+    var eff = estadoEfetivoProgressao(s);
+    var dobro = !!(eff.melhorDosMelhores && s.tipoItem !== 'polvora');
+    var totalKg = Math.round(peso.finalKg * (dobro ? 2 : 1) * 100) / 100;
+    var porSlot = Math.round((totalKg / mats.length) * 100) / 100;
+    var mapa = {};
+    var ordem = [];
+    mats.forEach(function (nm) {
+      var key = normalizeSearch(nm);
+      if (!mapa[key]) {
+        mapa[key] = { key: key, nome: nm, precisaKg: 0 };
+        ordem.push(key);
+      }
+      mapa[key].precisaKg = Math.round((mapa[key].precisaKg + porSlot) * 100) / 100;
+    });
+    var itens = ordem.map(function (key) {
+      var req = mapa[key];
+      var temKg = estoqueArr.reduce(function (acc, entry) {
+        if (normalizeSearch(entry.nome || '') === key) return acc + Math.max(0, num(entry.kg, 0));
+        return acc;
+      }, 0);
+      temKg = Math.round(temKg * 100) / 100;
+      var faltaKg = Math.max(0, Math.round((req.precisaKg - temKg) * 100) / 100);
+      return { key: key, nome: req.nome, precisaKg: req.precisaKg, temKg: temKg, faltaKg: faltaKg };
+    });
+    var faltando = itens.filter(function (x) { return x.faltaKg > 0; });
+    return {
+      ok: faltando.length === 0,
+      motivo: faltando.length ? 'insuficiente' : null,
+      equipNome: s.equipNome || 'Item atual',
+      totalKg: totalKg,
+      dobro: dobro,
+      itens: itens,
+      faltando: faltando
+    };
+  }
+
+  function abaterEstoquePure(estoqueArr, itensReq) {
+    var copia = (estoqueArr || []).map(function (e) { return Object.assign({}, e); });
+    (itensReq || []).forEach(function (req) {
+      var rest = req.precisaKg;
+      for (var i = 0; i < copia.length && rest > 0; i++) {
+        var entry = copia[i];
+        if (normalizeSearch(entry.nome || '') !== req.key) continue;
+        var disp = Math.max(0, num(entry.kg, 0));
+        if (disp <= 0) continue;
+        var usar = Math.min(disp, rest);
+        entry.kg = Math.max(0, Math.round((disp - usar) * 100) / 100);
+        rest = Math.max(0, Math.round((rest - usar) * 100) / 100);
+      }
+    });
+    return copia;
   }
   function attachComboClear(wrap, input, onClear) {
     var btn = document.createElement('button');
@@ -12962,139 +13085,91 @@
     });
   }
 
-  // Projetos Favoritos (todas as oficinas)
-  var FAVORITOS_KEY = 'forjador-favoritos-v1';
-  var favoritos = [];
-  try {
-    var rawFav = localStorage.getItem(FAVORITOS_KEY);
-    if (rawFav) favoritos = JSON.parse(rawFav);
-  } catch (e) {}
-  if (!Array.isArray(favoritos)) favoritos = [];
 
-  var favNomeInput = document.getElementById('favorito-nome');
-  var favSaveBtn = document.getElementById('favorito-save-btn');
-  var favBuscaInput = document.getElementById('favoritos-busca');
-  var favListEl = document.getElementById('favoritos-list');
-  var favCountEl = document.getElementById('favoritos-count');
-  if (favBuscaInput) favBuscaInput.addEventListener('input', renderFavoritos);
-
-  function saveFavoritos() {
-    try { localStorage.setItem(FAVORITOS_KEY, JSON.stringify(favoritos)); } catch (e) {}
-  }
-
-  function renderFavoritos() {
-    if (favCountEl) favCountEl.textContent = favoritos.length + (favoritos.length === 1 ? ' salvo' : ' salvos');
-    if (favBuscaInput) favBuscaInput.hidden = favoritos.length < 2;
-    if (!favListEl) return;
-    favListEl.innerHTML = '';
-    if (!favoritos.length) {
-      var p = document.createElement('p');
-      p.className = 'mao-obra-note';
-      p.textContent = 'Nenhum projeto favorito salvo ainda. Monte um item e clique em "Salvar item atual".';
-      favListEl.appendChild(p);
-      return;
-    }
-    var termo = favBuscaInput && favBuscaInput.value ? normalizeSearch(favBuscaInput.value) : '';
-    var filtrados = [];
-    favoritos.forEach(function (fav, idx) {
-      if (!termo) { filtrados.push({ fav: fav, idx: idx }); return; }
-      var hay = normalizeSearch((fav.nome || '') + ' ' + (fav.oficina || '') + ' ' + (fav.resumo || ''));
-      if (hay.indexOf(termo) !== -1) filtrados.push({ fav: fav, idx: idx });
+  // Talentos de Arquétipo, Mod INT Forja Arcana, Transmutação PDE avulso, Comparador e Descanso Longo
+  Array.prototype.forEach.call(document.querySelectorAll('#forj-arq-extras-chips [data-extra-arq]'), function (btn) {
+    btn.addEventListener('click', function () {
+      var id = btn.getAttribute('data-extra-arq');
+      var arr = Array.isArray(state.arquetiposExtras) ? state.arquetiposExtras.slice() : [];
+      var i = arr.indexOf(id);
+      if (i !== -1) arr.splice(i, 1); else arr.push(id);
+      state.arquetiposExtras = arr;
+      saveState();
+      update();
     });
-    if (!filtrados.length) {
-      var p2 = document.createElement('p');
-      p2.className = 'mao-obra-note';
-      p2.textContent = 'Nenhum favorito encontrado para "' + favBuscaInput.value.trim() + '".';
-      favListEl.appendChild(p2);
-      return;
-    }
-    filtrados.forEach(function (entry) {
-      var fav = entry.fav;
-      var idx = entry.idx;
-      var card = document.createElement('div');
-      card.className = 'forj-card';
-      var head = document.createElement('div');
-      head.className = 'forj-card-head';
-      var title = document.createElement('span');
-      title.className = 'forj-card-title';
-      var tag = document.createElement('span');
-      tag.className = 'li-tag li-tag-' + (fav.oficina || 'forja');
-      tag.textContent = fav.oficina === 'bombas' ? 'Bombas' : fav.oficina === 'herbalismo' ? 'Herbal' : fav.oficina === 'arcano' ? 'Arcano' : 'Forja';
-      title.appendChild(tag);
-      title.appendChild(document.createTextNode(fav.nome));
-      var acts = document.createElement('div');
-      acts.className = 'forj-card-actions';
-      var loadBtn = document.createElement('button');
-      loadBtn.type = 'button';
-      loadBtn.className = 'btn-ghost li-open-btn';
-      loadBtn.textContent = 'Carregar';
-      loadBtn.addEventListener('click', function () {
-        var keep = {
-          nivelForjador: state.nivelForjador,
-          arquetipoForjador: state.arquetipoForjador,
-          modoProgressao: state.modoProgressao,
-          modIntForjador: state.modIntForjador,
-          arquetiposExtras: state.arquetiposExtras,
-          arquetipoDuplo: state.arquetipoDuplo
-        };
-        state = mergeEstado(JSON.parse(JSON.stringify(fav.snapshot)));
-        Object.assign(state, keep);
-        saveState();
-        hydrateForm();
-        window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
-        showToast('Projeto carregado: ' + fav.nome);
-      });
-      var rmBtn = document.createElement('button');
-      rmBtn.type = 'button';
-      rmBtn.className = 'btn-remove';
-      rmBtn.innerHTML = ICON_X;
-      rmBtn.setAttribute('aria-label', 'Remover projeto favorito ' + fav.nome);
-      rmBtn.addEventListener('click', function () {
-        var rem = favoritos.splice(idx, 1)[0];
-        saveFavoritos();
-        renderFavoritos();
-        showToast('Projeto removido: ' + rem.nome, 'Desfazer', function () {
-          favoritos.splice(idx, 0, rem);
-          saveFavoritos();
-          renderFavoritos();
-        });
-      });
-      acts.appendChild(loadBtn);
-      acts.appendChild(rmBtn);
-      head.appendChild(title);
-      head.appendChild(acts);
-      card.appendChild(head);
-      if (fav.resumo) {
-        var desc = document.createElement('p');
-        desc.className = 'forj-card-desc';
-        desc.textContent = fav.resumo;
-        card.appendChild(desc);
-      }
-      favListEl.appendChild(card);
+  });
+  var talDuploSelEl = document.getElementById('forj-arq-duplo-sel');
+  if (talDuploSelEl) {
+    talDuploSelEl.addEventListener('change', function () {
+      state.arquetipoDuplo = talDuploSelEl.value || '';
+      saveState();
+      update();
     });
   }
-
-  if (favSaveBtn) {
-    favSaveBtn.addEventListener('click', function () {
-      var r = resumoAtual();
-      if (!r) { showToast('Preencha um item antes de salvar nos favoritos.'); return; }
-      var nome = (favNomeInput && favNomeInput.value ? favNomeInput.value : '').trim() || linhaTitulo(r);
-      var resumo = fmtMoeda(r.valor) + (r.horas != null ? ' · ' + fmt(r.horas) + 'h' : '') + (r.mats && r.mats.length ? ' · ' + r.mats.join(' + ') : '');
-      favoritos.push({
-        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
-        oficina: state.oficina || 'forja',
-        nome: nome,
-        resumo: resumo,
-        snapshot: JSON.parse(JSON.stringify(state))
-      });
-      if (favNomeInput) favNomeInput.value = '';
-      saveFavoritos();
-      renderFavoritos();
-      showToast('Projeto salvo nos favoritos: ' + nome);
+  var modIntInputEl = document.getElementById('perfil-mod-int');
+  if (modIntInputEl) {
+    modIntInputEl.addEventListener('input', function () {
+      state.modIntForjador = Math.floor(num(modIntInputEl.value, 0));
+      saveState();
+      update();
     });
   }
-  renderFavoritos();
-
+  var trPdeCustomEl = document.getElementById('transmut-pde-custom');
+  if (trPdeCustomEl) {
+    trPdeCustomEl.value = state.transmutPdeCustom || '';
+    trPdeCustomEl.addEventListener('input', function () {
+      state.transmutPdeCustom = trPdeCustomEl.value;
+      saveState();
+      update();
+    });
+  }
+  var trIrForjaBtn = document.getElementById('transmut-ir-forja-btn');
+  if (trIrForjaBtn) {
+    trIrForjaBtn.addEventListener('click', function () {
+      setOficina('forja');
+      window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+    });
+  }
+  var compUsarAtualBtn = document.getElementById('comp-usar-atual-btn');
+  if (compUsarAtualBtn) {
+    compUsarAtualBtn.addEventListener('click', function () {
+      var firstMat = (state.materials || []).filter(function (m) { return !!m.materialId; })[0];
+      if (!firstMat) { showToast('Escolha um material na Forja primeiro.'); return; }
+      state.compMats[0] = firstMat.materialId;
+      saveState();
+      if (window._compMatCombos && window._compMatCombos[0]) window._compMatCombos[0]._sync();
+      renderCompMateriais();
+      showToast('Material atual colocado no slot 1 do Comparador.');
+    });
+  }
+  var descansoLongoBtn = document.getElementById('forj-descanso-longo-btn');
+  if (descansoLongoBtn) {
+    descansoLongoBtn.addEventListener('click', function () {
+      var prevManut = JSON.stringify(manutGrupo);
+      var prevUsos = JSON.stringify(usosDescanso);
+      var tinhaManut = manutGrupo.length;
+      var tinhaUsos = Object.keys(usosDescanso).some(function (k) { return usosDescanso[k] > 0; });
+      manutGrupo = [];
+      usosDescanso = {};
+      saveManutGrupo();
+      saveUsosDescanso();
+      renderManutGrupo();
+      renderEconomiaForjador();
+      var partes = [];
+      if (tinhaManut) partes.push(tinhaManut + ' item(ns) de manutenção (24h) limpos');
+      if (tinhaUsos) partes.push('usos de descanso recuperados');
+      var msg = 'Descanso longo (+1 dia): ' + (partes.length ? partes.join(' · ') + ' · ' : '') + 'lembre de reaplicar Aprimoramento Meticuloso e checar Óleo de Linhaça (7 dias).';
+      var podeDesfazer = !!(tinhaManut || tinhaUsos);
+      showToast(msg, podeDesfazer ? 'Desfazer' : '', podeDesfazer ? function () {
+        manutGrupo = JSON.parse(prevManut);
+        usosDescanso = JSON.parse(prevUsos);
+        saveManutGrupo();
+        saveUsosDescanso();
+        renderManutGrupo();
+        renderEconomiaForjador();
+      } : null, 8000);
+    });
+  }
   // Materiais Homebrew (cadastrar, editar, usar, exportar e importar JSON deduplicado)
   var HB_MAT_KEY = 'forjador-homebrew-mats-v1';
   var hbEditIdx = -1;
@@ -13358,65 +13433,6 @@
   }
   renderHomebrewMaterials();
 
-  // Referência Rápida do Forjador (níveis 1–20)
-  var refNivelInput = document.getElementById('forj-nivel-input');
-  var refAplicarBtn = document.getElementById('forj-aplicar-nivel-btn');
-  var refTbodyEl = document.getElementById('forj-ref-tbody');
-  var refBadgeEl = document.getElementById('forj-ref-badge');
-
-  function renderForjadorRef() {
-    var nv = Math.max(1, Math.min(20, Math.floor(num(state.nivelForjador, 1))));
-    state.nivelForjador = nv;
-    if (refNivelInput && document.activeElement !== refNivelInput) refNivelInput.value = nv;
-    var linAtual = FORJADOR_NIVEIS[nv - 1] || FORJADOR_NIVEIS[0];
-    if (refBadgeEl) refBadgeEl.textContent = 'Nv. ' + nv + ' · BP +' + linAtual.bp;
-    if (!refTbodyEl) return;
-    refTbodyEl.innerHTML = '';
-    FORJADOR_NIVEIS.forEach(function (lin) {
-      var tr = document.createElement('tr');
-      if (lin.nivel === nv) tr.className = 'is-cur';
-      var td1 = document.createElement('td');
-      td1.textContent = lin.nivel + 'º';
-      var td2 = document.createElement('td');
-      td2.textContent = '+' + lin.bp;
-      var td3 = document.createElement('td');
-      td3.textContent = lin.recursos;
-      tr.appendChild(td1);
-      tr.appendChild(td2);
-      tr.appendChild(td3);
-      refTbodyEl.appendChild(tr);
-    });
-  }
-
-  if (refNivelInput) {
-    refNivelInput.addEventListener('input', function () {
-      state.nivelForjador = Math.max(1, Math.min(20, Math.floor(num(refNivelInput.value, 1))));
-      saveState();
-      renderForjadorRef();
-      update();
-    });
-  }
-  if (refAplicarBtn) {
-    refAplicarBtn.addEventListener('click', function () {
-      var prev = JSON.stringify(state);
-      var nv = Math.max(1, Math.min(20, Math.floor(num(state.nivelForjador, 1))));
-      var bp = (FORJADOR_NIVEIS[nv - 1] || FORJADOR_NIVEIS[0]).bp;
-      state.bombaBp = bp;
-      state.peritoItensMagicos = nv >= 10;
-      state.melhorDosMelhores = nv >= 14;
-      state.versadoItensMagicos = nv >= 18;
-      saveState();
-      hydrateForm();
-      renderForjadorRef();
-      showToast('Opções sincronizadas para o ' + nv + 'º nível (BP +' + bp + ').', 'Desfazer', function () {
-        state = JSON.parse(prev);
-        saveState();
-        hydrateForm();
-        renderForjadorRef();
-      });
-    });
-  }
-  renderForjadorRef();
 
   // Equipamentos Homebrew (cadastrar, editar, usar, exportar e importar JSON deduplicado)
   var HB_EQ_KEY = 'forjador-homebrew-equips-v1';
@@ -13610,6 +13626,200 @@
     });
   }
   renderHomebrewEquips();
+  // Projetos Favoritos (todas as oficinas)
+  var FAVORITOS_KEY = 'forjador-favoritos-v1';
+  var favoritos = [];
+  try {
+    var rawFav = localStorage.getItem(FAVORITOS_KEY);
+    if (rawFav) favoritos = JSON.parse(rawFav);
+  } catch (e) {}
+  if (!Array.isArray(favoritos)) favoritos = [];
+
+  var favNomeInput = document.getElementById('favorito-nome');
+  var favSaveBtn = document.getElementById('favorito-save-btn');
+  var favBuscaInput = document.getElementById('favoritos-busca');
+  var favListEl = document.getElementById('favoritos-list');
+  var favCountEl = document.getElementById('favoritos-count');
+  if (favBuscaInput) favBuscaInput.addEventListener('input', renderFavoritos);
+
+  function saveFavoritos() {
+    try { localStorage.setItem(FAVORITOS_KEY, JSON.stringify(favoritos)); } catch (e) {}
+  }
+
+  function renderFavoritos() {
+    if (favCountEl) favCountEl.textContent = favoritos.length + (favoritos.length === 1 ? ' salvo' : ' salvos');
+    if (favBuscaInput) favBuscaInput.hidden = favoritos.length < 2;
+    if (!favListEl) return;
+    favListEl.innerHTML = '';
+    if (!favoritos.length) {
+      var p = document.createElement('p');
+      p.className = 'mao-obra-note';
+      p.textContent = 'Nenhum projeto favorito salvo ainda. Monte um item e clique em "Salvar item atual".';
+      favListEl.appendChild(p);
+      return;
+    }
+    var termo = favBuscaInput && favBuscaInput.value ? normalizeSearch(favBuscaInput.value) : '';
+    var filtrados = [];
+    favoritos.forEach(function (fav, idx) {
+      if (!termo) { filtrados.push({ fav: fav, idx: idx }); return; }
+      var hay = normalizeSearch((fav.nome || '') + ' ' + (fav.oficina || '') + ' ' + (fav.resumo || ''));
+      if (hay.indexOf(termo) !== -1) filtrados.push({ fav: fav, idx: idx });
+    });
+    if (!filtrados.length) {
+      var p2 = document.createElement('p');
+      p2.className = 'mao-obra-note';
+      p2.textContent = 'Nenhum favorito encontrado para "' + favBuscaInput.value.trim() + '".';
+      favListEl.appendChild(p2);
+      return;
+    }
+    filtrados.forEach(function (entry) {
+      var fav = entry.fav;
+      var idx = entry.idx;
+      var card = document.createElement('div');
+      card.className = 'forj-card';
+      var head = document.createElement('div');
+      head.className = 'forj-card-head';
+      var title = document.createElement('span');
+      title.className = 'forj-card-title';
+      var tag = document.createElement('span');
+      tag.className = 'li-tag li-tag-' + (fav.oficina || 'forja');
+      tag.textContent = fav.oficina === 'bombas' ? 'Bombas' : fav.oficina === 'herbalismo' ? 'Herbal' : fav.oficina === 'arcano' ? 'Arcano' : 'Forja';
+      title.appendChild(tag);
+      title.appendChild(document.createTextNode(fav.nome));
+      var acts = document.createElement('div');
+      acts.className = 'forj-card-actions';
+      var loadBtn = document.createElement('button');
+      loadBtn.type = 'button';
+      loadBtn.className = 'btn-ghost li-open-btn';
+      loadBtn.textContent = 'Carregar';
+      loadBtn.addEventListener('click', function () {
+        var keep = {
+          nivelForjador: state.nivelForjador,
+          arquetipoForjador: state.arquetipoForjador,
+          modoProgressao: state.modoProgressao,
+          modIntForjador: state.modIntForjador,
+          arquetiposExtras: state.arquetiposExtras,
+          arquetipoDuplo: state.arquetipoDuplo
+        };
+        state = mergeEstado(JSON.parse(JSON.stringify(fav.snapshot)));
+        Object.assign(state, keep);
+        saveState();
+        hydrateForm();
+        window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+        showToast('Projeto carregado: ' + fav.nome);
+      });
+      var rmBtn = document.createElement('button');
+      rmBtn.type = 'button';
+      rmBtn.className = 'btn-remove';
+      rmBtn.innerHTML = ICON_X;
+      rmBtn.setAttribute('aria-label', 'Remover projeto favorito ' + fav.nome);
+      rmBtn.addEventListener('click', function () {
+        var rem = favoritos.splice(idx, 1)[0];
+        saveFavoritos();
+        renderFavoritos();
+        showToast('Projeto removido: ' + rem.nome, 'Desfazer', function () {
+          favoritos.splice(idx, 0, rem);
+          saveFavoritos();
+          renderFavoritos();
+        });
+      });
+      acts.appendChild(loadBtn);
+      acts.appendChild(rmBtn);
+      head.appendChild(title);
+      head.appendChild(acts);
+      card.appendChild(head);
+      if (fav.resumo) {
+        var desc = document.createElement('p');
+        desc.className = 'forj-card-desc';
+        desc.textContent = fav.resumo;
+        card.appendChild(desc);
+      }
+      favListEl.appendChild(card);
+    });
+  }
+
+  if (favSaveBtn) {
+    favSaveBtn.addEventListener('click', function () {
+      var r = resumoAtual();
+      if (!r) { showToast('Preencha um item antes de salvar nos favoritos.'); return; }
+      var nome = (favNomeInput && favNomeInput.value ? favNomeInput.value : '').trim() || linhaTitulo(r);
+      var resumo = fmtMoeda(r.valor) + (r.horas != null ? ' · ' + fmt(r.horas) + 'h' : '') + (r.mats && r.mats.length ? ' · ' + r.mats.join(' + ') : '');
+      favoritos.push({
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+        oficina: state.oficina || 'forja',
+        nome: nome,
+        resumo: resumo,
+        snapshot: JSON.parse(JSON.stringify(state))
+      });
+      if (favNomeInput) favNomeInput.value = '';
+      saveFavoritos();
+      renderFavoritos();
+      showToast('Projeto salvo nos favoritos: ' + nome);
+    });
+  }
+  renderFavoritos();
+
+
+  // Referência Rápida do Forjador (níveis 1–20)
+  var refNivelInput = document.getElementById('forj-nivel-input');
+  var refAplicarBtn = document.getElementById('forj-aplicar-nivel-btn');
+  var refTbodyEl = document.getElementById('forj-ref-tbody');
+  var refBadgeEl = document.getElementById('forj-ref-badge');
+
+  function renderForjadorRef() {
+    var nv = Math.max(1, Math.min(20, Math.floor(num(state.nivelForjador, 1))));
+    state.nivelForjador = nv;
+    if (refNivelInput && document.activeElement !== refNivelInput) refNivelInput.value = nv;
+    var linAtual = FORJADOR_NIVEIS[nv - 1] || FORJADOR_NIVEIS[0];
+    if (refBadgeEl) refBadgeEl.textContent = 'Nv. ' + nv + ' · BP +' + linAtual.bp;
+    if (!refTbodyEl) return;
+    refTbodyEl.innerHTML = '';
+    FORJADOR_NIVEIS.forEach(function (lin) {
+      var tr = document.createElement('tr');
+      if (lin.nivel === nv) tr.className = 'is-cur';
+      var td1 = document.createElement('td');
+      td1.textContent = lin.nivel + 'º';
+      var td2 = document.createElement('td');
+      td2.textContent = '+' + lin.bp;
+      var td3 = document.createElement('td');
+      td3.textContent = lin.recursos;
+      tr.appendChild(td1);
+      tr.appendChild(td2);
+      tr.appendChild(td3);
+      refTbodyEl.appendChild(tr);
+    });
+  }
+
+  if (refNivelInput) {
+    refNivelInput.addEventListener('input', function () {
+      state.nivelForjador = Math.max(1, Math.min(20, Math.floor(num(refNivelInput.value, 1))));
+      saveState();
+      renderForjadorRef();
+      update();
+    });
+  }
+  if (refAplicarBtn) {
+    refAplicarBtn.addEventListener('click', function () {
+      var prev = JSON.stringify(state);
+      var nv = Math.max(1, Math.min(20, Math.floor(num(state.nivelForjador, 1))));
+      var bp = (FORJADOR_NIVEIS[nv - 1] || FORJADOR_NIVEIS[0]).bp;
+      state.bombaBp = bp;
+      state.peritoItensMagicos = nv >= 10;
+      state.melhorDosMelhores = nv >= 14;
+      state.versadoItensMagicos = nv >= 18;
+      saveState();
+      hydrateForm();
+      renderForjadorRef();
+      showToast('Opções sincronizadas para o ' + nv + 'º nível (BP +' + bp + ').', 'Desfazer', function () {
+        state = JSON.parse(prev);
+        saveState();
+        hydrateForm();
+        renderForjadorRef();
+      });
+    });
+  }
+  renderForjadorRef();
+
 
   // Manutenção Diária no Grupo (Aprimoramento Meticuloso, p. 126–127)
   var MANUT_KEY = 'forjador-manut-v1';
@@ -13759,6 +13969,131 @@
     });
   }
 
+
+  // Marcadores de usos por descanso + Economia de Ação e Habilidades Ativas
+  var USOS_KEY = 'forjador-usos-v1';
+  var usosDescanso = {};
+  try {
+    var rawUsos = localStorage.getItem(USOS_KEY);
+    if (rawUsos) {
+      var pu = JSON.parse(rawUsos);
+      if (pu && typeof pu === 'object') usosDescanso = pu;
+    }
+  } catch (e) {}
+
+  function saveUsosDescanso() {
+    try { localStorage.setItem(USOS_KEY, JSON.stringify(usosDescanso)); } catch (e) {}
+  }
+
+  function listaUsosPorNivel(prog) {
+    var out = [];
+    if (prog.nivel >= 2) out.push({ id: 'trabalho_bracal', nome: 'Trabalho Braçal (8h + 25 PO)', total: 1 });
+    if (prog.itensPorHoraManut > 0) out.push({ id: 'aprim_meticuloso', nome: 'Aprimoramento Meticuloso (24h)', total: 1 });
+    if (prog.temArcano) {
+      var nv = prog.nivel;
+      var s1 = nv >= 7 ? 4 : (nv >= 4 ? 3 : 2);
+      out.push({ id: 'slot_1', nome: 'Forja Arcana · Espaços de 1º círculo', total: s1 });
+      if (nv >= 7) out.push({ id: 'slot_2', nome: 'Forja Arcana · Espaços de 2º círculo', total: nv >= 10 ? 3 : 2 });
+      if (nv >= 13) out.push({ id: 'slot_3', nome: 'Forja Arcana · Espaços de 3º círculo', total: nv >= 16 ? 3 : 2 });
+      if (nv >= 19) out.push({ id: 'slot_4', nome: 'Forja Arcana · Espaços de 4º círculo', total: 1 });
+    }
+    return out;
+  }
+
+  var ecoBodyEl = document.getElementById('forj-eco-body');
+  function renderEconomiaForjador() {
+    if (!ecoBodyEl || !state) return;
+    if (!usosDescanso) usosDescanso = {};
+    var res = calcResumoForjador(state);
+    ecoBodyEl.innerHTML = '';
+
+    var listaUsos = listaUsosPorNivel(res.prog);
+    if (listaUsos.length) {
+      var box = document.createElement('div');
+      box.className = 'forj-usos-box';
+      var hd = document.createElement('div');
+      hd.className = 'forj-usos-head';
+      var ttl = document.createElement('span');
+      ttl.className = 'forj-eco-title';
+      ttl.style.margin = '0';
+      ttl.textContent = 'Usos por Descanso Longo';
+      var rstBtn = document.createElement('button');
+      rstBtn.type = 'button';
+      rstBtn.className = 'btn-reset';
+      rstBtn.textContent = 'recuperar usos';
+      rstBtn.addEventListener('click', function () {
+        var prev = JSON.stringify(usosDescanso);
+        usosDescanso = {};
+        saveUsosDescanso();
+        renderEconomiaForjador();
+        showToast('Usos de descanso longo recuperados.', 'Desfazer', function () {
+          usosDescanso = JSON.parse(prev);
+          saveUsosDescanso();
+          renderEconomiaForjador();
+        });
+      });
+      hd.appendChild(ttl);
+      hd.appendChild(rstBtn);
+      box.appendChild(hd);
+
+      listaUsos.forEach(function (u) {
+        var usados = Math.max(0, Math.min(u.total, Math.floor(num(usosDescanso[u.id], 0))));
+        var row = document.createElement('div');
+        row.className = 'forj-uso-row';
+        var lbl = document.createElement('span');
+        lbl.textContent = u.nome + ' (' + (u.total - usados) + '/' + u.total + ')';
+        var checks = document.createElement('div');
+        checks.className = 'forj-uso-checks';
+        for (var i = 0; i < u.total; i++) {
+          (function (idxDot) {
+            var dot = document.createElement('button');
+            dot.type = 'button';
+            var marcado = idxDot < usados;
+            dot.className = 'forj-uso-dot' + (marcado ? ' is-used' : '');
+            dot.setAttribute('aria-pressed', marcado ? 'true' : 'false');
+            dot.setAttribute('aria-label', u.nome + ' uso ' + (idxDot + 1));
+            dot.addEventListener('click', function () {
+              usosDescanso[u.id] = marcado ? idxDot : idxDot + 1;
+              saveUsosDescanso();
+              renderEconomiaForjador();
+            });
+            checks.appendChild(dot);
+          })(i);
+        }
+        row.appendChild(lbl);
+        row.appendChild(checks);
+        box.appendChild(row);
+      });
+      ecoBodyEl.appendChild(box);
+    }
+    [
+      { titulo: 'Ação', itens: res.acao },
+      { titulo: 'Ação Bônus', itens: res.bonus },
+      { titulo: 'Oficina e Descanso', itens: res.descanso },
+      { titulo: 'Passivo / Permanente', itens: res.passivo }
+    ].forEach(function (bl) {
+      if (!bl.itens || !bl.itens.length) return;
+      var wrap = document.createElement('div');
+      wrap.className = 'forj-eco-group';
+      var t = document.createElement('span');
+      t.className = 'forj-eco-title';
+      t.textContent = bl.titulo;
+      var ul = document.createElement('ul');
+      ul.className = 'forj-eco-list';
+      bl.itens.forEach(function (txt) {
+        var li = document.createElement('li');
+        li.textContent = txt;
+        ul.appendChild(li);
+      });
+      wrap.appendChild(t);
+      wrap.appendChild(ul);
+      ecoBodyEl.appendChild(wrap);
+    });
+  }
+
+
+  renderEconomiaForjador();
+  renderManutOptions();
   // Estoque de Matéria-Prima (Mochila de Forja)
   var EST_MAT_KEY = 'forjador-estoque-mat-v1';
   var estoqueMateriais = [];
@@ -13934,61 +14269,7 @@
   }
 
   function calcConsumoEstoqueForja() {
-    if (!state || !Array.isArray(estoqueMateriais)) return { ok: false, motivo: 'sem-estado', msg: '' };
-    var peso = forjaPeso(state);
-    if (!peso || !(peso.finalKg > 0)) {
-      return {
-        ok: false,
-        motivo: 'sem-peso',
-        msg: 'Selecione um equipamento com peso na Forja para descontar automaticamente (ou use −1 / −0,5 nos cards).'
-      };
-    }
-    var mats = (state.materials || []).map(function (row) {
-      var m = row.materialId ? materialById(row.materialId) : null;
-      var nome = m ? m.nome : (row.name || '').trim();
-      return nome;
-    }).filter(Boolean);
-    if (!mats.length) {
-      return {
-        ok: false,
-        motivo: 'sem-material',
-        msg: 'Escolha ao menos um material na Forja para descontar do estoque.'
-      };
-    }
-    var eff = estadoEfetivoProgressao(state);
-    var dobro = !!(eff.melhorDosMelhores && state.tipoItem !== 'polvora');
-    var totalKg = Math.round(peso.finalKg * (dobro ? 2 : 1) * 100) / 100;
-    var porSlot = Math.round((totalKg / mats.length) * 100) / 100;
-    var mapa = {};
-    var ordem = [];
-    mats.forEach(function (nm) {
-      var key = normalizeSearch(nm);
-      if (!mapa[key]) {
-        mapa[key] = { key: key, nome: nm, precisaKg: 0 };
-        ordem.push(key);
-      }
-      mapa[key].precisaKg = Math.round((mapa[key].precisaKg + porSlot) * 100) / 100;
-    });
-    var itens = ordem.map(function (key) {
-      var req = mapa[key];
-      var temKg = estoqueMateriais.reduce(function (acc, entry) {
-        if (normalizeSearch(entry.nome || '') === key) return acc + Math.max(0, num(entry.kg, 0));
-        return acc;
-      }, 0);
-      temKg = Math.round(temKg * 100) / 100;
-      var faltaKg = Math.max(0, Math.round((req.precisaKg - temKg) * 100) / 100);
-      return { key: key, nome: req.nome, precisaKg: req.precisaKg, temKg: temKg, faltaKg: faltaKg };
-    });
-    var faltando = itens.filter(function (x) { return x.faltaKg > 0; });
-    return {
-      ok: faltando.length === 0,
-      motivo: faltando.length ? 'insuficiente' : null,
-      equipNome: state.equipNome || 'Item atual',
-      totalKg: totalKg,
-      dobro: dobro,
-      itens: itens,
-      faltando: faltando
-    };
+    return calcConsumoEstoquePure(state, estoqueMateriais);
   }
 
   function renderEstoqueForjarResumo() {
@@ -14043,18 +14324,7 @@
         return;
       }
       var prev = JSON.stringify(estoqueMateriais);
-      res.itens.forEach(function (req) {
-        var rest = req.precisaKg;
-        for (var i = 0; i < estoqueMateriais.length && rest > 0; i++) {
-          var entry = estoqueMateriais[i];
-          if (normalizeSearch(entry.nome || '') !== req.key) continue;
-          var disp = Math.max(0, num(entry.kg, 0));
-          if (disp <= 0) continue;
-          var usar = Math.min(disp, rest);
-          entry.kg = Math.max(0, Math.round((disp - usar) * 100) / 100);
-          rest = Math.max(0, Math.round((rest - usar) * 100) / 100);
-        }
-      });
+      estoqueMateriais = abaterEstoquePure(estoqueMateriais, res.itens);
       saveEstoqueMateriais();
       renderEstoqueMateriais();
       var desc = res.itens.map(function (x) { return '−' + fmtKg(x.precisaKg) + ' de ' + x.nome; }).join(', ');
@@ -14085,18 +14355,7 @@
       }
       var prevEst = JSON.stringify(estoqueMateriais);
       var prevCart = JSON.stringify(carteira);
-      res.itens.forEach(function (req) {
-        var rest = req.precisaKg;
-        for (var i = 0; i < estoqueMateriais.length && rest > 0; i++) {
-          var entry = estoqueMateriais[i];
-          if (normalizeSearch(entry.nome || '') !== req.key) continue;
-          var disp = Math.max(0, num(entry.kg, 0));
-          if (disp <= 0) continue;
-          var usar = Math.min(disp, rest);
-          entry.kg = Math.max(0, Math.round((disp - usar) * 100) / 100);
-          rest = Math.max(0, Math.round((rest - usar) * 100) / 100);
-        }
-      });
+      estoqueMateriais = abaterEstoquePure(estoqueMateriais, res.itens);
       var novoSaldo = pcParaMoedas(carteiraTotalPc() - custoPc);
       carteira.po = novoSaldo.po;
       carteira.pp = novoSaldo.pp;
@@ -14187,34 +14446,21 @@
   }
 
   function carteiraTotalPc() {
-    if (!carteira) return 0;
-    return Math.max(0, Math.floor(num(carteira.po, 0))) * 100 +
-      Math.max(0, Math.floor(num(carteira.pp, 0))) * 10 +
-      Math.max(0, Math.floor(num(carteira.pc, 0)));
-  }
-
-  function pcParaMoedas(totalPc) {
-    var t = Math.max(0, Math.round(totalPc));
-    return {
-      po: Math.floor(t / 100),
-      pp: Math.floor((t % 100) / 10),
-      pc: t % 10
-    };
+    return carteiraParaPc(carteira);
   }
 
   function aplicarMovimentoCarteira(deltaPc, motivo, extraUndo) {
     var d = Math.round(deltaPc);
     if (!d) return false;
-    var atual = carteiraTotalPc();
-    if (d < 0 && atual + d < 0) {
-      showToast('Saldo insuficiente na carteira: precisa de ' + fmtMoeda(Math.abs(d) / 100) + ', você tem ' + fmtMoeda(atual / 100) + '.');
+    var res = aplicarDeltaCarteira(carteira, d);
+    if (!res.ok) {
+      showToast('Saldo insuficiente na carteira: precisa de ' + fmtMoeda(Math.abs(d) / 100) + ', você tem ' + fmtMoeda(res.atualPc / 100) + '.');
       return false;
     }
     var prev = JSON.stringify(carteira);
-    var novo = pcParaMoedas(atual + d);
-    carteira.po = novo.po;
-    carteira.pp = novo.pp;
-    carteira.pc = novo.pc;
+    carteira.po = res.novoSaldo.po;
+    carteira.pp = res.novoSaldo.pp;
+    carteira.pc = res.novoSaldo.pc;
     carteira.hist = [{
       deltaPc: d,
       motivo: motivo || (d > 0 ? 'Recebido' : 'Gasto')
@@ -14387,7 +14633,6 @@
 
   // Rastreador de Durabilidade dos Itens (p. 172–173)
   var DUR_KEY = 'forjador-durabilidade-v1';
-  var DUR_ESCALA = ['Quebrado', 'd4', 'd6', 'd8', 'd10', 'd12', 'd20', 'd100'];
   var itensDurabilidade = [];
   try {
     var rawDur = localStorage.getItem(DUR_KEY);
@@ -14448,7 +14693,7 @@
         bDown.disabled = curIdx <= 0;
         bDown.addEventListener('click', function () {
           if (curIdx <= 0) return;
-          it.atualDado = DUR_ESCALA[curIdx - 1];
+          it.atualDado = durabilidadePasso(it.atualDado, it.maxDado, -1);
           saveDurabilidade();
           renderDurabilidade();
         });
@@ -14459,7 +14704,7 @@
         bUp.disabled = curIdx >= maxIdx;
         bUp.addEventListener('click', function () {
           if (curIdx >= maxIdx) return;
-          it.atualDado = DUR_ESCALA[curIdx + 1];
+          it.atualDado = durabilidadePasso(it.atualDado, it.maxDado, 1);
           saveDurabilidade();
           renderDurabilidade();
         });
@@ -14533,216 +14778,6 @@
     });
   }
   renderDurabilidade();
-
-  // Marcadores de usos por descanso + Economia de Ação e Habilidades Ativas
-  var USOS_KEY = 'forjador-usos-v1';
-  var usosDescanso = {};
-  try {
-    var rawUsos = localStorage.getItem(USOS_KEY);
-    if (rawUsos) {
-      var pu = JSON.parse(rawUsos);
-      if (pu && typeof pu === 'object') usosDescanso = pu;
-    }
-  } catch (e) {}
-
-  function saveUsosDescanso() {
-    try { localStorage.setItem(USOS_KEY, JSON.stringify(usosDescanso)); } catch (e) {}
-  }
-
-  function listaUsosPorNivel(prog) {
-    var out = [];
-    if (prog.nivel >= 2) out.push({ id: 'trabalho_bracal', nome: 'Trabalho Braçal (8h + 25 PO)', total: 1 });
-    if (prog.itensPorHoraManut > 0) out.push({ id: 'aprim_meticuloso', nome: 'Aprimoramento Meticuloso (24h)', total: 1 });
-    if (prog.temArcano) {
-      var nv = prog.nivel;
-      var s1 = nv >= 7 ? 4 : (nv >= 4 ? 3 : 2);
-      out.push({ id: 'slot_1', nome: 'Forja Arcana · Espaços de 1º círculo', total: s1 });
-      if (nv >= 7) out.push({ id: 'slot_2', nome: 'Forja Arcana · Espaços de 2º círculo', total: nv >= 10 ? 3 : 2 });
-      if (nv >= 13) out.push({ id: 'slot_3', nome: 'Forja Arcana · Espaços de 3º círculo', total: nv >= 16 ? 3 : 2 });
-      if (nv >= 19) out.push({ id: 'slot_4', nome: 'Forja Arcana · Espaços de 4º círculo', total: 1 });
-    }
-    return out;
-  }
-
-  var ecoBodyEl = document.getElementById('forj-eco-body');
-  function renderEconomiaForjador() {
-    if (!ecoBodyEl || !state) return;
-    if (!usosDescanso) usosDescanso = {};
-    var res = calcResumoForjador(state);
-    ecoBodyEl.innerHTML = '';
-
-    var listaUsos = listaUsosPorNivel(res.prog);
-    if (listaUsos.length) {
-      var box = document.createElement('div');
-      box.className = 'forj-usos-box';
-      var hd = document.createElement('div');
-      hd.className = 'forj-usos-head';
-      var ttl = document.createElement('span');
-      ttl.className = 'forj-eco-title';
-      ttl.style.margin = '0';
-      ttl.textContent = 'Usos por Descanso Longo';
-      var rstBtn = document.createElement('button');
-      rstBtn.type = 'button';
-      rstBtn.className = 'btn-reset';
-      rstBtn.textContent = 'recuperar usos';
-      rstBtn.addEventListener('click', function () {
-        var prev = JSON.stringify(usosDescanso);
-        usosDescanso = {};
-        saveUsosDescanso();
-        renderEconomiaForjador();
-        showToast('Usos de descanso longo recuperados.', 'Desfazer', function () {
-          usosDescanso = JSON.parse(prev);
-          saveUsosDescanso();
-          renderEconomiaForjador();
-        });
-      });
-      hd.appendChild(ttl);
-      hd.appendChild(rstBtn);
-      box.appendChild(hd);
-
-      listaUsos.forEach(function (u) {
-        var usados = Math.max(0, Math.min(u.total, Math.floor(num(usosDescanso[u.id], 0))));
-        var row = document.createElement('div');
-        row.className = 'forj-uso-row';
-        var lbl = document.createElement('span');
-        lbl.textContent = u.nome + ' (' + (u.total - usados) + '/' + u.total + ')';
-        var checks = document.createElement('div');
-        checks.className = 'forj-uso-checks';
-        for (var i = 0; i < u.total; i++) {
-          (function (idxDot) {
-            var dot = document.createElement('button');
-            dot.type = 'button';
-            var marcado = idxDot < usados;
-            dot.className = 'forj-uso-dot' + (marcado ? ' is-used' : '');
-            dot.setAttribute('aria-pressed', marcado ? 'true' : 'false');
-            dot.setAttribute('aria-label', u.nome + ' uso ' + (idxDot + 1));
-            dot.addEventListener('click', function () {
-              usosDescanso[u.id] = marcado ? idxDot : idxDot + 1;
-              saveUsosDescanso();
-              renderEconomiaForjador();
-            });
-            checks.appendChild(dot);
-          })(i);
-        }
-        row.appendChild(lbl);
-        row.appendChild(checks);
-        box.appendChild(row);
-      });
-      ecoBodyEl.appendChild(box);
-    }
-    [
-      { titulo: 'Ação', itens: res.acao },
-      { titulo: 'Ação Bônus', itens: res.bonus },
-      { titulo: 'Oficina e Descanso', itens: res.descanso },
-      { titulo: 'Passivo / Permanente', itens: res.passivo }
-    ].forEach(function (bl) {
-      if (!bl.itens || !bl.itens.length) return;
-      var wrap = document.createElement('div');
-      wrap.className = 'forj-eco-group';
-      var t = document.createElement('span');
-      t.className = 'forj-eco-title';
-      t.textContent = bl.titulo;
-      var ul = document.createElement('ul');
-      ul.className = 'forj-eco-list';
-      bl.itens.forEach(function (txt) {
-        var li = document.createElement('li');
-        li.textContent = txt;
-        ul.appendChild(li);
-      });
-      wrap.appendChild(t);
-      wrap.appendChild(ul);
-      ecoBodyEl.appendChild(wrap);
-    });
-  }
-
-  // Talentos de Arquétipo, Mod INT Forja Arcana, Transmutação PDE avulso, Comparador e Descanso Longo
-  Array.prototype.forEach.call(document.querySelectorAll('#forj-arq-extras-chips [data-extra-arq]'), function (btn) {
-    btn.addEventListener('click', function () {
-      var id = btn.getAttribute('data-extra-arq');
-      var arr = Array.isArray(state.arquetiposExtras) ? state.arquetiposExtras.slice() : [];
-      var i = arr.indexOf(id);
-      if (i !== -1) arr.splice(i, 1); else arr.push(id);
-      state.arquetiposExtras = arr;
-      saveState();
-      update();
-    });
-  });
-  var talDuploSelEl = document.getElementById('forj-arq-duplo-sel');
-  if (talDuploSelEl) {
-    talDuploSelEl.addEventListener('change', function () {
-      state.arquetipoDuplo = talDuploSelEl.value || '';
-      saveState();
-      update();
-    });
-  }
-  var modIntInputEl = document.getElementById('perfil-mod-int');
-  if (modIntInputEl) {
-    modIntInputEl.addEventListener('input', function () {
-      state.modIntForjador = Math.floor(num(modIntInputEl.value, 0));
-      saveState();
-      update();
-    });
-  }
-  var trPdeCustomEl = document.getElementById('transmut-pde-custom');
-  if (trPdeCustomEl) {
-    trPdeCustomEl.value = state.transmutPdeCustom || '';
-    trPdeCustomEl.addEventListener('input', function () {
-      state.transmutPdeCustom = trPdeCustomEl.value;
-      saveState();
-      update();
-    });
-  }
-  var trIrForjaBtn = document.getElementById('transmut-ir-forja-btn');
-  if (trIrForjaBtn) {
-    trIrForjaBtn.addEventListener('click', function () {
-      setOficina('forja');
-      window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
-    });
-  }
-  var compUsarAtualBtn = document.getElementById('comp-usar-atual-btn');
-  if (compUsarAtualBtn) {
-    compUsarAtualBtn.addEventListener('click', function () {
-      var firstMat = (state.materials || []).filter(function (m) { return !!m.materialId; })[0];
-      if (!firstMat) { showToast('Escolha um material na Forja primeiro.'); return; }
-      state.compMats[0] = firstMat.materialId;
-      saveState();
-      if (window._compMatCombos && window._compMatCombos[0]) window._compMatCombos[0]._sync();
-      renderCompMateriais();
-      showToast('Material atual colocado no slot 1 do Comparador.');
-    });
-  }
-  var descansoLongoBtn = document.getElementById('forj-descanso-longo-btn');
-  if (descansoLongoBtn) {
-    descansoLongoBtn.addEventListener('click', function () {
-      var prevManut = JSON.stringify(manutGrupo);
-      var prevUsos = JSON.stringify(usosDescanso);
-      var tinhaManut = manutGrupo.length;
-      var tinhaUsos = Object.keys(usosDescanso).some(function (k) { return usosDescanso[k] > 0; });
-      manutGrupo = [];
-      usosDescanso = {};
-      saveManutGrupo();
-      saveUsosDescanso();
-      renderManutGrupo();
-      renderEconomiaForjador();
-      var partes = [];
-      if (tinhaManut) partes.push(tinhaManut + ' item(ns) de manutenção (24h) limpos');
-      if (tinhaUsos) partes.push('usos de descanso recuperados');
-      var msg = 'Descanso longo (+1 dia): ' + (partes.length ? partes.join(' · ') + ' · ' : '') + 'lembre de reaplicar Aprimoramento Meticuloso e checar Óleo de Linhaça (7 dias).';
-      var podeDesfazer = !!(tinhaManut || tinhaUsos);
-      showToast(msg, podeDesfazer ? 'Desfazer' : '', podeDesfazer ? function () {
-        manutGrupo = JSON.parse(prevManut);
-        usosDescanso = JSON.parse(prevUsos);
-        saveManutGrupo();
-        saveUsosDescanso();
-        renderManutGrupo();
-        renderEconomiaForjador();
-      } : null, 8000);
-    });
-  }
-
-  renderEconomiaForjador();
-  renderManutOptions();
-
   // Backup completo (.json) no rodapé
   var backupExportBtn = document.getElementById('backup-export-btn');
   var backupImportBtn = document.getElementById('backup-import-btn');

@@ -1,0 +1,468 @@
+  // Projetos Favoritos (todas as oficinas)
+  var FAVORITOS_KEY = 'forjador-favoritos-v1';
+  var favoritos = [];
+  try {
+    var rawFav = localStorage.getItem(FAVORITOS_KEY);
+    if (rawFav) favoritos = JSON.parse(rawFav);
+  } catch (e) {}
+  if (!Array.isArray(favoritos)) favoritos = [];
+
+  var favNomeInput = document.getElementById('favorito-nome');
+  var favSaveBtn = document.getElementById('favorito-save-btn');
+  var favBuscaInput = document.getElementById('favoritos-busca');
+  var favListEl = document.getElementById('favoritos-list');
+  var favCountEl = document.getElementById('favoritos-count');
+  if (favBuscaInput) favBuscaInput.addEventListener('input', renderFavoritos);
+
+  function saveFavoritos() {
+    try { localStorage.setItem(FAVORITOS_KEY, JSON.stringify(favoritos)); } catch (e) {}
+  }
+
+  function renderFavoritos() {
+    if (favCountEl) favCountEl.textContent = favoritos.length + (favoritos.length === 1 ? ' salvo' : ' salvos');
+    if (favBuscaInput) favBuscaInput.hidden = favoritos.length < 2;
+    if (!favListEl) return;
+    favListEl.innerHTML = '';
+    if (!favoritos.length) {
+      var p = document.createElement('p');
+      p.className = 'mao-obra-note';
+      p.textContent = 'Nenhum projeto favorito salvo ainda. Monte um item e clique em "Salvar item atual".';
+      favListEl.appendChild(p);
+      return;
+    }
+    var termo = favBuscaInput && favBuscaInput.value ? normalizeSearch(favBuscaInput.value) : '';
+    var filtrados = [];
+    favoritos.forEach(function (fav, idx) {
+      if (!termo) { filtrados.push({ fav: fav, idx: idx }); return; }
+      var hay = normalizeSearch((fav.nome || '') + ' ' + (fav.oficina || '') + ' ' + (fav.resumo || ''));
+      if (hay.indexOf(termo) !== -1) filtrados.push({ fav: fav, idx: idx });
+    });
+    if (!filtrados.length) {
+      var p2 = document.createElement('p');
+      p2.className = 'mao-obra-note';
+      p2.textContent = 'Nenhum favorito encontrado para "' + favBuscaInput.value.trim() + '".';
+      favListEl.appendChild(p2);
+      return;
+    }
+    filtrados.forEach(function (entry) {
+      var fav = entry.fav;
+      var idx = entry.idx;
+      var card = document.createElement('div');
+      card.className = 'forj-card';
+      var head = document.createElement('div');
+      head.className = 'forj-card-head';
+      var title = document.createElement('span');
+      title.className = 'forj-card-title';
+      var tag = document.createElement('span');
+      tag.className = 'li-tag li-tag-' + (fav.oficina || 'forja');
+      tag.textContent = fav.oficina === 'bombas' ? 'Bombas' : fav.oficina === 'herbalismo' ? 'Herbal' : fav.oficina === 'arcano' ? 'Arcano' : 'Forja';
+      title.appendChild(tag);
+      title.appendChild(document.createTextNode(fav.nome));
+      var acts = document.createElement('div');
+      acts.className = 'forj-card-actions';
+      var loadBtn = document.createElement('button');
+      loadBtn.type = 'button';
+      loadBtn.className = 'btn-ghost li-open-btn';
+      loadBtn.textContent = 'Carregar';
+      loadBtn.addEventListener('click', function () {
+        var keep = {
+          nivelForjador: state.nivelForjador,
+          arquetipoForjador: state.arquetipoForjador,
+          modoProgressao: state.modoProgressao,
+          modIntForjador: state.modIntForjador,
+          arquetiposExtras: state.arquetiposExtras,
+          arquetipoDuplo: state.arquetipoDuplo
+        };
+        state = mergeEstado(JSON.parse(JSON.stringify(fav.snapshot)));
+        Object.assign(state, keep);
+        saveState();
+        hydrateForm();
+        window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+        showToast('Projeto carregado: ' + fav.nome);
+      });
+      var rmBtn = document.createElement('button');
+      rmBtn.type = 'button';
+      rmBtn.className = 'btn-remove';
+      rmBtn.innerHTML = ICON_X;
+      rmBtn.setAttribute('aria-label', 'Remover projeto favorito ' + fav.nome);
+      rmBtn.addEventListener('click', function () {
+        var rem = favoritos.splice(idx, 1)[0];
+        saveFavoritos();
+        renderFavoritos();
+        showToast('Projeto removido: ' + rem.nome, 'Desfazer', function () {
+          favoritos.splice(idx, 0, rem);
+          saveFavoritos();
+          renderFavoritos();
+        });
+      });
+      acts.appendChild(loadBtn);
+      acts.appendChild(rmBtn);
+      head.appendChild(title);
+      head.appendChild(acts);
+      card.appendChild(head);
+      if (fav.resumo) {
+        var desc = document.createElement('p');
+        desc.className = 'forj-card-desc';
+        desc.textContent = fav.resumo;
+        card.appendChild(desc);
+      }
+      favListEl.appendChild(card);
+    });
+  }
+
+  if (favSaveBtn) {
+    favSaveBtn.addEventListener('click', function () {
+      var r = resumoAtual();
+      if (!r) { showToast('Preencha um item antes de salvar nos favoritos.'); return; }
+      var nome = (favNomeInput && favNomeInput.value ? favNomeInput.value : '').trim() || linhaTitulo(r);
+      var resumo = fmtMoeda(r.valor) + (r.horas != null ? ' · ' + fmt(r.horas) + 'h' : '') + (r.mats && r.mats.length ? ' · ' + r.mats.join(' + ') : '');
+      favoritos.push({
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+        oficina: state.oficina || 'forja',
+        nome: nome,
+        resumo: resumo,
+        snapshot: JSON.parse(JSON.stringify(state))
+      });
+      if (favNomeInput) favNomeInput.value = '';
+      saveFavoritos();
+      renderFavoritos();
+      showToast('Projeto salvo nos favoritos: ' + nome);
+    });
+  }
+  renderFavoritos();
+
+
+  // Referência Rápida do Forjador (níveis 1–20)
+  var refNivelInput = document.getElementById('forj-nivel-input');
+  var refAplicarBtn = document.getElementById('forj-aplicar-nivel-btn');
+  var refTbodyEl = document.getElementById('forj-ref-tbody');
+  var refBadgeEl = document.getElementById('forj-ref-badge');
+
+  function renderForjadorRef() {
+    var nv = Math.max(1, Math.min(20, Math.floor(num(state.nivelForjador, 1))));
+    state.nivelForjador = nv;
+    if (refNivelInput && document.activeElement !== refNivelInput) refNivelInput.value = nv;
+    var linAtual = FORJADOR_NIVEIS[nv - 1] || FORJADOR_NIVEIS[0];
+    if (refBadgeEl) refBadgeEl.textContent = 'Nv. ' + nv + ' · BP +' + linAtual.bp;
+    if (!refTbodyEl) return;
+    refTbodyEl.innerHTML = '';
+    FORJADOR_NIVEIS.forEach(function (lin) {
+      var tr = document.createElement('tr');
+      if (lin.nivel === nv) tr.className = 'is-cur';
+      var td1 = document.createElement('td');
+      td1.textContent = lin.nivel + 'º';
+      var td2 = document.createElement('td');
+      td2.textContent = '+' + lin.bp;
+      var td3 = document.createElement('td');
+      td3.textContent = lin.recursos;
+      tr.appendChild(td1);
+      tr.appendChild(td2);
+      tr.appendChild(td3);
+      refTbodyEl.appendChild(tr);
+    });
+  }
+
+  if (refNivelInput) {
+    refNivelInput.addEventListener('input', function () {
+      state.nivelForjador = Math.max(1, Math.min(20, Math.floor(num(refNivelInput.value, 1))));
+      saveState();
+      renderForjadorRef();
+      update();
+    });
+  }
+  if (refAplicarBtn) {
+    refAplicarBtn.addEventListener('click', function () {
+      var prev = JSON.stringify(state);
+      var nv = Math.max(1, Math.min(20, Math.floor(num(state.nivelForjador, 1))));
+      var bp = (FORJADOR_NIVEIS[nv - 1] || FORJADOR_NIVEIS[0]).bp;
+      state.bombaBp = bp;
+      state.peritoItensMagicos = nv >= 10;
+      state.melhorDosMelhores = nv >= 14;
+      state.versadoItensMagicos = nv >= 18;
+      saveState();
+      hydrateForm();
+      renderForjadorRef();
+      showToast('Opções sincronizadas para o ' + nv + 'º nível (BP +' + bp + ').', 'Desfazer', function () {
+        state = JSON.parse(prev);
+        saveState();
+        hydrateForm();
+        renderForjadorRef();
+      });
+    });
+  }
+  renderForjadorRef();
+
+
+  // Manutenção Diária no Grupo (Aprimoramento Meticuloso, p. 126–127)
+  var MANUT_KEY = 'forjador-manut-v1';
+  var manutGrupo = [];
+  try {
+    var rawMan = localStorage.getItem(MANUT_KEY);
+    if (rawMan) manutGrupo = JSON.parse(rawMan);
+  } catch (e) {}
+  if (!Array.isArray(manutGrupo)) manutGrupo = [];
+
+  var manutNomeEl = document.getElementById('manut-item-nome');
+  var manutAp1El = document.getElementById('manut-ap1-sel');
+  var manutAp2El = document.getElementById('manut-ap2-sel');
+  var manutAddBtn = document.getElementById('manut-add-btn');
+  var manutCopyBtn = document.getElementById('manut-copy-btn');
+  var manutClearBtn = document.getElementById('manut-clear-btn');
+  var manutListEl = document.getElementById('manut-grupo-list');
+  var manutBadgeEl = document.getElementById('manut-grupo-badge');
+  var manutNoteEl = document.getElementById('manut-grupo-note');
+
+  function saveManutGrupo() {
+    try { localStorage.setItem(MANUT_KEY, JSON.stringify(manutGrupo)); } catch (e) {}
+  }
+
+  function renderManutOptions() {
+    if (!manutAp1El || !manutAp2El || !state) return;
+    var isProg = state.modoProgressao !== false;
+    var prog = forjadorProgresso(state.nivelForjador, state.arquetipoForjador, state);
+    var listaAp = isProg ? prog.aprimoramentos : APRIMORAMENTOS_DB;
+    var cur1 = manutAp1El.value;
+    var cur2 = manutAp2El.value;
+    manutAp1El.innerHTML = '';
+    manutAp2El.innerHTML = '<option value="">2º aprimoramento (opcional)</option>';
+    listaAp.forEach(function (ap) {
+      var o1 = document.createElement('option');
+      o1.value = ap.id;
+      o1.textContent = ap.nome;
+      manutAp1El.appendChild(o1);
+      var o2 = document.createElement('option');
+      o2.value = ap.id;
+      o2.textContent = ap.nome;
+      manutAp2El.appendChild(o2);
+    });
+    if (cur1) manutAp1El.value = cur1;
+    if (cur2) manutAp2El.value = cur2;
+    if (manutNoteEl) {
+      manutNoteEl.textContent = prog.itensPorHoraManut > 0
+        ? 'No ' + prog.nivel + 'º nível você aprimora ' + prog.itensPorHoraManut + (prog.itensPorHoraManut === 1 ? ' item/hora' : ' itens/hora') + ' (máx. 2 aprimoramentos por item · dura 24h).'
+        : 'Aprimoramento Meticuloso libera no 3º nível (1 item/h; 2/h no nv. 6; 3/h no nv. 9 · dura 24h).';
+    }
+    renderManutGrupo();
+  }
+
+  function apNomeById(id) {
+    for (var i = 0; i < APRIMORAMENTOS_DB.length; i++) if (APRIMORAMENTOS_DB[i].id === id) return APRIMORAMENTOS_DB[i].nome;
+    return id;
+  }
+
+  function renderManutGrupo() {
+    if (!manutListEl) return;
+    var prog = forjadorProgresso(state ? state.nivelForjador : 1, state ? state.arquetipoForjador : 'geral', state);
+    var porHora = Math.max(1, prog.itensPorHoraManut || 1);
+    var horasManut = manutGrupo.length ? Math.ceil(manutGrupo.length / porHora) : 0;
+    if (manutBadgeEl) {
+      manutBadgeEl.textContent = manutGrupo.length + (manutGrupo.length === 1 ? ' item' : ' itens') + (horasManut ? ' · ' + horasManut + 'h' : '');
+    }
+    if (manutClearBtn) manutClearBtn.hidden = !manutGrupo.length;
+    manutListEl.innerHTML = '';
+    if (!manutGrupo.length) {
+      var p = document.createElement('p');
+      p.className = 'mao-obra-note';
+      p.textContent = 'Nenhum item em manutenção diária. Adicione as armas/armaduras do grupo para controlar os buffs de 24h.';
+      manutListEl.appendChild(p);
+      return;
+    }
+    manutGrupo.forEach(function (it, idx) {
+      var card = document.createElement('div');
+      card.className = 'forj-card';
+      var head = document.createElement('div');
+      head.className = 'forj-card-head';
+      var title = document.createElement('span');
+      title.className = 'forj-card-title';
+      title.textContent = it.nome;
+      var rmBtn = document.createElement('button');
+      rmBtn.type = 'button';
+      rmBtn.className = 'btn-remove';
+      rmBtn.innerHTML = ICON_X;
+      rmBtn.setAttribute('aria-label', 'Remover ' + it.nome + ' da manutenção');
+      rmBtn.addEventListener('click', function () {
+        var rem = manutGrupo.splice(idx, 1)[0];
+        saveManutGrupo();
+        renderManutGrupo();
+        showToast('Item removido da manutenção: ' + rem.nome, 'Desfazer', function () {
+          manutGrupo.splice(idx, 0, rem);
+          saveManutGrupo();
+          renderManutGrupo();
+        });
+      });
+      head.appendChild(title);
+      head.appendChild(rmBtn);
+      card.appendChild(head);
+      var desc = document.createElement('p');
+      desc.className = 'forj-card-desc';
+      desc.textContent = (it.aps || []).map(apNomeById).join(' + ') + ' · dura 24h';
+      card.appendChild(desc);
+      manutListEl.appendChild(card);
+    });
+  }
+
+  if (manutAddBtn) {
+    manutAddBtn.addEventListener('click', function () {
+      var nome = (manutNomeEl && manutNomeEl.value ? manutNomeEl.value : '').trim();
+      if (!nome) { showToast('Informe o item e dono para manutenção.'); return; }
+      var aps = [];
+      if (manutAp1El && manutAp1El.value) aps.push(manutAp1El.value);
+      if (manutAp2El && manutAp2El.value) aps.push(manutAp2El.value);
+      if (!aps.length) { showToast('Escolha ao menos 1 aprimoramento.'); return; }
+      manutGrupo.push({ id: Date.now().toString(36), nome: nome, aps: aps });
+      if (manutNomeEl) manutNomeEl.value = '';
+      if (manutAp2El) manutAp2El.value = '';
+      saveManutGrupo();
+      renderManutGrupo();
+      showToast('Manutenção registrada: ' + nome);
+    });
+  }
+  if (manutCopyBtn) {
+    manutCopyBtn.addEventListener('click', function () {
+      if (!manutGrupo.length) { showToast('Adicione itens à manutenção antes de copiar.'); return; }
+      var prog = forjadorProgresso(state.nivelForjador, state.arquetipoForjador, state);
+      var horas = Math.ceil(manutGrupo.length / Math.max(1, prog.itensPorHoraManut || 1));
+      var txt = '**Manutenção Diária (Aprimoramento Meticuloso · ' + horas + 'h · 24h)**\n' +
+        manutGrupo.map(function (it) { return '• ' + it.nome + ': ' + (it.aps || []).map(apNomeById).join(' + '); }).join('\n');
+      copiarTexto(txt).then(function () { showToast('Resumo de manutenção copiado.'); });
+    });
+  }
+  if (manutClearBtn) {
+    manutClearBtn.addEventListener('click', function () {
+      var prev = JSON.stringify(manutGrupo);
+      manutGrupo = [];
+      saveManutGrupo();
+      renderManutGrupo();
+      showToast('Manutenção diária limpa.', 'Desfazer', function () {
+        manutGrupo = JSON.parse(prev);
+        saveManutGrupo();
+        renderManutGrupo();
+      });
+    });
+  }
+
+
+  // Marcadores de usos por descanso + Economia de Ação e Habilidades Ativas
+  var USOS_KEY = 'forjador-usos-v1';
+  var usosDescanso = {};
+  try {
+    var rawUsos = localStorage.getItem(USOS_KEY);
+    if (rawUsos) {
+      var pu = JSON.parse(rawUsos);
+      if (pu && typeof pu === 'object') usosDescanso = pu;
+    }
+  } catch (e) {}
+
+  function saveUsosDescanso() {
+    try { localStorage.setItem(USOS_KEY, JSON.stringify(usosDescanso)); } catch (e) {}
+  }
+
+  function listaUsosPorNivel(prog) {
+    var out = [];
+    if (prog.nivel >= 2) out.push({ id: 'trabalho_bracal', nome: 'Trabalho Braçal (8h + 25 PO)', total: 1 });
+    if (prog.itensPorHoraManut > 0) out.push({ id: 'aprim_meticuloso', nome: 'Aprimoramento Meticuloso (24h)', total: 1 });
+    if (prog.temArcano) {
+      var nv = prog.nivel;
+      var s1 = nv >= 7 ? 4 : (nv >= 4 ? 3 : 2);
+      out.push({ id: 'slot_1', nome: 'Forja Arcana · Espaços de 1º círculo', total: s1 });
+      if (nv >= 7) out.push({ id: 'slot_2', nome: 'Forja Arcana · Espaços de 2º círculo', total: nv >= 10 ? 3 : 2 });
+      if (nv >= 13) out.push({ id: 'slot_3', nome: 'Forja Arcana · Espaços de 3º círculo', total: nv >= 16 ? 3 : 2 });
+      if (nv >= 19) out.push({ id: 'slot_4', nome: 'Forja Arcana · Espaços de 4º círculo', total: 1 });
+    }
+    return out;
+  }
+
+  var ecoBodyEl = document.getElementById('forj-eco-body');
+  function renderEconomiaForjador() {
+    if (!ecoBodyEl || !state) return;
+    if (!usosDescanso) usosDescanso = {};
+    var res = calcResumoForjador(state);
+    ecoBodyEl.innerHTML = '';
+
+    var listaUsos = listaUsosPorNivel(res.prog);
+    if (listaUsos.length) {
+      var box = document.createElement('div');
+      box.className = 'forj-usos-box';
+      var hd = document.createElement('div');
+      hd.className = 'forj-usos-head';
+      var ttl = document.createElement('span');
+      ttl.className = 'forj-eco-title';
+      ttl.style.margin = '0';
+      ttl.textContent = 'Usos por Descanso Longo';
+      var rstBtn = document.createElement('button');
+      rstBtn.type = 'button';
+      rstBtn.className = 'btn-reset';
+      rstBtn.textContent = 'recuperar usos';
+      rstBtn.addEventListener('click', function () {
+        var prev = JSON.stringify(usosDescanso);
+        usosDescanso = {};
+        saveUsosDescanso();
+        renderEconomiaForjador();
+        showToast('Usos de descanso longo recuperados.', 'Desfazer', function () {
+          usosDescanso = JSON.parse(prev);
+          saveUsosDescanso();
+          renderEconomiaForjador();
+        });
+      });
+      hd.appendChild(ttl);
+      hd.appendChild(rstBtn);
+      box.appendChild(hd);
+
+      listaUsos.forEach(function (u) {
+        var usados = Math.max(0, Math.min(u.total, Math.floor(num(usosDescanso[u.id], 0))));
+        var row = document.createElement('div');
+        row.className = 'forj-uso-row';
+        var lbl = document.createElement('span');
+        lbl.textContent = u.nome + ' (' + (u.total - usados) + '/' + u.total + ')';
+        var checks = document.createElement('div');
+        checks.className = 'forj-uso-checks';
+        for (var i = 0; i < u.total; i++) {
+          (function (idxDot) {
+            var dot = document.createElement('button');
+            dot.type = 'button';
+            var marcado = idxDot < usados;
+            dot.className = 'forj-uso-dot' + (marcado ? ' is-used' : '');
+            dot.setAttribute('aria-pressed', marcado ? 'true' : 'false');
+            dot.setAttribute('aria-label', u.nome + ' uso ' + (idxDot + 1));
+            dot.addEventListener('click', function () {
+              usosDescanso[u.id] = marcado ? idxDot : idxDot + 1;
+              saveUsosDescanso();
+              renderEconomiaForjador();
+            });
+            checks.appendChild(dot);
+          })(i);
+        }
+        row.appendChild(lbl);
+        row.appendChild(checks);
+        box.appendChild(row);
+      });
+      ecoBodyEl.appendChild(box);
+    }
+    [
+      { titulo: 'Ação', itens: res.acao },
+      { titulo: 'Ação Bônus', itens: res.bonus },
+      { titulo: 'Oficina e Descanso', itens: res.descanso },
+      { titulo: 'Passivo / Permanente', itens: res.passivo }
+    ].forEach(function (bl) {
+      if (!bl.itens || !bl.itens.length) return;
+      var wrap = document.createElement('div');
+      wrap.className = 'forj-eco-group';
+      var t = document.createElement('span');
+      t.className = 'forj-eco-title';
+      t.textContent = bl.titulo;
+      var ul = document.createElement('ul');
+      ul.className = 'forj-eco-list';
+      bl.itens.forEach(function (txt) {
+        var li = document.createElement('li');
+        li.textContent = txt;
+        ul.appendChild(li);
+      });
+      wrap.appendChild(t);
+      wrap.appendChild(ul);
+      ecoBodyEl.appendChild(wrap);
+    });
+  }
+
+
+  renderEconomiaForjador();
+  renderManutOptions();

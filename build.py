@@ -30,6 +30,7 @@ APP_PARTS = [
     SRC / "regras" / "forja.js",
     SRC / "regras" / "bombas.js",
     SRC / "regras" / "herbalismo.js",
+    SRC / "regras" / "inventario.js",
     SRC / "core" / "combo.js",
     SRC / "core" / "campo-moeda.js",
     SRC / "ui" / "forja.js",
@@ -41,6 +42,10 @@ APP_PARTS = [
     SRC / "ui" / "cartao.js",
     SRC / "ui" / "enciclopedia.js",
     SRC / "ui" / "init.js",
+    SRC / "ui" / "homebrew.js",
+    SRC / "ui" / "sessao.js",
+    SRC / "ui" / "inventario.js",
+    SRC / "ui" / "backup.js",
 ]
 
 

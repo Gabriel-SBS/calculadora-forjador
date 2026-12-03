@@ -18,6 +18,7 @@ const ARQUIVOS = [
   'regras/forja.js',
   'regras/bombas.js',
   'regras/herbalismo.js',
+  'regras/inventario.js',
 ];
 
 // btoa/atob são da web e não existem num contexto vm vazio
@@ -478,4 +479,97 @@ test('Venda com materiais já em posse mantém preço de venda de referência (n
   }));
   approx(cb.proprio, 0);
   approx(cb.final, 24);
+});
+
+test('Carteira: soma em PC, conversão de troco e bloqueio de saldo negativo', () => {
+  assert.equal(app.carteiraParaPc({ po: 12, pp: 5, pc: 3 }), 1253);
+  assert.deepEqual({ ...app.pcParaMoedas(1253) }, { po: 12, pp: 5, pc: 3 });
+
+  const gastoOk = app.aplicarDeltaCarteira({ po: 10, pp: 0, pc: 0 }, -155); // −1 PO, 5 PP, 5 PC
+  assert.equal(gastoOk.ok, true);
+  assert.deepEqual({ ...gastoOk.novoSaldo }, { po: 8, pp: 4, pc: 5 });
+
+  const semSaldo = app.aplicarDeltaCarteira({ po: 1, pp: 0, pc: 0 }, -250);
+  assert.equal(semSaldo.ok, false);
+  assert.equal(semSaldo.faltamPc, 150);
+  assert.deepEqual({ ...semSaldo.novoSaldo }, { po: 1, pp: 0, pc: 0 });
+});
+
+test('Durabilidade: degraus de d100 até Quebrado, reparo e trava de indestrutível', () => {
+  assert.equal(app.durabilidadePasso('d20', 'd20', -1), 'd12');
+  assert.equal(app.durabilidadePasso('d4', 'd8', -1), 'Quebrado');
+  assert.equal(app.durabilidadePasso('Quebrado', 'd8', -1), 'Quebrado');
+  assert.equal(app.durabilidadePasso('d6', 'd8', 1), 'd8');
+  assert.equal(app.durabilidadePasso('d8', 'd8', 1), 'd8');
+  assert.equal(app.durabilidadePasso('∞', '∞', -1), '∞');
+});
+
+test('Estoque: calcula consumo com Estrutura Leve e dobro em O Melhor dos Melhores', () => {
+  const s = estado({
+    equipNome: 'Espada Longa',
+    materials: [ACO],
+    mods: [ESTRUTURA_LEVE],
+    melhorDosMelhores: true
+  });
+  // Espada Longa = 2 kg · Estrutura Leve (-25%) = 1.5 kg · Melhor dos Melhores (×2) = 3 kg
+  const res = app.calcConsumoEstoquePure(s, [{ nome: 'Aço', kg: 5 }]);
+  assert.equal(res.ok, true);
+  approx(res.totalKg, 3);
+  approx(res.itens[0].precisaKg, 3);
+  approx(res.itens[0].temKg, 5);
+});
+
+test('Estoque: divide peso entre múltiplos materiais e abate lotes repetidos', () => {
+  const s = estado({
+    equipNome: 'Espada Longa',
+    materials: [ACO, linhaMaterial('metal_ferro')]
+  });
+  // 2 kg divididos entre 2 materiais = 1 kg de cada
+  const estoque = [
+    { nome: 'Aço', kg: 0.5 },
+    { nome: 'Aço', kg: 1 },
+    { nome: 'Ferro', kg: 3 }
+  ];
+  const res = app.calcConsumoEstoquePure(s, estoque);
+  assert.equal(res.ok, true);
+  assert.equal(res.itens.length, 2);
+  const abatido = app.abaterEstoquePure(estoque, res.itens);
+  approx(abatido[0].kg, 0);
+  approx(abatido[1].kg, 0.5);
+  approx(abatido[2].kg, 2);
+});
+
+test('Venda com materiais em posse também mantém preço em Munições e Pólvora', () => {
+  const cm = app.municaoCalc(estado({
+    bmMunMatId: 'metal_aco',
+    bmMunPde: '0.05',
+    bombaPossuidos: true,
+    bombaModo: 'vendido',
+    bombaLucro: '50'
+  }));
+  approx(cm.proprio, 0);
+  assert.ok(cm.final > 0);
+
+  const cp = app.polvoraCalc(estado({
+    bmPolvId: 'negra',
+    bmPolvQtd: 1,
+    bombaPossuidos: true,
+    bombaModo: 'vendido',
+    bombaLucro: '50'
+  }));
+  approx(cp.proprio, 0);
+  assert.ok(cp.final > 0);
+});
+
+test('Build: todos os módulos de APP_PARTS em build.py existem em src/', () => {
+  const buildPy = fs.readFileSync(path.join(__dirname, '..', 'build.py'), 'utf8');
+  const re = /SRC\s*\/\s*"([^"]+)"\s*\/\s*"([^"]+)"/g;
+  let m;
+  let count = 0;
+  while ((m = re.exec(buildPy)) !== null) {
+    count++;
+    const full = path.join(SRC, m[1], m[2]);
+    assert.ok(fs.existsSync(full), `Arquivo listado em build.py não existe: ${m[1]}/${m[2]}`);
+  }
+  assert.ok(count >= 20, `Esperava ao menos 20 módulos em build.py, encontrei ${count}`);
 });

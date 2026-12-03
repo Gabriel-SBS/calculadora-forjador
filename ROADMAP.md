@@ -23,7 +23,7 @@ Bugs urgentes que aparecerem no meio do caminho entram como patch (`8.1.1`, `8.2
 
 ### Bloco 1: Base e estrutura
 
-- [ ] **v8.1 — Código e testes**
+- [x] **v8.1 — Código e testes**
   Dividir `src/ui/init.js` em módulos menores por responsabilidade (perfil, carteira, estoque, durabilidade, manutenção e backup), eliminar código repetido e cobrir com testes automatizados (unitários e Playwright) os recursos da v8.0.
 
 - [ ] **v8.2 — Design, celular e acessibilidade**

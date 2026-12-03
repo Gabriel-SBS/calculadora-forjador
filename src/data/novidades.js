@@ -1,9 +1,21 @@
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v8.0';
+  var NOVIDADES_VERSAO = 'v8.1';
 
   var NOVIDADES = [
+    {
+      versao: 'v8.1',
+      titulo: 'Organização interna dos módulos e mais testes',
+      novo: [
+        'As regras de Carteira, Durabilidade e Estoque de Matéria-Prima ganharam camada própria e testes unitários (agora são 42 testes rodando no Node).',
+        'Suíte ponta a ponta no navegador (tests/e2e.js) conferindo Enciclopédia, Receitas Descobertas, Forjar + Pagar, Carteira, Durabilidade, Descanso Longo, Cartão PNG e Herbalismo.'
+      ],
+      alterado: [
+        'Dividi o antigo init.js (de mais de 2.300 linhas) em módulos menores: homebrew.js, inventario.js, sessao.js, backup.js e init.js. Nada muda na tela, mas fica bem mais fácil manter e evoluir o projeto.',
+        'Cache offline atualizado para forjador-v8-1.'
+      ]
+    },
     {
       versao: 'v8.0',
       titulo: 'Cartão de Item (PNG e Markdown), Enciclopédia, Receitas Descobertas e aviso de atualização',

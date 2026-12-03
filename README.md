@@ -122,6 +122,10 @@ Achou um número diferente do livro? Abra uma issue dizendo o item, os materiais
 
 ## O que mudou em cada versão
 
+### v8.1
+- Dividi o antigo `src/ui/init.js` em módulos menores por assunto (`homebrew.js`, `inventario.js`, `sessao.js`, `backup.js` e `init.js`) e separei as regras puras de Carteira, Durabilidade e Estoque em `src/regras/inventario.js`.
+- A suíte unitária subiu para 42 testes (cobrindo troco, saldo negativo, degraus de durabilidade, consumo de estoque em lotes e integridade do `build.py`), e entrou o teste ponta a ponta no navegador em `tests/e2e.js`.
+
 ### v8.0
 - Botão **Cartão PNG** no painel de resultado para gerar uma carta do item em 2× HD nos 6 visuais (*Forja*, *Arcano*, *Bombas*, *Herbalismo*, *Pergaminho* e *Carta Mítica*), com os efeitos reais de cada modo (brasas, cristais e éter, ondas de pólvora e folhas), filtro automático das propriedades pelo tipo de item, download em `.png` e cópia em Markdown para Discord e Obsidian/VTT.
 - Botão **Explorar catálogo** na Forja abrindo a Enciclopédia com os 69 materiais (+ Homebrew), filtros por função, tier, categoria, peso leve (`÷2`), Material Vivo, indestrutível (`∞`) e receitas conhecidas, além de botão **Usar na Forja**.
