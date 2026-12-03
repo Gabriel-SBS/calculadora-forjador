@@ -1,0 +1,60 @@
+# Roadmap e Padrão de Versionamento
+
+Este documento organiza como as versões da Calculadora do Forjador vão evoluir daqui para frente. Em vez de lançar atualizações soltas, cada número menor tem um foco definido: primeiro arrumamos a casa (estrutura, design e estabilidade), depois melhoramos o que já existe e só no final do ciclo empilhamos conteúdo novo antes da próxima major.
+
+## Regra dos números (`X.1` a `X.9` → `X+1.0`)
+
+- `.1` — Código, organização interna e cobertura de testes
+- `.2` — Design, responsividade no celular e acessibilidade
+- `.3` — Estabilidade, persistência (`localStorage`, Backup `.json`), links e PWA
+- `.4` — Melhorias nas ferramentas que já existem
+- `.5` — Integrações entre blocos e entre as 4 oficinas
+- `.6` — Qualidade de vida e atalhos para usar mais rápido na mesa
+- `.7` — Recursos menores novos que encaixam no fluxo atual
+- `.8` — Conteúdo novo e opções de personalização
+- `.9` — Estabilização geral e preparação do formato de dados para a próxima major
+- `X+1.0` — Mudança grande de estrutura ou forma de uso
+
+Bugs urgentes que aparecerem no meio do caminho entram como patch (`8.1.1`, `8.2.1`...) sem bagunçar a ordem do ciclo.
+
+---
+
+## Ciclo atual: `v8.1` até `v9.0`
+
+### Bloco 1: Base e estrutura
+
+- [ ] **v8.1 — Código e testes**
+  Dividir `src/ui/init.js` em módulos menores por responsabilidade (perfil, carteira, estoque, durabilidade, manutenção e backup), eliminar código repetido e cobrir com testes automatizados (unitários e Playwright) os recursos da v8.0.
+
+- [ ] **v8.2 — Design, celular e acessibilidade**
+  Revisar os modais novos (*Cartão PNG* e *Enciclopédia de Materiais*) em telas pequenas, ajustar espaçamentos, foco por teclado, contraste nos temas claro e escuro e acabamento dos cards de Carteira, Durabilidade e Receitas.
+
+- [ ] **v8.3 — Estabilidade, backup e PWA**
+  Blindar a importação do Backup `.json` (aviso de versão, validação segura e opção de mesclar sem perder o que já está salvo), testar o fluxo offline do `sw.js` e revisar os links compartilháveis (`?s=` e `?l=`).
+
+### Bloco 2: Melhorias no que já existe
+
+- [ ] **v8.4 — Refino das ferramentas atuais**
+  Permitir anotar origem/observação em cada receita rara descoberta, filtrar e resumir entradas/saídas na Carteira e facilitar a busca em Manutenção Diária e Durabilidade.
+
+- [ ] **v8.5 — Integrações entre blocos e oficinas**
+  Adicionar ação de concluir item na Lista da sessão já descontando Carteira + Estoque de Matéria-Prima e registrando em Durabilidade, além de abrir o *Cartão PNG* direto a partir de itens salvos nos Favoritos ou na Lista.
+
+- [ ] **v8.6 — Qualidade de vida na mesa**
+  Atalhos rápidos de saque e troco na Carteira, resumo da sessão pronto para mandar ao Mestre no Discord e menos cliques para alternar entre oficinas durante o jogo.
+
+### Bloco 3: Conteúdo novo e preparação
+
+- [ ] **v8.7 — Recursos menores novos**
+  Registro rápido de *Trabalho Braçal* (8h + 25 PO na cidade, p. 126) ligado à Carteira e bloco de anotações livres da oficina/campanha salvo no backup.
+
+- [ ] **v8.8 — Conteúdo e personalização**
+  Ícone do tipo de item no *Cartão PNG* (espada, arco, armadura, escudo, cajado, bomba ou poção), mais opções de regras da casa/Homebrew e novos formatos de exportação.
+
+- [ ] **v8.9 — Ponte para a v9.0**
+  Revisão geral de bugs, performance e preparação do formato de armazenamento e backup para receber vários personagens sem quebrar backups antigos.
+
+### Próxima major
+
+- [ ] **v9.0 — Múltiplos Perfis (Personagens e Mesas)**
+  Seletor de personagem no topo para alternar entre fichas diferentes (ex.: *Jordan*, *Tharion* ou um perfil de teste) no mesmo navegador, cada um com sua própria Carteira, Estoques, Durabilidade, Receitas Descobertas, Manutenção, Favoritos e Lista da sessão.
