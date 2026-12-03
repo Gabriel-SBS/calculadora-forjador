@@ -5125,213 +5125,214 @@
   var NOVIDADES = [
     {
       versao: 'v8.0',
-      titulo: 'Cartão de Item (PNG/VTT), Enciclopédia por Função, Receitas Descobertas e PWA com aviso de atualização',
+      titulo: 'Cartão de Item (PNG e Markdown), Enciclopédia, Receitas Descobertas e aviso de atualização',
       novo: [
-        'Cartão do Item pronto: clique em "Cartão PNG" no painel de resultado para gerar uma carta visual 2× HD em 6 estilos (Forja, Arcano, Bombas, Herbalismo, Pergaminho e Carta Mítica) com os efeitos visuais reais de cada modo (brasas, éter/cristais, ondas de pólvora e folhas), baixar em .png ou copiar em Markdown formatado para Discord e Obsidian/VTT.',
-        'Enciclopédia de Materiais (botão "Explorar catálogo" na Forja): filtre os 69 materiais do Guia (+ Homebrew) por função (corpo a corpo, distância, armadura, escudo, foco ou base de encantamento), tier, categoria, peso leve (÷2), Material Vivo, indestrutível (∞) e receitas conhecidas, aplicando direto na Forja em 1 clique.',
-        'Registro de Receitas Descobertas (p. 128): marque quais materiais Tier A e S você já descobriu na campanha, anote diagramas de itens mágicos com raridade e origem, tudo salvo no navegador e incluído no Backup .json.',
-        'PWA completo com manifest.webmanifest dedicado e aviso discreto "Nova versão disponível — Atualizar agora" quando sair atualização no site.'
+        'Botão "Cartão PNG" no painel de resultado para gerar uma carta do item em alta resolução. Dá para escolher entre 6 visuais (Forja, Arcano, Bombas, Herbalismo, Pergaminho e Carta Mítica), ligar ou desligar os efeitos de fundo de cada modo, baixar o .png ou copiar em Markdown para Discord e Obsidian/VTT.',
+        'Botão "Explorar catálogo" na Forja para filtrar os 69 materiais do Guia (e seus Homebrew) por função, tier, categoria, peso leve (÷2), Material Vivo, indestrutível (∞) e receitas conhecidas. Clicou em "Usar na Forja", ele já entra no item.',
+        'Bloco de Receitas Descobertas (p. 128) para marcar quais materiais Tier A e S o personagem já achou na campanha e anotar diagramas de itens mágicos, tudo salvo no Backup .json.',
+        'Manifest próprio de PWA e aviso na tela quando sai atualização no site, com botão para atualizar na hora que você quiser.'
       ],
       alterado: [
-        'Corrigido o modo Para venda com "Já tenho os materiais" ligado (Forja, Comparador e Bombas/Munições/Pólvora): o preço de venda agora usa a base de referência sem posse + margem de lucro em vez de zerar.',
-        'Cache offline atualizado para forjador-v8-0 sem recarregar a página à força durante uma sessão.'
+        'Consertei o preço de venda quando "Já tenho os materiais" está ligado na Forja, no Comparador e em Bombas: agora a venda usa o valor de referência + margem de lucro e não zera mais.',
+        'O Cartão do Item filtra as propriedades pelo tipo de equipamento, então arma não mostra mais texto de armadura ou escudo.',
+        'Cache offline atualizado para forjador-v8-0 sem recarregar a página no meio da conta.'
       ]
     },
     {
       versao: 'v7.6',
-      titulo: 'Usos por descanso, Durabilidade, Compra de ramos e Forjar + Pagar',
+      titulo: 'Usos por descanso, Durabilidade, compra de ramos e Forjar + Pagar',
       novo: [
-        'Marcadores de usos por Descanso Longo dentro de Economia de Ação (Trabalho Braçal, Aprimoramento Meticuloso e espaços de magia da Forja Arcana 1º–4º círculo), zerados automaticamente pelo botão "Descanso longo (+1d)" com opção de Desfazer.',
-        'Rastreador de Durabilidade dos Itens (p. 172–173) com cadastro manual ou importação em 1 clique da Forja atual, botões de Desgastar (↓), Reparar (↑) e Restaurar na escala d100 → d4 → Quebrado.',
-        'Botão "Comprar pela Carteira" na Lista de Compras de Herbalismo: paga os ramos faltantes direto na Carteira e já soma no Estoque dos 8 Ramos, com Desfazer.',
-        'Botão "Forjar + Pagar" no Estoque de Matéria-Prima: desconta os kg da mochila e o ouro da Carteira de uma só vez, com Desfazer.'
+        'Caixinhas de usos por Descanso Longo dentro de Economia de Ação (Trabalho Braçal, Aprimoramento Meticuloso e espaços de magia da Forja Arcana do 1º ao 4º círculo). O botão "Descanso longo (+1d)" zera tudo com opção de Desfazer.',
+        'Bloco de Durabilidade dos Itens (p. 172–173) para acompanhar o desgaste de armas e armaduras de d100 até Quebrado, com botão para puxar o item direto da Forja.',
+        'Na Lista de Compras de Herbalismo, entrou o botão "Comprar pela Carteira" para pagar o que falta e somar os ramos no estoque de uma vez.',
+        'No Estoque de Matéria-Prima, "Forjar + Pagar" desconta os quilos da mochila e o ouro da Carteira juntos, também com Desfazer.'
       ],
       alterado: [
-        'Backup completo em .json agora inclui também os itens de Durabilidade e os usos marcados por descanso.'
+        'O Backup .json agora guarda os itens de Durabilidade e os usos marcados por descanso.'
       ]
     },
     {
       versao: 'v7.5',
       titulo: 'Carteira de moedas, forja direta do estoque e abas reorganizadas',
       novo: [
-        'Carteira (PO, PP e PC) disponível nas 4 abas: edite moedas direto, registre ganhos e gastos com motivo e histórico das últimas 8 movimentações, pague o item atual (ou receba o valor em modo venda) e quite a Lista da sessão pendente com um clique, com Desfazer e inclusão no Backup .json.',
-        'Estoque de Matéria-Prima com ajuste rápido de peso (−1, −0,5, +0,5 e +1 kg) em cada card e botão "Forjar item atual", que calcula o peso final em kg (incluindo Estrutura Leve e o dobro em O Melhor dos Melhores) e desconta direto dos materiais na mochila com opção de Desfazer.',
-        'Busca padronizada no Estoque de Matéria-Prima agrupada por categoria e tier, selos coloridos de tier nos cards e filtro que aceita nome, tier, categoria ou nota.'
+        'Carteira em PO, PP e PC disponível nas 4 abas: edite as moedas direto, anote ganhos e gastos (com histórico das últimas 8 movimentações), pague o item atual, receba vendas e quite a Lista pendente. Tudo entra no Backup .json e tem Desfazer.',
+        'Cada card do Estoque de Matéria-Prima ganhou botões −1, −0,5, +0,5 e +1 kg. O botão "Forjar item atual" calcula o peso final (já contando Estrutura Leve e o dobro em O Melhor dos Melhores) e abate direto da mochila.',
+        'A busca do Estoque de Matéria-Prima passou a agrupar por categoria e tier, com selos coloridos nos cards e filtro por nome, tier, categoria ou nota.'
       ],
       alterado: [
-        'Seções recolhíveis reorganizadas nas 4 abas: ferramentas de uso diário (Lista da sessão, Favoritos, Carteira, Estoque e Manutenção) primeiro; referências (Economia de Ação, Referência Rápida e Tabela dos 8 Ramos) e cadastros Homebrew no final.',
-        'Economia de Ação e Referência Rápida passaram a aparecer em todas as 4 abas, e o resumo tático em Bombas foi unificado numa barra única.'
+        'Reorganizei a ordem dos blocos nas 4 abas: uso diário (Lista, Favoritos, Carteira, Estoque e Manutenção) em cima; referências e cadastros Homebrew no final.',
+        'Economia de Ação e Referência Rápida agora aparecem em todas as 4 abas, e os dados táticos de Bombas ficaram reunidos numa barra só.'
       ]
     },
     {
       versao: 'v7.4',
-      titulo: 'Atalhos práticos em todas as oficinas e ajustes de progressão',
+      titulo: 'Atalhos nas 4 oficinas e ajustes na Progressão',
       novo: [
-        'Forja: botão "Encantar item →" para levar o equipamento direto para a aba Arcano & Alquimia em um clique, e filtro de busca nos Projetos Favoritos.',
-        'Arcano & Alquimia: verificação automática se o item da Forja já possui StarWood (Raro), StarStone (Muito Raro) ou StarMetal (Lendário).',
-        'Bombas: resumo tático em pílulas (CD de detonação, alcance, raio e pólvora) e contador de cargas de pólvora na mochila com botão de descontar e inclusão no Backup .json.',
-        'Herbalismo: botão "Copiar lista de compras" e destaque automático dos ramos usados pela receita atual na Tabela dos 8 Ramos.',
-        'Lista da sessão: botão "Discord" para copiar a lista já formatada com negrito e marcadores.'
+        'Botão "Encantar item →" na Forja para levar o equipamento direto para Arcano & Alquimia, mais filtro de busca nos Projetos Favoritos.',
+        'Aviso automático em Arcano & Alquimia quando falta StarWood (Raro), StarStone (Muito Raro) ou StarMetal (Lendário) no item da Forja.',
+        'Resumo tático em Bombas (CD de detonação, alcance, raio e pólvora) e contador de cargas de pólvora na mochila, salvo no Backup .json.',
+        'Botão "Copiar lista de compras" no Herbalismo e destaque na Tabela dos 8 Ramos para as cores usadas pela receita aberta.',
+        'Botão "Discord" na Lista da sessão para copiar o texto já formatado com negrito e marcadores.'
       ],
       alterado: [
-        'Modo Progressão refinado: Arquétipo, Manutenção Diária no Grupo e "Descanso longo (+1d)" agora aparecem só a partir do 3º nível; "Energia de item desencantado" só em Forja Arcana (3º+); sub-aba Transmutação só quando o personagem tem Transmutação; texto de Prodígio só a partir do 2º nível.',
-        'Etiqueta de oficina nos Projetos Favoritos passou a diferenciar itens da aba Arcano e o cache offline foi atualizado.'
+        'Ajustei a Progressão para esconder o que ainda não foi liberado: Arquétipo, Manutenção Diária e "Descanso longo (+1d)" só do 3º nível em diante; "Energia de item desencantado" só na Forja Arcana (3º+); Transmutação só para quem tem a habilidade; menção a Prodígio só a partir do 2º nível.',
+        'Os Projetos Favoritos passaram a marcar itens da aba Arcano com etiqueta própria.'
       ]
     },
     {
       versao: 'v7.3',
-      titulo: 'Ondas de choque nas explosões da aba Bombas',
+      titulo: 'Ondas de choque na aba Bombas',
       novo: [
-        'Ondas de choque nas partículas da aba Bombas: anel largo expandindo nos clarões de fundo e micro-onda rápida toda vez que um grão de pólvora acende.'
+        'As explosões de fundo da aba Bombas ganharam anéis de onda de choque nos clarões maiores e uma micro-onda rápida cada vez que um grão de pólvora acende.'
       ],
       alterado: [
-        'Efeito de fundo da aba Bombas mantém a fumaça e os grãos originais, agora com impacto visual em cada detonação.'
+        'A fumaça e os grãos originais continuam lá, agora acompanhados das ondas de choque.'
       ]
     },
     {
       versao: 'v7.2',
-      titulo: 'Histórico de novidades e ajustes visuais',
+      titulo: 'Janela de novidades e acertos visuais',
       novo: [
-        'Janela "O que tem de novo" acessível pelo topo e pelo rodapé, com todas as atualizações separadas entre novidades e alterações.',
-        'Aviso discreto de atualização nova que some assim que você abre para ler.'
+        'Entrou a janela "O que tem de novo" no topo e no rodapé, com o histórico de versões dividido entre novidades e alterações.',
+        'Ponto de aviso no botão de novidades que some assim que você abre.'
       ],
       alterado: [
-        'Aba ativa no celular voltou a destacar com cor e contraste corretos nas 4 oficinas.',
-        'Botão "+ Adicionar à lista" agora mostra "Adicionado" legível ao confirmar.',
-        'Estoque dos 8 Ramos com mais espaço entre o nome da cor e os botões de quantidade.',
-        'Barra do topo no celular sem divisores sobrando quando quebra de linha e contadores alinhados à direita nos blocos recolhíveis.'
+        'A aba ativa no celular voltou a ficar bem destacada nas 4 oficinas.',
+        'O texto "Adicionado" no botão "+ Adicionar à lista" ficou legível sobre o fundo verde.',
+        'O Estoque dos 8 Ramos ganhou mais folga entre o nome da cor e os botões.',
+        'Tirei divisores sobrando na barra do topo quando a tela quebra linha no celular e alinhei os contadores à direita nos blocos recolhíveis.'
       ]
     },
     {
       versao: 'v7.1',
-      titulo: 'Partículas arcanas e ajustes de uso diário',
+      titulo: 'Partículas arcanas e ferramentas de mesa',
       novo: [
-        'Partículas exclusivas na aba Arcano & Alquimia: nuvens de éter, micro-cristais facetados e estrelas cintilantes quando o Modo Arcano está ligado.',
-        'Barra de Talentos de Arquétipo (Arquétipo Extra, p. 211, e Arquétipo Duplo, p. 214) liberando recursos de um segundo arquétipo.',
-        'Equipamentos Homebrew (armas, armaduras e escudos próprios da mesa) integrados na Forja e no backup.',
-        'Resumo de Economia de Ação do Forjador mostrando recursos ativos do seu nível e arquétipo.'
+        'Fundo animado próprio para Arcano & Alquimia: nuvens de éter, micro-cristais lapidados e estrelas de 4 pontas quando o Modo Arcano está ligado.',
+        'Suporte a Talentos de Arquétipo (Arquétipo Extra, p. 211, e Arquétipo Duplo, p. 214) para liberar recursos de um segundo arquétipo.',
+        'Cadastro de Equipamentos Homebrew (armas, armaduras e escudos da mesa) integrado à Forja e ao backup.',
+        'Bloco de Economia de Ação listando o que seu nível e arquétipo fazem em combate e no descanso.'
       ],
       alterado: [
-        'Transmutação do Alquimista agora aceita PDE avulso além de itens da Forja.',
-        'Lista da sessão ganhou botões "Abrir" (recarrega o item no formulário) e "Copiar" em cada entrada.',
-        'Comparador de materiais passou a exibir as vantagens de cada material lado a lado.',
-        'Todos os campos de busca abrem a lista completa ao clicar no campo vazio.'
+        'Transmutação do Alquimista agora aceita PDE avulso fora dos itens da Forja.',
+        'Cada linha da Lista da sessão ganhou botões "Abrir" e "Copiar".',
+        'O Comparador de materiais passou a mostrar as vantagens de cada material lado a lado.',
+        'Todas as buscas abrem a lista inteira quando você clica no campo vazio.'
       ]
     },
     {
       versao: 'v7.0',
       titulo: 'Aba Arcano & Alquimia, Progressão e Manutenção do Grupo',
       novo: [
-        'Nova 4ª aba "Arcano & Alquimia" com encantamento de Itens Mágicos (p. 169), barra de Conjuração da Forja Arcana (CD e ataque) e Transmutação do Alquimista (p. 130–131).',
-        'Modo Progressão no topo com Nível (1–20), Arquétipo e BP automático, mostrando só o que seu personagem já liberou.',
-        'Manutenção Diária no Grupo (Aprimoramento Meticuloso, p. 126–127) para registrar itens aprimorados do grupo com duração de 24h.',
-        'Botão "Descanso longo (+1d)" para avançar o dia na oficina e controlar o downtime.'
+        'Quarta aba "Arcano & Alquimia" com encantamento de Itens Mágicos (p. 169), barra de Conjuração da Forja Arcana (CD e ataque) e Transmutação do Alquimista (p. 130–131).',
+        'Modo Progressão no topo com Nível (1–20), Arquétipo e BP automático para mostrar só o que o personagem já tem.',
+        'Manutenção Diária no Grupo (Aprimoramento Meticuloso, p. 126–127) para anotar os buffs de 24h nos itens dos aliados.',
+        'Botão "Descanso longo (+1d)" para avançar o dia na oficina.'
       ],
       alterado: [
-        'Barra de oficinas reorganizada para 4 abas (Forja, Arcano & Alquimia, Bombas e Herbalismo), virando grade 2×2 no celular.',
-        'Opções de nível alto na Forja ficam protegidas pela Progressão e não entram na conta antes do nível exigido.'
+        'As oficinas viraram 4 abas no topo (em grade 2×2 no celular).',
+        'Com a Progressão ligada, habilidades de nível alto não entram na conta antes da hora.'
       ]
     },
     {
       versao: 'v6.3',
       titulo: 'Estoque de ramos, Downtime, Favoritos e Homebrew',
       novo: [
-        'Estoque dos 8 Ramos no Herbalismo com opção "Do estoque" e Lista de Compras automática para a Lista da sessão.',
-        'Projetos Favoritos para salvar receitas frequentes e recarregar em um clique.',
-        'Materiais Homebrew com cadastro, edição e inclusão automática na busca e na Forja.',
-        'Controle de horas de Downtime (+4h, +8h, +12h) na Lista da sessão, Referência Rápida dos 20 níveis e Backup completo em arquivo .json.'
+        'Estoque dos 8 Ramos no Herbalismo com a opção "Do estoque" e Lista de Compras automática para o que está pendente na Lista da sessão.',
+        'Projetos Favoritos para guardar receitas que você usa sempre e carregar de volta sem trabalho.',
+        'Materiais Homebrew com cadastro, edição e uso direto na busca e na Forja.',
+        'Botões de Downtime (+4h, +8h e +12h) na Lista da sessão, tabela de referência dos 20 níveis e Backup em arquivo .json.'
       ],
       alterado: [
-        'Rodapé reorganizado com exportação e importação de backup ao lado de restaurar padrão.'
+        'Rodapé reorganizado com exportar e importar backup ao lado de restaurar padrão.'
       ]
     },
     {
       versao: 'v6.2',
-      titulo: 'Núcleo compartilhado entre calculadoras',
+      titulo: 'Base compartilhada com o Cozinheiro',
       novo: [
-        'Camada compartilhada de moedas, busca, tema, controles e links, preparando a mesma base usada na Calculadora do Cozinheiro.'
+        'Separei moedas, busca, tema, controles e links numa base comum para reaproveitar na Calculadora do Cozinheiro.'
       ],
       alterado: [
-        'Arquivos do núcleo desacoplados da Forja e validados por teste automatizado.'
+        'O núcleo compartilhado deixou de depender de código da Forja e ganhou teste próprio.'
       ]
     },
     {
       versao: 'v6.1',
-      titulo: 'Sistema completo de moedas (PO, PP e PC)',
+      titulo: 'Moedas em PO, PP e PC',
       novo: [
-        'Seletor de moeda (PO, PP e PC) nos campos de preço e exibição detalhada de troco em moedas de D&D.'
+        'Seletor de PO, PP e PC nos campos de preço e troco quebrado em moedas de D&D.'
       ],
       alterado: [
-        'Arredondamento fiel em PO, PP e PC (sem electro nem platina) com piso mínimo de 1 PC.'
+        'Arredondamento até a peça de cobre (sem electro nem platina) e piso mínimo de 1 PC.'
       ]
     },
     {
       versao: 'v6.0',
-      titulo: 'Separação das regras e melhorias de busca e acessibilidade',
+      titulo: 'Regras separadas e busca por teclado',
       novo: [
-        'Camada de regras puras separada da interface, permitindo testar cada fórmula do Guia automaticamente.'
+        'Tirei as fórmulas da tela e coloquei numa camada própria de regras, coberta por testes automatizados.'
       ],
       alterado: [
-        'Correções na busca sem acento, no cálculo de PDE negativo ou fracionário e na acessibilidade dos controles.'
+        'Acertei a busca sem acento, o tratamento de PDE negativo ou fracionário e a navegação por teclado nos controles.'
       ]
     },
     {
       versao: 'v5.0',
-      titulo: 'Peso em kg, lucro líquido e polimento das 3 oficinas',
+      titulo: 'Peso em kg, lucro líquido e revisão das 3 oficinas',
       novo: [
-        'Peso em kg dos equipamentos (com ajuste automático de materiais leves como Mithral e Quitina) somado na Lista da sessão.',
-        'Lucro líquido na venda, colinha de dureza, atalhos de busca e compartilhamento da Lista da sessão por link.',
-        'Botão para limpar apenas os itens já concluídos na Lista da sessão.'
+        'Peso em kg de todos os equipamentos do Guia (já ajustando Mithral, Quitina e Estrutura Leve) somado na Lista da sessão.',
+        'Lucro líquido na venda, colinha de dureza, atalhos de busca e envio da Lista da sessão por link.',
+        'Botão para limpar só os itens já marcados como feitos na Lista da sessão.'
       ],
       alterado: [
-        'Vantagens, desvantagens e modificações filtradas conforme o tipo de item escolhido.',
-        'Efeitos de pólvoras separados entre armas de fogo e bombas, e remoção de roladores automáticos no Herbalismo.',
-        'Ajustes de contraste no tema escuro e acabamento no celular.'
+        'Vantagens, desvantagens e modificações agora filtram pelo tipo de item escolhido.',
+        'Pólvoras separam efeito de arma de fogo e de bomba, e saíram os roladores automáticos do Herbalismo.',
+        'Acertos de contraste no tema escuro e acabamento no celular.'
       ]
     },
     {
       versao: 'v4.0',
-      titulo: 'Oficinas de Bombas e Herbalismo e Comparador de Materiais',
+      titulo: 'Abas de Bombas e Herbalismo e Comparador de Materiais',
       novo: [
         'Aba Bombas & Munições com as 16 bombas e bombinhas (p. 216–220), munições e 11 pólvoras do Guia.',
         'Aba Herbalismo & Poções com as 23 receitas herbáceas e a tabela dos 8 ramos (p. 148–150).',
-        'Comparador de Materiais lado a lado (até 3 materiais no mesmo item).',
-        'Link compartilhável de receita e marcação de feito + quantidade na Lista da sessão.'
+        'Comparador de até 3 materiais lado a lado no mesmo item.',
+        'Link compartilhável de receita, quantidade e marcação de feito na Lista da sessão.'
       ],
       alterado: [
-        'Cada oficina ganhou paleta própria e fundo animado temático (brasas na Forja, névoa com pólvora em Bombas e folhas no Herbalismo).'
+        'Cada aba ganhou cor própria e animação de fundo (brasas na Forja, fumaça com pólvora em Bombas e folhas no Herbalismo).'
       ]
     },
     {
       versao: 'v3.0',
-      titulo: 'Animações refinadas e experiência no celular',
+      titulo: 'Transições suaves e melhorias no celular',
       novo: [
-        'Indicador deslizante nos botões segmentados e animações suaves de abertura e remoção de itens.'
+        'Pílula deslizante nos seletores e abertura suave nas gavetas e na lista.'
       ],
       alterado: [
-        'Acabamento visual das moedas e selos de tier (D a S).',
-        'Alvos de toque ampliados, barra do topo ajustada e alinhamento melhorado em telas pequenas.'
+        'Moedas e selos de tier (D a S) redesenhados.',
+        'Botões mais fáceis de tocar e barra do topo ajustada para telas pequenas.'
       ]
     },
     {
       versao: 'v2.0',
-      titulo: 'Catálogo completo do livro, Lista da sessão e uso offline',
+      titulo: 'Livro completo, Lista da sessão e modo offline',
       novo: [
-        'Catálogo completo de materiais do Guia, equipamentos que faltavam (Boleadeira, Rede e focos) e modificações de munição (p. 160).',
-        'Modos de Conserto, Criações Automáticas e Excalibur (20º nível).',
-        'Lista da sessão, botão "Copiar resultado", painéis "Como funciona?" sob demanda e funcionamento sem internet (PWA).'
+        'Todos os materiais do livro completo, equipamentos que faltavam (Boleadeira, Rede e focos) e as 8 modificações de munição (p. 160).',
+        'Modo Conserto, Criações Automáticas e Excalibur (20º nível).',
+        'Lista da sessão, botão "Copiar resultado", painéis "Como funciona?" e uso sem internet.'
       ],
       alterado: [
-        'Bloqueios automáticos conforme o tipo de item e valores exibidos em moedas de D&D (PO, PP e PC).'
+        'Opções incompatíveis travadas conforme o tipo de item e preços exibidos em PO, PP e PC.'
       ]
     },
     {
       versao: 'v1.0',
       titulo: 'Primeira versão da Calculadora do Forjador',
       novo: [
-        'Cálculo completo de forja do Guia de Xyleff Sualky com múltiplos materiais e desconto do talento Artesão (uma compra −20% ou duas compras −36%).',
-        'Painel de resultado em formato de recibo, comparativo contra ferreiro comum e barra de custo fixa no celular.',
-        'Tema claro e noturno com transição em onda, brasas animadas opcionais e "Desfazer" ao restaurar padrão.'
+        'Cálculo de forja do Guia de Xyleff Sualky com até 4 materiais e desconto do talento Artesão (−20% ou −36%).',
+        'Recibo passo a passo, comparativo contra ferreiro comum e barra fixa de custo no celular.',
+        'Tema claro e escuro em onda, brasas opcionais no fundo e "Desfazer" ao restaurar padrão.'
       ],
       alterado: []
     }
