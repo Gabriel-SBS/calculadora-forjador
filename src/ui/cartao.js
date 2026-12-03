@@ -8,13 +8,18 @@
     Artefato: { main: '#a86be8', soft: 'rgba(168,107,232,0.25)', text: '#e5cffc' }
   };
 
+  var CARTAO_ESTILOS_VALIDOS = { forja: 1, arcano: 1, bombas: 1, herbalismo: 1, pergaminho: 1, carta: 1 };
   var CARTAO_ESTILO_KEY = 'forjador-cartao-estilo-v1';
   var CARTAO_AUTOR_KEY = 'forjador-cartao-autor-v1';
   var cartaoEstilo = 'forja';
+  var cartaoEstiloManual = false;
   var cartaoAutorSalvo = '';
   try {
     var stC = localStorage.getItem(CARTAO_ESTILO_KEY);
-    if (stC === 'forja' || stC === 'pergaminho' || stC === 'carta') cartaoEstilo = stC;
+    if (stC && CARTAO_ESTILOS_VALIDOS[stC]) {
+      cartaoEstilo = stC;
+      cartaoEstiloManual = true;
+    }
     cartaoAutorSalvo = localStorage.getItem(CARTAO_AUTOR_KEY) || '';
   } catch (e) {}
 
@@ -162,19 +167,34 @@
 
     var palettes = {
       forja: {
-        bg1: '#1b1714', bg2: '#13100e', card: '#221d19', border: '#3d342c',
-        text: '#f5efe6', dim: '#a99f93', plus: '#6ed497', minus: '#f0827a',
-        pillBg: '#2b241f', headerGlow: tc.soft, serif: 'Georgia, serif'
+        bg1: '#1c1714', bg2: '#13100e', card: '#241e1a', border: '#46382d',
+        text: '#f5efe6', dim: '#b0a396', plus: '#6ed497', minus: '#f0827a',
+        pillBg: '#2c241e', headerGlow: 'rgba(212,116,56,0.24)', topBar: '#d47438', serif: 'Georgia, serif'
+      },
+      arcano: {
+        bg1: '#17152b', bg2: '#0e0c1c', card: '#201d3a', border: '#473e78',
+        text: '#f2efff', dim: '#aba3cf', plus: '#78e0b8', minus: '#f58c9c',
+        pillBg: '#28244a', headerGlow: 'rgba(154,107,242,0.28)', topBar: '#9a6bf2', serif: 'Georgia, serif'
+      },
+      bombas: {
+        bg1: '#1f1612', bg2: '#120d0a', card: '#291d17', border: '#5c3c28',
+        text: '#faf0e6', dim: '#bfa694', plus: '#83d98c', minus: '#ff826c',
+        pillBg: '#332219', headerGlow: 'rgba(232,126,36,0.28)', topBar: '#e87e24', serif: 'Georgia, serif'
+      },
+      herbalismo: {
+        bg1: '#131f18', bg2: '#0b140f', card: '#1a2b21', border: '#335742',
+        text: '#edf7f0', dim: '#9cb8a6', plus: '#7ce3a5', minus: '#f08c84',
+        pillBg: '#203629', headerGlow: 'rgba(77,168,112,0.26)', topBar: '#4da870', serif: 'Georgia, serif'
       },
       pergaminho: {
         bg1: '#f5ecd9', bg2: '#e9dcc0', card: '#fbf5e8', border: '#bfa985',
         text: '#2a2016', dim: '#6d5c49', plus: '#1f6f43', minus: '#a12f2a',
-        pillBg: '#efe3ca', headerGlow: 'rgba(138,98,45,0.12)', serif: 'Georgia, serif'
+        pillBg: '#efe3ca', headerGlow: 'rgba(138,98,45,0.12)', topBar: tc.main, serif: 'Georgia, serif'
       },
       carta: {
         bg1: '#141724', bg2: '#0d0f18', card: '#1b1f31', border: tc.main,
         text: '#f2f4fb', dim: '#9aa4bf', plus: '#6be5a2', minus: '#ff8a8a',
-        pillBg: '#232942', headerGlow: tc.soft, serif: 'Georgia, serif'
+        pillBg: '#232942', headerGlow: tc.soft, topBar: tc.main, serif: 'Georgia, serif'
       }
     };
     var pal = palettes[estilo] || palettes.forja;
@@ -231,7 +251,7 @@
     ctx.stroke();
 
     cartaoRoundRect(ctx, 20, 16, innerW + 16, 4, 2);
-    ctx.fillStyle = tc.main;
+    ctx.fillStyle = pal.topBar || tc.main;
     ctx.fill();
 
     var y = 36;
@@ -415,6 +435,9 @@
         return;
       }
       cartaoBaseAtual = dados;
+      if (!cartaoEstiloManual && state && CARTAO_ESTILOS_VALIDOS[state.oficina]) {
+        cartaoEstilo = state.oficina;
+      }
       if (cartaoNomeEl) cartaoNomeEl.value = dados.nome;
       if (cartaoAutorEl) cartaoAutorEl.value = dados.autor;
       if (cartaoNotaEl) cartaoNotaEl.value = '';
@@ -438,6 +461,7 @@
   Array.prototype.forEach.call(document.querySelectorAll('#cartao-estilo-seg [data-cestilo]'), function (btn) {
     btn.addEventListener('click', function () {
       cartaoEstilo = btn.getAttribute('data-cestilo') || 'forja';
+      cartaoEstiloManual = true;
       try { localStorage.setItem(CARTAO_ESTILO_KEY, cartaoEstilo); } catch (e) {}
       syncCartaoEstiloBtns();
       atualizarPreviewCartao();
