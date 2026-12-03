@@ -3269,11 +3269,24 @@
   gap: 8px;
   padding: 10px 12px;
   border: 1px solid var(--border);
-  border-left: 4px solid var(--perfil-cor, var(--border));
   border-radius: 10px;
   background: var(--surface-2);
 }
-.perfis-card.is-ativo { border-color: color-mix(in srgb, var(--perfil-cor, var(--accent)) 55%, var(--border)); }
+.perfis-card[data-perfil-id] {
+  border-color: color-mix(in srgb, var(--perfil-cor) 35%, var(--border));
+  background: color-mix(in srgb, var(--perfil-cor) 6%, var(--surface-2));
+}
+.perfis-card.is-ativo { border-color: color-mix(in srgb, var(--perfil-cor, var(--accent)) 65%, var(--border)); }
+.perfis-card[data-perfil-id] .perfis-card-nome::before {
+  content: '';
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 7px;
+  border-radius: 50%;
+  background: var(--perfil-cor);
+  vertical-align: 1px;
+}
 .perfis-card-head {
   display: flex;
   align-items: baseline;
