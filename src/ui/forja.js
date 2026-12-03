@@ -1524,6 +1524,7 @@
     renderCompMateriais();
     syncHighLevelBadge();
     updateMagicos();
+    if (typeof renderEstoqueForjarResumo === 'function') renderEstoqueForjarResumo();
 
     // Atualiza o tempo na barra mobile e no aviso de acessibilidade
     var temTempo = resultTimeEl.textContent !== '—';

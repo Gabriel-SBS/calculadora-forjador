@@ -1229,6 +1229,8 @@
   var estMatKgEl = document.getElementById('est-mat-kg');
   var estMatNotasEl = document.getElementById('est-mat-notas');
   var estMatAddBtn = document.getElementById('est-mat-add-btn');
+  var estMatForjarBtn = document.getElementById('est-mat-forjar-btn');
+  var estMatForjarInfoEl = document.getElementById('est-mat-forjar-info');
   var estMatKitBtn = document.getElementById('est-mat-kit-btn');
   var estMatFilterEl = document.getElementById('est-mat-filter');
   var estMatListEl = document.getElementById('est-mat-list');
@@ -1284,6 +1286,7 @@
       p.className = 'mao-obra-note';
       p.textContent = estoqueMateriais.length ? 'Nenhum material bate com o filtro.' : 'Mochila vazia. Use "Kit nv. 1" para adicionar os 15 kg iniciais (p. 124).';
       estMatListEl.appendChild(p);
+      renderEstoqueForjarResumo();
       return;
     }
     vis.forEach(function (it) {
@@ -1309,6 +1312,30 @@
       title.appendChild(meta);
       var acts = document.createElement('div');
       acts.className = 'forj-card-actions';
+      var qtyWrap = document.createElement('span');
+      qtyWrap.className = 'li-qty';
+      var curKg = Math.max(0, num(it.kg, 0));
+      [
+        { d: -1, lbl: '−1', title: 'Remover 1 kg de ' + it.nome },
+        { d: -0.5, lbl: '−0,5', title: 'Remover 0,5 kg de ' + it.nome },
+        { d: 0.5, lbl: '+0,5', title: 'Adicionar 0,5 kg de ' + it.nome },
+        { d: 1, lbl: '+1', title: 'Adicionar 1 kg de ' + it.nome }
+      ].forEach(function (step) {
+        var sb = document.createElement('button');
+        sb.type = 'button';
+        sb.className = 'li-qty-btn li-qty-btn-wide';
+        sb.textContent = step.lbl;
+        sb.title = step.title;
+        sb.setAttribute('aria-label', step.title);
+        if (step.d < 0 && curKg <= 0) sb.disabled = true;
+        sb.addEventListener('click', function () {
+          it.kg = Math.max(0, Math.round((num(it.kg, 0) + step.d) * 100) / 100);
+          saveEstoqueMateriais();
+          renderEstoqueMateriais();
+        });
+        qtyWrap.appendChild(sb);
+      });
+      acts.appendChild(qtyWrap);
       var useBtn = document.createElement('button');
       useBtn.type = 'button';
       useBtn.className = 'btn-ghost li-open-btn';
@@ -1358,6 +1385,132 @@
         card.appendChild(desc);
       }
       estMatListEl.appendChild(card);
+    });
+    renderEstoqueForjarResumo();
+  }
+
+  function calcConsumoEstoqueForja() {
+    if (!state) return { ok: false, motivo: 'sem-estado', msg: '' };
+    var peso = forjaPeso(state);
+    if (!peso || !(peso.finalKg > 0)) {
+      return {
+        ok: false,
+        motivo: 'sem-peso',
+        msg: 'Selecione um equipamento com peso na Forja para descontar automaticamente (ou use −1 / −0,5 nos cards).'
+      };
+    }
+    var mats = (state.materials || []).map(function (row) {
+      var m = row.materialId ? materialById(row.materialId) : null;
+      var nome = m ? m.nome : (row.name || '').trim();
+      return nome;
+    }).filter(Boolean);
+    if (!mats.length) {
+      return {
+        ok: false,
+        motivo: 'sem-material',
+        msg: 'Escolha ao menos um material na Forja para descontar do estoque.'
+      };
+    }
+    var eff = estadoEfetivoProgressao(state);
+    var dobro = !!(eff.melhorDosMelhores && state.tipoItem !== 'polvora');
+    var totalKg = Math.round(peso.finalKg * (dobro ? 2 : 1) * 100) / 100;
+    var porSlot = Math.round((totalKg / mats.length) * 100) / 100;
+    var mapa = {};
+    var ordem = [];
+    mats.forEach(function (nm) {
+      var key = normalizeSearch(nm);
+      if (!mapa[key]) {
+        mapa[key] = { key: key, nome: nm, precisaKg: 0 };
+        ordem.push(key);
+      }
+      mapa[key].precisaKg = Math.round((mapa[key].precisaKg + porSlot) * 100) / 100;
+    });
+    var itens = ordem.map(function (key) {
+      var req = mapa[key];
+      var temKg = estoqueMateriais.reduce(function (acc, entry) {
+        if (normalizeSearch(entry.nome || '') === key) return acc + Math.max(0, num(entry.kg, 0));
+        return acc;
+      }, 0);
+      temKg = Math.round(temKg * 100) / 100;
+      var faltaKg = Math.max(0, Math.round((req.precisaKg - temKg) * 100) / 100);
+      return { key: key, nome: req.nome, precisaKg: req.precisaKg, temKg: temKg, faltaKg: faltaKg };
+    });
+    var faltando = itens.filter(function (x) { return x.faltaKg > 0; });
+    return {
+      ok: faltando.length === 0,
+      motivo: faltando.length ? 'insuficiente' : null,
+      equipNome: state.equipNome || 'Item atual',
+      totalKg: totalKg,
+      dobro: dobro,
+      itens: itens,
+      faltando: faltando
+    };
+  }
+
+  function renderEstoqueForjarResumo() {
+    if (!estMatForjarBtn && !estMatForjarInfoEl) return;
+    var res = calcConsumoEstoqueForja();
+    if (estMatForjarBtn) {
+      if (res.itens && res.itens.length) {
+        estMatForjarBtn.textContent = 'Forjar ' + res.equipNome + ' (−' + fmtKg(res.totalKg) + ')';
+        estMatForjarBtn.disabled = false;
+      } else {
+        estMatForjarBtn.textContent = 'Forjar item atual';
+        estMatForjarBtn.disabled = false;
+      }
+    }
+    if (estMatForjarInfoEl) {
+      if (!res.itens || !res.itens.length) {
+        estMatForjarInfoEl.textContent = res.msg || '';
+      } else if (res.ok) {
+        var resumoOk = res.itens.map(function (x) {
+          return fmtKg(x.precisaKg) + ' de ' + x.nome + ' (em estoque: ' + fmtKg(x.temKg) + ')';
+        }).join(' + ');
+        estMatForjarInfoEl.textContent = 'Pronto para forjar ' + res.equipNome + (res.dobro ? ' (2× Melhor dos Melhores)' : '') + ': desconta ' + resumoOk + '.';
+      } else {
+        var resumoFalta = res.faltando.map(function (x) {
+          return x.nome + ' (precisa ' + fmtKg(x.precisaKg) + ', tem ' + fmtKg(x.temKg) + ')';
+        }).join('; ');
+        estMatForjarInfoEl.textContent = 'Estoque insuficiente para ' + res.equipNome + ': falta ' + resumoFalta + '.';
+      }
+    }
+  }
+
+  if (estMatForjarBtn) {
+    estMatForjarBtn.addEventListener('click', function () {
+      var res = calcConsumoEstoqueForja();
+      if (!res.ok) {
+        if (res.motivo === 'insuficiente') {
+          var falt = res.faltando.map(function (x) {
+            return x.nome + ' (precisa ' + fmtKg(x.precisaKg) + ', você tem ' + fmtKg(x.temKg) + ')';
+          }).join('; ');
+          showToast('Material insuficiente no estoque: ' + falt + '.');
+        } else {
+          showToast(res.msg || 'Configure um equipamento e material na Forja primeiro.');
+        }
+        return;
+      }
+      var prev = JSON.stringify(estoqueMateriais);
+      res.itens.forEach(function (req) {
+        var rest = req.precisaKg;
+        for (var i = 0; i < estoqueMateriais.length && rest > 0; i++) {
+          var entry = estoqueMateriais[i];
+          if (normalizeSearch(entry.nome || '') !== req.key) continue;
+          var disp = Math.max(0, num(entry.kg, 0));
+          if (disp <= 0) continue;
+          var usar = Math.min(disp, rest);
+          entry.kg = Math.max(0, Math.round((disp - usar) * 100) / 100);
+          rest = Math.max(0, Math.round((rest - usar) * 100) / 100);
+        }
+      });
+      saveEstoqueMateriais();
+      renderEstoqueMateriais();
+      var desc = res.itens.map(function (x) { return '−' + fmtKg(x.precisaKg) + ' de ' + x.nome; }).join(', ');
+      showToast('Forjado: ' + res.equipNome + ' (' + desc + ').', 'Desfazer', function () {
+        estoqueMateriais = JSON.parse(prev);
+        saveEstoqueMateriais();
+        renderEstoqueMateriais();
+      });
     });
   }
 
