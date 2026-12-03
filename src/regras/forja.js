@@ -362,19 +362,21 @@
     var cheioPadrao = pde * sumMat;
     var usaFracaoFixa = s.tipoItem === 'armadura' && !!s.fracaoFixa;
 
-    var cheio, pdeDesc, matDesc, subtotal, proprio;
+    var cheio, pdeDesc, matDesc, subtotal, proprio, proprioRef;
     if (usaFracaoFixa) {
       cheio = pde * (1 - ARMADURA_FRACAO) + pde * ARMADURA_FRACAO * sumMat;
       pdeDesc = null;
       matDesc = null;
       subtotal = cheio * discFactor * (duplo ? discFactor : 1);
-      proprio = possuidos ? 0 : subtotal / divisor;
+      proprioRef = subtotal / divisor;
+      proprio = possuidos ? 0 : proprioRef;
     } else {
       cheio = cheioPadrao;
       pdeDesc = pde * discFactor;
       matDesc = duplo ? sumMat * discFactor : sumMat;
       subtotal = pdeDesc * matDesc;
-      proprio = possuidos ? 0 : subtotal / divisor;
+      proprioRef = subtotal / divisor;
+      proprio = possuidos ? 0 : proprioRef;
     }
 
     // Mod de munição soma por unidade, fora do multiplicador do material
@@ -384,9 +386,11 @@
     if (mm && !conserto) {
       var qtdMun = Math.max(1, Math.floor(num(s.municaoModQtd, 5)));
       var cheioMod = mm[1] * Math.ceil(qtdMun / mm[2]);
-      var pagoMod = possuidos ? 0 : cheioMod * discFactor / divisor;
+      var pagoModRef = cheioMod * discFactor / divisor;
+      var pagoMod = possuidos ? 0 : pagoModRef;
       modMun = { nome: mm[0], custo: mm[1], por: mm[2], qtd: qtdMun, cheio: cheioMod, pago: pagoMod, existente: !!s.municaoModExistente };
       proprio = modMun.existente ? pagoMod : proprio + pagoMod;
+      proprioRef = modMun.existente ? pagoModRef : proprioRef + pagoModRef;
     }
 
     var temMaterialVivo = (s.materials || []).some(function (row) {
@@ -395,13 +399,14 @@
     });
     var consertoVivo = conserto && temMaterialVivo;
     var consertoCheio = consertoVivo ? 0 : cheio / 2;
+    var baseVenda = possuidos ? proprioRef : proprio;
     var lucroValor = 0;
     var final = proprio;
     if (conserto) {
       final = consertoVivo ? 0 : proprio / 2;
     } else if (s.modo === 'vendido') {
-      lucroValor = proprio * (lucro / 100);
-      final = proprio + lucroValor;
+      lucroValor = baseVenda * (lucro / 100);
+      final = baseVenda + lucroValor;
     }
     var subiuPara1pc = minimoPc(final) !== final;
     final = minimoPc(final);
@@ -409,7 +414,7 @@
     return {
       pde: pde, sumMat: sumMat, desconto: desconto, divisor: divisor, lucro: lucro,
       pdeDesc: pdeDesc, matDesc: matDesc, subtotal: subtotal, proprio: proprio,
-      cheio: cheio, cheioPadrao: cheioPadrao, usaFracaoFixa: usaFracaoFixa,
+      baseVenda: baseVenda, cheio: cheio, cheioPadrao: cheioPadrao, usaFracaoFixa: usaFracaoFixa,
       lucroValor: lucroValor, final: final, possuidos: possuidos, baseNota: base.nota,
       duplo: duplo, modMun: modMun, proprioItem: proprioItem, conserto: conserto,
       consertoCheio: consertoCheio, consertoVivo: consertoVivo, subiuPara1pc: subiuPara1pc
@@ -541,10 +546,12 @@
     var usaFracao = s.tipoItem === 'armadura' && !!s.fracaoFixa;
     var cheio = usaFracao ? pde * ((1 - ARMADURA_FRACAO) + ARMADURA_FRACAO * sumMat) : pde * sumMat;
     var conserto = s.modo === 'conserto';
-    var proprio = s.materiaisPossuidos ? 0 : (cheio * disc * (duplo ? disc : 1)) / FORJADOR_DIVISOR;
+    var proprioRef = (cheio * disc * (duplo ? disc : 1)) / FORJADOR_DIVISOR;
+    var proprio = s.materiaisPossuidos ? 0 : proprioRef;
     if (conserto && !s.materiaisPossuidos) proprio /= 2;
     var lucroPct = Math.max(0, num(s.lucro, 0));
-    var final = minimoPc(s.modo === 'vendido' ? proprio * (1 + lucroPct / 100) : proprio);
+    var baseVenda = s.materiaisPossuidos ? proprioRef : proprio;
+    var final = minimoPc(s.modo === 'vendido' ? baseVenda * (1 + lucroPct / 100) : proprio);
 
     var baseHoras = TIER_HOURS[mat.tier] || 24;
     var pesoEfetivo = mat.forcaPesado ? 'pesado' : s.peso;

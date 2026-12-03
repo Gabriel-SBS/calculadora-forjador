@@ -16,11 +16,12 @@
       divisor: s.bombaForjador ? FORJADOR_DIVISOR : 1
     };
   }
-  function bmVenda(s, proprio) {
+  function bmVenda(s, proprio, proprioRef) {
     var lucroPct = Math.max(0, num(s.bombaLucro, 50));
-    var lucroValor = s.bombaModo === 'vendido' ? proprio * (lucroPct / 100) : 0;
-    var final = proprio + lucroValor;
-    return { lucroPct: lucroPct, lucroValor: lucroValor, final: minimoPc(final), subiuPara1pc: minimoPc(final) !== final };
+    var baseVenda = (s.bombaPossuidos && proprioRef != null) ? proprioRef : proprio;
+    var lucroValor = s.bombaModo === 'vendido' ? baseVenda * (lucroPct / 100) : 0;
+    var final = s.bombaModo === 'vendido' ? baseVenda + lucroValor : proprio;
+    return { baseVenda: baseVenda, lucroPct: lucroPct, lucroValor: lucroValor, final: minimoPc(final), subiuPara1pc: minimoPc(final) !== final };
   }
 
   function bombaCalc(s) {
@@ -40,8 +41,9 @@
     var cheioTotal = precoUnitCheio * qtd;
 
     var d = bmDescontos(s);
-    var proprio = s.bombaPossuidos ? 0 : (cheioTotal * d.discFactor * (d.duplo ? d.discFactor : 1)) / d.divisor;
-    var v = bmVenda(s, proprio);
+    var proprioRef = (cheioTotal * d.discFactor * (d.duplo ? d.discFactor : 1)) / d.divisor;
+    var proprio = s.bombaPossuidos ? 0 : proprioRef;
+    var v = bmVenda(s, proprio, proprioRef);
 
     var des = Math.floor(num(s.bombaDes, 0));
     var bp = Math.max(2, Math.floor(num(s.bombaBp, 2)));
@@ -65,20 +67,24 @@
     var cheioBase = mat ? pdeLote * mat.mult : 0;
 
     var d = bmDescontos(s);
-    var proprioBase = s.bombaPossuidos ? 0 : (cheioBase * d.discFactor * (d.duplo ? d.discFactor : 1)) / d.divisor;
+    var proprioBaseRef = (cheioBase * d.discFactor * (d.duplo ? d.discFactor : 1)) / d.divisor;
+    var proprioBase = s.bombaPossuidos ? 0 : proprioBaseRef;
 
     var modMun = null;
     var proprio = proprioBase;
+    var proprioRef = proprioBaseRef;
     if (mm) {
       var q = Math.max(1, Math.floor(num(s.bmMunModQtd, 5)));
       var cheioMod = mm[1] * Math.ceil(q / mm[2]);
-      var pagoMod = s.bombaPossuidos ? 0 : (cheioMod * d.discFactor) / d.divisor;
+      var pagoModRef = (cheioMod * d.discFactor) / d.divisor;
+      var pagoMod = s.bombaPossuidos ? 0 : pagoModRef;
       modMun = { nome: mm[0], custo: mm[1], por: mm[2], qtd: q, cheio: cheioMod, pago: pagoMod, existente: !!s.bmMunModExistente };
       proprio = modMun.existente ? pagoMod : proprioBase + pagoMod;
+      proprioRef = modMun.existente ? pagoModRef : proprioBaseRef + pagoModRef;
     }
 
     var cheioTotal = modMun ? (modMun.existente ? modMun.cheio : cheioBase + modMun.cheio) : cheioBase;
-    var v = bmVenda(s, proprio);
+    var v = bmVenda(s, proprio, proprioRef);
 
     var horasBase = mat ? (MUNICAO_HORAS[mat.tier] || 1) : 1;
     var horas = modMun && modMun.existente
@@ -105,8 +111,9 @@
     var qtd = Math.max(1, Math.floor(num(s.bmPolvQtd, 1)));
     var cheioTotal = p.preco * 2 * qtd;
     var d = bmDescontos(s);
-    var proprio = s.bombaPossuidos ? 0 : (cheioTotal * d.discFactor * (d.duplo ? d.discFactor : 1)) / d.divisor;
-    var v = bmVenda(s, proprio);
+    var proprioRef = (cheioTotal * d.discFactor * (d.duplo ? d.discFactor : 1)) / d.divisor;
+    var proprio = s.bombaPossuidos ? 0 : proprioRef;
+    var v = bmVenda(s, proprio, proprioRef);
     var horas = 8 * qtd * (s.bombaForjador ? 2 / 3 : 1) * (s.bmPressa ? 0.5 : 1) * (s.bmAjudante ? 0.5 : 1);
     return {
       p: p, qtd: qtd, cheioTotal: cheioTotal, proprio: proprio,

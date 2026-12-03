@@ -453,3 +453,29 @@ test('Resumo de Economia de Ação do Forjador inclui recursos do nível e arqu�
   assert.ok(res.descanso.some(t => /Aprimoramento Meticuloso/i.test(t)));
   assert.ok(res.passivo.some(t => /Prodígio/i.test(t)));
 });
+
+test('Venda com materiais já em posse mantém preço de venda de referência (não zera)', () => {
+  const sForja = estado({
+    pde: '50',
+    materials: [ACO],
+    materiaisPossuidos: true,
+    modo: 'vendido',
+    lucro: '50'
+  });
+  const fc = app.forjaCalc(sForja);
+  approx(fc.proprio, 0);
+  approx(fc.baseVenda, 480);
+  approx(fc.final, 720);
+
+  const comp = app.forjaMaterialUnico(sForja, app.materialById('metal_aco'));
+  approx(comp.final, 720);
+
+  const cb = app.bombaCalc(estado({
+    bombaId: 'polvora',
+    bombaPossuidos: true,
+    bombaModo: 'vendido',
+    bombaLucro: '50'
+  }));
+  approx(cb.proprio, 0);
+  approx(cb.final, 24);
+});

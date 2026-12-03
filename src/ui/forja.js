@@ -1463,6 +1463,9 @@
       breakdownEl.appendChild(bRow('Conserto de item quebrado (metade do valor do item, p. 173)', '÷ 2'));
     }
     if (state.modo === 'vendido') {
+      if (c.possuidos) {
+        breakdownEl.appendChild(bRow('Base de venda (valor de referência sem posse)', fmtMoeda(c.baseVenda)));
+      }
       breakdownEl.appendChild(bRow('+ margem de lucro (' + fmt(c.lucro) + '%)', '+' + fmtMoeda(c.lucroValor)));
     }
     if (c.subiuPara1pc) breakdownEl.appendChild(bRow('Menor valor possível (não existe moeda abaixo de 1 PC)', '1 PC'));
