@@ -636,7 +636,7 @@ test('Backup: sanitizarBackup limpa itens quebrados, negativos, NaN e graus inv�
   assert.equal(limpo.itensDurabilidade[2].maxDado, 'd8');
   assert.equal(limpo.itensDurabilidade[2].atualDado, 'd8');
 
-  assert.deepEqual({ ...limpo.receitasDescobertas.raros }, { metal_mithral: true });
+  assert.deepEqual(JSON.parse(JSON.stringify(limpo.receitasDescobertas.raros)), { metal_mithral: { nota: '' } });
   assert.equal(limpo.receitasDescobertas.magicos.length, 1);
   assert.equal(limpo.preferenciasCartao.estilo, 'oficina');
   assert.equal(limpo.preferenciasCartao.autor, 'Jordan');
@@ -684,7 +684,10 @@ test('Backup: mesclarBackup une coleções sem duplicar, soma lotes iguais e res
   assert.equal(merged.estoqueMateriais.length, 2);
   assert.equal(merged.estoqueMateriais[0].kg, 8);
   assert.equal(merged.estoqueMateriais[1].nome, 'Prata');
-  assert.deepEqual({ ...merged.receitasDescobertas.raros }, { metal_mithral: true, metal_adamante: true });
+  assert.deepEqual(JSON.parse(JSON.stringify(merged.receitasDescobertas.raros)), {
+    metal_mithral: { nota: '' },
+    metal_adamante: { nota: '' }
+  });
   assert.equal(merged.receitasDescobertas.magicos.length, 2);
   assert.equal(merged.homebrewMateriais.length, 2);
 });
@@ -717,4 +720,49 @@ test('safeStorageSet: dispara aviso uma única vez quando localStorage falha', (
   assert.equal(mini.safeStorageSet('k1', 'v1'), false);
   assert.equal(mini.safeStorageSet('k2', 'v2'), false);
   assert.equal(avisos, 1);
+});
+
+test('Carteira: resumoHistoricoCarteira filtra por tipo, motivo sem acento e soma líquido', () => {
+  const hist = [
+    { deltaPc: 5000, motivo: 'Venda de Armadura' },
+    { deltaPc: -1600, motivo: 'Forja de Espada' },
+    { deltaPc: 2500, motivo: 'Saque em Baldur' },
+    { deltaPc: -500, motivo: 'Compra de Pólvora' }
+  ];
+  const todos = app.resumoHistoricoCarteira(hist, 'todos', '');
+  assert.equal(todos.itens.length, 4);
+  assert.equal(todos.entradasPc, 7500);
+  assert.equal(todos.saidasPc, 2100);
+  assert.equal(todos.saldoPc, 5400);
+
+  const entradas = app.resumoHistoricoCarteira(hist, 'entradas', '');
+  assert.equal(entradas.itens.length, 2);
+  assert.equal(entradas.saidasPc, 0);
+  assert.equal(entradas.saldoPc, 7500);
+
+  const saidasPolv = app.resumoHistoricoCarteira(hist, 'saidas', 'polvora');
+  assert.equal(saidasPolv.itens.length, 1);
+  assert.equal(saidasPolv.saidasPc, 500);
+  assert.equal(saidasPolv.saldoPc, -500);
+});
+
+test('Receitas Descobertas: sanitizarReceitas e mesclarBackup preservam anotações de origem', () => {
+  const atual = {
+    receitasDescobertas: {
+      raros: { metal_mithral: { nota: 'Forja dos Anões' }, metal_adamante: { nota: '' } },
+      magicos: [{ nome: 'Anel', raridade: 'Raro', nota: 'Sessão 4' }]
+    }
+  };
+  const recebido = app.sanitizarBackup({
+    receitasDescobertas: {
+      raros: { metal_mithral: { nota: 'Outra nota' }, metal_adamante: { nota: 'Caverna Subterrânea' } },
+      magicos: [{ nome: 'Espada Solar', raridade: 'Lendário', notas: 'Masmorra Antiga' }]
+    }
+  });
+  assert.equal(recebido.receitasDescobertas.magicos[0].nota, 'Masmorra Antiga');
+  const merged = app.mesclarBackup(atual, recebido, { receitasDescobertas: true });
+  // Preserva nota local já preenchida e preenche onde estava vazia
+  assert.equal(merged.receitasDescobertas.raros.metal_mithral.nota, 'Forja dos Anões');
+  assert.equal(merged.receitasDescobertas.raros.metal_adamante.nota, 'Caverna Subterrânea');
+  assert.equal(merged.receitasDescobertas.magicos.length, 2);
 });

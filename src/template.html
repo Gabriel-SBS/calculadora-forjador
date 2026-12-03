@@ -1217,6 +1217,15 @@
         <button type="button" class="btn-reset" id="carteira-hist-clear" hidden>limpar histórico</button>
       </div>
       <p class="mao-obra-note" id="carteira-info" style="margin:0"></p>
+      <div class="forj-filter-row" id="carteira-hist-controls" hidden>
+        <div class="enc-flags" id="carteira-hist-chips">
+          <button type="button" class="btn-chip active" data-chist="todos" aria-pressed="true">Tudo</button>
+          <button type="button" class="btn-chip" data-chist="entradas" aria-pressed="false">Entradas (+)</button>
+          <button type="button" class="btn-chip" data-chist="saidas" aria-pressed="false">Saídas (−)</button>
+        </div>
+        <input id="carteira-hist-busca" type="search" placeholder="Filtrar histórico por motivo..." aria-label="Filtrar histórico da carteira" />
+      </div>
+      <div class="carteira-resumo-bar" id="carteira-hist-resumo" hidden></div>
       <div class="forj-card-list" id="carteira-hist-list"></div>
     </div>
   </details>
@@ -1285,9 +1294,11 @@
         <button type="button" class="btn-ghost" id="manut-add-btn">Adicionar</button>
       </div>
       <div class="forj-hb-actions">
+        <button type="button" class="btn-ghost" id="manut-import-forja-btn" title="Puxa o nome do item atualmente montado na Forja">Usar item da Forja</button>
         <button type="button" class="btn-ghost" id="manut-copy-btn">Copiar manutenção</button>
         <button type="button" class="btn-reset" id="manut-clear-btn" hidden>limpar tudo</button>
       </div>
+      <input id="manut-filter" type="search" placeholder="Buscar por item, dono ou aprimoramento..." aria-label="Filtrar itens em manutenção" hidden />
       <div class="forj-card-list" id="manut-grupo-list"></div>
     </div>
   </details>
@@ -1311,6 +1322,15 @@
       <div class="forj-hb-actions">
         <button type="button" class="btn-ghost btn-strong" id="dur-add-btn">Registrar item</button>
         <button type="button" class="btn-ghost" id="dur-import-forja-btn" title="Importa o nome e a dureza do item atualmente montado na Forja">Importar da Forja atual</button>
+        <button type="button" class="btn-ghost" id="dur-reparar-todos-btn" hidden title="Restaura todos os itens desgastados ou quebrados para o dado máximo">Reparar todos</button>
+      </div>
+      <div class="forj-filter-row" id="dur-filter-controls" hidden>
+        <div class="enc-flags" id="dur-filter-chips">
+          <button type="button" class="btn-chip active" data-durf="todos" aria-pressed="true">Todos</button>
+          <button type="button" class="btn-chip" data-durf="desgastados" aria-pressed="false">Desgastados</button>
+          <button type="button" class="btn-chip" data-durf="quebrados" aria-pressed="false">Quebrados</button>
+        </div>
+        <input id="dur-filter" type="search" placeholder="Buscar item em durabilidade..." aria-label="Filtrar itens de durabilidade" />
       </div>
       <div class="forj-card-list" id="dur-list"></div>
     </div>
@@ -1356,8 +1376,19 @@
     <summary class="magicos-summary">Receitas Descobertas <span class="magicos-sub">(Tier A/S e diagramas mágicos · p. 128)</span> <span class="mods-total" id="receitas-desc-badge">0/33 raros</span></summary>
     <div class="magicos-body">
       <p class="magicos-note" id="receitas-desc-note">Pelo Guia (p. 128), materiais Tier A e S exigem receitas secretas até o 14º nível. Marque abaixo quais você já descobriu na campanha.</p>
-      <input id="receitas-desc-filtro" type="search" placeholder="Filtrar materiais raros (Tier A e S)..." aria-label="Filtrar receitas raras" />
+      <div class="forj-filter-row">
+        <div class="enc-flags" id="receitas-desc-chips">
+          <button type="button" class="btn-chip active" data-recf="todas" aria-pressed="true">Todas</button>
+          <button type="button" class="btn-chip" data-recf="descobertas" aria-pressed="false">Descobertas</button>
+          <button type="button" class="btn-chip" data-recf="faltam" aria-pressed="false">Faltam</button>
+        </div>
+        <input id="receitas-desc-filtro" type="search" placeholder="Filtrar por nome, tier ou anotação..." aria-label="Filtrar receitas raras" />
+      </div>
       <div class="rec-pills" id="receitas-raros-list"></div>
+      <div id="receitas-raros-notas-wrap" hidden>
+        <p class="magicos-block-title" style="margin:12px 0 6px">Origem e observações das receitas descobertas</p>
+        <div class="forj-card-list" id="receitas-raros-notas-list"></div>
+      </div>
       <p class="magicos-block-title" style="margin:12px 0 6px">Diagramas de Itens Mágicos</p>
       <div class="forj-inline-form">
         <input id="rec-mag-nome" type="text" placeholder="Nome do item mágico (ex.: Espada Flamejante)" aria-label="Nome do diagrama mágico" />

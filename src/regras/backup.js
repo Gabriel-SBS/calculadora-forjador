@@ -94,7 +94,7 @@
     if (!c || typeof c !== 'object') return { po: 0, pp: 0, pc: 0, hist: [] };
     var hist = [];
     if (Array.isArray(c.hist)) {
-      c.hist.slice(0, 8).forEach(function (h) {
+      c.hist.slice(0, 20).forEach(function (h) {
         if (!h || typeof h !== 'object') return;
         hist.push({
           id: typeof h.id === 'string' ? h.id : '',
@@ -118,7 +118,10 @@
     if (r && typeof r === 'object') {
       if (r.raros && typeof r.raros === 'object') {
         Object.keys(r.raros).forEach(function (k) {
-          if (r.raros[k]) raros[k] = true;
+          var v = r.raros[k];
+          if (!v) return;
+          var nota = (typeof v === 'object' && typeof v.nota === 'string') ? v.nota.trim().slice(0, 140) : '';
+          raros[k] = { nota: nota };
         });
       }
       if (Array.isArray(r.magicos)) {
@@ -126,11 +129,12 @@
           if (!m || typeof m !== 'object' || typeof m.nome !== 'string') return;
           var nome = m.nome.trim();
           if (!nome) return;
+          var notaMag = typeof m.nota === 'string' ? m.nota.trim() : (typeof m.notas === 'string' ? m.notas.trim() : '');
           magicos.push({
             id: (typeof m.id === 'string' && m.id) ? m.id : ('mag_' + magicos.length + '_' + Math.random().toString(36).slice(2, 6)),
             nome: nome,
-            raridade: typeof m.raridade === 'string' ? m.raridade : 'incomum',
-            notas: typeof m.notas === 'string' ? m.notas.trim() : ''
+            raridade: typeof m.raridade === 'string' ? m.raridade : 'Raro',
+            nota: notaMag
           });
         });
       }
@@ -416,7 +420,14 @@
     }
     if (sel.receitasDescobertas && limpo.receitasDescobertas) {
       var curRec = sanitizarReceitas(atual.receitasDescobertas);
-      var raros = Object.assign({}, curRec.raros, limpo.receitasDescobertas.raros);
+      var raros = {};
+      Object.keys(curRec.raros).forEach(function (k) { raros[k] = { nota: curRec.raros[k].nota || '' }; });
+      Object.keys(limpo.receitasDescobertas.raros).forEach(function (k) {
+        var incoming = limpo.receitasDescobertas.raros[k];
+        var incNota = (incoming && typeof incoming === 'object' && incoming.nota) ? incoming.nota : '';
+        if (!raros[k]) raros[k] = { nota: incNota };
+        else if (!raros[k].nota && incNota) raros[k] = { nota: incNota };
+      });
       var magicos = _mesclarPorChave(curRec.magicos, limpo.receitasDescobertas.magicos, function (x) {
         return 'n:' + normalizeSearch(x.nome) + ':' + (x.raridade || '');
       });

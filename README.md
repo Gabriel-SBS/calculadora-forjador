@@ -122,6 +122,11 @@ Achou um número diferente do livro? Abra uma issue dizendo o item, os materiais
 
 ## O que mudou em cada versão
 
+### v8.4
+- **Receitas Descobertas:** chips *Todas*, *Descobertas* e *Faltam* e campo editável de origem/observação para cada material Tier A/S marcado (exibido também na Enciclopédia e preservado no Backup `.json`).
+- **Carteira:** histórico ampliado de 8 para 20 movimentações, com filtros *Tudo*, *Entradas (+)* e *Saídas (−)*, busca por motivo e barra de resumo (entradas, saídas e líquido).
+- **Durabilidade e Manutenção Diária:** busca por nome, filtros *Todos / Desgastados / Quebrados* e botão **Reparar todos** (com *Desfazer*) em Durabilidade; busca por item/dono/aprimoramento e atalho **Usar item da Forja** em Manutenção Diária.
+
 ### v8.3
 - **Backup `.json` v2:** exporta arquivo datado incluindo as preferências do Cartão PNG e mostra a data do último backup no rodapé. Ao importar, abre um modal de prévia com seleção por bloco, opção de **Mesclar** (somando listas, estoques, receitas e homebrew sem perder o que já existe), **Substituir** e **Desfazer**, além de validação e limpeza de campos quebrados (mantendo compatibilidade com backups v1).
 - **Links compartilháveis e cópia Discord:** links `?s=` e `?l=` cortados ou corrompidos agora são limpos com aviso; abrir `?s=` oferece **Voltar à minha conta**; abrir `?l=` soma à lista existente com **Desfazer** (e avisa se a URL ficar longa demais). Corrigi também a cópia da Lista para Discord, que exibia `0 PO`.

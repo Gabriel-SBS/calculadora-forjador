@@ -3057,6 +3057,43 @@
       text-align: left;
     }
   }
+  .forj-filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .forj-filter-row[hidden] { display: none; }
+  .forj-filter-row input[type="search"] {
+    flex: 1 1 180px;
+    min-width: 0;
+  }
+  .carteira-resumo-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+    padding: 7px 10px;
+    border-radius: 9px;
+    border: 1px solid var(--line-soft);
+    background: var(--surface-2);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-muted);
+  }
+  .carteira-resumo-bar[hidden] { display: none; }
+  .carteira-resumo-bar .is-in { color: var(--good); font-weight: 600; }
+  .carteira-resumo-bar .is-out { color: var(--danger); font-weight: 600; }
+  .carteira-resumo-bar .is-net { color: var(--ink); font-weight: 600; }
+  .rec-nota-input {
+    width: 100%;
+    margin-top: 6px;
+    font-size: 12.5px;
+    padding: 6px 9px;
+  }
+  .enc-desc-nota {
+    color: var(--accent);
+    font-style: italic;
+  }
 
 </style>
 </head>
@@ -4249,6 +4286,15 @@
         <button type="button" class="btn-reset" id="carteira-hist-clear" hidden>limpar histórico</button>
       </div>
       <p class="mao-obra-note" id="carteira-info" style="margin:0"></p>
+      <div class="forj-filter-row" id="carteira-hist-controls" hidden>
+        <div class="enc-flags" id="carteira-hist-chips">
+          <button type="button" class="btn-chip active" data-chist="todos" aria-pressed="true">Tudo</button>
+          <button type="button" class="btn-chip" data-chist="entradas" aria-pressed="false">Entradas (+)</button>
+          <button type="button" class="btn-chip" data-chist="saidas" aria-pressed="false">Saídas (−)</button>
+        </div>
+        <input id="carteira-hist-busca" type="search" placeholder="Filtrar histórico por motivo..." aria-label="Filtrar histórico da carteira" />
+      </div>
+      <div class="carteira-resumo-bar" id="carteira-hist-resumo" hidden></div>
       <div class="forj-card-list" id="carteira-hist-list"></div>
     </div>
   </details>
@@ -4317,9 +4363,11 @@
         <button type="button" class="btn-ghost" id="manut-add-btn">Adicionar</button>
       </div>
       <div class="forj-hb-actions">
+        <button type="button" class="btn-ghost" id="manut-import-forja-btn" title="Puxa o nome do item atualmente montado na Forja">Usar item da Forja</button>
         <button type="button" class="btn-ghost" id="manut-copy-btn">Copiar manutenção</button>
         <button type="button" class="btn-reset" id="manut-clear-btn" hidden>limpar tudo</button>
       </div>
+      <input id="manut-filter" type="search" placeholder="Buscar por item, dono ou aprimoramento..." aria-label="Filtrar itens em manutenção" hidden />
       <div class="forj-card-list" id="manut-grupo-list"></div>
     </div>
   </details>
@@ -4343,6 +4391,15 @@
       <div class="forj-hb-actions">
         <button type="button" class="btn-ghost btn-strong" id="dur-add-btn">Registrar item</button>
         <button type="button" class="btn-ghost" id="dur-import-forja-btn" title="Importa o nome e a dureza do item atualmente montado na Forja">Importar da Forja atual</button>
+        <button type="button" class="btn-ghost" id="dur-reparar-todos-btn" hidden title="Restaura todos os itens desgastados ou quebrados para o dado máximo">Reparar todos</button>
+      </div>
+      <div class="forj-filter-row" id="dur-filter-controls" hidden>
+        <div class="enc-flags" id="dur-filter-chips">
+          <button type="button" class="btn-chip active" data-durf="todos" aria-pressed="true">Todos</button>
+          <button type="button" class="btn-chip" data-durf="desgastados" aria-pressed="false">Desgastados</button>
+          <button type="button" class="btn-chip" data-durf="quebrados" aria-pressed="false">Quebrados</button>
+        </div>
+        <input id="dur-filter" type="search" placeholder="Buscar item em durabilidade..." aria-label="Filtrar itens de durabilidade" />
       </div>
       <div class="forj-card-list" id="dur-list"></div>
     </div>
@@ -4388,8 +4445,19 @@
     <summary class="magicos-summary">Receitas Descobertas <span class="magicos-sub">(Tier A/S e diagramas mágicos · p. 128)</span> <span class="mods-total" id="receitas-desc-badge">0/33 raros</span></summary>
     <div class="magicos-body">
       <p class="magicos-note" id="receitas-desc-note">Pelo Guia (p. 128), materiais Tier A e S exigem receitas secretas até o 14º nível. Marque abaixo quais você já descobriu na campanha.</p>
-      <input id="receitas-desc-filtro" type="search" placeholder="Filtrar materiais raros (Tier A e S)..." aria-label="Filtrar receitas raras" />
+      <div class="forj-filter-row">
+        <div class="enc-flags" id="receitas-desc-chips">
+          <button type="button" class="btn-chip active" data-recf="todas" aria-pressed="true">Todas</button>
+          <button type="button" class="btn-chip" data-recf="descobertas" aria-pressed="false">Descobertas</button>
+          <button type="button" class="btn-chip" data-recf="faltam" aria-pressed="false">Faltam</button>
+        </div>
+        <input id="receitas-desc-filtro" type="search" placeholder="Filtrar por nome, tier ou anotação..." aria-label="Filtrar receitas raras" />
+      </div>
       <div class="rec-pills" id="receitas-raros-list"></div>
+      <div id="receitas-raros-notas-wrap" hidden>
+        <p class="magicos-block-title" style="margin:12px 0 6px">Origem e observações das receitas descobertas</p>
+        <div class="forj-card-list" id="receitas-raros-notas-list"></div>
+      </div>
       <p class="magicos-block-title" style="margin:12px 0 6px">Diagramas de Itens Mágicos</p>
       <div class="forj-inline-form">
         <input id="rec-mag-nome" type="text" placeholder="Nome do item mágico (ex.: Espada Flamejante)" aria-label="Nome do diagrama mágico" />
@@ -5311,9 +5379,22 @@
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v8.3';
+  var NOVIDADES_VERSAO = 'v8.4';
 
   var NOVIDADES = [
+    {
+      versao: 'v8.4',
+      titulo: 'Anotações em receitas raras, resumo na Carteira e buscas em Durabilidade e Manutenção',
+      novo: [
+        'Em Receitas Descobertas, cada material Tier A ou S marcado agora tem um campo próprio para anotar onde você encontrou a receita, além dos filtros Todas, Descobertas e Faltam. A observação também aparece no card do material na Enciclopédia e vai salva no Backup .json.',
+        'Na Carteira, o histórico agora guarda até 20 movimentações com filtros de Tudo, Entradas (+) e Saídas (−), busca por motivo e linha de resumo mostrando entradas, saídas e saldo líquido.',
+        'Em Durabilidade dos Itens, entraram busca por nome, filtros Todos, Desgastados e Quebrados e o botão "Reparar todos" (com Desfazer) para restaurar tudo de uma vez.',
+        'Em Manutenção Diária no Grupo, entraram campo de busca (por item, dono ou aprimoramento) e o atalho "Usar item da Forja" para puxar o nome da peça sem redigitar.'
+      ],
+      alterado: [
+        'Cache offline atualizado para forjador-v8-4 e suíte ampliada para 49 testes unitários.'
+      ]
+    },
     {
       versao: 'v8.3',
       titulo: 'Backup seletivo com Mesclar e Desfazer, links blindados e PWA offline testado',
@@ -6682,6 +6763,30 @@
     });
     return copia;
   }
+
+  function resumoHistoricoCarteira(hist, filtroTipo, termo) {
+    var tipo = filtroTipo === 'entradas' || filtroTipo === 'saidas' ? filtroTipo : 'todos';
+    var q = normalizeSearch(termo || '');
+    var itens = [];
+    var entradasPc = 0;
+    var saidasPc = 0;
+    (Array.isArray(hist) ? hist : []).forEach(function (h) {
+      if (!h || typeof h !== 'object') return;
+      var d = Math.round(num(h.deltaPc, 0));
+      if (tipo === 'entradas' && !(d > 0)) return;
+      if (tipo === 'saidas' && !(d < 0)) return;
+      if (q && normalizeSearch(h.motivo || '').indexOf(q) === -1) return;
+      itens.push(h);
+      if (d > 0) entradasPc += d;
+      else if (d < 0) saidasPc += Math.abs(d);
+    });
+    return {
+      itens: itens,
+      entradasPc: entradasPc,
+      saidasPc: saidasPc,
+      saldoPc: entradasPc - saidasPc
+    };
+  }
   // Regras puras de validação, sanitização e mesclagem de Backup (.json) e Lista compartilhada
   var BACKUP_SCHEMA_V = 2;
 
@@ -6778,7 +6883,7 @@
     if (!c || typeof c !== 'object') return { po: 0, pp: 0, pc: 0, hist: [] };
     var hist = [];
     if (Array.isArray(c.hist)) {
-      c.hist.slice(0, 8).forEach(function (h) {
+      c.hist.slice(0, 20).forEach(function (h) {
         if (!h || typeof h !== 'object') return;
         hist.push({
           id: typeof h.id === 'string' ? h.id : '',
@@ -6802,7 +6907,10 @@
     if (r && typeof r === 'object') {
       if (r.raros && typeof r.raros === 'object') {
         Object.keys(r.raros).forEach(function (k) {
-          if (r.raros[k]) raros[k] = true;
+          var v = r.raros[k];
+          if (!v) return;
+          var nota = (typeof v === 'object' && typeof v.nota === 'string') ? v.nota.trim().slice(0, 140) : '';
+          raros[k] = { nota: nota };
         });
       }
       if (Array.isArray(r.magicos)) {
@@ -6810,11 +6918,12 @@
           if (!m || typeof m !== 'object' || typeof m.nome !== 'string') return;
           var nome = m.nome.trim();
           if (!nome) return;
+          var notaMag = typeof m.nota === 'string' ? m.nota.trim() : (typeof m.notas === 'string' ? m.notas.trim() : '');
           magicos.push({
             id: (typeof m.id === 'string' && m.id) ? m.id : ('mag_' + magicos.length + '_' + Math.random().toString(36).slice(2, 6)),
             nome: nome,
-            raridade: typeof m.raridade === 'string' ? m.raridade : 'incomum',
-            notas: typeof m.notas === 'string' ? m.notas.trim() : ''
+            raridade: typeof m.raridade === 'string' ? m.raridade : 'Raro',
+            nota: notaMag
           });
         });
       }
@@ -7100,7 +7209,14 @@
     }
     if (sel.receitasDescobertas && limpo.receitasDescobertas) {
       var curRec = sanitizarReceitas(atual.receitasDescobertas);
-      var raros = Object.assign({}, curRec.raros, limpo.receitasDescobertas.raros);
+      var raros = {};
+      Object.keys(curRec.raros).forEach(function (k) { raros[k] = { nota: curRec.raros[k].nota || '' }; });
+      Object.keys(limpo.receitasDescobertas.raros).forEach(function (k) {
+        var incoming = limpo.receitasDescobertas.raros[k];
+        var incNota = (incoming && typeof incoming === 'object' && incoming.nota) ? incoming.nota : '';
+        if (!raros[k]) raros[k] = { nota: incNota };
+        else if (!raros[k].nota && incNota) raros[k] = { nota: incNota };
+      });
       var magicos = _mesclarPorChave(curRec.magicos, limpo.receitasDescobertas.magicos, function (x) {
         return 'n:' + normalizeSearch(x.nome) + ':' + (x.raridade || '');
       });
@@ -13067,15 +13183,30 @@
   var recNoteEl = document.getElementById('receitas-desc-note');
   var recFiltroEl = document.getElementById('receitas-desc-filtro');
   var recRarosListEl = document.getElementById('receitas-raros-list');
+  var recRarosNotasWrap = document.getElementById('receitas-raros-notas-wrap');
+  var recRarosNotasListEl = document.getElementById('receitas-raros-notas-list');
+  var recFiltroStatus = 'todas';
   var recMagNomeEl = document.getElementById('rec-mag-nome');
   var recMagRarEl = document.getElementById('rec-mag-rar');
   var recMagNotaEl = document.getElementById('rec-mag-nota');
   var recMagAddBtn = document.getElementById('rec-mag-add-btn');
   var recMagListEl = document.getElementById('receitas-magicos-list');
 
+  function getReceitaRaraNota(matId) {
+    var v = receitasDescobertas && receitasDescobertas.raros ? receitasDescobertas.raros[matId] : null;
+    return (v && typeof v === 'object' && typeof v.nota === 'string') ? v.nota : '';
+  }
+
+  function setReceitaRaraNota(matId, nota) {
+    if (!matId || !isReceitaConhecida(matId)) return;
+    receitasDescobertas.raros[matId] = { nota: String(nota || '').slice(0, 140) };
+    saveReceitasDescobertas();
+  }
+
   function renderReceitasDescobertas() {
     var rarosDb = todosMateriais().filter(function (m) { return m.tier === 'A' || m.tier === 'S'; });
-    var conhecidas = rarosDb.filter(function (m) { return isReceitaConhecida(m.id); }).length;
+    var conhecidasList = rarosDb.filter(function (m) { return isReceitaConhecida(m.id); });
+    var conhecidas = conhecidasList.length;
     var qtdMag = (receitasDescobertas.magicos || []).length;
     if (recBadgeEl) {
       recBadgeEl.textContent = conhecidas + '/' + rarosDb.length + ' raros' + (qtdMag ? ' · ' + qtdMag + ' mág.' : '');
@@ -13086,39 +13217,101 @@
         ? 'No 14º nível (O Melhor dos Melhores, p. 128) você já domina todas as receitas Tier A e S — use este registro para anotar origens e diagramas mágicos da campanha.'
         : 'Pelo Guia (p. 128), materiais Tier A e S exigem receitas secretas até o 14º nível. Marque abaixo quais você já descobriu na campanha.';
     }
+    var q = normalizeSearch(recFiltroEl ? recFiltroEl.value : '');
     if (recRarosListEl) {
       recRarosListEl.innerHTML = '';
-      var q = normalizeSearch(recFiltroEl ? recFiltroEl.value : '');
       var vis = rarosDb.filter(function (m) {
+        var on = isReceitaConhecida(m.id);
+        if (recFiltroStatus === 'descobertas' && !on) return false;
+        if (recFiltroStatus === 'faltam' && on) return false;
         if (!q) return true;
-        var nota = (receitasDescobertas.raros[m.id] && receitasDescobertas.raros[m.id].nota) || '';
+        var nota = getReceitaRaraNota(m.id);
         return normalizeSearch(m.nome + ' ' + m.categoria + ' tier ' + m.tier + ' ' + nota).indexOf(q) !== -1;
       });
       if (!vis.length) {
         var p0 = document.createElement('p');
         p0.className = 'mao-obra-note';
-        p0.textContent = 'Nenhum material raro bate com o filtro.';
+        p0.textContent = recFiltroStatus === 'descobertas' && !conhecidas
+          ? 'Nenhuma receita rara marcada ainda.'
+          : 'Nenhum material raro bate com o filtro.';
         recRarosListEl.appendChild(p0);
       } else {
         vis.forEach(function (m) {
           var on = isReceitaConhecida(m.id);
+          var nota = getReceitaRaraNota(m.id);
           var btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'rec-pill' + (on ? ' is-known' : '');
           btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-          btn.title = on ? 'Receita conhecida (clique para desmarcar)' : 'Clique para marcar como receita descoberta';
+          btn.title = on
+            ? (nota ? 'Receita conhecida · ' + nota : 'Receita conhecida (clique para desmarcar)')
+            : 'Clique para marcar como receita descoberta';
           var tb = document.createElement('span');
           tb.className = 'tier-badge';
           tb.setAttribute('data-tier', m.tier);
           tb.textContent = m.tier;
           btn.appendChild(tb);
-          btn.appendChild(document.createTextNode(m.nome));
+          btn.appendChild(document.createTextNode(m.nome + (on && nota ? ' · ✎' : '')));
           btn.addEventListener('click', function () {
             toggleReceitaRara(m.id, '');
           });
           recRarosListEl.appendChild(btn);
         });
       }
+    }
+    if (recRarosNotasWrap && recRarosNotasListEl) {
+      var notasVis = conhecidasList.filter(function (m) {
+        if (!q) return true;
+        var nota = getReceitaRaraNota(m.id);
+        return normalizeSearch(m.nome + ' ' + m.categoria + ' tier ' + m.tier + ' ' + nota).indexOf(q) !== -1;
+      });
+      recRarosNotasWrap.hidden = !conhecidasList.length;
+      recRarosNotasListEl.innerHTML = '';
+      notasVis.forEach(function (m) {
+        var card = document.createElement('div');
+        card.className = 'forj-card';
+        var head = document.createElement('div');
+        head.className = 'forj-card-head';
+        var title = document.createElement('span');
+        title.className = 'forj-card-title';
+        var tb = document.createElement('span');
+        tb.className = 'tier-badge';
+        tb.setAttribute('data-tier', m.tier);
+        tb.textContent = m.tier;
+        title.appendChild(tb);
+        title.appendChild(document.createTextNode(m.nome));
+        var rmBtn = document.createElement('button');
+        rmBtn.type = 'button';
+        rmBtn.className = 'btn-remove';
+        rmBtn.innerHTML = ICON_X;
+        rmBtn.setAttribute('aria-label', 'Desmarcar receita ' + m.nome);
+        rmBtn.addEventListener('click', function () {
+          var prevNota = getReceitaRaraNota(m.id);
+          toggleReceitaRara(m.id, '');
+          showToast('Receita desmarcada: ' + m.nome, 'Desfazer', function () {
+            if (!isReceitaConhecida(m.id)) toggleReceitaRara(m.id, prevNota);
+          });
+        });
+        head.appendChild(title);
+        head.appendChild(rmBtn);
+        card.appendChild(head);
+        var inp = document.createElement('input');
+        inp.type = 'text';
+        inp.className = 'rec-nota-input';
+        inp.maxLength = 140;
+        inp.value = getReceitaRaraNota(m.id);
+        inp.placeholder = 'Onde encontrou? (ex.: Forja anã, sessão 12)';
+        inp.setAttribute('aria-label', 'Origem ou observação da receita de ' + m.nome);
+        inp.addEventListener('input', function () {
+          setReceitaRaraNota(m.id, inp.value);
+        });
+        inp.addEventListener('change', function () {
+          setReceitaRaraNota(m.id, inp.value.trim());
+          if (encDialogEl && encDialogEl.open) renderEnciclopedia();
+        });
+        card.appendChild(inp);
+        recRarosNotasListEl.appendChild(card);
+      });
     }
     if (recMagListEl) {
       recMagListEl.innerHTML = '';
@@ -13172,6 +13365,17 @@
   }
 
   if (recFiltroEl) recFiltroEl.addEventListener('input', renderReceitasDescobertas);
+  Array.prototype.forEach.call(document.querySelectorAll('#receitas-desc-chips [data-recf]'), function (btn) {
+    btn.addEventListener('click', function () {
+      recFiltroStatus = btn.getAttribute('data-recf') || 'todas';
+      Array.prototype.forEach.call(document.querySelectorAll('#receitas-desc-chips [data-recf]'), function (b) {
+        var on = b === btn;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      renderReceitasDescobertas();
+    });
+  });
   if (recMagAddBtn) {
     recMagAddBtn.addEventListener('click', function () {
       var nome = (recMagNomeEl && recMagNomeEl.value ? recMagNomeEl.value : '').trim();
@@ -13346,6 +13550,13 @@
         pd.className = 'enc-desc enc-desc-neg';
         pd.textContent = '− ' + m.desvantagens;
         card.appendChild(pd);
+      }
+      var notaRec = isReceitaConhecida(m.id) ? getReceitaRaraNota(m.id) : '';
+      if (notaRec) {
+        var pn = document.createElement('p');
+        pn.className = 'enc-desc enc-desc-nota';
+        pn.textContent = 'Receita: ' + notaRec;
+        card.appendChild(pn);
       }
       encGridEl.appendChild(card);
     });
@@ -14590,8 +14801,10 @@
   var manutAp1El = document.getElementById('manut-ap1-sel');
   var manutAp2El = document.getElementById('manut-ap2-sel');
   var manutAddBtn = document.getElementById('manut-add-btn');
+  var manutImportForjaBtn = document.getElementById('manut-import-forja-btn');
   var manutCopyBtn = document.getElementById('manut-copy-btn');
   var manutClearBtn = document.getElementById('manut-clear-btn');
+  var manutFilterEl = document.getElementById('manut-filter');
   var manutListEl = document.getElementById('manut-grupo-list');
   var manutBadgeEl = document.getElementById('manut-grupo-badge');
   var manutNoteEl = document.getElementById('manut-grupo-note');
@@ -14643,6 +14856,7 @@
       manutBadgeEl.textContent = manutGrupo.length + (manutGrupo.length === 1 ? ' item' : ' itens') + (horasManut ? ' · ' + horasManut + 'h' : '');
     }
     if (manutClearBtn) manutClearBtn.hidden = !manutGrupo.length;
+    if (manutFilterEl) manutFilterEl.hidden = manutGrupo.length < 2 && !(manutFilterEl.value);
     manutListEl.innerHTML = '';
     if (!manutGrupo.length) {
       var p = document.createElement('p');
@@ -14651,7 +14865,25 @@
       manutListEl.appendChild(p);
       return;
     }
+    var qMan = normalizeSearch(manutFilterEl ? manutFilterEl.value : '');
+    var visMan = [];
     manutGrupo.forEach(function (it, idx) {
+      if (qMan) {
+        var hay = normalizeSearch((it.nome || '') + ' ' + (it.aps || []).map(apNomeById).join(' '));
+        if (hay.indexOf(qMan) === -1) return;
+      }
+      visMan.push({ it: it, idx: idx });
+    });
+    if (!visMan.length) {
+      var p2 = document.createElement('p');
+      p2.className = 'mao-obra-note';
+      p2.textContent = 'Nenhum item em manutenção bate com a busca.';
+      manutListEl.appendChild(p2);
+      return;
+    }
+    visMan.forEach(function (entry) {
+      var it = entry.it;
+      var idx = entry.idx;
       var card = document.createElement('div');
       card.className = 'forj-card';
       var head = document.createElement('div');
@@ -14685,6 +14917,23 @@
     });
   }
 
+  if (manutFilterEl) manutFilterEl.addEventListener('input', renderManutGrupo);
+  if (manutImportForjaBtn) {
+    manutImportForjaBtn.addEventListener('click', function () {
+      if (!state || !manutNomeEl) return;
+      var mats = (state.materials || []).map(function (m) {
+        var db = m.materialId ? materialById(m.materialId) : null;
+        return db ? db.nome : (m.name || '').trim();
+      }).filter(Boolean);
+      var baseNome = (state.equipNome || '').trim();
+      if (!baseNome && !mats.length) {
+        showToast('Escolha um equipamento ou material na Forja primeiro.');
+        return;
+      }
+      manutNomeEl.value = (baseNome || 'Item da Forja') + (mats.length ? ' de ' + mats.join(' + ') : '');
+      manutNomeEl.focus();
+    });
+  }
   if (manutAddBtn) {
     manutAddBtn.addEventListener('click', function () {
       var nome = (manutNomeEl && manutNomeEl.value ? manutNomeEl.value : '').trim();
@@ -15176,7 +15425,7 @@
           po: Math.max(0, Math.floor(num(parsedCart.po, 0))),
           pp: Math.max(0, Math.floor(num(parsedCart.pp, 0))),
           pc: Math.max(0, Math.floor(num(parsedCart.pc, 0))),
-          hist: Array.isArray(parsedCart.hist) ? parsedCart.hist.slice(0, 8) : []
+          hist: Array.isArray(parsedCart.hist) ? parsedCart.hist.slice(0, 20) : []
         };
       }
     }
@@ -15195,7 +15444,11 @@
   var carteiraListaBtn = document.getElementById('carteira-lista-btn');
   var carteiraHistClearBtn = document.getElementById('carteira-hist-clear');
   var carteiraInfoEl = document.getElementById('carteira-info');
+  var carteiraHistControlsEl = document.getElementById('carteira-hist-controls');
+  var carteiraHistBuscaEl = document.getElementById('carteira-hist-busca');
+  var carteiraHistResumoEl = document.getElementById('carteira-hist-resumo');
   var carteiraHistListEl = document.getElementById('carteira-hist-list');
+  var carteiraHistFiltro = 'todos';
 
   function saveCarteira() {
     safeStorageSet(CARTEIRA_KEY, JSON.stringify(carteira));
@@ -15220,7 +15473,7 @@
     carteira.hist = [{
       deltaPc: d,
       motivo: motivo || (d > 0 ? 'Recebido' : 'Gasto')
-    }].concat(carteira.hist || []).slice(0, 8);
+    }].concat(carteira.hist || []).slice(0, 20);
     saveCarteira();
     renderCarteira();
     var sinal = d > 0 ? '+' : '−';
@@ -15290,28 +15543,61 @@
     if (carteiraPoEl && document.activeElement !== carteiraPoEl) carteiraPoEl.value = carteira.po;
     if (carteiraPpEl && document.activeElement !== carteiraPpEl) carteiraPpEl.value = carteira.pp;
     if (carteiraPcEl && document.activeElement !== carteiraPcEl) carteiraPcEl.value = carteira.pc;
-    if (carteiraHistClearBtn) carteiraHistClearBtn.hidden = !(carteira.hist && carteira.hist.length);
+    var temHist = !!(carteira.hist && carteira.hist.length);
+    if (carteiraHistClearBtn) carteiraHistClearBtn.hidden = !temHist;
+    if (carteiraHistControlsEl) carteiraHistControlsEl.hidden = !temHist;
+    var resumoHist = resumoHistoricoCarteira(carteira.hist || [], carteiraHistFiltro, carteiraHistBuscaEl ? carteiraHistBuscaEl.value : '');
+    if (carteiraHistResumoEl) {
+      carteiraHistResumoEl.hidden = !temHist;
+      if (temHist) {
+        var liqSinal = resumoHist.saldoPc > 0 ? '+' : (resumoHist.saldoPc < 0 ? '−' : '');
+        carteiraHistResumoEl.innerHTML =
+          '<span>Entradas: <span class="is-in">+' + fmtMoeda(resumoHist.entradasPc / 100) + '</span></span>' +
+          '<span>Saídas: <span class="is-out">−' + fmtMoeda(resumoHist.saidasPc / 100) + '</span></span>' +
+          '<span>Líquido: <span class="is-net">' + liqSinal + fmtMoeda(Math.abs(resumoHist.saldoPc) / 100) + '</span></span>';
+      }
+    }
     if (carteiraHistListEl) {
       carteiraHistListEl.innerHTML = '';
-      (carteira.hist || []).forEach(function (h) {
-        var card = document.createElement('div');
-        card.className = 'forj-card';
-        var head = document.createElement('div');
-        head.className = 'forj-card-head';
-        var title = document.createElement('span');
-        title.className = 'forj-card-title';
-        title.textContent = h.motivo || (h.deltaPc > 0 ? 'Recebido' : 'Gasto');
-        var meta = document.createElement('span');
-        meta.className = 'forj-card-meta ' + (h.deltaPc > 0 ? 'is-in' : 'is-out');
-        meta.textContent = (h.deltaPc > 0 ? '+' : '−') + fmtMoeda(Math.abs(h.deltaPc) / 100);
-        head.appendChild(title);
-        head.appendChild(meta);
-        card.appendChild(head);
-        carteiraHistListEl.appendChild(card);
-      });
+      if (temHist && !resumoHist.itens.length) {
+        var pVazio = document.createElement('p');
+        pVazio.className = 'mao-obra-note';
+        pVazio.textContent = 'Nenhuma movimentação bate com o filtro.';
+        carteiraHistListEl.appendChild(pVazio);
+      } else {
+        resumoHist.itens.forEach(function (h) {
+          var card = document.createElement('div');
+          card.className = 'forj-card';
+          var head = document.createElement('div');
+          head.className = 'forj-card-head';
+          var title = document.createElement('span');
+          title.className = 'forj-card-title';
+          title.textContent = h.motivo || (h.deltaPc > 0 ? 'Recebido' : 'Gasto');
+          var meta = document.createElement('span');
+          meta.className = 'forj-card-meta ' + (h.deltaPc > 0 ? 'is-in' : 'is-out');
+          meta.textContent = (h.deltaPc > 0 ? '+' : '−') + fmtMoeda(Math.abs(h.deltaPc) / 100);
+          head.appendChild(title);
+          head.appendChild(meta);
+          card.appendChild(head);
+          carteiraHistListEl.appendChild(card);
+        });
+      }
     }
     renderCarteiraAcoes();
   }
+
+  if (carteiraHistBuscaEl) carteiraHistBuscaEl.addEventListener('input', renderCarteira);
+  Array.prototype.forEach.call(document.querySelectorAll('#carteira-hist-chips [data-chist]'), function (btn) {
+    btn.addEventListener('click', function () {
+      carteiraHistFiltro = btn.getAttribute('data-chist') || 'todos';
+      Array.prototype.forEach.call(document.querySelectorAll('#carteira-hist-chips [data-chist]'), function (b) {
+        var on = b === btn;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      renderCarteira();
+    });
+  });
 
   [
     [carteiraPoEl, 'po'],
@@ -15400,8 +15686,12 @@
   var durDadoEl = document.getElementById('dur-item-dado');
   var durAddBtn = document.getElementById('dur-add-btn');
   var durImportBtn = document.getElementById('dur-import-forja-btn');
+  var durRepararTodosBtn = document.getElementById('dur-reparar-todos-btn');
+  var durFilterControlsEl = document.getElementById('dur-filter-controls');
+  var durFilterEl = document.getElementById('dur-filter');
   var durListEl = document.getElementById('dur-list');
   var durCountEl = document.getElementById('dur-count');
+  var durFiltroStatus = 'todos';
 
   function saveDurabilidade() {
     safeStorageSet(DUR_KEY, JSON.stringify(itensDurabilidade));
@@ -15409,6 +15699,14 @@
 
   function renderDurabilidade() {
     if (durCountEl) durCountEl.textContent = itensDurabilidade.length + (itensDurabilidade.length === 1 ? ' item' : ' itens');
+    var desgastadosCount = itensDurabilidade.filter(function (it) {
+      if (it.maxDado === '∞') return false;
+      var c = DUR_ESCALA.indexOf(it.atualDado);
+      var m = DUR_ESCALA.indexOf(it.maxDado);
+      return m >= 1 && c >= 0 && c < m;
+    }).length;
+    if (durRepararTodosBtn) durRepararTodosBtn.hidden = desgastadosCount === 0;
+    if (durFilterControlsEl) durFilterControlsEl.hidden = itensDurabilidade.length < 2 && durFiltroStatus === 'todos' && !(durFilterEl && durFilterEl.value);
     if (!durListEl) return;
     durListEl.innerHTML = '';
     if (!itensDurabilidade.length) {
@@ -15418,7 +15716,29 @@
       durListEl.appendChild(p);
       return;
     }
+    var qDur = normalizeSearch(durFilterEl ? durFilterEl.value : '');
+    var visDur = [];
     itensDurabilidade.forEach(function (it, idx) {
+      var isInf = it.maxDado === '∞';
+      var curIdx = isInf ? 99 : DUR_ESCALA.indexOf(it.atualDado);
+      var maxIdx = isInf ? 99 : DUR_ESCALA.indexOf(it.maxDado);
+      if (!isInf && maxIdx < 1) maxIdx = 3;
+      if (!isInf && curIdx < 0) curIdx = maxIdx;
+      if (durFiltroStatus === 'desgastados' && (isInf || curIdx >= maxIdx)) return;
+      if (durFiltroStatus === 'quebrados' && (isInf || curIdx !== 0)) return;
+      if (qDur && normalizeSearch((it.nome || '') + ' ' + (it.atualDado || '') + ' ' + (it.maxDado || '')).indexOf(qDur) === -1) return;
+      visDur.push({ it: it, idx: idx });
+    });
+    if (!visDur.length) {
+      var p2 = document.createElement('p');
+      p2.className = 'mao-obra-note';
+      p2.textContent = 'Nenhum item de durabilidade bate com o filtro.';
+      durListEl.appendChild(p2);
+      return;
+    }
+    visDur.forEach(function (entry) {
+      var it = entry.it;
+      var idx = entry.idx;
       var card = document.createElement('div');
       card.className = 'forj-card';
       var head = document.createElement('div');
@@ -15533,6 +15853,38 @@
       showToast('Importado da Forja: ' + nome + ' (' + props.dureza + ').');
     });
   }
+  if (durRepararTodosBtn) {
+    durRepararTodosBtn.addEventListener('click', function () {
+      var prev = JSON.stringify(itensDurabilidade);
+      var reparados = 0;
+      itensDurabilidade.forEach(function (it) {
+        if (it.maxDado !== '∞' && it.atualDado !== it.maxDado) {
+          it.atualDado = it.maxDado;
+          reparados++;
+        }
+      });
+      if (!reparados) return;
+      saveDurabilidade();
+      renderDurabilidade();
+      showToast(reparados + (reparados === 1 ? ' item restaurado ao máximo.' : ' itens restaurados ao máximo.'), 'Desfazer', function () {
+        itensDurabilidade = JSON.parse(prev);
+        saveDurabilidade();
+        renderDurabilidade();
+      });
+    });
+  }
+  if (durFilterEl) durFilterEl.addEventListener('input', renderDurabilidade);
+  Array.prototype.forEach.call(document.querySelectorAll('#dur-filter-chips [data-durf]'), function (btn) {
+    btn.addEventListener('click', function () {
+      durFiltroStatus = btn.getAttribute('data-durf') || 'todos';
+      Array.prototype.forEach.call(document.querySelectorAll('#dur-filter-chips [data-durf]'), function (b) {
+        var on = b === btn;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      renderDurabilidade();
+    });
+  });
   renderDurabilidade();
   // Backup completo (.json) v2 no rodapé: validação, prévia seletiva, Mesclar/Substituir e Desfazer
   var ULTIMO_BACKUP_KEY = 'forjador-ultimo-backup-v1';

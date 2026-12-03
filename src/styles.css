@@ -3030,3 +3030,40 @@
       text-align: left;
     }
   }
+  .forj-filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .forj-filter-row[hidden] { display: none; }
+  .forj-filter-row input[type="search"] {
+    flex: 1 1 180px;
+    min-width: 0;
+  }
+  .carteira-resumo-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+    padding: 7px 10px;
+    border-radius: 9px;
+    border: 1px solid var(--line-soft);
+    background: var(--surface-2);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-muted);
+  }
+  .carteira-resumo-bar[hidden] { display: none; }
+  .carteira-resumo-bar .is-in { color: var(--good); font-weight: 600; }
+  .carteira-resumo-bar .is-out { color: var(--danger); font-weight: 600; }
+  .carteira-resumo-bar .is-net { color: var(--ink); font-weight: 600; }
+  .rec-nota-input {
+    width: 100%;
+    margin-top: 6px;
+    font-size: 12.5px;
+    padding: 6px 9px;
+  }
+  .enc-desc-nota {
+    color: var(--accent);
+    font-style: italic;
+  }

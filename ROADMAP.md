@@ -35,6 +35,7 @@ Bugs urgentes que aparecerem no meio do caminho entram como patch (`8.1.1`, `8.2
 ### Bloco 2: Melhorias no que já existe
 
 - [ ] **v8.4 — Refino das ferramentas atuais**
+- [x] **v8.4 — Refino das ferramentas atuais**
   Permitir anotar origem/observação em cada receita rara descoberta, filtrar e resumir entradas/saídas na Carteira e facilitar a busca em Manutenção Diária e Durabilidade.
 
 - [ ] **v8.5 — Integrações entre blocos e oficinas**

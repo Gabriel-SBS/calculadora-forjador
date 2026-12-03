@@ -31,6 +31,13 @@ const path = require('path');
   await page.locator('#receitas-descobertas-details > summary').click();
   const recBadge = await page.locator('#receitas-desc-badge').textContent();
   if (!recBadge.startsWith('1/')) throw new Error('Receita rara não sincronizou: ' + recBadge);
+  // v8.4: anotação de origem em receita rara + filtro Descobertas
+  const notaInput = page.locator('#receitas-raros-notas-list .rec-nota-input').first();
+  await notaInput.fill('Forja dos Anões, sessão 8');
+  await page.locator('#receitas-desc-chips [data-recf="descobertas"]').click();
+  const pillsDesc = await page.locator('#receitas-raros-list .rec-pill').count();
+  if (pillsDesc !== 1) throw new Error('Filtro Descobertas em Receitas falhou: ' + pillsDesc);
+  await page.locator('#receitas-desc-chips [data-recf="todas"]').click();
 
   // 2) Forja + Estoque (Forjar + Pagar) + Carteira + Desfazer
   await page.locator('#equip-wrap input').click();
@@ -62,9 +69,20 @@ const path = require('path');
   await page.locator('#dur-list').getByRole('button', { name: '↓ Desgastar' }).click();
   const durBadge = await page.locator('#dur-list .dur-badge').first().textContent();
   if (durBadge !== 'd4 / d6') throw new Error('Durabilidade inesperada: ' + durBadge);
+  // v8.4: Reparar todos + resumo da Carteira
+  await page.locator('#dur-reparar-todos-btn').click();
+  const durRep = await page.locator('#dur-list .dur-badge').first().textContent();
+  if (durRep !== 'd6') throw new Error('Reparar todos em Durabilidade falhou: ' + durRep);
+  const cartResumoTxt = await page.locator('#carteira-hist-resumo').textContent();
+  if (!/Entradas:.*100 PO/.test(cartResumoTxt)) throw new Error('Resumo da Carteira inesperado: ' + cartResumoTxt);
 
   await page.locator('#perfil-nivel').fill('7');
   await page.locator('#perfil-arquetipo').selectOption('arcano');
+  // v8.4: Usar item da Forja em Manutenção Diária (visível a partir do nv. 3)
+  await page.locator('#manut-grupo-details > summary').click();
+  await page.locator('#manut-import-forja-btn').click();
+  const manutVal = await page.locator('#manut-item-nome').inputValue();
+  if (!/Espada Longa/.test(manutVal)) throw new Error('Usar item da Forja em Manutenção falhou: ' + manutVal);
   await page.locator('#forj-eco-details > summary').click();
   const firstDot = page.locator('#forj-eco-body .forj-uso-dot').first();
   await firstDot.click();
@@ -186,7 +204,7 @@ const path = require('path');
   if (errors.length) {
     throw new Error('Erros no console/página: ' + errors.join(' | '));
   }
-  console.log('E2E v8.3 OK — 8 fluxos (incluindo backup, links e PWA offline) verificados com 0 erros.');
+  console.log('E2E v8.4 OK — 8 fluxos (incluindo v8.4, backup, links e PWA offline) verificados com 0 erros.');
   await browser.close();
 })().catch((err) => {
   console.error(err);

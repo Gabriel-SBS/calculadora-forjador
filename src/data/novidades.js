@@ -1,9 +1,22 @@
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v8.3';
+  var NOVIDADES_VERSAO = 'v8.4';
 
   var NOVIDADES = [
+    {
+      versao: 'v8.4',
+      titulo: 'Anotações em receitas raras, resumo na Carteira e buscas em Durabilidade e Manutenção',
+      novo: [
+        'Em Receitas Descobertas, cada material Tier A ou S marcado agora tem um campo próprio para anotar onde você encontrou a receita, além dos filtros Todas, Descobertas e Faltam. A observação também aparece no card do material na Enciclopédia e vai salva no Backup .json.',
+        'Na Carteira, o histórico agora guarda até 20 movimentações com filtros de Tudo, Entradas (+) e Saídas (−), busca por motivo e linha de resumo mostrando entradas, saídas e saldo líquido.',
+        'Em Durabilidade dos Itens, entraram busca por nome, filtros Todos, Desgastados e Quebrados e o botão "Reparar todos" (com Desfazer) para restaurar tudo de uma vez.',
+        'Em Manutenção Diária no Grupo, entraram campo de busca (por item, dono ou aprimoramento) e o atalho "Usar item da Forja" para puxar o nome da peça sem redigitar.'
+      ],
+      alterado: [
+        'Cache offline atualizado para forjador-v8-4 e suíte ampliada para 49 testes unitários.'
+      ]
+    },
     {
       versao: 'v8.3',
       titulo: 'Backup seletivo com Mesclar e Desfazer, links blindados e PWA offline testado',

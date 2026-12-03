@@ -54,15 +54,30 @@
   var recNoteEl = document.getElementById('receitas-desc-note');
   var recFiltroEl = document.getElementById('receitas-desc-filtro');
   var recRarosListEl = document.getElementById('receitas-raros-list');
+  var recRarosNotasWrap = document.getElementById('receitas-raros-notas-wrap');
+  var recRarosNotasListEl = document.getElementById('receitas-raros-notas-list');
+  var recFiltroStatus = 'todas';
   var recMagNomeEl = document.getElementById('rec-mag-nome');
   var recMagRarEl = document.getElementById('rec-mag-rar');
   var recMagNotaEl = document.getElementById('rec-mag-nota');
   var recMagAddBtn = document.getElementById('rec-mag-add-btn');
   var recMagListEl = document.getElementById('receitas-magicos-list');
 
+  function getReceitaRaraNota(matId) {
+    var v = receitasDescobertas && receitasDescobertas.raros ? receitasDescobertas.raros[matId] : null;
+    return (v && typeof v === 'object' && typeof v.nota === 'string') ? v.nota : '';
+  }
+
+  function setReceitaRaraNota(matId, nota) {
+    if (!matId || !isReceitaConhecida(matId)) return;
+    receitasDescobertas.raros[matId] = { nota: String(nota || '').slice(0, 140) };
+    saveReceitasDescobertas();
+  }
+
   function renderReceitasDescobertas() {
     var rarosDb = todosMateriais().filter(function (m) { return m.tier === 'A' || m.tier === 'S'; });
-    var conhecidas = rarosDb.filter(function (m) { return isReceitaConhecida(m.id); }).length;
+    var conhecidasList = rarosDb.filter(function (m) { return isReceitaConhecida(m.id); });
+    var conhecidas = conhecidasList.length;
     var qtdMag = (receitasDescobertas.magicos || []).length;
     if (recBadgeEl) {
       recBadgeEl.textContent = conhecidas + '/' + rarosDb.length + ' raros' + (qtdMag ? ' · ' + qtdMag + ' mág.' : '');
@@ -73,39 +88,101 @@
         ? 'No 14º nível (O Melhor dos Melhores, p. 128) você já domina todas as receitas Tier A e S — use este registro para anotar origens e diagramas mágicos da campanha.'
         : 'Pelo Guia (p. 128), materiais Tier A e S exigem receitas secretas até o 14º nível. Marque abaixo quais você já descobriu na campanha.';
     }
+    var q = normalizeSearch(recFiltroEl ? recFiltroEl.value : '');
     if (recRarosListEl) {
       recRarosListEl.innerHTML = '';
-      var q = normalizeSearch(recFiltroEl ? recFiltroEl.value : '');
       var vis = rarosDb.filter(function (m) {
+        var on = isReceitaConhecida(m.id);
+        if (recFiltroStatus === 'descobertas' && !on) return false;
+        if (recFiltroStatus === 'faltam' && on) return false;
         if (!q) return true;
-        var nota = (receitasDescobertas.raros[m.id] && receitasDescobertas.raros[m.id].nota) || '';
+        var nota = getReceitaRaraNota(m.id);
         return normalizeSearch(m.nome + ' ' + m.categoria + ' tier ' + m.tier + ' ' + nota).indexOf(q) !== -1;
       });
       if (!vis.length) {
         var p0 = document.createElement('p');
         p0.className = 'mao-obra-note';
-        p0.textContent = 'Nenhum material raro bate com o filtro.';
+        p0.textContent = recFiltroStatus === 'descobertas' && !conhecidas
+          ? 'Nenhuma receita rara marcada ainda.'
+          : 'Nenhum material raro bate com o filtro.';
         recRarosListEl.appendChild(p0);
       } else {
         vis.forEach(function (m) {
           var on = isReceitaConhecida(m.id);
+          var nota = getReceitaRaraNota(m.id);
           var btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'rec-pill' + (on ? ' is-known' : '');
           btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-          btn.title = on ? 'Receita conhecida (clique para desmarcar)' : 'Clique para marcar como receita descoberta';
+          btn.title = on
+            ? (nota ? 'Receita conhecida · ' + nota : 'Receita conhecida (clique para desmarcar)')
+            : 'Clique para marcar como receita descoberta';
           var tb = document.createElement('span');
           tb.className = 'tier-badge';
           tb.setAttribute('data-tier', m.tier);
           tb.textContent = m.tier;
           btn.appendChild(tb);
-          btn.appendChild(document.createTextNode(m.nome));
+          btn.appendChild(document.createTextNode(m.nome + (on && nota ? ' · ✎' : '')));
           btn.addEventListener('click', function () {
             toggleReceitaRara(m.id, '');
           });
           recRarosListEl.appendChild(btn);
         });
       }
+    }
+    if (recRarosNotasWrap && recRarosNotasListEl) {
+      var notasVis = conhecidasList.filter(function (m) {
+        if (!q) return true;
+        var nota = getReceitaRaraNota(m.id);
+        return normalizeSearch(m.nome + ' ' + m.categoria + ' tier ' + m.tier + ' ' + nota).indexOf(q) !== -1;
+      });
+      recRarosNotasWrap.hidden = !conhecidasList.length;
+      recRarosNotasListEl.innerHTML = '';
+      notasVis.forEach(function (m) {
+        var card = document.createElement('div');
+        card.className = 'forj-card';
+        var head = document.createElement('div');
+        head.className = 'forj-card-head';
+        var title = document.createElement('span');
+        title.className = 'forj-card-title';
+        var tb = document.createElement('span');
+        tb.className = 'tier-badge';
+        tb.setAttribute('data-tier', m.tier);
+        tb.textContent = m.tier;
+        title.appendChild(tb);
+        title.appendChild(document.createTextNode(m.nome));
+        var rmBtn = document.createElement('button');
+        rmBtn.type = 'button';
+        rmBtn.className = 'btn-remove';
+        rmBtn.innerHTML = ICON_X;
+        rmBtn.setAttribute('aria-label', 'Desmarcar receita ' + m.nome);
+        rmBtn.addEventListener('click', function () {
+          var prevNota = getReceitaRaraNota(m.id);
+          toggleReceitaRara(m.id, '');
+          showToast('Receita desmarcada: ' + m.nome, 'Desfazer', function () {
+            if (!isReceitaConhecida(m.id)) toggleReceitaRara(m.id, prevNota);
+          });
+        });
+        head.appendChild(title);
+        head.appendChild(rmBtn);
+        card.appendChild(head);
+        var inp = document.createElement('input');
+        inp.type = 'text';
+        inp.className = 'rec-nota-input';
+        inp.maxLength = 140;
+        inp.value = getReceitaRaraNota(m.id);
+        inp.placeholder = 'Onde encontrou? (ex.: Forja anã, sessão 12)';
+        inp.setAttribute('aria-label', 'Origem ou observação da receita de ' + m.nome);
+        inp.addEventListener('input', function () {
+          setReceitaRaraNota(m.id, inp.value);
+        });
+        inp.addEventListener('change', function () {
+          setReceitaRaraNota(m.id, inp.value.trim());
+          if (encDialogEl && encDialogEl.open) renderEnciclopedia();
+        });
+        card.appendChild(inp);
+        recRarosNotasListEl.appendChild(card);
+      });
     }
     if (recMagListEl) {
       recMagListEl.innerHTML = '';
@@ -159,6 +236,17 @@
   }
 
   if (recFiltroEl) recFiltroEl.addEventListener('input', renderReceitasDescobertas);
+  Array.prototype.forEach.call(document.querySelectorAll('#receitas-desc-chips [data-recf]'), function (btn) {
+    btn.addEventListener('click', function () {
+      recFiltroStatus = btn.getAttribute('data-recf') || 'todas';
+      Array.prototype.forEach.call(document.querySelectorAll('#receitas-desc-chips [data-recf]'), function (b) {
+        var on = b === btn;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      renderReceitasDescobertas();
+    });
+  });
   if (recMagAddBtn) {
     recMagAddBtn.addEventListener('click', function () {
       var nome = (recMagNomeEl && recMagNomeEl.value ? recMagNomeEl.value : '').trim();
@@ -333,6 +421,13 @@
         pd.className = 'enc-desc enc-desc-neg';
         pd.textContent = '− ' + m.desvantagens;
         card.appendChild(pd);
+      }
+      var notaRec = isReceitaConhecida(m.id) ? getReceitaRaraNota(m.id) : '';
+      if (notaRec) {
+        var pn = document.createElement('p');
+        pn.className = 'enc-desc enc-desc-nota';
+        pn.textContent = 'Receita: ' + notaRec;
+        card.appendChild(pn);
       }
       encGridEl.appendChild(card);
     });

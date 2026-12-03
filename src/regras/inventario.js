@@ -109,3 +109,27 @@
     });
     return copia;
   }
+
+  function resumoHistoricoCarteira(hist, filtroTipo, termo) {
+    var tipo = filtroTipo === 'entradas' || filtroTipo === 'saidas' ? filtroTipo : 'todos';
+    var q = normalizeSearch(termo || '');
+    var itens = [];
+    var entradasPc = 0;
+    var saidasPc = 0;
+    (Array.isArray(hist) ? hist : []).forEach(function (h) {
+      if (!h || typeof h !== 'object') return;
+      var d = Math.round(num(h.deltaPc, 0));
+      if (tipo === 'entradas' && !(d > 0)) return;
+      if (tipo === 'saidas' && !(d < 0)) return;
+      if (q && normalizeSearch(h.motivo || '').indexOf(q) === -1) return;
+      itens.push(h);
+      if (d > 0) entradasPc += d;
+      else if (d < 0) saidasPc += Math.abs(d);
+    });
+    return {
+      itens: itens,
+      entradasPc: entradasPc,
+      saidasPc: saidasPc,
+      saldoPc: entradasPc - saidasPc
+    };
+  }

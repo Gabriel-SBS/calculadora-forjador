@@ -324,7 +324,7 @@
           po: Math.max(0, Math.floor(num(parsedCart.po, 0))),
           pp: Math.max(0, Math.floor(num(parsedCart.pp, 0))),
           pc: Math.max(0, Math.floor(num(parsedCart.pc, 0))),
-          hist: Array.isArray(parsedCart.hist) ? parsedCart.hist.slice(0, 8) : []
+          hist: Array.isArray(parsedCart.hist) ? parsedCart.hist.slice(0, 20) : []
         };
       }
     }
@@ -343,7 +343,11 @@
   var carteiraListaBtn = document.getElementById('carteira-lista-btn');
   var carteiraHistClearBtn = document.getElementById('carteira-hist-clear');
   var carteiraInfoEl = document.getElementById('carteira-info');
+  var carteiraHistControlsEl = document.getElementById('carteira-hist-controls');
+  var carteiraHistBuscaEl = document.getElementById('carteira-hist-busca');
+  var carteiraHistResumoEl = document.getElementById('carteira-hist-resumo');
   var carteiraHistListEl = document.getElementById('carteira-hist-list');
+  var carteiraHistFiltro = 'todos';
 
   function saveCarteira() {
     safeStorageSet(CARTEIRA_KEY, JSON.stringify(carteira));
@@ -368,7 +372,7 @@
     carteira.hist = [{
       deltaPc: d,
       motivo: motivo || (d > 0 ? 'Recebido' : 'Gasto')
-    }].concat(carteira.hist || []).slice(0, 8);
+    }].concat(carteira.hist || []).slice(0, 20);
     saveCarteira();
     renderCarteira();
     var sinal = d > 0 ? '+' : '−';
@@ -438,28 +442,61 @@
     if (carteiraPoEl && document.activeElement !== carteiraPoEl) carteiraPoEl.value = carteira.po;
     if (carteiraPpEl && document.activeElement !== carteiraPpEl) carteiraPpEl.value = carteira.pp;
     if (carteiraPcEl && document.activeElement !== carteiraPcEl) carteiraPcEl.value = carteira.pc;
-    if (carteiraHistClearBtn) carteiraHistClearBtn.hidden = !(carteira.hist && carteira.hist.length);
+    var temHist = !!(carteira.hist && carteira.hist.length);
+    if (carteiraHistClearBtn) carteiraHistClearBtn.hidden = !temHist;
+    if (carteiraHistControlsEl) carteiraHistControlsEl.hidden = !temHist;
+    var resumoHist = resumoHistoricoCarteira(carteira.hist || [], carteiraHistFiltro, carteiraHistBuscaEl ? carteiraHistBuscaEl.value : '');
+    if (carteiraHistResumoEl) {
+      carteiraHistResumoEl.hidden = !temHist;
+      if (temHist) {
+        var liqSinal = resumoHist.saldoPc > 0 ? '+' : (resumoHist.saldoPc < 0 ? '−' : '');
+        carteiraHistResumoEl.innerHTML =
+          '<span>Entradas: <span class="is-in">+' + fmtMoeda(resumoHist.entradasPc / 100) + '</span></span>' +
+          '<span>Saídas: <span class="is-out">−' + fmtMoeda(resumoHist.saidasPc / 100) + '</span></span>' +
+          '<span>Líquido: <span class="is-net">' + liqSinal + fmtMoeda(Math.abs(resumoHist.saldoPc) / 100) + '</span></span>';
+      }
+    }
     if (carteiraHistListEl) {
       carteiraHistListEl.innerHTML = '';
-      (carteira.hist || []).forEach(function (h) {
-        var card = document.createElement('div');
-        card.className = 'forj-card';
-        var head = document.createElement('div');
-        head.className = 'forj-card-head';
-        var title = document.createElement('span');
-        title.className = 'forj-card-title';
-        title.textContent = h.motivo || (h.deltaPc > 0 ? 'Recebido' : 'Gasto');
-        var meta = document.createElement('span');
-        meta.className = 'forj-card-meta ' + (h.deltaPc > 0 ? 'is-in' : 'is-out');
-        meta.textContent = (h.deltaPc > 0 ? '+' : '−') + fmtMoeda(Math.abs(h.deltaPc) / 100);
-        head.appendChild(title);
-        head.appendChild(meta);
-        card.appendChild(head);
-        carteiraHistListEl.appendChild(card);
-      });
+      if (temHist && !resumoHist.itens.length) {
+        var pVazio = document.createElement('p');
+        pVazio.className = 'mao-obra-note';
+        pVazio.textContent = 'Nenhuma movimentação bate com o filtro.';
+        carteiraHistListEl.appendChild(pVazio);
+      } else {
+        resumoHist.itens.forEach(function (h) {
+          var card = document.createElement('div');
+          card.className = 'forj-card';
+          var head = document.createElement('div');
+          head.className = 'forj-card-head';
+          var title = document.createElement('span');
+          title.className = 'forj-card-title';
+          title.textContent = h.motivo || (h.deltaPc > 0 ? 'Recebido' : 'Gasto');
+          var meta = document.createElement('span');
+          meta.className = 'forj-card-meta ' + (h.deltaPc > 0 ? 'is-in' : 'is-out');
+          meta.textContent = (h.deltaPc > 0 ? '+' : '−') + fmtMoeda(Math.abs(h.deltaPc) / 100);
+          head.appendChild(title);
+          head.appendChild(meta);
+          card.appendChild(head);
+          carteiraHistListEl.appendChild(card);
+        });
+      }
     }
     renderCarteiraAcoes();
   }
+
+  if (carteiraHistBuscaEl) carteiraHistBuscaEl.addEventListener('input', renderCarteira);
+  Array.prototype.forEach.call(document.querySelectorAll('#carteira-hist-chips [data-chist]'), function (btn) {
+    btn.addEventListener('click', function () {
+      carteiraHistFiltro = btn.getAttribute('data-chist') || 'todos';
+      Array.prototype.forEach.call(document.querySelectorAll('#carteira-hist-chips [data-chist]'), function (b) {
+        var on = b === btn;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      renderCarteira();
+    });
+  });
 
   [
     [carteiraPoEl, 'po'],
@@ -548,8 +585,12 @@
   var durDadoEl = document.getElementById('dur-item-dado');
   var durAddBtn = document.getElementById('dur-add-btn');
   var durImportBtn = document.getElementById('dur-import-forja-btn');
+  var durRepararTodosBtn = document.getElementById('dur-reparar-todos-btn');
+  var durFilterControlsEl = document.getElementById('dur-filter-controls');
+  var durFilterEl = document.getElementById('dur-filter');
   var durListEl = document.getElementById('dur-list');
   var durCountEl = document.getElementById('dur-count');
+  var durFiltroStatus = 'todos';
 
   function saveDurabilidade() {
     safeStorageSet(DUR_KEY, JSON.stringify(itensDurabilidade));
@@ -557,6 +598,14 @@
 
   function renderDurabilidade() {
     if (durCountEl) durCountEl.textContent = itensDurabilidade.length + (itensDurabilidade.length === 1 ? ' item' : ' itens');
+    var desgastadosCount = itensDurabilidade.filter(function (it) {
+      if (it.maxDado === '∞') return false;
+      var c = DUR_ESCALA.indexOf(it.atualDado);
+      var m = DUR_ESCALA.indexOf(it.maxDado);
+      return m >= 1 && c >= 0 && c < m;
+    }).length;
+    if (durRepararTodosBtn) durRepararTodosBtn.hidden = desgastadosCount === 0;
+    if (durFilterControlsEl) durFilterControlsEl.hidden = itensDurabilidade.length < 2 && durFiltroStatus === 'todos' && !(durFilterEl && durFilterEl.value);
     if (!durListEl) return;
     durListEl.innerHTML = '';
     if (!itensDurabilidade.length) {
@@ -566,7 +615,29 @@
       durListEl.appendChild(p);
       return;
     }
+    var qDur = normalizeSearch(durFilterEl ? durFilterEl.value : '');
+    var visDur = [];
     itensDurabilidade.forEach(function (it, idx) {
+      var isInf = it.maxDado === '∞';
+      var curIdx = isInf ? 99 : DUR_ESCALA.indexOf(it.atualDado);
+      var maxIdx = isInf ? 99 : DUR_ESCALA.indexOf(it.maxDado);
+      if (!isInf && maxIdx < 1) maxIdx = 3;
+      if (!isInf && curIdx < 0) curIdx = maxIdx;
+      if (durFiltroStatus === 'desgastados' && (isInf || curIdx >= maxIdx)) return;
+      if (durFiltroStatus === 'quebrados' && (isInf || curIdx !== 0)) return;
+      if (qDur && normalizeSearch((it.nome || '') + ' ' + (it.atualDado || '') + ' ' + (it.maxDado || '')).indexOf(qDur) === -1) return;
+      visDur.push({ it: it, idx: idx });
+    });
+    if (!visDur.length) {
+      var p2 = document.createElement('p');
+      p2.className = 'mao-obra-note';
+      p2.textContent = 'Nenhum item de durabilidade bate com o filtro.';
+      durListEl.appendChild(p2);
+      return;
+    }
+    visDur.forEach(function (entry) {
+      var it = entry.it;
+      var idx = entry.idx;
       var card = document.createElement('div');
       card.className = 'forj-card';
       var head = document.createElement('div');
@@ -681,5 +752,37 @@
       showToast('Importado da Forja: ' + nome + ' (' + props.dureza + ').');
     });
   }
+  if (durRepararTodosBtn) {
+    durRepararTodosBtn.addEventListener('click', function () {
+      var prev = JSON.stringify(itensDurabilidade);
+      var reparados = 0;
+      itensDurabilidade.forEach(function (it) {
+        if (it.maxDado !== '∞' && it.atualDado !== it.maxDado) {
+          it.atualDado = it.maxDado;
+          reparados++;
+        }
+      });
+      if (!reparados) return;
+      saveDurabilidade();
+      renderDurabilidade();
+      showToast(reparados + (reparados === 1 ? ' item restaurado ao máximo.' : ' itens restaurados ao máximo.'), 'Desfazer', function () {
+        itensDurabilidade = JSON.parse(prev);
+        saveDurabilidade();
+        renderDurabilidade();
+      });
+    });
+  }
+  if (durFilterEl) durFilterEl.addEventListener('input', renderDurabilidade);
+  Array.prototype.forEach.call(document.querySelectorAll('#dur-filter-chips [data-durf]'), function (btn) {
+    btn.addEventListener('click', function () {
+      durFiltroStatus = btn.getAttribute('data-durf') || 'todos';
+      Array.prototype.forEach.call(document.querySelectorAll('#dur-filter-chips [data-durf]'), function (b) {
+        var on = b === btn;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      renderDurabilidade();
+    });
+  });
   renderDurabilidade();
 

@@ -206,8 +206,10 @@
   var manutAp1El = document.getElementById('manut-ap1-sel');
   var manutAp2El = document.getElementById('manut-ap2-sel');
   var manutAddBtn = document.getElementById('manut-add-btn');
+  var manutImportForjaBtn = document.getElementById('manut-import-forja-btn');
   var manutCopyBtn = document.getElementById('manut-copy-btn');
   var manutClearBtn = document.getElementById('manut-clear-btn');
+  var manutFilterEl = document.getElementById('manut-filter');
   var manutListEl = document.getElementById('manut-grupo-list');
   var manutBadgeEl = document.getElementById('manut-grupo-badge');
   var manutNoteEl = document.getElementById('manut-grupo-note');
@@ -259,6 +261,7 @@
       manutBadgeEl.textContent = manutGrupo.length + (manutGrupo.length === 1 ? ' item' : ' itens') + (horasManut ? ' · ' + horasManut + 'h' : '');
     }
     if (manutClearBtn) manutClearBtn.hidden = !manutGrupo.length;
+    if (manutFilterEl) manutFilterEl.hidden = manutGrupo.length < 2 && !(manutFilterEl.value);
     manutListEl.innerHTML = '';
     if (!manutGrupo.length) {
       var p = document.createElement('p');
@@ -267,7 +270,25 @@
       manutListEl.appendChild(p);
       return;
     }
+    var qMan = normalizeSearch(manutFilterEl ? manutFilterEl.value : '');
+    var visMan = [];
     manutGrupo.forEach(function (it, idx) {
+      if (qMan) {
+        var hay = normalizeSearch((it.nome || '') + ' ' + (it.aps || []).map(apNomeById).join(' '));
+        if (hay.indexOf(qMan) === -1) return;
+      }
+      visMan.push({ it: it, idx: idx });
+    });
+    if (!visMan.length) {
+      var p2 = document.createElement('p');
+      p2.className = 'mao-obra-note';
+      p2.textContent = 'Nenhum item em manutenção bate com a busca.';
+      manutListEl.appendChild(p2);
+      return;
+    }
+    visMan.forEach(function (entry) {
+      var it = entry.it;
+      var idx = entry.idx;
       var card = document.createElement('div');
       card.className = 'forj-card';
       var head = document.createElement('div');
@@ -301,6 +322,23 @@
     });
   }
 
+  if (manutFilterEl) manutFilterEl.addEventListener('input', renderManutGrupo);
+  if (manutImportForjaBtn) {
+    manutImportForjaBtn.addEventListener('click', function () {
+      if (!state || !manutNomeEl) return;
+      var mats = (state.materials || []).map(function (m) {
+        var db = m.materialId ? materialById(m.materialId) : null;
+        return db ? db.nome : (m.name || '').trim();
+      }).filter(Boolean);
+      var baseNome = (state.equipNome || '').trim();
+      if (!baseNome && !mats.length) {
+        showToast('Escolha um equipamento ou material na Forja primeiro.');
+        return;
+      }
+      manutNomeEl.value = (baseNome || 'Item da Forja') + (mats.length ? ' de ' + mats.join(' + ') : '');
+      manutNomeEl.focus();
+    });
+  }
   if (manutAddBtn) {
     manutAddBtn.addEventListener('click', function () {
       var nome = (manutNomeEl && manutNomeEl.value ? manutNomeEl.value : '').trim();
