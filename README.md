@@ -105,7 +105,7 @@ O `build.py` junta tudo de `src/` no `index.html` único. O código fica em quat
 - `regras/`: as contas. Recebem o estado e devolvem números, sem tocar na tela. `estado.js` guarda o estado padrão e o `APP_ID` usado nos links; `comum.js`, as regras que valem para mais de uma classe (o desconto do Artesão).
 - `ui/`: cada oficina lê o formulário, chama `regras/` e desenha o resultado.
 
-`core/`, `data/ramos.js`, `regras/comum.js`, `ui/controles.js` e `ui/tema.js` são compartilhados com a futura calculadora do Cozinheiro e não podem citar nada da Forja; um teste confere isso. O tema guarda a escolha na chave indicada em `data-tema-key`, no `<html>` do template.
+`core/`, `data/ramos.js`, `regras/comum.js`, `ui/controles.js` e `ui/tema.js` são os mesmos arquivos usados na Calculadora do Cozinheiro e não podem citar nada da Forja; um teste confere isso. O tema guarda a escolha na chave indicada em `data-tema-key`, no `<html>` do template.
 
 Os testes carregam `data/`, `core/util.js` e `regras/` e chamam as funções de verdade, então uma conta quebrada aparece no teste:
 
@@ -123,31 +123,31 @@ Achou um número diferente do livro? Abra uma issue dizendo o item, os materiais
 ## O que mudou em cada versão
 
 ### v8.0
-- **Cartão do Item (PNG 2× HD e Markdown):** botão **Cartão PNG** no painel de resultado gera uma carta visual do item atual em 6 estilos (*Forja*, *Arcano*, *Bombas*, *Herbalismo*, *Pergaminho* e *Carta Mítica*) com os efeitos visuais reais de cada modo (brasas com bokeh, cristais e éter, ondas de pólvora e folhas), pronta para baixar em `.png` ou copiar em Markdown para Discord, Obsidian e VTT.
-- **Enciclopédia de Materiais por Função:** botão **Explorar catálogo** na Forja abre um explorador dos 69 materiais (+ Homebrew) com filtros por função (corpo a corpo, distância, armadura, escudo, foco, encantamento), tier, categoria, peso leve (`÷2`), Material Vivo, indestrutível (`∞`) e receitas conhecidas, além de ordenação e botão **Usar na Forja**.
-- **Registro de Receitas Descobertas (p. 128):** bloco para marcar materiais raros (Tier A e S) descobertos na campanha e anotar diagramas de itens mágicos, integrado à Enciclopédia e ao Backup `.json`.
-- **Correção na venda com materiais em posse e PWA:** o modo *Para venda* com *Já tenho os materiais* ligado passou a usar a base de referência sem posse + margem de lucro (não zera mais na Forja, no Comparador nem em Bombas); entrou `manifest.webmanifest` dedicado e aviso discreto *"Nova versão disponível — Atualizar agora"*.
+- Botão **Cartão PNG** no painel de resultado para gerar uma carta do item em 2× HD nos 6 visuais (*Forja*, *Arcano*, *Bombas*, *Herbalismo*, *Pergaminho* e *Carta Mítica*), com os efeitos reais de cada modo (brasas, cristais e éter, ondas de pólvora e folhas), filtro automático das propriedades pelo tipo de item, download em `.png` e cópia em Markdown para Discord e Obsidian/VTT.
+- Botão **Explorar catálogo** na Forja abrindo a Enciclopédia com os 69 materiais (+ Homebrew), filtros por função, tier, categoria, peso leve (`÷2`), Material Vivo, indestrutível (`∞`) e receitas conhecidas, além de botão **Usar na Forja**.
+- Bloco de **Receitas Descobertas (p. 128)** para marcar quais materiais Tier A e S o personagem já achou na campanha e anotar diagramas de itens mágicos, tudo salvo no Backup `.json`.
+- Consertei o preço de venda quando *Já tenho os materiais* está ligado (Forja, Comparador e Bombas), usando o valor de referência + margem de lucro para não zerar. Também entrou o `manifest.webmanifest` próprio e um aviso na tela quando sai atualização nova no site.
 
 ### v7.6
-- **Marcadores de usos por descanso:** caixinhas clicáveis em *Economia de Ação* para controlar Trabalho Braçal, Aprimoramento Meticuloso e espaços de magia da Forja Arcana (1º–4º círculo), zerando junto com o botão **Descanso longo (+1d)**.
-- **Durabilidade dos Itens (p. 172–173):** bloco para acompanhar o dado de desgaste de cada arma ou armadura (`d100 → d4 → Quebrado`), com importação direta da Forja atual e botões de desgastar, reparar e restaurar.
-- **Comprar ramos pela Carteira e Forjar + Pagar:** no Herbalismo, dá para pagar e adicionar os ramos faltantes da Lista de Compras em 1 clique; no Estoque de Matéria-Prima, o botão **Forjar + Pagar** desconta os kg e o ouro da Carteira de uma vez (tudo com Desfazer e incluído no Backup `.json`).
+- Caixinhas de usos por descanso dentro de *Economia de Ação* (Trabalho Braçal, Aprimoramento Meticuloso e espaços de magia da Forja Arcana do 1º ao 4º círculo), zerando junto com **Descanso longo (+1d)**.
+- Bloco de **Durabilidade dos Itens (p. 172–173)** para acompanhar o desgaste (`d100 → d4 → Quebrado`), com importação direta da Forja atual e botões de desgastar, reparar e restaurar.
+- No Herbalismo, entrou **Comprar pela Carteira** para pagar e somar os ramos faltantes de uma vez; no Estoque de Matéria-Prima, **Forjar + Pagar** desconta os quilos e o ouro juntos (tudo com Desfazer e salvo no Backup `.json`).
 
 ### v7.5
-- **Carteira de moedas (PO, PP e PC):** disponível em todas as 4 oficinas com edição direta das moedas, ajuste rápido com motivo e histórico recente, botão para pagar o item atual (ou receber venda), pagamento da Lista pendente, proteção contra saldo negativo, Desfazer e inclusão no Backup `.json`.
-- **Estoque de Matéria-Prima atualizado:** busca padronizada agrupada por categoria e tier, selos coloridos de tier nos cards, filtro por nome/tier/categoria/nota, botões `−1`, `−0,5`, `+0,5` e `+1` kg em cada card e botão **Forjar item atual**, que desconta automaticamente o peso final em kg dos materiais da calculadora (considerando *Estrutura Leve* e o dobro em *O Melhor dos Melhores*), com Desfazer.
-- **Reorganização das 4 abas:** blocos de uso diário (Lista da sessão, Favoritos, Carteira, Estoque e Manutenção) agora ficam primeiro; Economia de Ação, Referência Rápida (ambas globais nas 4 abas), Tabela dos 8 Ramos e cadastros Homebrew ficam no final.
+- **Carteira (PO, PP e PC)** nas 4 abas com edição direta das moedas, ajuste rápido com motivo e histórico das últimas 8 movimentações, pagamento do item atual (ou recebimento de venda), quitação da Lista pendente, trava de saldo negativo, Desfazer e Backup `.json`.
+- **Estoque de Matéria-Prima** com busca agrupada por categoria e tier, selos coloridos nos cards, filtro por nome/tier/categoria/nota, botões `−1`, `−0,5`, `+0,5` e `+1` kg e botão **Forjar item atual**, que abate o peso final em kg direto da mochila (incluindo *Estrutura Leve* e o dobro em *O Melhor dos Melhores*).
+- Blocos recolhíveis reorganizados nas 4 abas: uso diário em cima; Economia de Ação, Referência Rápida (agora visíveis nas 4 abas), Tabela dos 8 Ramos e cadastros Homebrew no final.
 
 ### v7.4
-- Atalhos práticos nas 4 oficinas: botão **Encantar item →** e busca em Favoritos na Forja; verificação automática de StarWood/StarStone/StarMetal em Arcano & Alquimia; barra tática unificada e estoque de pólvora na mochila em Bombas; botão **Copiar lista de compras** e destaque dos ramos usados em Herbalismo; botão **Discord** na Lista da sessão.
-- Modo Progressão refinado para esconder Arquétipo, Manutenção Diária e Descanso Longo abaixo do 3º nível, Energia de item desencantado fora de Forja Arcana e menção a Prodígio no 1º nível.
+- Atalhos nas 4 oficinas: botão **Encantar item →** e busca em Favoritos na Forja; aviso automático de StarWood, StarStone e StarMetal em Arcano & Alquimia; barra tática e contador de pólvora na mochila em Bombas; botão **Copiar lista de compras** e destaque dos ramos usados em Herbalismo; botão **Discord** na Lista da sessão.
+- Ajustei a Progressão para esconder Arquétipo, Manutenção Diária e Descanso Longo abaixo do 3º nível, Energia de item desencantado fora de Forja Arcana e menção a Prodígio no 1º nível.
 
 ### v7.3
-- Ondas de choque duplas nas explosões do modo pólvora na aba Bombas (anel largo nos clarões de fundo e micro-onda rápida nos grãos acesos).
+- Ondas de choque duplas nas explosões do modo pólvora em Bombas (anel largo nos clarões de fundo e micro-onda rápida nos grãos acesos).
 
 ### v7.2
-- Janela **O que tem de novo** no topo e no rodapé com o histórico completo de versões e indicador discreto de novidade não lida.
-- Correções visuais de contraste no botão de confirmação, aba ativa no celular, espaçamento no Estoque dos 8 Ramos e alinhamento dos contadores nos blocos recolhíveis.
+- Janela **O que tem de novo** no topo e no rodapé com o histórico de versões e ponto de aviso quando há atualização nova.
+- Acertos de contraste no botão de confirmação, destaque da aba ativa no celular, folga no Estoque dos 8 Ramos e contadores alinhados à direita nos blocos recolhíveis.
 
 ### v7.1
 - **Manutenção Diária no Grupo (Aprimoramento Meticuloso, p. 126–127):** cadastre armas, armaduras, escudos e focos do grupo, marque até 2 aprimoramentos por item (filtrados pelo nível e arquétipo), veja quantas horas o grupo precisa no descanso e copie o resumo para o chat.
