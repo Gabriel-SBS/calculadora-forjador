@@ -324,7 +324,9 @@
     var nv = Math.max(1, Math.min(20, Math.floor(num(st.nivelForjador, 1))));
     var arq = ARQ_NOMES_RESUMO[st.arquetipoForjador] || 'Geral';
     var bp = typeof forjadorBp === 'function' ? forjadorBp(nv) : (2 + Math.floor((nv - 1) / 4));
-    var linhas = ['**Resumo da Sessão — Forjador Nv. ' + nv + ' (' + arq + ' · BP +' + bp + ')**'];
+    var nomePers = typeof st.nomePersonagem === 'string' && st.nomePersonagem.trim() ? st.nomePersonagem.trim() : '';
+    var tituloPers = nomePers ? (nomePers + ' · Forjador Nv. ' + nv) : ('Forjador Nv. ' + nv);
+    var linhas = ['**Resumo da Sessão — ' + tituloPers + ' (' + arq + ' · BP +' + bp + ')**'];
 
     // Carteira
     if (d.carteira) {
@@ -537,8 +539,10 @@
     var arq = ARQ_NOMES_RESUMO[st.arquetipoForjador] || 'Geral';
     var bp = typeof forjadorBp === 'function' ? forjadorBp(nv) : (2 + Math.floor((nv - 1) / 4));
     var dataIso = d.dataIso || new Date().toISOString().slice(0, 10);
+    var nomePersMd = typeof st.nomePersonagem === 'string' && st.nomePersonagem.trim() ? st.nomePersonagem.trim() : '';
+    var cabMd = nomePersMd ? (nomePersMd + ' · Forjador Nv. ' + nv) : ('Forjador Nv. ' + nv);
     var out = [
-      '# Ficha da Oficina — Forjador Nv. ' + nv + ' (' + arq + ')',
+      '# Ficha da Oficina — ' + cabMd + ' (' + arq + ')',
       '',
       '- **Data:** ' + dataIso,
       '- **Bônus de Proficiência:** +' + bp,

@@ -31,6 +31,7 @@ APP_PARTS = [
     SRC / "regras" / "bombas.js",
     SRC / "regras" / "herbalismo.js",
     SRC / "regras" / "inventario.js",
+    SRC / "regras" / "perfis.js",
     SRC / "regras" / "backup.js",
     SRC / "core" / "combo.js",
     SRC / "core" / "campo-moeda.js",

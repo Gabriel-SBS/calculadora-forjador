@@ -51,8 +51,8 @@ Bugs urgentes que aparecerem no meio do caminho entram como patch (`8.1.1`, `8.2
 - [x] **v8.8 — Conteúdo e personalização**
   Ícone do tipo de item no *Cartão PNG* (10 ícones vetoriais 2× HD + 6 cores de destaque + copiar imagem + JSON VTT), bloco de Regras da Casa, melhorias de Homebrew e exportação em CSV e Markdown (`.md`).
 
-- [ ] **v8.9 — Ponte para a v9.0**
-  Revisão geral de bugs, performance e preparação do formato de armazenamento e backup para receber vários personagens sem quebrar backups antigos.
+- [x] **v8.9 — Ponte para a v9.0**
+  Revisão geral de bugs, performance e preparação do formato de armazenamento e backup (camada de perfis, Backup v3 com checksum, Ponto de Recuperação automático, modal de Diagnóstico e campo Nome do Personagem) para receber vários personagens na v9.0 sem quebrar backups antigos.
 
 ### Próxima major
 

@@ -19,6 +19,7 @@ const ARQUIVOS = [
   'regras/bombas.js',
   'regras/herbalismo.js',
   'regras/inventario.js',
+  'regras/perfis.js',
   'regras/backup.js',
 ];
 
@@ -591,8 +592,17 @@ test('Backup: validarBackup aceita v2, v1 legado e rejeita app errado ou inváli
     lista: [{ nome: 'Espada Longa', valor: 16, qtd: 2 }]
   });
   assert.equal(v2.ok, true);
-  assert.equal(v2.statusVersao, 'ok');
+  assert.equal(v2.statusVersao, 'antigo');
   assert.equal(v2.secoes.length, 2);
+
+  const v3 = app.validarBackup({
+    app: 'forjador',
+    versaoBackup: 3,
+    versaoApp: 'v8.9',
+    carteira: { po: 50, pp: 0, pc: 0 }
+  });
+  assert.equal(v3.ok, true);
+  assert.equal(v3.statusVersao, 'ok');
 
   const futuro = app.validarBackup({ app: 'forjador', versaoBackup: 99, lista: [{ nome: 'Item', valor: 5 }] });
   assert.equal(futuro.ok, true);
@@ -1077,4 +1087,95 @@ test('Regras da Casa v8.8: sanitização, impacto nos cálculos e Backup v2', ()
   assert.equal(limpo.regrasCasa.economiaMult, 1.5);
   assert.equal(limpo.preferenciasCartao.icone, 'machado');
   assert.equal(limpo.preferenciasCartao.cor, 'rubi');
+});
+
+test('Perfis v8.9: catálogo CHAVES_PERFIL + CHAVES_GLOBAIS cobre todas as chaves forjador-* de src/', () => {
+  const catalogadas = new Set([
+    ...app.CHAVES_PERFIL.map((c) => c.key),
+    ...app.CHAVES_GLOBAIS.map((c) => c.key),
+  ]);
+  const uiDir = path.join(SRC, 'ui');
+  const achadas = new Set();
+  for (const fname of fs.readdirSync(uiDir)) {
+    if (!fname.endsWith('.js')) continue;
+    const code = fs.readFileSync(path.join(uiDir, fname), 'utf8');
+    let m;
+    const re = /'(forjador-[a-z0-9-]+)'/g;
+    while ((m = re.exec(code)) !== null) achadas.add(m[1]);
+  }
+  const faltando = [...achadas].filter((k) => !catalogadas.has(k));
+  assert.deepEqual(faltando, [], 'Chaves fora do catálogo de perfis: ' + faltando.join(', '));
+});
+
+test('Perfis v8.9: estimarUsoStorage, simularMigracaoV9 e diagnosticarDadosOficina', () => {
+  const fakeStorage = {
+    'forjador-calc-v5': JSON.stringify({ nomePersonagem: 'Jordan', nivelForjador: 7 }),
+    'forjador-carteira-v1': JSON.stringify({ po: 250, pp: 0, pc: 0, hist: [] }),
+    'tema': 'dark',
+  };
+  const uso = app.estimarUsoStorage(fakeStorage);
+  assert.ok(uso.totalBytes > 0);
+  assert.equal(uso.itens.length, 3);
+
+  const snap = {
+    state: { nomePersonagem: 'Jordan', nivelForjador: 7, arquetipoForjador: 'batalha' },
+    carteira: { po: 250, pp: 0, pc: 0, hist: [] },
+    lista: [{ id: '1', nome: 'Espada Longa', qtd: 1, valor: 100 }, { nome: '' }],
+    estoqueMateriais: [],
+  };
+  const sim = app.simularMigracaoV9(snap, fakeStorage);
+  assert.equal(sim.pronto, true);
+  assert.equal(sim.perfilNome, 'Jordan');
+  assert.equal(sim.nivel, 7);
+
+  const diag = app.diagnosticarDadosOficina(snap);
+  assert.equal(diag.ok, false);
+  assert.equal(diag.totalProblemas, 1);
+  assert.equal(diag.limpo.lista.length, 1);
+});
+
+test('Backup v3 (v8.9): checksum íntegro, aviso em adulteração e extração de perfis[] futuros (v9.0)', () => {
+  const dados = {
+    state: { nomePersonagem: 'Jordan', nivelForjador: 7 },
+    carteira: { po: 120, pp: 0, pc: 0, hist: [] },
+    lista: [{ id: 'a1', nome: 'Adaga', qtd: 1, valor: 10 }],
+  };
+  const limpo = app.sanitizarBackup(dados);
+  const checksum = app.gerarChecksumBackup(limpo);
+
+  const valOk = app.validarBackup(Object.assign({
+    app: 'forjador', versaoBackup: 3, versaoApp: 'v8.9', checksum,
+    perfilMeta: { id: 'p1', nome: 'Jordan', nivel: 7 },
+  }, dados));
+  assert.equal(valOk.ok, true);
+  assert.equal(valOk.checksumStatus, 'ok');
+  assert.equal(valOk.perfilMeta.nome, 'Jordan');
+
+  const valBad = app.validarBackup(Object.assign({
+    app: 'forjador', versaoBackup: 3, checksum: 'deadbeef',
+  }, dados));
+  assert.equal(valBad.ok, true);
+  assert.equal(valBad.checksumStatus, 'mismatch');
+  assert.ok(valBad.avisoVersao.includes('checksum'));
+
+  const valV9 = app.validarBackup({
+    app: 'forjador',
+    versaoBackup: 4,
+    perfilAtivoId: 'p2',
+    perfis: [
+      { id: 'p1', nome: 'Jordan', nivel: 7, dados: { state: { nomePersonagem: 'Jordan', nivelForjador: 7 } } },
+      { id: 'p2', nome: 'Tharion', nivel: 12, dados: { state: { nomePersonagem: 'Tharion', nivelForjador: 12 }, carteira: { po: 500, pp: 0, pc: 0, hist: [] } } },
+    ],
+  });
+  assert.equal(valV9.ok, true);
+  assert.equal(valV9.perfilMeta.nome, 'Tharion');
+  assert.equal(valV9.limpo.carteira.po, 500);
+});
+
+test('Nome do personagem (v8.9): aparece no Resumo p/ Mestre e na Ficha da Oficina (.md)', () => {
+  const st = { nomePersonagem: 'Jordan', nivelForjador: 7, arquetipoForjador: 'batalha' };
+  const resumo = app.gerarResumoSessaoDiscord({ state: st });
+  const md = app.gerarFichaOficinaMarkdown({ state: st, dataIso: '2026-12-03' });
+  assert.ok(resumo.includes('Jordan · Forjador Nv. 7'));
+  assert.ok(md.includes('# Ficha da Oficina — Jordan · Forjador Nv. 7'));
 });

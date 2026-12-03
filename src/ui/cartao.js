@@ -159,7 +159,8 @@
     }
 
     var nomeAuto = r.nome + (r.oficina === 'forja' && r.mats && r.mats.length ? ' de ' + r.mats.map(function (x) { return x.replace(/\s*\([A-Z]\)$/, ''); }).join(' + ') : '');
-    var autorPadrao = cartaoAutorSalvo || ('Forjador Nv. ' + (state.nivelForjador || 1));
+    var nomePersC = state && typeof state.nomePersonagem === 'string' && state.nomePersonagem.trim() ? state.nomePersonagem.trim() : '';
+    var autorPadrao = cartaoAutorSalvo || (nomePersC ? (nomePersC + ' · Forjador Nv. ' + (state.nivelForjador || 1)) : ('Forjador Nv. ' + (state.nivelForjador || 1)));
 
     var iconeAuto = typeof detectarIconeCartao === 'function'
       ? detectarIconeCartao({ nome: nomeAuto, sub: sub, oficina: r.oficina }, state)
@@ -1310,14 +1311,19 @@
     });
   });
 
+  var cartaoPreviewTimer = null;
+  function agendarPreviewCartao() {
+    clearTimeout(cartaoPreviewTimer);
+    cartaoPreviewTimer = setTimeout(atualizarPreviewCartao, 120);
+  }
   [cartaoNomeEl, cartaoNotaEl].forEach(function (el) {
-    if (el) el.addEventListener('input', atualizarPreviewCartao);
+    if (el) el.addEventListener('input', agendarPreviewCartao);
   });
   if (cartaoAutorEl) {
     cartaoAutorEl.addEventListener('input', function () {
       cartaoAutorSalvo = cartaoAutorEl.value.trim();
       safeStorageSet(CARTAO_AUTOR_KEY, cartaoAutorSalvo);
-      atualizarPreviewCartao();
+      agendarPreviewCartao();
     });
   }
 

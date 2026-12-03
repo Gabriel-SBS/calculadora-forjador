@@ -1,9 +1,23 @@
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v8.8';
+  var NOVIDADES_VERSAO = 'v8.9';
 
   var NOVIDADES = [
+    {
+      versao: 'v8.9',
+      titulo: 'Ponte para a v9.0: Diagnóstico, Ponto de Recuperação, Backup v3 com checksum e Nome do Personagem',
+      novo: [
+        'Botão "diagnóstico" no rodapé abre o painel de Saúde dos Dados: barra de uso do armazenamento por bloco (KB / 5 MB), contador de erros da sessão, simulador de prontidão para os múltiplos perfis da v9.0, botão "Verificar e reparar dados", botão "Limpar só a sessão" (mantendo ficha, carteira, estoques, receitas e homebrew) e cópia de relatório técnico.',
+        'Ponto de Recuperação automático: antes de qualquer ação destrutiva (Restaurar padrão, Importar backup em modo Substituir, Reparar ou Limpar sessão), a calculadora salva um snapshot interno que pode ser restaurado em 1 clique mesmo depois de fechar a aba.',
+        'Campo "Personagem" na barra do topo (ex.: Jordan, Tharion): preenche automaticamente o cabeçalho do Resumo p/ Mestre, o título da Ficha da Oficina (.md) e a assinatura padrão do Cartão PNG — e já será o nome do Perfil 1 na v9.0.',
+        'Backup .json v3 com checksum de integridade (mostra "Integridade verificada" na importação), metadados do perfil e compatibilidade garantida com backups v1, v2 e futuros backups multi-perfil da v9.0.'
+      ],
+      alterado: [
+        'Digitação mais leve em celulares com debounce no salvamento do Caderno da Oficina e na atualização da prévia 2× HD do Cartão PNG.',
+        'Auditoria mobile em 390 px automatizada nas 4 oficinas, cache offline atualizado para forjador-v8-9 e suíte ampliada para 67 testes unitários e 10 fluxos E2E.'
+      ]
+    },
     {
       versao: 'v8.8',
       titulo: 'Cartão PNG 2× HD personalizado, Regras da Casa, CSV, Ficha .md e melhorias de Homebrew',

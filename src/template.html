@@ -114,6 +114,10 @@
   </nav>
 
   <section class="forj-perfil-bar" id="forj-perfil-bar" aria-label="Perfil do Forjador">
+    <div class="forj-perfil-item forj-perfil-nome">
+      <label for="perfil-nome">Personagem</label>
+      <input id="perfil-nome" type="text" maxlength="60" placeholder="Ex.: Jordan" />
+    </div>
     <div class="forj-perfil-item">
       <label for="perfil-nivel">Nível</label>
       <input id="perfil-nivel" type="number" min="1" max="20" step="1" value="1" inputmode="numeric" />
@@ -1739,6 +1743,7 @@
       <button type="button" class="btn-reset" id="backup-export-btn">exportar backup (.json)</button>
       <button type="button" class="btn-reset" id="ficha-md-export-btn" title="Exporta ficha completa da oficina em Markdown para Obsidian ou Notion">exportar ficha (.md)</button>
       <button type="button" class="btn-reset" id="backup-import-btn">importar backup</button>
+      <button type="button" class="btn-reset" id="diag-open-btn" title="Uso de armazenamento, Ponto de Recuperação, prontidão para v9.0 e reparo de dados">diagnóstico</button>
       <input id="backup-file-input" type="file" accept=".json,application/json" hidden />
       <button type="button" class="btn-reset" id="reset-btn">restaurar padrão</button>
     </div>
@@ -1945,6 +1950,42 @@
         <button type="button" class="btn-ghost btn-strong" id="backup-apply-merge">Mesclar selecionados</button>
         <button type="button" class="btn-ghost" id="backup-apply-replace">Substituir selecionados</button>
         <button type="button" class="btn-reset" id="backup-apply-cancel">Cancelar</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="nov-dialog" id="diag-dialog" aria-labelledby="diag-title">
+  <div class="nov-card">
+    <header class="nov-head">
+      <div>
+        <h2 id="diag-title">Diagnóstico &amp; Saúde dos Dados</h2>
+        <p class="nov-sub" id="diag-status-summary">Verificando armazenamento local e integridade...</p>
+      </div>
+      <button type="button" class="nov-close" id="diag-close" aria-label="Fechar diagnóstico" title="Fechar">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <div class="nov-body">
+      <div class="diag-box">
+        <p class="diag-title">Armazenamento local</p>
+        <p class="mao-obra-note" id="diag-storage-meta" style="margin:0 0 6px"></p>
+        <div class="diag-bar-wrap"><div class="diag-bar" id="diag-storage-bar"></div></div>
+        <div class="backup-import-list" id="diag-storage-list" style="margin-top:8px;max-height:180px"></div>
+      </div>
+      <div class="diag-box">
+        <p class="diag-title">Prontidão para v9.0 (Múltiplos Perfis)</p>
+        <p class="mao-obra-note" id="diag-v9-summary" style="margin:0"></p>
+      </div>
+      <div class="diag-box">
+        <p class="diag-title">Último Ponto de Recuperação</p>
+        <p class="mao-obra-note" id="diag-snap-meta" style="margin:0 0 8px"></p>
+        <button type="button" class="btn-ghost" id="diag-snap-restore-btn" disabled>Restaurar ponto anterior</button>
+      </div>
+      <div class="forj-hb-actions" style="margin-top:12px">
+        <button type="button" class="btn-ghost btn-strong" id="diag-repair-btn">Verificar e reparar dados</button>
+        <button type="button" class="btn-ghost" id="diag-clear-session-btn">Limpar só a sessão</button>
+        <button type="button" class="btn-ghost" id="diag-copy-report-btn">Copiar relatório</button>
       </div>
     </div>
   </div>

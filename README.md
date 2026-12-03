@@ -29,7 +29,7 @@ Os valores aparecem em moedas do D&D: peças de ouro (PO), prata (PP) e cobre (P
 
 Os campos de preço (PDE, PDE da munição e custo do encantamento) têm um seletor **PO / PP / PC** ao lado. Dá para digitar `5` em PC em vez de `0,05` em PO; a calculadora converte sozinha, e o link compartilhado guarda a moeda escolhida.
 
-Os valores ficam salvos no navegador e dá para exportar ou importar um **backup completo em `.json`** no rodapé (levando estado, lista, carteira, estoque de ramos, estoque de pólvora, estoque de matéria-prima, manutenção do grupo, favoritos, sintonizados, caderno, regras da casa e itens homebrew entre celular e PC), além de **exportar ficha (`.md`)** pronta para arquivar no Obsidian ou Notion.
+Os valores ficam salvos no navegador e dá para exportar ou importar um **backup completo em `.json` (v3 com verificação de integridade)** no rodapé (levando estado, lista, carteira, estoque de ramos, estoque de pólvora, estoque de matéria-prima, manutenção do grupo, favoritos, sintonizados, caderno, regras da casa e itens homebrew entre celular e PC), **exportar ficha (`.md`)** para Obsidian/Notion ou abrir o painel **diagnóstico** (uso do armazenamento por bloco, Ponto de Recuperação automático, verificação/reparo e limpeza só da sessão).
 
 Se a sua mesa usar ajustes próprios, o bloco **Regras da Casa** (100% igual ao Guia por padrão) permite configurar horas de trabalho por dia (`4h`–`12h`), desconto do talento Artesão (`0%`–`50%`), investimento de Trabalho Braçal, multiplicador de economia da campanha (`0,5×`–`2×`) e limite de Sintonização, exibindo um selo discreto no topo sempre que houver alguma regra alterada.
 

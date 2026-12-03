@@ -323,10 +323,42 @@ const path = require('path');
   const hbCount = await page.locator('#hb-mat-list .forj-card').count();
   if (hbCount < 2) throw new Error('Botão Duplicar não duplicou Material Homebrew: ' + hbCount);
 
+  // 10) v8.9: Nome do personagem, modal de Diagnóstico (prontidão v9.0, reparar, limpar sessão + Ponto de Recuperação) e auditoria 390px
+  await page.fill('#perfil-nome', 'Jordan');
+  await page.waitForTimeout(260);
+  await page.click('#diag-open-btn');
+  const v9Txt = await page.locator('#diag-v9-summary').innerText();
+  if (!v9Txt.includes('Pronto para v9.0') || !v9Txt.includes('Jordan')) {
+    throw new Error('Prontidão v9.0 inesperada no Diagnóstico: ' + v9Txt);
+  }
+  await page.click('#diag-repair-btn');
+  await page.click('#diag-clear-session-btn');
+  const snapDisabled = await page.locator('#diag-snap-restore-btn').isDisabled();
+  if (snapDisabled) throw new Error('Ponto de Recuperação não foi criado ao limpar sessão');
+  await page.click('#diag-snap-restore-btn');
+  await page.click('#diag-close');
+
+  // Auditoria mobile 390px sem overflow horizontal nas 4 abas
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const tabId of ['#tab-forja', '#tab-arcano', '#tab-bombas', '#tab-herbalismo']) {
+    await page.click(tabId);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    if (overflow > 2) {
+      const culprits = await page.evaluate(() => {
+        const cw = document.documentElement.clientWidth;
+        return Array.from(document.querySelectorAll('*'))
+          .filter((el) => { const r = el.getBoundingClientRect(); return r.right > cw + 2 && r.width > 0 && r.height > 0; })
+          .slice(0, 8)
+          .map((el) => `${el.tagName}#${el.id}.${String(el.className || '').replace(/\s+/g, '.')}(right=${Math.round(el.getBoundingClientRect().right)})`);
+      });
+      throw new Error(`Overflow horizontal de ${overflow}px em 390px na aba ${tabId}: ${culprits.join(', ')}`);
+    }
+  }
+
   if (errors.length) {
     throw new Error('Erros no console/página: ' + errors.join(' | '));
   }
-  console.log('E2E v8.8 OK — 9 fluxos (incluindo v8.8, v8.7, atalhos, integrações, backup, links e PWA offline) verificados com 0 erros.');
+  console.log('E2E v8.9 OK — 10 fluxos (incluindo v8.9, Diagnóstico, Ponto de Recuperação, 390px mobile e PWA offline) verificados com 0 erros.');
   await browser.close();
 })().catch((err) => {
   console.error(err);

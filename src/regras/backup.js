@@ -1,5 +1,21 @@
   // Regras puras de validação, sanitização e mesclagem de Backup (.json) e Lista compartilhada
-  var BACKUP_SCHEMA_V = 2;
+  var BACKUP_SCHEMA_V = 3;
+
+  function gerarChecksumBackup(limpo) {
+    var payload = [];
+    BACKUP_SECOES.forEach(function (def) {
+      if (limpo && def.key in limpo) {
+        payload.push(def.key + ':' + JSON.stringify(limpo[def.key]));
+      }
+    });
+    var str = payload.join('|');
+    var h = 0x811c9dc5;
+    for (var i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = (h + ((h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24))) >>> 0;
+    }
+    return ('00000000' + h.toString(16)).slice(-8);
+  }
 
   var BACKUP_SECOES = [
     { key: 'state', label: 'Configuração atual da calculadora', escalar: true },
@@ -393,8 +409,27 @@
     var statusVersao = versaoBackup > BACKUP_SCHEMA_V ? 'futuro' : (versaoBackup < BACKUP_SCHEMA_V ? 'antigo' : 'ok');
     var avisoVersao = statusVersao === 'futuro'
       ? 'Este backup veio de uma versão mais nova da calculadora (esquema v' + versaoBackup + '). Os dados compatíveis serão importados normalmente.'
-      : (statusVersao === 'antigo' ? 'Backup de versão anterior (v1) — totalmente compatível.' : '');
-    var limpo = sanitizarBackup(data);
+      : (statusVersao === 'antigo' ? 'Backup de versão anterior (v' + versaoBackup + ') — totalmente compatível.' : '');
+
+    // Ponte v9.0: se o backup trouxer perfis[] sem state na raiz, extrai o perfil ativo (ou o primeiro)
+    var fonte = data;
+    var perfilMeta = (data.perfilMeta && typeof data.perfilMeta === 'object') ? data.perfilMeta : null;
+    if (Array.isArray(data.perfis) && data.perfis.length && !data.state) {
+      var alvo = null;
+      if (data.perfilAtivoId) {
+        for (var pi = 0; pi < data.perfis.length; pi++) {
+          if (data.perfis[pi] && data.perfis[pi].id === data.perfilAtivoId) { alvo = data.perfis[pi]; break; }
+        }
+      }
+      if (!alvo) alvo = data.perfis[0];
+      if (alvo && alvo.dados && typeof alvo.dados === 'object') {
+        fonte = Object.assign({}, data, alvo.dados);
+        perfilMeta = { id: alvo.id || 'perfil_1', nome: alvo.nome || 'Perfil 1', nivel: alvo.nivel || 1, arquetipo: alvo.arquetipo || 'geral' };
+        avisoVersao = (avisoVersao ? avisoVersao + ' ' : '') + 'Backup multi-perfil detectado: carregando "' + perfilMeta.nome + '".';
+      }
+    }
+
+    var limpo = sanitizarBackup(fonte);
     var secoes = [];
     BACKUP_SECOES.forEach(function (def) {
       if (!(def.key in limpo)) return;
@@ -408,11 +443,24 @@
     if (!secoes.length) {
       return { ok: false, erro: 'O arquivo de backup não tem nenhuma seção reconhecível.' };
     }
+
+    var checksumCalculado = gerarChecksumBackup(limpo);
+    var checksumStatus = 'ausente';
+    if (typeof data.checksum === 'string' && data.checksum.trim()) {
+      checksumStatus = data.checksum.trim().toLowerCase() === checksumCalculado ? 'ok' : 'mismatch';
+      if (checksumStatus === 'mismatch') {
+        avisoVersao = (avisoVersao ? avisoVersao + ' ' : '') + 'Aviso: o checksum do arquivo não bate (pode ter sido editado manualmente). Confira as seções abaixo antes de importar.';
+      }
+    }
+
     return {
       ok: true,
       versaoBackup: versaoBackup,
       versaoApp: typeof data.versaoApp === 'string' ? data.versaoApp : '',
       exportadoEm: typeof data.exportadoEm === 'string' ? data.exportadoEm : '',
+      perfilMeta: perfilMeta,
+      checksumStatus: checksumStatus,
+      checksumCalculado: checksumCalculado,
       statusVersao: statusVersao,
       avisoVersao: avisoVersao,
       secoes: secoes,

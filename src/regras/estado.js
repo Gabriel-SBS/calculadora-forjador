@@ -3,6 +3,7 @@
 
   var DEFAULTS = {
     oficina: 'forja',
+    nomePersonagem: '',
     nivelForjador: 1,
     arquetipoForjador: 'geral',
     modIntForjador: 0,

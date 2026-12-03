@@ -3155,3 +3155,43 @@
     padding: 6px 8px;
     font-size: 12.5px;
   }
+
+/* v8.9: Nome do personagem na barra de perfil + Modal de Diagnóstico */
+.forj-perfil-nome input { width: 132px; max-width: 100%; }
+@media (max-width: 560px) { .forj-perfil-nome { flex: 1 1 140px; } .forj-perfil-nome input { width: 100%; } }
+.diag-box {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  background: var(--surface-2, var(--surface));
+}
+.diag-title {
+  margin: 0 0 4px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-dim);
+}
+.diag-bar-wrap {
+  height: 7px;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+}
+.diag-bar {
+  height: 100%;
+  width: 2%;
+  border-radius: 999px;
+  background: var(--accent);
+  transition: width 0.25s ease;
+}
+
+/* v8.9: Previne estouro horizontal em 390px com novos botões de Lista (CSV), Homebrew, Regras da Casa e selects longos */
+.lista-actions { flex-wrap: wrap; }
+.forj-card-head { flex-wrap: wrap; }
+.forj-card-actions { flex-wrap: wrap; }
+.forj-inline-form { flex-wrap: wrap; }
+.forj-inline-form .field-group { min-width: 0; max-width: 100%; }
+.forj-inline-form select { max-width: 100%; }

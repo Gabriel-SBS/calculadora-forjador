@@ -1,5 +1,43 @@
-  // Backup completo (.json) v2 no rodapé: validação, prévia seletiva, Mesclar/Substituir e Desfazer
+  // Backup completo (.json) v3 no rodapé: validação, checksum, prévia seletiva, Mesclar/Substituir, Ponto de Recuperação e Diagnóstico
   var ULTIMO_BACKUP_KEY = 'forjador-ultimo-backup-v1';
+  var AUTOSNAP_KEY = 'forjador-autosnapshot-v1';
+  var errosSessao = [];
+  if (typeof window !== 'undefined') {
+    window.addEventListener('error', function (ev) {
+      var msg = (ev && ev.message) ? String(ev.message) : 'Erro inesperado';
+      errosSessao.unshift({ ts: new Date().toISOString(), msg: msg.slice(0, 180) });
+      if (errosSessao.length > 5) errosSessao.length = 5;
+    });
+    window.addEventListener('unhandledrejection', function (ev) {
+      var r = ev && ev.reason;
+      var msg = r && r.message ? String(r.message) : String(r || 'Promessa rejeitada');
+      errosSessao.unshift({ ts: new Date().toISOString(), msg: msg.slice(0, 180) });
+      if (errosSessao.length > 5) errosSessao.length = 5;
+    });
+  }
+
+  function salvarPontoRecuperacao(motivo, snapCustom) {
+    try {
+      var snap = snapCustom || coletarSnapshotAtual();
+      var registro = {
+        ts: new Date().toISOString(),
+        motivo: String(motivo || 'Alteração importante'),
+        versaoApp: typeof NOVIDADES_VERSAO !== 'undefined' ? NOVIDADES_VERSAO : '',
+        snapshot: snap
+      };
+      safeStorageSet(AUTOSNAP_KEY, JSON.stringify(registro));
+    } catch (e) {}
+  }
+
+  function lerPontoRecuperacao() {
+    try {
+      var raw = localStorage.getItem(AUTOSNAP_KEY);
+      if (!raw) return null;
+      var obj = JSON.parse(raw);
+      if (obj && obj.snapshot && typeof obj.snapshot === 'object') return obj;
+    } catch (e) {}
+    return null;
+  }
   var backupExportBtn = document.getElementById('backup-export-btn');
   var fichaMdExportBtn = document.getElementById('ficha-md-export-btn');
   var backupImportBtn = document.getElementById('backup-import-btn');
@@ -202,12 +240,15 @@
       var iso = agora.toISOString();
       var dataNome = agora.getFullYear() + '-' + String(agora.getMonth() + 1).padStart(2, '0') + '-' + String(agora.getDate()).padStart(2, '0');
       var snap = coletarSnapshotAtual();
+      var limpoExport = sanitizarBackup(snap);
       var payload = Object.assign({
         app: APP_ID,
         v: APP_LINK_V,
         versaoBackup: BACKUP_SCHEMA_V,
         versaoApp: typeof NOVIDADES_VERSAO !== 'undefined' ? NOVIDADES_VERSAO : '',
-        exportadoEm: iso
+        exportadoEm: iso,
+        perfilMeta: typeof perfilMetaAtual === 'function' ? perfilMetaAtual(snap, { atualizadoEm: iso }) : null,
+        checksum: typeof gerarChecksumBackup === 'function' ? gerarChecksumBackup(limpoExport) : ''
       }, snap);
       var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       var url = URL.createObjectURL(blob);
@@ -256,8 +297,10 @@
     }
     var partesMeta = [];
     if (val.versaoApp) partesMeta.push('Versão ' + val.versaoApp);
+    if (val.perfilMeta && val.perfilMeta.nome) partesMeta.push('Perfil: ' + val.perfilMeta.nome);
     var dt = fmtDataBackup(val.exportadoEm);
     if (dt) partesMeta.push('Exportado em ' + dt);
+    if (val.checksumStatus === 'ok') partesMeta.push('Integridade verificada');
     if (backupDlgMeta) {
       backupDlgMeta.textContent = partesMeta.length
         ? partesMeta.join(' · ') + ' · escolha os blocos para importar'
@@ -302,6 +345,9 @@
       return;
     }
     var anterior = coletarSnapshotAtual();
+    if (modo === 'substituir') {
+      salvarPontoRecuperacao('Antes de importar backup (Substituir)', anterior);
+    }
     var dadosAplicar = {};
     if (modo === 'mesclar') {
       dadosAplicar = mesclarBackup(anterior, pendingBackupVal.limpo, sel);
@@ -450,5 +496,183 @@
       document.body.removeChild(a);
       setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
       showToast('Ficha da Oficina (.md) exportada para Obsidian / Notion.');
+    });
+  }
+
+  // Guarda automática antes do botão "restaurar padrão" no rodapé
+  var resetBtnHook = document.getElementById('reset-btn');
+  if (resetBtnHook) {
+    resetBtnHook.addEventListener('click', function () {
+      salvarPontoRecuperacao('Antes de restaurar padrão');
+    }, true);
+  }
+
+  // Modal de Diagnóstico & Saúde dos Dados (ponte para v9.0)
+  var diagOpenBtn = document.getElementById('diag-open-btn');
+  var diagDlg = document.getElementById('diag-dialog');
+  var diagCloseBtn = document.getElementById('diag-close');
+  var diagStorageMetaEl = document.getElementById('diag-storage-meta');
+  var diagStorageBarEl = document.getElementById('diag-storage-bar');
+  var diagStorageListEl = document.getElementById('diag-storage-list');
+  var diagStatusEl = document.getElementById('diag-status-summary');
+  var diagV9El = document.getElementById('diag-v9-summary');
+  var diagSnapMetaEl = document.getElementById('diag-snap-meta');
+  var diagSnapRestoreBtn = document.getElementById('diag-snap-restore-btn');
+  var diagRepairBtn = document.getElementById('diag-repair-btn');
+  var diagClearSessBtn = document.getElementById('diag-clear-session-btn');
+  var diagCopyBtn = document.getElementById('diag-copy-report-btn');
+
+  function renderDiagnostico() {
+    var snap = coletarSnapshotAtual();
+    var uso = typeof estimarUsoStorage === 'function' ? estimarUsoStorage(localStorage) : { totalKb: 0, cotaKb: 5120, percentual: 0, itens: [] };
+    if (diagStorageMetaEl) {
+      diagStorageMetaEl.textContent = uso.totalKb.toFixed(2).replace('.', ',') + ' KB usados de 5.120 KB (' + uso.percentual.toFixed(1).replace('.', ',') + '%) · ' + uso.itens.length + ' chaves salvas';
+    }
+    if (diagStorageBarEl) {
+      diagStorageBarEl.style.width = Math.max(2, Math.min(100, uso.percentual)) + '%';
+    }
+    if (diagStorageListEl) {
+      diagStorageListEl.innerHTML = '';
+      if (!uso.itens.length) {
+        var pV = document.createElement('p');
+        pV.className = 'mao-obra-note';
+        pV.textContent = 'Nenhum dado gravado no navegador ainda.';
+        diagStorageListEl.appendChild(pV);
+      } else {
+        uso.itens.slice(0, 12).forEach(function (it) {
+          var row = document.createElement('div');
+          row.className = 'backup-import-row';
+          var l = document.createElement('span');
+          l.textContent = it.label + (it.escopo === 'perfil' ? ' (perfil)' : (it.escopo === 'global' ? ' (mesa)' : ''));
+          var r = document.createElement('span');
+          r.className = 'backup-import-row-meta';
+          r.textContent = it.kb.toFixed(2).replace('.', ',') + ' KB';
+          row.appendChild(l);
+          row.appendChild(r);
+          diagStorageListEl.appendChild(row);
+        });
+      }
+    }
+    if (diagStatusEl) {
+      var versaoTxt = typeof NOVIDADES_VERSAO !== 'undefined' ? NOVIDADES_VERSAO : 'v8.9';
+      var ultIso = '';
+      try { ultIso = localStorage.getItem(ULTIMO_BACKUP_KEY) || ''; } catch (e) {}
+      var ultTxt = fmtDataBackup(ultIso) || 'nunca exportado';
+      var swTxt = (typeof navigator !== 'undefined' && navigator.serviceWorker && navigator.serviceWorker.controller) ? 'ativo offline' : 'modo local/direto';
+      diagStatusEl.textContent = 'Versão ' + versaoTxt + ' · PWA: ' + swTxt + ' · Último backup: ' + ultTxt + ' · ' + errosSessao.length + (errosSessao.length === 1 ? ' erro nesta sessão' : ' erros nesta sessão');
+    }
+    if (diagV9El && typeof simularMigracaoV9 === 'function') {
+      var sim = simularMigracaoV9(snap, localStorage);
+      diagV9El.textContent = (sim.pronto ? 'Pronto para v9.0 (Múltiplos Perfis): ' : 'Atenção: ') +
+        sim.perfilNome + ' (Nv. ' + sim.nivel + ') · ' + sim.blocosValidos + '/' + sim.blocosTotal + ' blocos válidos (~' + sim.tamanhoEstimadoKb.toFixed(1).replace('.', ',') + ' KB)' +
+        (sim.avisos.length ? ' · ' + sim.avisos.join(' ') : '');
+    }
+    var rec = lerPontoRecuperacao();
+    if (diagSnapMetaEl) {
+      if (rec) {
+        diagSnapMetaEl.textContent = (rec.motivo || 'Ponto salvo') + ' — ' + (fmtDataBackup(rec.ts) || rec.ts);
+      } else {
+        diagSnapMetaEl.textContent = 'Nenhum ponto de recuperação salvo ainda. Ele é criado automaticamente antes de substituições ou limpezas.';
+      }
+    }
+    if (diagSnapRestoreBtn) diagSnapRestoreBtn.disabled = !rec;
+  }
+
+  function fecharDiagDialog() {
+    if (diagDlg) {
+      if (diagDlg.close) diagDlg.close();
+      else diagDlg.removeAttribute('open');
+    }
+    if (diagOpenBtn && typeof diagOpenBtn.focus === 'function') diagOpenBtn.focus();
+  }
+
+  if (diagOpenBtn && diagDlg) {
+    diagOpenBtn.addEventListener('click', function () {
+      renderDiagnostico();
+      if (diagDlg.showModal) diagDlg.showModal();
+      else diagDlg.setAttribute('open', '');
+    });
+  }
+  if (diagCloseBtn) diagCloseBtn.addEventListener('click', fecharDiagDialog);
+  if (diagDlg) {
+    diagDlg.addEventListener('click', function (ev) { if (ev.target === diagDlg) fecharDiagDialog(); });
+    diagDlg.addEventListener('cancel', function (ev) { ev.preventDefault(); fecharDiagDialog(); });
+  }
+
+  if (diagSnapRestoreBtn) {
+    diagSnapRestoreBtn.addEventListener('click', function () {
+      var rec = lerPontoRecuperacao();
+      if (!rec || !rec.snapshot) { showToast('Nenhum ponto de recuperação disponível.'); return; }
+      var atual = coletarSnapshotAtual();
+      aplicarDadosBackup(sanitizarBackup(rec.snapshot));
+      renderDiagnostico();
+      showToast('Ponto de recuperação restaurado.', 'Desfazer', function () {
+        aplicarDadosBackup(atual);
+        renderDiagnostico();
+      }, 8000);
+    });
+  }
+
+  if (diagRepairBtn) {
+    diagRepairBtn.addEventListener('click', function () {
+      var atual = coletarSnapshotAtual();
+      var diag = typeof diagnosticarDadosOficina === 'function' ? diagnosticarDadosOficina(atual) : { ok: true, totalProblemas: 0, limpo: atual };
+      if (diag.ok) {
+        showToast('Tudo íntegro! Nenhum dado corrompido encontrado.');
+      } else {
+        salvarPontoRecuperacao('Antes de reparar dados', atual);
+        aplicarDadosBackup(diag.limpo);
+        showToast('Dados reparados: ' + diag.totalProblemas + (diag.totalProblemas === 1 ? ' registro inválido corrigido.' : ' registros inválidos corrigidos.'), 'Desfazer', function () {
+          aplicarDadosBackup(atual);
+          renderDiagnostico();
+        }, 8000);
+      }
+      renderDiagnostico();
+    });
+  }
+
+  if (diagClearSessBtn) {
+    diagClearSessBtn.addEventListener('click', function () {
+      var atual = coletarSnapshotAtual();
+      if (!lista.length && !Object.keys(usosDescanso || {}).length) {
+        showToast('A lista da sessão e os usos de descanso já estão vazios.');
+        return;
+      }
+      salvarPontoRecuperacao('Antes de limpar sessão', atual);
+      lista = [];
+      salvarLista();
+      renderLista();
+      usosDescanso = {};
+      saveUsosDescanso();
+      renderEconomiaForjador();
+      renderDiagnostico();
+      showToast('Sessão limpa (Lista e usos de descanso). Ficha, Carteira e Estoques mantidos.', 'Desfazer', function () {
+        lista = atual.lista || [];
+        salvarLista();
+        renderLista();
+        usosDescanso = atual.usosDescanso || {};
+        saveUsosDescanso();
+        renderEconomiaForjador();
+        renderDiagnostico();
+      }, 8000);
+    });
+  }
+
+  if (diagCopyBtn) {
+    diagCopyBtn.addEventListener('click', function () {
+      var snap = coletarSnapshotAtual();
+      var uso = typeof estimarUsoStorage === 'function' ? estimarUsoStorage(localStorage) : { totalKb: 0, percentual: 0, itens: [] };
+      var sim = typeof simularMigracaoV9 === 'function' ? simularMigracaoV9(snap, localStorage) : null;
+      var linhas = [
+        '=== Diagnóstico — Calculadora do Forjador (' + (typeof NOVIDADES_VERSAO !== 'undefined' ? NOVIDADES_VERSAO : 'v8.9') + ') ===',
+        'Armazenamento: ' + uso.totalKb.toFixed(2) + ' KB (' + uso.percentual.toFixed(1) + '%) em ' + uso.itens.length + ' chaves',
+        sim ? ('Prontidão v9.0: ' + (sim.pronto ? 'OK' : 'PENDENTE') + ' — ' + sim.perfilNome + ' (Nv. ' + sim.nivel + ', ' + sim.blocosValidos + '/' + sim.blocosTotal + ' blocos)') : '',
+        'Erros na sessão: ' + errosSessao.length + (errosSessao.length ? (' — ' + errosSessao.map(function (e) { return e.msg; }).join(' | ')) : ''),
+        'User-Agent: ' + (typeof navigator !== 'undefined' ? navigator.userAgent : 'desconhecido')
+      ].filter(Boolean);
+      copiarTexto(linhas.join('\n')).then(function () {
+        morphBtn(diagCopyBtn, ICON_CHECK + ' Copiado');
+        showToast('Relatório de diagnóstico copiado.');
+      });
     });
   }
