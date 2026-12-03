@@ -834,3 +834,44 @@ test('Lista integrada: planejarConclusaoLoteLista valida saldo acumulado e conso
   assert.equal(loteSem.ok, false);
   assert.equal(loteSem.motivo, 'saldo');
 });
+
+test('Carteira: dividirSaquePc divide em partes inteiras de PC e calcula resto', () => {
+  const d1 = app.dividirSaquePc(10000, 4);
+  assert.equal(d1.partePc, 2500);
+  assert.equal(d1.restoPc, 0);
+  assert.equal(d1.parteMoedas.po, 25);
+
+  const d2 = app.dividirSaquePc(1000, 3);
+  assert.equal(d2.partePc, 333);
+  assert.equal(d2.restoPc, 1);
+  assert.deepEqual({ ...d2.parteMoedas }, { po: 3, pp: 3, pc: 3 });
+});
+
+test('Resumo p/ Mestre: gerarResumoSessaoDiscord formata blocos preenchidos e omite vazios', () => {
+  const simples = app.gerarResumoSessaoDiscord({
+    state: { nivelForjador: 5, arquetipoForjador: 'arcano' },
+    carteira: { po: 42, pp: 5, pc: 0, hist: [] }
+  });
+  assert.ok(simples.includes('Forjador Nv. 5 (Forja Arcana · BP +3)'));
+  assert.ok(simples.includes('42 PO 5 PP'));
+  assert.ok(!simples.includes('Matéria-Prima'));
+
+  const completo = app.gerarResumoSessaoDiscord({
+    state: { nivelForjador: 9, arquetipoForjador: 'batalha' },
+    carteira: { po: 120, pp: 0, pc: 0, hist: [{ deltaPc: 5000, motivo: 'Saque' }] },
+    lista: [{ nome: 'Espada', valor: 16, qtd: 1, horas: 4, feito: false }],
+    estoqueMateriais: [{ nome: 'Ferro', kg: 10 }],
+    manutGrupo: [{ nome: 'Espada do Jordan' }],
+    itensDurabilidade: [{ nome: 'Escudo', maxDado: 'd8', atualDado: 'd4' }],
+    estoquePolvora: 4,
+    estoqueRamos: { roxo: 2, verde: 1 },
+    receitasDescobertas: { raros: { metal_mithral: { nota: '' } }, magicos: [{ nome: 'Anel' }] }
+  });
+  assert.ok(completo.includes('Lista da sessão'));
+  assert.ok(completo.includes('Matéria-Prima'));
+  assert.ok(completo.includes('Manutenção Diária'));
+  assert.ok(completo.includes('1 com desgaste'));
+  assert.ok(completo.includes('Pólvora: 4 cargas'));
+  assert.ok(completo.includes('Ramos: 3'));
+  assert.ok(completo.includes('Receitas: 1 raras · 1 mág.'));
+});

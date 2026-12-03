@@ -296,3 +296,114 @@
       planos: planos
     };
   }
+
+  function dividirSaquePc(totalPc, jogadores) {
+    var tot = Math.max(0, Math.round(num(totalPc, 0)));
+    var n = Math.max(2, Math.min(20, Math.floor(num(jogadores, 2))));
+    var partePc = Math.floor(tot / n);
+    var restoPc = tot - (partePc * n);
+    return {
+      totalPc: tot,
+      jogadores: n,
+      partePc: partePc,
+      restoPc: restoPc,
+      parteMoedas: pcParaMoedas(partePc)
+    };
+  }
+
+  var ARQ_NOMES_RESUMO = {
+    geral: 'Geral',
+    batalha: 'Forjado na Batalha',
+    arcano: 'Forja Arcana',
+    alquimista: 'Forjador Alquimista'
+  };
+
+  function gerarResumoSessaoDiscord(dados) {
+    var d = dados || {};
+    var st = d.state || {};
+    var nv = Math.max(1, Math.min(20, Math.floor(num(st.nivelForjador, 1))));
+    var arq = ARQ_NOMES_RESUMO[st.arquetipoForjador] || 'Geral';
+    var bp = typeof forjadorBp === 'function' ? forjadorBp(nv) : (2 + Math.floor((nv - 1) / 4));
+    var linhas = ['**Resumo da Sessão — Forjador Nv. ' + nv + ' (' + arq + ' · BP +' + bp + ')**'];
+
+    // Carteira
+    if (d.carteira) {
+      var saldoPc = carteiraParaPc(d.carteira);
+      var cartLinha = '💰 **Carteira:** ' + fmtMoeda(saldoPc / 100);
+      if (Array.isArray(d.carteira.hist) && d.carteira.hist.length) {
+        var rHist = resumoHistoricoCarteira(d.carteira.hist, 'todos', '');
+        var movPartes = [];
+        if (rHist.entradasPc > 0) movPartes.push('+' + fmtMoeda(rHist.entradasPc / 100));
+        if (rHist.saidasPc > 0) movPartes.push('−' + fmtMoeda(rHist.saidasPc / 100));
+        if (movPartes.length) cartLinha += ' *(recente: ' + movPartes.join(' / ') + ')*';
+      }
+      linhas.push(cartLinha);
+    }
+
+    // Lista da sessão
+    if (Array.isArray(d.lista) && d.lista.length) {
+      var feitos = 0, pend = 0, pendPo = 0, pendH = 0;
+      d.lista.forEach(function (r) {
+        var q = Math.max(1, Math.floor(num(r.qtd, 1)));
+        var v = num(r.valor != null ? r.valor : r.po, 0) * q;
+        if (r.feito) { feitos++; }
+        else {
+          pend++;
+          pendPo += v;
+          if (r.horas != null) pendH += Math.max(0, (r.horas * q) - Math.max(0, num(r.horasFeitas, 0)));
+        }
+      });
+      var lTxt = '📋 **Lista da sessão:** ' + d.lista.length + (d.lista.length === 1 ? ' item' : ' itens');
+      var subL = [];
+      if (feitos > 0) subL.push(feitos + (feitos === 1 ? ' concluído' : ' concluídos'));
+      if (pend > 0) subL.push(pend + (pend === 1 ? ' pendente' : ' pendentes') + ' (' + fmtMoeda(pendPo) + (pendH > 0 ? ' · ' + fmt(pendH) + 'h' : '') + ')');
+      if (subL.length) lTxt += ' — ' + subL.join(' · ');
+      linhas.push(lTxt);
+    }
+
+    // Estoque de Matéria-Prima
+    if (Array.isArray(d.estoqueMateriais) && d.estoqueMateriais.length) {
+      var totKg = d.estoqueMateriais.reduce(function (t, x) { return t + Math.max(0, num(x.kg, 0)); }, 0);
+      var itensEst = d.estoqueMateriais.slice(0, 6).map(function (x) { return x.nome + ' (' + fmtKg(x.kg) + ')'; }).join(', ');
+      if (d.estoqueMateriais.length > 6) itensEst += ' +' + (d.estoqueMateriais.length - 6);
+      linhas.push('🎒 **Matéria-Prima:** ' + fmtKg(totKg) + ' — ' + itensEst);
+    }
+
+    // Manutenção Diária
+    if (Array.isArray(d.manutGrupo) && d.manutGrupo.length) {
+      var mItens = d.manutGrupo.slice(0, 5).map(function (m) { return m.nome; }).join(', ');
+      if (d.manutGrupo.length > 5) mItens += ' +' + (d.manutGrupo.length - 5);
+      linhas.push('🔧 **Manutenção Diária (24h):** ' + d.manutGrupo.length + (d.manutGrupo.length === 1 ? ' item' : ' itens') + ' — ' + mItens);
+    }
+
+    // Durabilidade
+    if (Array.isArray(d.itensDurabilidade) && d.itensDurabilidade.length) {
+      var avariados = d.itensDurabilidade.filter(function (it) {
+        return it.maxDado !== '∞' && it.atualDado !== it.maxDado;
+      });
+      if (avariados.length) {
+        var avTxt = avariados.map(function (it) { return it.nome + ' (' + it.atualDado + '/' + it.maxDado + ')'; }).join(', ');
+        linhas.push('🛡️ **Durabilidade:** ' + avariados.length + ' com desgaste — ' + avTxt);
+      } else {
+        linhas.push('🛡️ **Durabilidade:** ' + d.itensDurabilidade.length + (d.itensDurabilidade.length === 1 ? ' item intacto' : ' itens intactos'));
+      }
+    }
+
+    // Pólvora e Ramos
+    var extras = [];
+    if (typeof d.estoquePolvora === 'number' && d.estoquePolvora > 0) {
+      extras.push('Pólvora: ' + d.estoquePolvora + (d.estoquePolvora === 1 ? ' carga' : ' cargas'));
+    }
+    if (d.estoqueRamos && typeof d.estoqueRamos === 'object') {
+      var totR = Object.keys(d.estoqueRamos).reduce(function (t, k) { return t + Math.max(0, Math.floor(num(d.estoqueRamos[k], 0))); }, 0);
+      if (totR > 0) extras.push('Ramos: ' + totR);
+    }
+    if (d.receitasDescobertas && typeof d.receitasDescobertas === 'object') {
+      var nRaros = d.receitasDescobertas.raros ? Object.keys(d.receitasDescobertas.raros).length : 0;
+      var nMag = Array.isArray(d.receitasDescobertas.magicos) ? d.receitasDescobertas.magicos.length : 0;
+      if (nRaros > 0 || nMag > 0) extras.push('Receitas: ' + nRaros + ' raras' + (nMag > 0 ? ' · ' + nMag + ' mág.' : ''));
+    }
+    if (extras.length) linhas.push('📦 **Oficinas:** ' + extras.join(' · '));
+
+    return linhas.join('\n');
+  }

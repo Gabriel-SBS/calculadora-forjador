@@ -122,6 +122,11 @@ Achou um número diferente do livro? Abra uma issue dizendo o item, os materiais
 
 ## O que mudou em cada versão
 
+### v8.6
+- **Navegação rápida e Resumo p/ Mestre:** barra das 4 oficinas fixa (`sticky`) ao rolar, atalhos de teclado (`1`–`4` para oficinas, `Alt+C` Carteira, `Alt+L` Lista, `Alt+E` Enciclopédia, `Alt+R` Resumo p/ Mestre) e botão **Resumo p/ Mestre** no topo copiando o estado consolidado da sessão para o Discord.
+- **Carteira rápida:** chips `+10`, `+25`, `+50`, `+100`, `−5` e `−10 PO`, botão **Dividir saque** (`÷2` a `÷6`) e botão **Converter troco** quando houver `PP >= 10` ou `PC >= 10`, sempre com *Desfazer*.
+- **Atalhos nas 4 oficinas:** presets de PDE e botão **Salvar favorito** no painel de resultado; **Inverter ⇄** na Transmutação e presets de custo mágico em *Arcano & Alquimia*; **Copiar ficha tática** (CD, raio e efeito para o chat de combate) e chip `2` em *Bombas*; chips de acesso em 1 clique para *Óleo de Linhaça*, *Cura Menor*, *Cura Maior*, *Antitoxina* e *Pomada Revitalizante* em *Herbalismo*.
+
 ### v8.5.1
 - **Receitas Descobertas** agora aparece também na aba **Arcano & Alquimia** (junto com encantamentos e transmutação) e **Manutenção Diária no Grupo** ficou acessível nas 4 abas (respeitando a trava do 3º nível da Progressão).
 - **Herbalismo e Bombas:** filtros *Todos (8)*, *Na mochila* e *Faltam p/ Lista* no Estoque dos 8 Ramos; atalho `+5` e botão **zerar** (com *Desfazer*) no Estoque de Pólvora.

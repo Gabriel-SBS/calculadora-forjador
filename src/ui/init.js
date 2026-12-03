@@ -481,6 +481,45 @@
       window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
     });
   }
+  var trSwapBtn = document.getElementById('transmut-swap-btn');
+  if (trSwapBtn) {
+    trSwapBtn.addEventListener('click', function () {
+      if (!state.transmutOrigemId && !state.transmutDestinoId) {
+        showToast('Escolha ao menos um material em Transmutação para inverter.');
+        return;
+      }
+      var tmp = state.transmutOrigemId;
+      state.transmutOrigemId = state.transmutDestinoId;
+      state.transmutDestinoId = tmp;
+      saveState();
+      initTransmutCombos();
+      updateMagicos();
+      update();
+      showToast('Materiais de origem e destino invertidos.');
+    });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('#pde-presets [data-pde]'), function (btn) {
+    btn.addEventListener('click', function () {
+      var val = btn.getAttribute('data-pde') || '';
+      state.pde = val;
+      state.pdeMoeda = 'po';
+      pdeCampo.mostrar(val, 'po');
+      saveState();
+      update();
+      updateMagicos();
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('#magico-custo-presets [data-mcusto]'), function (btn) {
+    btn.addEventListener('click', function () {
+      var val = btn.getAttribute('data-mcusto') || '';
+      state.magicoCustoBase = val;
+      state.magicoCustoMoeda = 'po';
+      magicoCampo.mostrar(val, 'po');
+      saveState();
+      updateMagicos();
+      update();
+    });
+  });
   var compUsarAtualBtn = document.getElementById('comp-usar-atual-btn');
   if (compUsarAtualBtn) {
     compUsarAtualBtn.addEventListener('click', function () {

@@ -14,6 +14,8 @@
   var bombaComboWrap = document.getElementById('bomba-combo-wrap');
   var bombaEquipInfo = document.getElementById('bomba-equip-info');
   var bombaTaticoBar = document.getElementById('bomba-tatico-bar');
+  var bombaTaticoActions = document.getElementById('bomba-tatico-actions');
+  var bombaCopiarTaticoBtn = document.getElementById('bomba-copiar-tatico-btn');
   var bombaInfoBtn = document.getElementById('bomba-info-btn');
   var bombaTipoInfo = document.getElementById('bomba-tipo-info');
   var bombaPolvoraWrap = document.getElementById('bomba-polvora-wrap');
@@ -111,6 +113,27 @@
       updateBombas();
     });
   });
+
+  if (bombaCopiarTaticoBtn) {
+    bombaCopiarTaticoBtn.addEventListener('click', function () {
+      var cb = calcBombas();
+      if (!cb || !cb.b) { showToast('Escolha uma bomba primeiro.'); return; }
+      var b = cb.b;
+      var polv = cb.polv || polvoraBombaById('negra');
+      var linhas = [
+        '**' + b.nome + (cb.bombinha ? ' (Bombinha)' : '') + '**',
+        'CD de Detonação: **' + cb.cdDetonacao + '** · Raio: **' + (b.raio || '—') + '**' + (polv ? ' · Pólvora: ' + polv.nome : '')
+      ];
+      if (b.efeito) linhas.push('Efeito: ' + b.efeito);
+      if (polv && polv.id !== 'negra' && polv.efeito) linhas.push('Efeito da pólvora: ' + polv.efeito);
+      copiarTexto(linhas.join('\n')).then(function () {
+        morphBtn(bombaCopiarTaticoBtn, ICON_CHECK + ' Ficha copiada');
+        showToast('Ficha tática copiada para o chat de combate.');
+      }, function () {
+        showToast('Não consegui copiar automaticamente neste navegador.');
+      });
+    });
+  }
   renderEstoquePolvora(0);
   var bombaQtdInput = document.getElementById('bomba-qtd');
   var bombaQtdLabel = document.getElementById('bomba-qtd-label');
@@ -351,6 +374,7 @@
         bombaTaticoBar.appendChild(sp);
       });
     }
+    if (bombaTaticoActions) bombaTaticoActions.hidden = false;
     renderEstoquePolvora((cb.cargasEfetivas || 1) * (cb.qtd || 1));
     if (bombaPolvoraInfo) {
       if (!state.bombaPolvora) {
@@ -750,6 +774,7 @@
     if (!cb) {
       bombaEquipInfo.hidden = true;
       if (bombaTaticoBar) bombaTaticoBar.hidden = true;
+      if (bombaTaticoActions) bombaTaticoActions.hidden = true;
       renderEstoquePolvora(0);
       if (bombaPolvoraInfo) bombaPolvoraInfo.hidden = !state.bombaPolvora;
       showBmEmpty('Escolha uma bomba do Guia para calcular o custo.');

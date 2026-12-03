@@ -94,19 +94,19 @@
 
   <nav class="oficina-nav" aria-label="Oficinas do Guia">
     <div class="segmented seg-4 oficina-tabs" id="oficina-segmented" role="tablist" aria-label="Escolha a oficina">
-      <button type="button" class="seg-btn active" id="tab-forja" data-oficina="forja" role="tab" aria-selected="true" aria-controls="panel-forja">
+      <button type="button" class="seg-btn active" id="tab-forja" data-oficina="forja" role="tab" aria-selected="true" aria-controls="panel-forja" title="Forja (tecla 1)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h13l4-2.5v2.5l-4 2.5H9c0 2.5 1.5 4.5 3.5 5.5H6.5c1.5-1 2.5-3 2.5-5.5H5L3 10z"/><path d="M5 18h9v2.5H5z"/></svg>
         <span>Forja</span>
       </button>
-      <button type="button" class="seg-btn" id="tab-arcano" data-oficina="arcano" role="tab" aria-selected="false" aria-controls="panel-arcano">
+      <button type="button" class="seg-btn" id="tab-arcano" data-oficina="arcano" role="tab" aria-selected="false" aria-controls="panel-arcano" title="Arcano &amp; Alquimia (tecla 2)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"/></svg>
         <span>Arcano &amp; Alquimia</span>
       </button>
-      <button type="button" class="seg-btn" id="tab-bombas" data-oficina="bombas" role="tab" aria-selected="false" aria-controls="panel-bombas">
+      <button type="button" class="seg-btn" id="tab-bombas" data-oficina="bombas" role="tab" aria-selected="false" aria-controls="panel-bombas" title="Bombas (tecla 3)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="14.5" r="6.5"/><path d="M6.9 12.6a3.4 3.4 0 0 1 2.3-2.3"/><path d="M13.2 8.6l1.7-1.7 2.2 2.2-1.7 1.7"/><path d="M16 7.9c.4-1.6 1.6-2.6 3.2-2.6"/><path d="M20.5 2.5v1.3M22.3 4.6H21M21.8 3l-.9.9"/></svg>
         <span>Bombas</span>
       </button>
-      <button type="button" class="seg-btn" id="tab-herbalismo" data-oficina="herbalismo" role="tab" aria-selected="false" aria-controls="panel-herbalismo">
+      <button type="button" class="seg-btn" id="tab-herbalismo" data-oficina="herbalismo" role="tab" aria-selected="false" aria-controls="panel-herbalismo" title="Herbalismo (tecla 4)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 4 13C4 7 11 4 19 4c0 8-3 16-8 16z"/><path d="M11 20c0-5 3-9 8-12"/></svg>
         <span>Herbalismo</span>
       </button>
@@ -129,6 +129,7 @@
     </div>
     <span class="forj-perfil-bp" id="perfil-bp-badge">BP +2</span>
     <button type="button" class="btn-ghost li-open-btn" id="forj-descanso-longo-btn" title="Limpa aprimoramentos expirados (24h) e lembra manutenção diária">Descanso longo (+1d)</button>
+    <button type="button" class="btn-ghost li-open-btn" id="forj-resumo-mestre-btn" title="Copia um resumo completo da sessão formatado para Discord (Alt+R)">Resumo p/ Mestre</button>
     <span class="forj-perfil-hint" id="perfil-prog-hint">Progressão ativa</span>
     <details class="forj-talentos-inline" id="forj-talentos-arq-details" hidden>
       <summary>Talentos de Arquétipo <span class="forj-card-meta" id="forj-talentos-arq-badge">(p. 211 / 214)</span></summary>
@@ -189,6 +190,14 @@
         <div class="input-moeda">
           <input id="pde" type="number" min="0" step="0.01" inputmode="decimal" aria-describedby="pde-moeda" />
           <select id="pde-moeda-sel" class="moeda-sel" aria-label="Moeda do PDE"><option value="po">PO</option><option value="pp">PP</option><option value="pc">PC</option></select>
+        </div>
+        <div class="lucro-presets" id="pde-presets" role="group" aria-label="Atalhos rápidos de PDE em PO">
+          <button type="button" class="btn-chip" data-pde="5">5 PO</button>
+          <button type="button" class="btn-chip" data-pde="15">15 PO</button>
+          <button type="button" class="btn-chip" data-pde="50">50 PO</button>
+          <button type="button" class="btn-chip" data-pde="100">100 PO</button>
+          <button type="button" class="btn-chip" data-pde="500">500 PO</button>
+          <button type="button" class="btn-chip" data-pde="1500">1500 PO</button>
         </div>
         <p class="field-hint" id="pde-moeda" hidden></p>
       </div>
@@ -491,6 +500,13 @@
               <input id="magico-custo" type="number" min="0" step="0.01" inputmode="decimal" />
               <select id="magico-custo-moeda" class="moeda-sel" aria-label="Moeda do custo do encantamento"><option value="po">PO</option><option value="pp">PP</option><option value="pc">PC</option></select>
             </div>
+            <div class="lucro-presets" id="magico-custo-presets" role="group" aria-label="Atalhos de custo mágico em PO">
+              <button type="button" class="btn-chip" data-mcusto="50">50</button>
+              <button type="button" class="btn-chip" data-mcusto="250">250</button>
+              <button type="button" class="btn-chip" data-mcusto="1000">1k</button>
+              <button type="button" class="btn-chip" data-mcusto="5000">5k</button>
+              <button type="button" class="btn-chip" data-mcusto="25000">25k</button>
+            </div>
           </div>
           <div class="field-group">
             <label for="magico-tempo">Tempo do encantamento (horas)</label>
@@ -582,7 +598,10 @@
         <div id="transmut-form-body">
           <div class="arcano-forja-box" id="transmut-forja-resumo">
             <span id="transmut-forja-resumo-txt">PDE atual da Forja: 0 PO</span>
-            <button type="button" class="btn-ghost li-open-btn" id="transmut-ir-forja-btn">Editar na Forja</button>
+            <div class="forj-card-actions">
+              <button type="button" class="btn-ghost li-open-btn" id="transmut-swap-btn" title="Troca o material de origem com o de destino">Inverter ⇄</button>
+              <button type="button" class="btn-ghost li-open-btn" id="transmut-ir-forja-btn">Editar na Forja</button>
+            </div>
           </div>
           <div class="mg-grid">
             <div class="field-group">
@@ -647,6 +666,9 @@
           <div id="bomba-combo-wrap"></div>
           <p class="equip-info" id="bomba-equip-info"></p>
           <div class="bm-tatico-bar" id="bomba-tatico-bar" hidden></div>
+          <div class="forj-hb-actions" id="bomba-tatico-actions" hidden style="margin-top:6px">
+            <button type="button" class="btn-ghost li-open-btn" id="bomba-copiar-tatico-btn" title="Copia CD de detonação, raio e efeito prontos para o chat de combate">Copiar ficha tática</button>
+          </div>
           <div class="tipo-info" id="bomba-search-info" role="region" hidden>
             <p class="ti-head">Pesquisa de bombas (16 do Guia)</p>
             <ul>
@@ -698,6 +720,7 @@
           <input id="bomba-qtd" type="number" min="1" step="1" value="1" inputmode="numeric" />
           <div class="lucro-presets" id="bomba-qtd-presets" role="group" aria-label="Atalhos de quantidade">
             <button type="button" class="btn-chip" data-qtd="1">1</button>
+            <button type="button" class="btn-chip" data-qtd="2">2</button>
             <button type="button" class="btn-chip" data-qtd="3">3</button>
             <button type="button" class="btn-chip" data-qtd="5">5</button>
             <button type="button" class="btn-chip" data-qtd="10">10</button>
@@ -789,6 +812,7 @@
           <input id="bm-polv-qtd" type="number" min="1" step="1" value="1" inputmode="numeric" />
           <div class="lucro-presets" id="bm-polv-qtd-presets" role="group" aria-label="Atalhos de lotes de pólvora">
             <button type="button" class="btn-chip" data-qtd="1">1</button>
+            <button type="button" class="btn-chip" data-qtd="2">2</button>
             <button type="button" class="btn-chip" data-qtd="3">3</button>
             <button type="button" class="btn-chip" data-qtd="5">5</button>
             <button type="button" class="btn-chip" data-qtd="10">10</button>
@@ -967,6 +991,13 @@
           <span class="label" id="herbal-combo-label">Item herbáceo do Guia</span>
           <button type="button" class="btn-info" data-info-toggle="herbal-search-info" aria-expanded="false" aria-controls="herbal-search-info"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM12 8v.5M12 11v5"/></svg> Como funciona a pesquisa?</button>
         </div>
+        <div class="lucro-presets" id="herbal-quick-recipes" role="group" aria-label="Receitas frequentes na mesa" style="margin-bottom:8px">
+          <button type="button" class="btn-chip" data-hquick="oleo_linhaca">Óleo de Linhaça</button>
+          <button type="button" class="btn-chip" data-hquick="cura_menor">Cura Menor</button>
+          <button type="button" class="btn-chip" data-hquick="cura_maior">Cura Maior</button>
+          <button type="button" class="btn-chip" data-hquick="antitoxina">Antitoxina</button>
+          <button type="button" class="btn-chip" data-hquick="pomada_revit">Pomada Revit.</button>
+        </div>
         <div id="herbal-combo-wrap"></div>
         <p class="equip-info" id="herbal-equip-info"></p>
         <div class="tipo-info" id="herbal-search-info" role="region" hidden>
@@ -1085,6 +1116,7 @@
     <div class="result-props" id="result-props" hidden></div>
     <div class="result-actions">
       <button type="button" class="btn-ghost btn-strong" id="add-lista-btn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg> Adicionar à lista</button>
+      <button type="button" class="btn-ghost" id="quick-fav-btn" title="Salva o item atual em Projetos Favoritos sem rolar a página">Salvar favorito</button>
       <button type="button" class="btn-ghost" id="copy-btn">Copiar resultado</button>
       <button type="button" class="btn-ghost" id="cartao-item-btn" title="Gerar cartão visual em PNG ou Markdown para Discord e VTT">Cartão PNG</button>
       <button type="button" class="btn-ghost" id="share-btn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11 4.93M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07L13 19.07"/></svg> Copiar link</button>
@@ -1203,6 +1235,14 @@
           <input id="carteira-pc" type="number" min="0" step="1" value="0" inputmode="numeric" />
         </div>
       </div>
+      <div class="lucro-presets" id="carteira-quick-chips" role="group" aria-label="Atalhos rápidos de saque e gasto">
+        <button type="button" class="btn-chip" data-cquick="1000">+10 PO</button>
+        <button type="button" class="btn-chip" data-cquick="2500">+25 PO</button>
+        <button type="button" class="btn-chip" data-cquick="5000">+50 PO</button>
+        <button type="button" class="btn-chip" data-cquick="10000">+100 PO</button>
+        <button type="button" class="btn-chip" data-cquick="-500">−5 PO</button>
+        <button type="button" class="btn-chip" data-cquick="-1000">−10 PO</button>
+      </div>
       <div class="forj-inline-form">
         <input id="carteira-delta-val" type="number" min="0" step="0.01" placeholder="Valor (ex.: 50)" inputmode="decimal" aria-label="Valor para receber ou gastar" />
         <select id="carteira-delta-moeda" aria-label="Moeda da movimentação">
@@ -1215,6 +1255,17 @@
       <div class="forj-hb-actions">
         <button type="button" class="btn-ghost btn-strong" id="carteira-add-btn">Receber (+)</button>
         <button type="button" class="btn-ghost" id="carteira-sub-btn">Gastar (−)</button>
+        <span class="carteira-div-wrap">
+          <select id="carteira-div-n" aria-label="Número de jogadores para dividir saque">
+            <option value="2">÷2</option>
+            <option value="3">÷3</option>
+            <option value="4" selected>÷4</option>
+            <option value="5">÷5</option>
+            <option value="6">÷6</option>
+          </select>
+          <button type="button" class="btn-ghost" id="carteira-div-btn" title="Divide o valor digitado pelo grupo e soma sua parte na Carteira">Dividir saque</button>
+        </span>
+        <button type="button" class="btn-ghost" id="carteira-troco-btn" hidden title="Consolida PP e PC acumulados em PO/PP/PC">Converter troco</button>
         <button type="button" class="btn-ghost" id="carteira-item-btn">Pagar item atual</button>
         <button type="button" class="btn-ghost" id="carteira-lista-btn" hidden>Pagar Lista pendente</button>
         <button type="button" class="btn-reset" id="carteira-hist-clear" hidden>limpar histórico</button>

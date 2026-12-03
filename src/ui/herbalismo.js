@@ -167,6 +167,17 @@
     });
   });
 
+  Array.prototype.forEach.call(document.querySelectorAll('#herbal-quick-recipes [data-hquick]'), function (btn) {
+    btn.addEventListener('click', function () {
+      var id = btn.getAttribute('data-hquick') || '';
+      if (!id || !herbalById(id)) return;
+      state.herbalId = id;
+      saveState();
+      if (herbalComboEl) herbalComboEl._sync();
+      update();
+    });
+  });
+
   if (herbalEstoqueClearBtn) {
     herbalEstoqueClearBtn.addEventListener('click', function () {
       var prev = Object.assign({}, estoqueRamos);

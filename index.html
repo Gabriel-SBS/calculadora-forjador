@@ -3094,6 +3094,28 @@
     color: var(--accent);
     font-style: italic;
   }
+  .oficina-nav {
+    position: sticky;
+    top: 8px;
+    z-index: 30;
+    padding: 4px;
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--bg) 84%, transparent);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+  }
+  .carteira-div-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .carteira-div-wrap select {
+    width: auto;
+    min-width: 54px;
+    padding: 6px 8px;
+    font-size: 12.5px;
+  }
 
 </style>
 </head>
@@ -3163,19 +3185,19 @@
 
   <nav class="oficina-nav" aria-label="Oficinas do Guia">
     <div class="segmented seg-4 oficina-tabs" id="oficina-segmented" role="tablist" aria-label="Escolha a oficina">
-      <button type="button" class="seg-btn active" id="tab-forja" data-oficina="forja" role="tab" aria-selected="true" aria-controls="panel-forja">
+      <button type="button" class="seg-btn active" id="tab-forja" data-oficina="forja" role="tab" aria-selected="true" aria-controls="panel-forja" title="Forja (tecla 1)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h13l4-2.5v2.5l-4 2.5H9c0 2.5 1.5 4.5 3.5 5.5H6.5c1.5-1 2.5-3 2.5-5.5H5L3 10z"/><path d="M5 18h9v2.5H5z"/></svg>
         <span>Forja</span>
       </button>
-      <button type="button" class="seg-btn" id="tab-arcano" data-oficina="arcano" role="tab" aria-selected="false" aria-controls="panel-arcano">
+      <button type="button" class="seg-btn" id="tab-arcano" data-oficina="arcano" role="tab" aria-selected="false" aria-controls="panel-arcano" title="Arcano &amp; Alquimia (tecla 2)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"/></svg>
         <span>Arcano &amp; Alquimia</span>
       </button>
-      <button type="button" class="seg-btn" id="tab-bombas" data-oficina="bombas" role="tab" aria-selected="false" aria-controls="panel-bombas">
+      <button type="button" class="seg-btn" id="tab-bombas" data-oficina="bombas" role="tab" aria-selected="false" aria-controls="panel-bombas" title="Bombas (tecla 3)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="14.5" r="6.5"/><path d="M6.9 12.6a3.4 3.4 0 0 1 2.3-2.3"/><path d="M13.2 8.6l1.7-1.7 2.2 2.2-1.7 1.7"/><path d="M16 7.9c.4-1.6 1.6-2.6 3.2-2.6"/><path d="M20.5 2.5v1.3M22.3 4.6H21M21.8 3l-.9.9"/></svg>
         <span>Bombas</span>
       </button>
-      <button type="button" class="seg-btn" id="tab-herbalismo" data-oficina="herbalismo" role="tab" aria-selected="false" aria-controls="panel-herbalismo">
+      <button type="button" class="seg-btn" id="tab-herbalismo" data-oficina="herbalismo" role="tab" aria-selected="false" aria-controls="panel-herbalismo" title="Herbalismo (tecla 4)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 4 13C4 7 11 4 19 4c0 8-3 16-8 16z"/><path d="M11 20c0-5 3-9 8-12"/></svg>
         <span>Herbalismo</span>
       </button>
@@ -3198,6 +3220,7 @@
     </div>
     <span class="forj-perfil-bp" id="perfil-bp-badge">BP +2</span>
     <button type="button" class="btn-ghost li-open-btn" id="forj-descanso-longo-btn" title="Limpa aprimoramentos expirados (24h) e lembra manutenção diária">Descanso longo (+1d)</button>
+    <button type="button" class="btn-ghost li-open-btn" id="forj-resumo-mestre-btn" title="Copia um resumo completo da sessão formatado para Discord (Alt+R)">Resumo p/ Mestre</button>
     <span class="forj-perfil-hint" id="perfil-prog-hint">Progressão ativa</span>
     <details class="forj-talentos-inline" id="forj-talentos-arq-details" hidden>
       <summary>Talentos de Arquétipo <span class="forj-card-meta" id="forj-talentos-arq-badge">(p. 211 / 214)</span></summary>
@@ -3258,6 +3281,14 @@
         <div class="input-moeda">
           <input id="pde" type="number" min="0" step="0.01" inputmode="decimal" aria-describedby="pde-moeda" />
           <select id="pde-moeda-sel" class="moeda-sel" aria-label="Moeda do PDE"><option value="po">PO</option><option value="pp">PP</option><option value="pc">PC</option></select>
+        </div>
+        <div class="lucro-presets" id="pde-presets" role="group" aria-label="Atalhos rápidos de PDE em PO">
+          <button type="button" class="btn-chip" data-pde="5">5 PO</button>
+          <button type="button" class="btn-chip" data-pde="15">15 PO</button>
+          <button type="button" class="btn-chip" data-pde="50">50 PO</button>
+          <button type="button" class="btn-chip" data-pde="100">100 PO</button>
+          <button type="button" class="btn-chip" data-pde="500">500 PO</button>
+          <button type="button" class="btn-chip" data-pde="1500">1500 PO</button>
         </div>
         <p class="field-hint" id="pde-moeda" hidden></p>
       </div>
@@ -3560,6 +3591,13 @@
               <input id="magico-custo" type="number" min="0" step="0.01" inputmode="decimal" />
               <select id="magico-custo-moeda" class="moeda-sel" aria-label="Moeda do custo do encantamento"><option value="po">PO</option><option value="pp">PP</option><option value="pc">PC</option></select>
             </div>
+            <div class="lucro-presets" id="magico-custo-presets" role="group" aria-label="Atalhos de custo mágico em PO">
+              <button type="button" class="btn-chip" data-mcusto="50">50</button>
+              <button type="button" class="btn-chip" data-mcusto="250">250</button>
+              <button type="button" class="btn-chip" data-mcusto="1000">1k</button>
+              <button type="button" class="btn-chip" data-mcusto="5000">5k</button>
+              <button type="button" class="btn-chip" data-mcusto="25000">25k</button>
+            </div>
           </div>
           <div class="field-group">
             <label for="magico-tempo">Tempo do encantamento (horas)</label>
@@ -3651,7 +3689,10 @@
         <div id="transmut-form-body">
           <div class="arcano-forja-box" id="transmut-forja-resumo">
             <span id="transmut-forja-resumo-txt">PDE atual da Forja: 0 PO</span>
-            <button type="button" class="btn-ghost li-open-btn" id="transmut-ir-forja-btn">Editar na Forja</button>
+            <div class="forj-card-actions">
+              <button type="button" class="btn-ghost li-open-btn" id="transmut-swap-btn" title="Troca o material de origem com o de destino">Inverter ⇄</button>
+              <button type="button" class="btn-ghost li-open-btn" id="transmut-ir-forja-btn">Editar na Forja</button>
+            </div>
           </div>
           <div class="mg-grid">
             <div class="field-group">
@@ -3716,6 +3757,9 @@
           <div id="bomba-combo-wrap"></div>
           <p class="equip-info" id="bomba-equip-info"></p>
           <div class="bm-tatico-bar" id="bomba-tatico-bar" hidden></div>
+          <div class="forj-hb-actions" id="bomba-tatico-actions" hidden style="margin-top:6px">
+            <button type="button" class="btn-ghost li-open-btn" id="bomba-copiar-tatico-btn" title="Copia CD de detonação, raio e efeito prontos para o chat de combate">Copiar ficha tática</button>
+          </div>
           <div class="tipo-info" id="bomba-search-info" role="region" hidden>
             <p class="ti-head">Pesquisa de bombas (16 do Guia)</p>
             <ul>
@@ -3767,6 +3811,7 @@
           <input id="bomba-qtd" type="number" min="1" step="1" value="1" inputmode="numeric" />
           <div class="lucro-presets" id="bomba-qtd-presets" role="group" aria-label="Atalhos de quantidade">
             <button type="button" class="btn-chip" data-qtd="1">1</button>
+            <button type="button" class="btn-chip" data-qtd="2">2</button>
             <button type="button" class="btn-chip" data-qtd="3">3</button>
             <button type="button" class="btn-chip" data-qtd="5">5</button>
             <button type="button" class="btn-chip" data-qtd="10">10</button>
@@ -3858,6 +3903,7 @@
           <input id="bm-polv-qtd" type="number" min="1" step="1" value="1" inputmode="numeric" />
           <div class="lucro-presets" id="bm-polv-qtd-presets" role="group" aria-label="Atalhos de lotes de pólvora">
             <button type="button" class="btn-chip" data-qtd="1">1</button>
+            <button type="button" class="btn-chip" data-qtd="2">2</button>
             <button type="button" class="btn-chip" data-qtd="3">3</button>
             <button type="button" class="btn-chip" data-qtd="5">5</button>
             <button type="button" class="btn-chip" data-qtd="10">10</button>
@@ -4036,6 +4082,13 @@
           <span class="label" id="herbal-combo-label">Item herbáceo do Guia</span>
           <button type="button" class="btn-info" data-info-toggle="herbal-search-info" aria-expanded="false" aria-controls="herbal-search-info"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM12 8v.5M12 11v5"/></svg> Como funciona a pesquisa?</button>
         </div>
+        <div class="lucro-presets" id="herbal-quick-recipes" role="group" aria-label="Receitas frequentes na mesa" style="margin-bottom:8px">
+          <button type="button" class="btn-chip" data-hquick="oleo_linhaca">Óleo de Linhaça</button>
+          <button type="button" class="btn-chip" data-hquick="cura_menor">Cura Menor</button>
+          <button type="button" class="btn-chip" data-hquick="cura_maior">Cura Maior</button>
+          <button type="button" class="btn-chip" data-hquick="antitoxina">Antitoxina</button>
+          <button type="button" class="btn-chip" data-hquick="pomada_revit">Pomada Revit.</button>
+        </div>
         <div id="herbal-combo-wrap"></div>
         <p class="equip-info" id="herbal-equip-info"></p>
         <div class="tipo-info" id="herbal-search-info" role="region" hidden>
@@ -4154,6 +4207,7 @@
     <div class="result-props" id="result-props" hidden></div>
     <div class="result-actions">
       <button type="button" class="btn-ghost btn-strong" id="add-lista-btn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg> Adicionar à lista</button>
+      <button type="button" class="btn-ghost" id="quick-fav-btn" title="Salva o item atual em Projetos Favoritos sem rolar a página">Salvar favorito</button>
       <button type="button" class="btn-ghost" id="copy-btn">Copiar resultado</button>
       <button type="button" class="btn-ghost" id="cartao-item-btn" title="Gerar cartão visual em PNG ou Markdown para Discord e VTT">Cartão PNG</button>
       <button type="button" class="btn-ghost" id="share-btn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11 4.93M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07L13 19.07"/></svg> Copiar link</button>
@@ -4272,6 +4326,14 @@
           <input id="carteira-pc" type="number" min="0" step="1" value="0" inputmode="numeric" />
         </div>
       </div>
+      <div class="lucro-presets" id="carteira-quick-chips" role="group" aria-label="Atalhos rápidos de saque e gasto">
+        <button type="button" class="btn-chip" data-cquick="1000">+10 PO</button>
+        <button type="button" class="btn-chip" data-cquick="2500">+25 PO</button>
+        <button type="button" class="btn-chip" data-cquick="5000">+50 PO</button>
+        <button type="button" class="btn-chip" data-cquick="10000">+100 PO</button>
+        <button type="button" class="btn-chip" data-cquick="-500">−5 PO</button>
+        <button type="button" class="btn-chip" data-cquick="-1000">−10 PO</button>
+      </div>
       <div class="forj-inline-form">
         <input id="carteira-delta-val" type="number" min="0" step="0.01" placeholder="Valor (ex.: 50)" inputmode="decimal" aria-label="Valor para receber ou gastar" />
         <select id="carteira-delta-moeda" aria-label="Moeda da movimentação">
@@ -4284,6 +4346,17 @@
       <div class="forj-hb-actions">
         <button type="button" class="btn-ghost btn-strong" id="carteira-add-btn">Receber (+)</button>
         <button type="button" class="btn-ghost" id="carteira-sub-btn">Gastar (−)</button>
+        <span class="carteira-div-wrap">
+          <select id="carteira-div-n" aria-label="Número de jogadores para dividir saque">
+            <option value="2">÷2</option>
+            <option value="3">÷3</option>
+            <option value="4" selected>÷4</option>
+            <option value="5">÷5</option>
+            <option value="6">÷6</option>
+          </select>
+          <button type="button" class="btn-ghost" id="carteira-div-btn" title="Divide o valor digitado pelo grupo e soma sua parte na Carteira">Dividir saque</button>
+        </span>
+        <button type="button" class="btn-ghost" id="carteira-troco-btn" hidden title="Consolida PP e PC acumulados em PO/PP/PC">Converter troco</button>
         <button type="button" class="btn-ghost" id="carteira-item-btn">Pagar item atual</button>
         <button type="button" class="btn-ghost" id="carteira-lista-btn" hidden>Pagar Lista pendente</button>
         <button type="button" class="btn-reset" id="carteira-hist-clear" hidden>limpar histórico</button>
@@ -5387,9 +5460,23 @@
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v8.5.1';
+  var NOVIDADES_VERSAO = 'v8.6';
 
   var NOVIDADES = [
+    {
+      versao: 'v8.6',
+      titulo: 'Qualidade de vida na mesa nas 4 abas, Resumo p/ Mestre e Carteira rápida',
+      novo: [
+        'Botão "Resumo p/ Mestre" na barra do topo para copiar em 1 clique um relatório completo da sessão pronto para o Discord (nível, Carteira, Lista, Estoque, Manutenção, Durabilidade, Pólvora, Ramos e Receitas).',
+        'Na Carteira: atalhos de saque/gasto (+10, +25, +50, +100, −5 e −10 PO), botão "Dividir saque" (÷2 a ÷6 jogadores) e botão "Converter troco" (consolida PP/PC acumulados), todos com Desfazer.',
+        'Atalhos de mesa nas 4 abas: presets de PDE e "Salvar favorito" direto no resultado (Forja); "Inverter ⇄" em Transmutação e presets de custo mágico (Arcano); "Copiar ficha tática" e chip 2× (Bombas); atalhos de 1 clique para Óleo de Linhaça, Cura Menor, Cura Maior, Antitoxina e Pomada (Herbalismo).',
+        'Atalhos de teclado (teclas 1 a 4 trocam de oficina; Alt+C abre Carteira; Alt+L vai à Lista; Alt+E abre Enciclopédia; Alt+R copia Resumo p/ Mestre).'
+      ],
+      alterado: [
+        'A barra das 4 oficinas agora acompanha o topo da tela ao rolar, permitindo trocar de aba em 1 clique sem subir a página.',
+        'Cache offline atualizado para forjador-v8-6 e suíte ampliada para 54 testes unitários.'
+      ]
+    },
     {
       versao: 'v8.5.1',
       titulo: 'Receitas em Arcano, Manutenção nas 4 abas e atalhos em Bombas e Herbalismo',
@@ -6984,6 +7071,117 @@
       durNovos: durNovos,
       planos: planos
     };
+  }
+
+  function dividirSaquePc(totalPc, jogadores) {
+    var tot = Math.max(0, Math.round(num(totalPc, 0)));
+    var n = Math.max(2, Math.min(20, Math.floor(num(jogadores, 2))));
+    var partePc = Math.floor(tot / n);
+    var restoPc = tot - (partePc * n);
+    return {
+      totalPc: tot,
+      jogadores: n,
+      partePc: partePc,
+      restoPc: restoPc,
+      parteMoedas: pcParaMoedas(partePc)
+    };
+  }
+
+  var ARQ_NOMES_RESUMO = {
+    geral: 'Geral',
+    batalha: 'Forjado na Batalha',
+    arcano: 'Forja Arcana',
+    alquimista: 'Forjador Alquimista'
+  };
+
+  function gerarResumoSessaoDiscord(dados) {
+    var d = dados || {};
+    var st = d.state || {};
+    var nv = Math.max(1, Math.min(20, Math.floor(num(st.nivelForjador, 1))));
+    var arq = ARQ_NOMES_RESUMO[st.arquetipoForjador] || 'Geral';
+    var bp = typeof forjadorBp === 'function' ? forjadorBp(nv) : (2 + Math.floor((nv - 1) / 4));
+    var linhas = ['**Resumo da Sessão — Forjador Nv. ' + nv + ' (' + arq + ' · BP +' + bp + ')**'];
+
+    // Carteira
+    if (d.carteira) {
+      var saldoPc = carteiraParaPc(d.carteira);
+      var cartLinha = '💰 **Carteira:** ' + fmtMoeda(saldoPc / 100);
+      if (Array.isArray(d.carteira.hist) && d.carteira.hist.length) {
+        var rHist = resumoHistoricoCarteira(d.carteira.hist, 'todos', '');
+        var movPartes = [];
+        if (rHist.entradasPc > 0) movPartes.push('+' + fmtMoeda(rHist.entradasPc / 100));
+        if (rHist.saidasPc > 0) movPartes.push('−' + fmtMoeda(rHist.saidasPc / 100));
+        if (movPartes.length) cartLinha += ' *(recente: ' + movPartes.join(' / ') + ')*';
+      }
+      linhas.push(cartLinha);
+    }
+
+    // Lista da sessão
+    if (Array.isArray(d.lista) && d.lista.length) {
+      var feitos = 0, pend = 0, pendPo = 0, pendH = 0;
+      d.lista.forEach(function (r) {
+        var q = Math.max(1, Math.floor(num(r.qtd, 1)));
+        var v = num(r.valor != null ? r.valor : r.po, 0) * q;
+        if (r.feito) { feitos++; }
+        else {
+          pend++;
+          pendPo += v;
+          if (r.horas != null) pendH += Math.max(0, (r.horas * q) - Math.max(0, num(r.horasFeitas, 0)));
+        }
+      });
+      var lTxt = '📋 **Lista da sessão:** ' + d.lista.length + (d.lista.length === 1 ? ' item' : ' itens');
+      var subL = [];
+      if (feitos > 0) subL.push(feitos + (feitos === 1 ? ' concluído' : ' concluídos'));
+      if (pend > 0) subL.push(pend + (pend === 1 ? ' pendente' : ' pendentes') + ' (' + fmtMoeda(pendPo) + (pendH > 0 ? ' · ' + fmt(pendH) + 'h' : '') + ')');
+      if (subL.length) lTxt += ' — ' + subL.join(' · ');
+      linhas.push(lTxt);
+    }
+
+    // Estoque de Matéria-Prima
+    if (Array.isArray(d.estoqueMateriais) && d.estoqueMateriais.length) {
+      var totKg = d.estoqueMateriais.reduce(function (t, x) { return t + Math.max(0, num(x.kg, 0)); }, 0);
+      var itensEst = d.estoqueMateriais.slice(0, 6).map(function (x) { return x.nome + ' (' + fmtKg(x.kg) + ')'; }).join(', ');
+      if (d.estoqueMateriais.length > 6) itensEst += ' +' + (d.estoqueMateriais.length - 6);
+      linhas.push('🎒 **Matéria-Prima:** ' + fmtKg(totKg) + ' — ' + itensEst);
+    }
+
+    // Manutenção Diária
+    if (Array.isArray(d.manutGrupo) && d.manutGrupo.length) {
+      var mItens = d.manutGrupo.slice(0, 5).map(function (m) { return m.nome; }).join(', ');
+      if (d.manutGrupo.length > 5) mItens += ' +' + (d.manutGrupo.length - 5);
+      linhas.push('🔧 **Manutenção Diária (24h):** ' + d.manutGrupo.length + (d.manutGrupo.length === 1 ? ' item' : ' itens') + ' — ' + mItens);
+    }
+
+    // Durabilidade
+    if (Array.isArray(d.itensDurabilidade) && d.itensDurabilidade.length) {
+      var avariados = d.itensDurabilidade.filter(function (it) {
+        return it.maxDado !== '∞' && it.atualDado !== it.maxDado;
+      });
+      if (avariados.length) {
+        var avTxt = avariados.map(function (it) { return it.nome + ' (' + it.atualDado + '/' + it.maxDado + ')'; }).join(', ');
+        linhas.push('🛡️ **Durabilidade:** ' + avariados.length + ' com desgaste — ' + avTxt);
+      } else {
+        linhas.push('🛡️ **Durabilidade:** ' + d.itensDurabilidade.length + (d.itensDurabilidade.length === 1 ? ' item intacto' : ' itens intactos'));
+      }
+    }
+
+    // Pólvora e Ramos
+    var extras = [];
+    if (typeof d.estoquePolvora === 'number' && d.estoquePolvora > 0) {
+      extras.push('Pólvora: ' + d.estoquePolvora + (d.estoquePolvora === 1 ? ' carga' : ' cargas'));
+    }
+    if (d.estoqueRamos && typeof d.estoqueRamos === 'object') {
+      var totR = Object.keys(d.estoqueRamos).reduce(function (t, k) { return t + Math.max(0, Math.floor(num(d.estoqueRamos[k], 0))); }, 0);
+      if (totR > 0) extras.push('Ramos: ' + totR);
+    }
+    if (d.receitasDescobertas && typeof d.receitasDescobertas === 'object') {
+      var nRaros = d.receitasDescobertas.raros ? Object.keys(d.receitasDescobertas.raros).length : 0;
+      var nMag = Array.isArray(d.receitasDescobertas.magicos) ? d.receitasDescobertas.magicos.length : 0;
+      if (nRaros > 0 || nMag > 0) extras.push('Receitas: ' + nRaros + ' raras' + (nMag > 0 ? ' · ' + nMag + ' mág.' : ''));
+    }
+    if (extras.length) linhas.push('📦 **Oficinas:** ' + extras.join(' · '));
+
+    return linhas.join('\n');
   }
   // Regras puras de validação, sanitização e mesclagem de Backup (.json) e Lista compartilhada
   var BACKUP_SCHEMA_V = 2;
@@ -10793,6 +10991,52 @@
     });
   });
 
+  // Atalhos de teclado rápidos na mesa (ignorados quando foco está em campo ou modal aberto)
+  document.addEventListener('keydown', function (ev) {
+    if (ev.ctrlKey || ev.metaKey) return;
+    if (document.querySelector('dialog[open]')) return;
+    var tag = (ev.target && ev.target.tagName) ? ev.target.tagName.toLowerCase() : '';
+    if (tag === 'input' || tag === 'textarea' || tag === 'select' || (ev.target && ev.target.isContentEditable)) return;
+
+    if (!ev.altKey && !ev.shiftKey) {
+      var mapa = { '1': 'forja', '2': 'arcano', '3': 'bombas', '4': 'herbalismo' };
+      if (mapa[ev.key]) {
+        ev.preventDefault();
+        setOficina(mapa[ev.key]);
+        return;
+      }
+    }
+    if (ev.altKey) {
+      var k = String(ev.key || '').toLowerCase();
+      if (k === 'c') {
+        var cDet = document.getElementById('carteira-details');
+        if (cDet) {
+          ev.preventDefault();
+          cDet.open = true;
+          cDet.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+        }
+      } else if (k === 'l') {
+        var lSec = document.getElementById('lista-section');
+        if (lSec && !lSec.hidden) {
+          ev.preventDefault();
+          lSec.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+        }
+      } else if (k === 'e') {
+        var eBtn = document.getElementById('enciclo-open-btn');
+        if (eBtn) {
+          ev.preventDefault();
+          eBtn.click();
+        }
+      } else if (k === 'r') {
+        var rBtn = document.getElementById('forj-resumo-mestre-btn');
+        if (rBtn) {
+          ev.preventDefault();
+          rBtn.click();
+        }
+      }
+    }
+  });
+
   // Selos dos ramos de herbalismo
   function makeRamoPill(id, qtd, extraLabel) {
     var r = RAMOS_MAP[id];
@@ -10892,6 +11136,8 @@
   var bombaComboWrap = document.getElementById('bomba-combo-wrap');
   var bombaEquipInfo = document.getElementById('bomba-equip-info');
   var bombaTaticoBar = document.getElementById('bomba-tatico-bar');
+  var bombaTaticoActions = document.getElementById('bomba-tatico-actions');
+  var bombaCopiarTaticoBtn = document.getElementById('bomba-copiar-tatico-btn');
   var bombaInfoBtn = document.getElementById('bomba-info-btn');
   var bombaTipoInfo = document.getElementById('bomba-tipo-info');
   var bombaPolvoraWrap = document.getElementById('bomba-polvora-wrap');
@@ -10989,6 +11235,27 @@
       updateBombas();
     });
   });
+
+  if (bombaCopiarTaticoBtn) {
+    bombaCopiarTaticoBtn.addEventListener('click', function () {
+      var cb = calcBombas();
+      if (!cb || !cb.b) { showToast('Escolha uma bomba primeiro.'); return; }
+      var b = cb.b;
+      var polv = cb.polv || polvoraBombaById('negra');
+      var linhas = [
+        '**' + b.nome + (cb.bombinha ? ' (Bombinha)' : '') + '**',
+        'CD de Detonação: **' + cb.cdDetonacao + '** · Raio: **' + (b.raio || '—') + '**' + (polv ? ' · Pólvora: ' + polv.nome : '')
+      ];
+      if (b.efeito) linhas.push('Efeito: ' + b.efeito);
+      if (polv && polv.id !== 'negra' && polv.efeito) linhas.push('Efeito da pólvora: ' + polv.efeito);
+      copiarTexto(linhas.join('\n')).then(function () {
+        morphBtn(bombaCopiarTaticoBtn, ICON_CHECK + ' Ficha copiada');
+        showToast('Ficha tática copiada para o chat de combate.');
+      }, function () {
+        showToast('Não consegui copiar automaticamente neste navegador.');
+      });
+    });
+  }
   renderEstoquePolvora(0);
   var bombaQtdInput = document.getElementById('bomba-qtd');
   var bombaQtdLabel = document.getElementById('bomba-qtd-label');
@@ -11229,6 +11496,7 @@
         bombaTaticoBar.appendChild(sp);
       });
     }
+    if (bombaTaticoActions) bombaTaticoActions.hidden = false;
     renderEstoquePolvora((cb.cargasEfetivas || 1) * (cb.qtd || 1));
     if (bombaPolvoraInfo) {
       if (!state.bombaPolvora) {
@@ -11628,6 +11896,7 @@
     if (!cb) {
       bombaEquipInfo.hidden = true;
       if (bombaTaticoBar) bombaTaticoBar.hidden = true;
+      if (bombaTaticoActions) bombaTaticoActions.hidden = true;
       renderEstoquePolvora(0);
       if (bombaPolvoraInfo) bombaPolvoraInfo.hidden = !state.bombaPolvora;
       showBmEmpty('Escolha uma bomba do Guia para calcular o custo.');
@@ -12034,6 +12303,17 @@
         b.setAttribute('aria-pressed', on ? 'true' : 'false');
       });
       renderEstoqueRamos();
+    });
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll('#herbal-quick-recipes [data-hquick]'), function (btn) {
+    btn.addEventListener('click', function () {
+      var id = btn.getAttribute('data-hquick') || '';
+      if (!id || !herbalById(id)) return;
+      state.herbalId = id;
+      saveState();
+      if (herbalComboEl) herbalComboEl._sync();
+      update();
     });
   });
 
@@ -14619,6 +14899,45 @@
       window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
     });
   }
+  var trSwapBtn = document.getElementById('transmut-swap-btn');
+  if (trSwapBtn) {
+    trSwapBtn.addEventListener('click', function () {
+      if (!state.transmutOrigemId && !state.transmutDestinoId) {
+        showToast('Escolha ao menos um material em Transmutação para inverter.');
+        return;
+      }
+      var tmp = state.transmutOrigemId;
+      state.transmutOrigemId = state.transmutDestinoId;
+      state.transmutDestinoId = tmp;
+      saveState();
+      initTransmutCombos();
+      updateMagicos();
+      update();
+      showToast('Materiais de origem e destino invertidos.');
+    });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('#pde-presets [data-pde]'), function (btn) {
+    btn.addEventListener('click', function () {
+      var val = btn.getAttribute('data-pde') || '';
+      state.pde = val;
+      state.pdeMoeda = 'po';
+      pdeCampo.mostrar(val, 'po');
+      saveState();
+      update();
+      updateMagicos();
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('#magico-custo-presets [data-mcusto]'), function (btn) {
+    btn.addEventListener('click', function () {
+      var val = btn.getAttribute('data-mcusto') || '';
+      state.magicoCustoBase = val;
+      state.magicoCustoMoeda = 'po';
+      magicoCampo.mostrar(val, 'po');
+      saveState();
+      updateMagicos();
+      update();
+    });
+  });
   var compUsarAtualBtn = document.getElementById('comp-usar-atual-btn');
   if (compUsarAtualBtn) {
     compUsarAtualBtn.addEventListener('click', function () {
@@ -15280,23 +15599,60 @@
     });
   }
 
+  function salvarItemAtualNosFavoritos(nomeCustom) {
+    var r = resumoAtual();
+    if (!r) { showToast('Preencha um item antes de salvar nos favoritos.'); return false; }
+    var nome = (nomeCustom || '').trim() || linhaTitulo(r);
+    var resumo = fmtMoeda(r.valor) + (r.horas != null ? ' · ' + fmt(r.horas) + 'h' : '') + (r.mats && r.mats.length ? ' · ' + r.mats.join(' + ') : '');
+    favoritos.push({
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+      oficina: state.oficina || 'forja',
+      nome: nome,
+      resumo: resumo,
+      snapshot: JSON.parse(JSON.stringify(state))
+    });
+    saveFavoritos();
+    renderFavoritos();
+    showToast('Projeto salvo nos favoritos: ' + nome);
+    return true;
+  }
+
   if (favSaveBtn) {
     favSaveBtn.addEventListener('click', function () {
-      var r = resumoAtual();
-      if (!r) { showToast('Preencha um item antes de salvar nos favoritos.'); return; }
-      var nome = (favNomeInput && favNomeInput.value ? favNomeInput.value : '').trim() || linhaTitulo(r);
-      var resumo = fmtMoeda(r.valor) + (r.horas != null ? ' · ' + fmt(r.horas) + 'h' : '') + (r.mats && r.mats.length ? ' · ' + r.mats.join(' + ') : '');
-      favoritos.push({
-        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
-        oficina: state.oficina || 'forja',
-        nome: nome,
-        resumo: resumo,
-        snapshot: JSON.parse(JSON.stringify(state))
+      var nome = favNomeInput && favNomeInput.value ? favNomeInput.value : '';
+      if (salvarItemAtualNosFavoritos(nome) && favNomeInput) favNomeInput.value = '';
+    });
+  }
+
+  var quickFavBtn = document.getElementById('quick-fav-btn');
+  if (quickFavBtn) {
+    quickFavBtn.addEventListener('click', function () {
+      if (salvarItemAtualNosFavoritos('')) {
+        morphBtn(quickFavBtn, ICON_CHECK + ' Favoritado');
+      }
+    });
+  }
+
+  var resumoMestreBtn = document.getElementById('forj-resumo-mestre-btn');
+  if (resumoMestreBtn) {
+    resumoMestreBtn.addEventListener('click', function () {
+      var txt = gerarResumoSessaoDiscord({
+        state: state,
+        carteira: typeof carteira !== 'undefined' ? carteira : null,
+        lista: typeof lista !== 'undefined' ? lista : [],
+        estoqueMateriais: typeof estoqueMateriais !== 'undefined' ? estoqueMateriais : [],
+        manutGrupo: typeof manutGrupo !== 'undefined' ? manutGrupo : [],
+        itensDurabilidade: typeof itensDurabilidade !== 'undefined' ? itensDurabilidade : [],
+        estoquePolvora: typeof estoquePolvora !== 'undefined' ? estoquePolvora : 0,
+        estoqueRamos: typeof estoqueRamos !== 'undefined' ? estoqueRamos : null,
+        receitasDescobertas: typeof receitasDescobertas !== 'undefined' ? receitasDescobertas : null
       });
-      if (favNomeInput) favNomeInput.value = '';
-      saveFavoritos();
-      renderFavoritos();
-      showToast('Projeto salvo nos favoritos: ' + nome);
+      copiarTexto(txt).then(function () {
+        morphBtn(resumoMestreBtn, ICON_CHECK + ' Resumo copiado');
+        showToast('Resumo da sessão copiado para o Discord do Mestre.');
+      }, function () {
+        showToast('Não consegui copiar automaticamente neste navegador.');
+      });
     });
   }
   renderFavoritos();
@@ -16015,6 +16371,9 @@
   var carteiraDeltaNotaEl = document.getElementById('carteira-delta-nota');
   var carteiraAddBtn = document.getElementById('carteira-add-btn');
   var carteiraSubBtn = document.getElementById('carteira-sub-btn');
+  var carteiraDivNEl = document.getElementById('carteira-div-n');
+  var carteiraDivBtn = document.getElementById('carteira-div-btn');
+  var carteiraTrocoBtn = document.getElementById('carteira-troco-btn');
   var carteiraItemBtn = document.getElementById('carteira-item-btn');
   var carteiraListaBtn = document.getElementById('carteira-lista-btn');
   var carteiraHistClearBtn = document.getElementById('carteira-hist-clear');
@@ -16118,6 +16477,7 @@
     if (carteiraPoEl && document.activeElement !== carteiraPoEl) carteiraPoEl.value = carteira.po;
     if (carteiraPpEl && document.activeElement !== carteiraPpEl) carteiraPpEl.value = carteira.pp;
     if (carteiraPcEl && document.activeElement !== carteiraPcEl) carteiraPcEl.value = carteira.pc;
+    if (carteiraTrocoBtn) carteiraTrocoBtn.hidden = !(carteira.pp >= 10 || carteira.pc >= 10);
     var temHist = !!(carteira.hist && carteira.hist.length);
     if (carteiraHistClearBtn) carteiraHistClearBtn.hidden = !temHist;
     if (carteiraHistControlsEl) carteiraHistControlsEl.hidden = !temHist;
@@ -16185,9 +16545,51 @@
       saveCarteira();
       var totalPc = carteiraTotalPc();
       if (carteiraBadgeEl) carteiraBadgeEl.textContent = fmtMoeda(totalPc / 100);
+      if (carteiraTrocoBtn) carteiraTrocoBtn.hidden = !(carteira.pp >= 10 || carteira.pc >= 10);
       renderCarteiraAcoes();
     });
   });
+
+  Array.prototype.forEach.call(document.querySelectorAll('#carteira-quick-chips [data-cquick]'), function (btn) {
+    btn.addEventListener('click', function () {
+      var deltaPc = Math.round(Number(btn.getAttribute('data-cquick')) || 0);
+      if (!deltaPc) return;
+      aplicarMovimentoCarteira(deltaPc, deltaPc > 0 ? 'Saque rápido' : 'Gasto rápido');
+    });
+  });
+
+  if (carteiraDivBtn) {
+    carteiraDivBtn.addEventListener('click', function () {
+      var totalPc = lerDeltaCarteiraPc();
+      if (!totalPc) { showToast('Informe o valor total do saque para dividir pelo grupo.'); return; }
+      var n = carteiraDivNEl ? Math.max(2, Math.floor(num(carteiraDivNEl.value, 4))) : 4;
+      var div = dividirSaquePc(totalPc, n);
+      if (!div.partePc) { showToast('O valor é pequeno demais para dividir entre ' + n + ' jogadores.'); return; }
+      var notaBase = carteiraDeltaNotaEl && carteiraDeltaNotaEl.value.trim() ? carteiraDeltaNotaEl.value.trim() + ' ' : 'Saque ';
+      if (aplicarMovimentoCarteira(div.partePc, notaBase + '(÷' + n + ')')) {
+        if (carteiraDeltaValEl) carteiraDeltaValEl.value = '';
+        if (carteiraDeltaNotaEl) carteiraDeltaNotaEl.value = '';
+      }
+    });
+  }
+
+  if (carteiraTrocoBtn) {
+    carteiraTrocoBtn.addEventListener('click', function () {
+      if (!(carteira.pp >= 10 || carteira.pc >= 10)) return;
+      var prev = JSON.stringify(carteira);
+      var conv = pcParaMoedas(carteiraTotalPc());
+      carteira.po = conv.po;
+      carteira.pp = conv.pp;
+      carteira.pc = conv.pc;
+      saveCarteira();
+      renderCarteira();
+      showToast('Troco convertido para ' + fmtMoeda(carteiraTotalPc() / 100) + '.', 'Desfazer', function () {
+        carteira = JSON.parse(prev);
+        saveCarteira();
+        renderCarteira();
+      });
+    });
+  }
 
   function lerDeltaCarteiraPc() {
     var val = Math.max(0, num(carteiraDeltaValEl ? carteiraDeltaValEl.value : 0, 0));

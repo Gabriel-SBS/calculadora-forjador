@@ -116,12 +116,37 @@ const path = require('path');
   await page.locator('#herbal-comprar-carteira-btn').click();
   const cartHerb = await page.locator('#carteira-badge').textContent();
   if (cartHerb !== '84 PO') throw new Error('Comprar ramos pela Carteira falhou: ' + cartHerb);
+  // v8.6: receita rápida em Herbalismo + atalho de teclado para Bombas (3) e Arcano (2)
+  await page.locator('#herbal-quick-recipes [data-hquick="oleo_linhaca"]').click();
+  const herbValQuick = await page.locator('#herbal-combo-wrap input').inputValue();
+  if (!/Linhaça/.test(herbValQuick)) throw new Error('Receita rápida em Herbalismo falhou: ' + herbValQuick);
+  await page.evaluate(() => { if (document.activeElement) document.activeElement.blur(); });
+  await page.keyboard.press('3');
+  const ofi3 = await page.evaluate(() => document.documentElement.getAttribute('data-oficina'));
+  if (ofi3 !== 'bombas') throw new Error('Atalho de teclado 3 (Bombas) falhou: ' + ofi3);
+  await page.keyboard.press('4');
   // v8.5.1: Manutenção visível em Herbalismo e Receitas Descobertas visível em Arcano
   const manutVisHerb = await page.locator('#manut-grupo-details').isVisible();
   if (!manutVisHerb) throw new Error('Manutenção Diária não ficou visível na aba Herbalismo');
   await page.locator('[data-oficina="arcano"]').click();
   const recVisArc = await page.locator('#receitas-descobertas-details').isVisible();
   if (!recVisArc) throw new Error('Receitas Descobertas não ficou visível na aba Arcano');
+  // v8.6: Carteira rápida (+25 PO + Desfazer, Dividir saque ÷4 + Desfazer, Converter troco)
+  await page.locator('#carteira-quick-chips [data-cquick="2500"]').click();
+  const cartQ = await page.locator('#carteira-badge').textContent();
+  if (cartQ !== '109 PO') throw new Error('Chip +25 PO na Carteira falhou: ' + cartQ);
+  await page.locator('#toast-undo').click();
+  await page.locator('#carteira-delta-val').fill('40');
+  await page.locator('#carteira-div-btn').click();
+  const cartDiv = await page.locator('#carteira-badge').textContent();
+  if (cartDiv !== '94 PO') throw new Error('Dividir saque ÷4 na Carteira falhou: ' + cartDiv);
+  await page.locator('#toast-undo').click();
+  await page.locator('#carteira-pp').fill('15');
+  await page.locator('#carteira-troco-btn').click();
+  const cartTroco = await page.locator('#carteira-badge').textContent();
+  if (cartTroco !== '85 PO 5 PP') throw new Error('Converter troco na Carteira falhou: ' + cartTroco);
+  await page.locator('#toast-undo').click();
+  await page.locator('#carteira-pp').fill('0');
 
   // v8.5: Favoritos (+ Lista e Cartão) + Concluir na Lista com Desfazer + Enciclopédia (Mochila + Comparar)
   await page.locator('[data-oficina="forja"]').click();
@@ -248,7 +273,7 @@ const path = require('path');
   if (errors.length) {
     throw new Error('Erros no console/página: ' + errors.join(' | '));
   }
-  console.log('E2E v8.5 OK — 8 fluxos (incluindo integrações v8.5, backup, links e PWA offline) verificados com 0 erros.');
+  console.log('E2E v8.6 OK — 8 fluxos (incluindo atalhos v8.6, integrações, backup, links e PWA offline) verificados com 0 erros.');
   await browser.close();
 })().catch((err) => {
   console.error(err);

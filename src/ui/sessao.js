@@ -163,23 +163,60 @@
     });
   }
 
+  function salvarItemAtualNosFavoritos(nomeCustom) {
+    var r = resumoAtual();
+    if (!r) { showToast('Preencha um item antes de salvar nos favoritos.'); return false; }
+    var nome = (nomeCustom || '').trim() || linhaTitulo(r);
+    var resumo = fmtMoeda(r.valor) + (r.horas != null ? ' · ' + fmt(r.horas) + 'h' : '') + (r.mats && r.mats.length ? ' · ' + r.mats.join(' + ') : '');
+    favoritos.push({
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+      oficina: state.oficina || 'forja',
+      nome: nome,
+      resumo: resumo,
+      snapshot: JSON.parse(JSON.stringify(state))
+    });
+    saveFavoritos();
+    renderFavoritos();
+    showToast('Projeto salvo nos favoritos: ' + nome);
+    return true;
+  }
+
   if (favSaveBtn) {
     favSaveBtn.addEventListener('click', function () {
-      var r = resumoAtual();
-      if (!r) { showToast('Preencha um item antes de salvar nos favoritos.'); return; }
-      var nome = (favNomeInput && favNomeInput.value ? favNomeInput.value : '').trim() || linhaTitulo(r);
-      var resumo = fmtMoeda(r.valor) + (r.horas != null ? ' · ' + fmt(r.horas) + 'h' : '') + (r.mats && r.mats.length ? ' · ' + r.mats.join(' + ') : '');
-      favoritos.push({
-        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
-        oficina: state.oficina || 'forja',
-        nome: nome,
-        resumo: resumo,
-        snapshot: JSON.parse(JSON.stringify(state))
+      var nome = favNomeInput && favNomeInput.value ? favNomeInput.value : '';
+      if (salvarItemAtualNosFavoritos(nome) && favNomeInput) favNomeInput.value = '';
+    });
+  }
+
+  var quickFavBtn = document.getElementById('quick-fav-btn');
+  if (quickFavBtn) {
+    quickFavBtn.addEventListener('click', function () {
+      if (salvarItemAtualNosFavoritos('')) {
+        morphBtn(quickFavBtn, ICON_CHECK + ' Favoritado');
+      }
+    });
+  }
+
+  var resumoMestreBtn = document.getElementById('forj-resumo-mestre-btn');
+  if (resumoMestreBtn) {
+    resumoMestreBtn.addEventListener('click', function () {
+      var txt = gerarResumoSessaoDiscord({
+        state: state,
+        carteira: typeof carteira !== 'undefined' ? carteira : null,
+        lista: typeof lista !== 'undefined' ? lista : [],
+        estoqueMateriais: typeof estoqueMateriais !== 'undefined' ? estoqueMateriais : [],
+        manutGrupo: typeof manutGrupo !== 'undefined' ? manutGrupo : [],
+        itensDurabilidade: typeof itensDurabilidade !== 'undefined' ? itensDurabilidade : [],
+        estoquePolvora: typeof estoquePolvora !== 'undefined' ? estoquePolvora : 0,
+        estoqueRamos: typeof estoqueRamos !== 'undefined' ? estoqueRamos : null,
+        receitasDescobertas: typeof receitasDescobertas !== 'undefined' ? receitasDescobertas : null
       });
-      if (favNomeInput) favNomeInput.value = '';
-      saveFavoritos();
-      renderFavoritos();
-      showToast('Projeto salvo nos favoritos: ' + nome);
+      copiarTexto(txt).then(function () {
+        morphBtn(resumoMestreBtn, ICON_CHECK + ' Resumo copiado');
+        showToast('Resumo da sessão copiado para o Discord do Mestre.');
+      }, function () {
+        showToast('Não consegui copiar automaticamente neste navegador.');
+      });
     });
   }
   renderFavoritos();

@@ -41,7 +41,7 @@ Bugs urgentes que aparecerem no meio do caminho entram como patch (`8.1.1`, `8.2
 - [x] **v8.5 — Integrações entre blocos e oficinas**
   Adicionar ação de concluir item na Lista da sessão já descontando Carteira + Estoque de Matéria-Prima e registrando em Durabilidade, além de abrir o *Cartão PNG* direto a partir de itens salvos nos Favoritos ou na Lista.
 
-- [ ] **v8.6 — Qualidade de vida na mesa**
+- [x] **v8.6 — Qualidade de vida na mesa**
   Atalhos rápidos de saque e troco na Carteira, resumo da sessão pronto para mandar ao Mestre no Discord e menos cliques para alternar entre oficinas durante o jogo.
 
 ### Bloco 3: Conteúdo novo e preparação

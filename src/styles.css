@@ -3067,3 +3067,25 @@
     color: var(--accent);
     font-style: italic;
   }
+  .oficina-nav {
+    position: sticky;
+    top: 8px;
+    z-index: 30;
+    padding: 4px;
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--bg) 84%, transparent);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+  }
+  .carteira-div-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .carteira-div-wrap select {
+    width: auto;
+    min-width: 54px;
+    padding: 6px 8px;
+    font-size: 12.5px;
+  }

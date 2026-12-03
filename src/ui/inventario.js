@@ -339,6 +339,9 @@
   var carteiraDeltaNotaEl = document.getElementById('carteira-delta-nota');
   var carteiraAddBtn = document.getElementById('carteira-add-btn');
   var carteiraSubBtn = document.getElementById('carteira-sub-btn');
+  var carteiraDivNEl = document.getElementById('carteira-div-n');
+  var carteiraDivBtn = document.getElementById('carteira-div-btn');
+  var carteiraTrocoBtn = document.getElementById('carteira-troco-btn');
   var carteiraItemBtn = document.getElementById('carteira-item-btn');
   var carteiraListaBtn = document.getElementById('carteira-lista-btn');
   var carteiraHistClearBtn = document.getElementById('carteira-hist-clear');
@@ -442,6 +445,7 @@
     if (carteiraPoEl && document.activeElement !== carteiraPoEl) carteiraPoEl.value = carteira.po;
     if (carteiraPpEl && document.activeElement !== carteiraPpEl) carteiraPpEl.value = carteira.pp;
     if (carteiraPcEl && document.activeElement !== carteiraPcEl) carteiraPcEl.value = carteira.pc;
+    if (carteiraTrocoBtn) carteiraTrocoBtn.hidden = !(carteira.pp >= 10 || carteira.pc >= 10);
     var temHist = !!(carteira.hist && carteira.hist.length);
     if (carteiraHistClearBtn) carteiraHistClearBtn.hidden = !temHist;
     if (carteiraHistControlsEl) carteiraHistControlsEl.hidden = !temHist;
@@ -509,9 +513,51 @@
       saveCarteira();
       var totalPc = carteiraTotalPc();
       if (carteiraBadgeEl) carteiraBadgeEl.textContent = fmtMoeda(totalPc / 100);
+      if (carteiraTrocoBtn) carteiraTrocoBtn.hidden = !(carteira.pp >= 10 || carteira.pc >= 10);
       renderCarteiraAcoes();
     });
   });
+
+  Array.prototype.forEach.call(document.querySelectorAll('#carteira-quick-chips [data-cquick]'), function (btn) {
+    btn.addEventListener('click', function () {
+      var deltaPc = Math.round(Number(btn.getAttribute('data-cquick')) || 0);
+      if (!deltaPc) return;
+      aplicarMovimentoCarteira(deltaPc, deltaPc > 0 ? 'Saque rápido' : 'Gasto rápido');
+    });
+  });
+
+  if (carteiraDivBtn) {
+    carteiraDivBtn.addEventListener('click', function () {
+      var totalPc = lerDeltaCarteiraPc();
+      if (!totalPc) { showToast('Informe o valor total do saque para dividir pelo grupo.'); return; }
+      var n = carteiraDivNEl ? Math.max(2, Math.floor(num(carteiraDivNEl.value, 4))) : 4;
+      var div = dividirSaquePc(totalPc, n);
+      if (!div.partePc) { showToast('O valor é pequeno demais para dividir entre ' + n + ' jogadores.'); return; }
+      var notaBase = carteiraDeltaNotaEl && carteiraDeltaNotaEl.value.trim() ? carteiraDeltaNotaEl.value.trim() + ' ' : 'Saque ';
+      if (aplicarMovimentoCarteira(div.partePc, notaBase + '(÷' + n + ')')) {
+        if (carteiraDeltaValEl) carteiraDeltaValEl.value = '';
+        if (carteiraDeltaNotaEl) carteiraDeltaNotaEl.value = '';
+      }
+    });
+  }
+
+  if (carteiraTrocoBtn) {
+    carteiraTrocoBtn.addEventListener('click', function () {
+      if (!(carteira.pp >= 10 || carteira.pc >= 10)) return;
+      var prev = JSON.stringify(carteira);
+      var conv = pcParaMoedas(carteiraTotalPc());
+      carteira.po = conv.po;
+      carteira.pp = conv.pp;
+      carteira.pc = conv.pc;
+      saveCarteira();
+      renderCarteira();
+      showToast('Troco convertido para ' + fmtMoeda(carteiraTotalPc() / 100) + '.', 'Desfazer', function () {
+        carteira = JSON.parse(prev);
+        saveCarteira();
+        renderCarteira();
+      });
+    });
+  }
 
   function lerDeltaCarteiraPc() {
     var val = Math.max(0, num(carteiraDeltaValEl ? carteiraDeltaValEl.value : 0, 0));

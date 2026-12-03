@@ -66,6 +66,52 @@
     });
   });
 
+  // Atalhos de teclado rápidos na mesa (ignorados quando foco está em campo ou modal aberto)
+  document.addEventListener('keydown', function (ev) {
+    if (ev.ctrlKey || ev.metaKey) return;
+    if (document.querySelector('dialog[open]')) return;
+    var tag = (ev.target && ev.target.tagName) ? ev.target.tagName.toLowerCase() : '';
+    if (tag === 'input' || tag === 'textarea' || tag === 'select' || (ev.target && ev.target.isContentEditable)) return;
+
+    if (!ev.altKey && !ev.shiftKey) {
+      var mapa = { '1': 'forja', '2': 'arcano', '3': 'bombas', '4': 'herbalismo' };
+      if (mapa[ev.key]) {
+        ev.preventDefault();
+        setOficina(mapa[ev.key]);
+        return;
+      }
+    }
+    if (ev.altKey) {
+      var k = String(ev.key || '').toLowerCase();
+      if (k === 'c') {
+        var cDet = document.getElementById('carteira-details');
+        if (cDet) {
+          ev.preventDefault();
+          cDet.open = true;
+          cDet.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+        }
+      } else if (k === 'l') {
+        var lSec = document.getElementById('lista-section');
+        if (lSec && !lSec.hidden) {
+          ev.preventDefault();
+          lSec.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+        }
+      } else if (k === 'e') {
+        var eBtn = document.getElementById('enciclo-open-btn');
+        if (eBtn) {
+          ev.preventDefault();
+          eBtn.click();
+        }
+      } else if (k === 'r') {
+        var rBtn = document.getElementById('forj-resumo-mestre-btn');
+        if (rBtn) {
+          ev.preventDefault();
+          rBtn.click();
+        }
+      }
+    }
+  });
+
   // Selos dos ramos de herbalismo
   function makeRamoPill(id, qtd, extraLabel) {
     var r = RAMOS_MAP[id];
