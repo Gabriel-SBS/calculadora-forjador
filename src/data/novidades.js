@@ -1,9 +1,23 @@
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v8.2';
+  var NOVIDADES_VERSAO = 'v8.3';
 
   var NOVIDADES = [
+    {
+      versao: 'v8.3',
+      titulo: 'Backup seletivo com Mesclar e Desfazer, links blindados e PWA offline testado',
+      novo: [
+        'Ao importar um Backup .json, abre uma prévia com a data, a versão e caixinhas para escolher quais blocos trazer, com opção de Mesclar sem apagar o que você já tem, Substituir e Desfazer logo após aplicar.',
+        'O rodapé agora mostra a data do último backup exportado, e o arquivo sai datado (calculadora-forjador-backup-AAAA-MM-DD.json) levando também as preferências do Cartão PNG.',
+        'Sincronia automática entre abas abertas no mesmo navegador e aviso discreto se o navegador ficar sem espaço ou sem internet.'
+      ],
+      alterado: [
+        'Links compartilhados (?s= e ?l=) agora avisam quando vêm cortados ou corrompidos; abrir um link de receita oferece "Voltar à minha conta" e abrir um link de lista soma os itens à sua lista atual com Desfazer.',
+        'Consertei a cópia da Lista da sessão para Discord, que estava saindo com 0 PO nos itens.',
+        'Cache offline atualizado para forjador-v8-3 com pré-cache do manifest, checagem de atualização ao voltar para a aba e cobertura de 47 testes unitários + 8 fluxos E2E (incluindo recarga offline).'
+      ]
+    },
     {
       versao: 'v8.2',
       titulo: 'Acabamento no celular, foco por teclado e Enciclopédia mais prática',

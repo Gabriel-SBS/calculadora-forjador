@@ -49,7 +49,7 @@
   }
 
   function saveEstoqueMateriais() {
-    try { localStorage.setItem(EST_MAT_KEY, JSON.stringify(estoqueMateriais)); } catch (e) {}
+    safeStorageSet(EST_MAT_KEY, JSON.stringify(estoqueMateriais));
   }
 
   function renderEstoqueMateriais() {
@@ -346,7 +346,7 @@
   var carteiraHistListEl = document.getElementById('carteira-hist-list');
 
   function saveCarteira() {
-    try { localStorage.setItem(CARTEIRA_KEY, JSON.stringify(carteira)); } catch (e) {}
+    safeStorageSet(CARTEIRA_KEY, JSON.stringify(carteira));
   }
 
   function carteiraTotalPc() {
@@ -552,7 +552,7 @@
   var durCountEl = document.getElementById('dur-count');
 
   function saveDurabilidade() {
-    try { localStorage.setItem(DUR_KEY, JSON.stringify(itensDurabilidade)); } catch (e) {}
+    safeStorageSet(DUR_KEY, JSON.stringify(itensDurabilidade));
   }
 
   function renderDurabilidade() {

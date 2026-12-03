@@ -3,6 +3,8 @@
 
   var loadedFromShare = false;
   var foreignShareRejected = false;
+  var brokenShareRejected = false;
+  var prevStateBeforeShare = null;
 
   function encodeShareState() {
     var diff = { app: APP_ID, v: APP_LINK_V, oficina: state.oficina || 'forja' };
@@ -14,10 +16,19 @@
   }
 
   function decodeShareState() {
-    var m = (window.location.search || '').match(/[?&]s=([A-Za-z0-9_-]+)/);
-    if (!m) return null;
+    var q = window.location.search || '';
+    var hasParam = /[?&]s=/.test(q);
+    if (!hasParam) return null;
+    var m = q.match(/[?&]s=([A-Za-z0-9_-]+)/);
+    if (!m) {
+      brokenShareRejected = true;
+      return null;
+    }
     var parsed = decodeJsonB64(m[1]);
-    if (!parsed || typeof parsed !== 'object') return null;
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      brokenShareRejected = true;
+      return null;
+    }
     if (!linkDesteApp(parsed)) {
       foreignShareRejected = true;
       return null;
@@ -48,25 +59,22 @@
   }
 
   function loadState() {
+    var savedLocal = null;
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) savedLocal = mergeEstado(JSON.parse(raw));
+    } catch (e) { savedLocal = null; }
     var shared = decodeShareState();
     if (shared) {
       loadedFromShare = true;
+      prevStateBeforeShare = savedLocal;
       return mergeEstado(shared);
     }
-    try {
-      var raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return JSON.parse(JSON.stringify(DEFAULTS));
-      var parsed = JSON.parse(raw);
-      return mergeEstado(parsed);
-    } catch (e) {
-      return JSON.parse(JSON.stringify(DEFAULTS));
-    }
+    return savedLocal || JSON.parse(JSON.stringify(DEFAULTS));
   }
 
   function saveState() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch (e) { /* ignore */ }
+    safeStorageSet(STORAGE_KEY, JSON.stringify(state));
   }
 
   // Elementos da tela

@@ -195,7 +195,17 @@
   state = loadState();
   hydrateForm();
   if (loadedFromShare) {
-    showToast('Receita carregada do link compartilhado.');
+    if (prevStateBeforeShare) {
+      var backupPrevState = prevStateBeforeShare;
+      showToast('Receita carregada do link compartilhado.', 'Voltar à minha conta', function () {
+        state = mergeEstado(backupPrevState);
+        saveState();
+        hydrateForm();
+        showToast('Sua conta anterior foi restaurada.');
+      }, 8000);
+    } else {
+      showToast('Receita carregada do link compartilhado.');
+    }
     try {
       if (window.history && window.history.replaceState) {
         window.history.replaceState(null, '', window.location.pathname);
@@ -203,6 +213,13 @@
     } catch (e) {}
   } else if (foreignShareRejected) {
     showToast('Este link pertence a outra calculadora e foi ignorado.');
+    try {
+      if (window.history && window.history.replaceState) {
+        window.history.replaceState(null, '', window.location.pathname);
+      }
+    } catch (e) {}
+  } else if (brokenShareRejected) {
+    showToast('Este link parece incompleto ou corrompido e foi ignorado.');
     try {
       if (window.history && window.history.replaceState) {
         window.history.replaceState(null, '', window.location.pathname);

@@ -19,6 +19,7 @@ const ARQUIVOS = [
   'regras/bombas.js',
   'regras/herbalismo.js',
   'regras/inventario.js',
+  'regras/backup.js',
 ];
 
 // btoa/atob são da web e não existem num contexto vm vazio
@@ -572,4 +573,148 @@ test('Build: todos os módulos de APP_PARTS em build.py existem em src/', () => 
     assert.ok(fs.existsSync(full), `Arquivo listado em build.py não existe: ${m[1]}/${m[2]}`);
   }
   assert.ok(count >= 20, `Esperava ao menos 20 módulos em build.py, encontrei ${count}`);
+});
+
+test('Backup: validarBackup aceita v2, v1 legado e rejeita app errado ou inválido', () => {
+  assert.equal(app.validarBackup(null).ok, false);
+  assert.equal(app.validarBackup({ app: 'cozinheiro', lista: [] }).ok, false);
+  const v1 = app.validarBackup({ app: 'forjador', v: 1, carteira: { po: 10, pp: 2, pc: 5 } });
+  assert.equal(v1.ok, true);
+  assert.equal(v1.statusVersao, 'antigo');
+  assert.equal(v1.secoes.length, 1);
+
+  const v2 = app.validarBackup({
+    app: 'forjador',
+    versaoBackup: 2,
+    versaoApp: 'v8.3',
+    carteira: { po: 50, pp: 0, pc: 0 },
+    lista: [{ nome: 'Espada Longa', valor: 16, qtd: 2 }]
+  });
+  assert.equal(v2.ok, true);
+  assert.equal(v2.statusVersao, 'ok');
+  assert.equal(v2.secoes.length, 2);
+
+  const futuro = app.validarBackup({ app: 'forjador', versaoBackup: 99, lista: [{ nome: 'Item', valor: 5 }] });
+  assert.equal(futuro.ok, true);
+  assert.equal(futuro.statusVersao, 'futuro');
+  assert.ok(futuro.avisoVersao.includes('v99'));
+});
+
+test('Backup: sanitizarBackup limpa itens quebrados, negativos, NaN e graus inválidos', () => {
+  const limpo = app.sanitizarBackup({
+    carteira: { po: -10, pp: 'NaN', pc: 7.9, hist: [{ deltaPc: 100, motivo: 'Venda' }, null] },
+    estoqueMateriais: [
+      { nome: 'Ferro', kg: 4.556 },
+      { nome: '', kg: 10 },
+      { nome: 'Aço', kg: -2 },
+      null
+    ],
+    itensDurabilidade: [
+      { nome: 'Espada', maxDado: 'd8', atualDado: 'd20' },
+      { nome: 'Escudo Mítico', maxDado: '∞', atualDado: 'Quebrado' },
+      { nome: 'Invalido', maxDado: 'd99', atualDado: 'xyz' },
+      { nome: '   ', maxDado: 'd6', atualDado: 'd6' }
+    ],
+    receitasDescobertas: {
+      raros: { metal_mithral: true, falso: false },
+      magicos: [{ nome: 'Anel de Proteção', raridade: 'raro' }, { nome: '' }]
+    },
+    preferenciasCartao: { estilo: 'invalido', autor: 'Jordan', efeitos: false }
+  });
+
+  assert.equal(limpo.carteira.po, 0);
+  assert.equal(limpo.carteira.pp, 0);
+  assert.equal(limpo.carteira.pc, 7);
+  assert.equal(limpo.carteira.hist.length, 1);
+
+  assert.equal(limpo.estoqueMateriais.length, 1);
+  assert.equal(limpo.estoqueMateriais[0].kg, 4.56);
+
+  assert.equal(limpo.itensDurabilidade.length, 3);
+  assert.equal(limpo.itensDurabilidade[0].atualDado, 'd8');
+  assert.equal(limpo.itensDurabilidade[1].atualDado, '∞');
+  assert.equal(limpo.itensDurabilidade[2].maxDado, 'd8');
+  assert.equal(limpo.itensDurabilidade[2].atualDado, 'd8');
+
+  assert.deepEqual({ ...limpo.receitasDescobertas.raros }, { metal_mithral: true });
+  assert.equal(limpo.receitasDescobertas.magicos.length, 1);
+  assert.equal(limpo.preferenciasCartao.estilo, 'oficina');
+  assert.equal(limpo.preferenciasCartao.autor, 'Jordan');
+  assert.equal(limpo.preferenciasCartao.efeitos, false);
+});
+
+test('Backup: mesclarBackup une coleções sem duplicar, soma lotes iguais e respeita seleção', () => {
+  const atual = {
+    carteira: { po: 100, pp: 0, pc: 0, hist: [] },
+    lista: [{ id: 'a1', nome: 'Espada', valor: 16, qtd: 1 }],
+    estoqueMateriais: [{ id: 'e1', nome: 'Ferro', kg: 5, notas: 'Tier D' }],
+    receitasDescobertas: { raros: { metal_mithral: true }, magicos: [{ nome: 'Botas Élficas', raridade: 'incomum' }] },
+    homebrewMateriais: [{ id: 'hb1', nome: 'Aço Negro', mult: 30, tier: 'B' }]
+  };
+  const recebido = app.sanitizarBackup({
+    carteira: { po: 999, pp: 0, pc: 0, hist: [] },
+    lista: [
+      { id: 'a1', nome: 'Espada', valor: 16, qtd: 1 },
+      { id: 'a2', nome: 'Escudo', valor: 10, qtd: 1 }
+    ],
+    estoqueMateriais: [
+      { id: 'e2', nome: 'Ferro', kg: 3, notas: 'Tier D' },
+      { id: 'e3', nome: 'Prata', kg: 2, notas: '' }
+    ],
+    receitasDescobertas: {
+      raros: { metal_mithral: true, metal_adamante: true },
+      magicos: [{ nome: 'Botas Élficas', raridade: 'incomum' }, { nome: 'Espada Flamejante', raridade: 'raro' }]
+    },
+    homebrewMateriais: [
+      { id: 'hb1', nome: 'Aço Negro', mult: 30, tier: 'B' },
+      { id: 'hb2', nome: 'Vidro Lunar', mult: 50, tier: 'A' }
+    ]
+  });
+
+  // Carteira NÃO selecionada -> não deve vir no resultado mesclado
+  const merged = app.mesclarBackup(atual, recebido, {
+    lista: true,
+    estoqueMateriais: true,
+    receitasDescobertas: true,
+    homebrewMateriais: true
+  });
+
+  assert.equal('carteira' in merged, false);
+  assert.equal(merged.lista.length, 2);
+  assert.equal(merged.estoqueMateriais.length, 2);
+  assert.equal(merged.estoqueMateriais[0].kg, 8);
+  assert.equal(merged.estoqueMateriais[1].nome, 'Prata');
+  assert.deepEqual({ ...merged.receitasDescobertas.raros }, { metal_mithral: true, metal_adamante: true });
+  assert.equal(merged.receitasDescobertas.magicos.length, 2);
+  assert.equal(merged.homebrewMateriais.length, 2);
+});
+
+test('Lista compartilhada: sanitizarLista aceita fallback po -> valor e descarta lixo', () => {
+  const limpa = app.sanitizarLista([
+    { nome: 'Bomba de Fumaça', po: 12, qtd: 0 },
+    { nome: 'Adaga', valor: -5, qtd: 3, horas: -2 },
+    { nome: '' },
+    null
+  ]);
+  assert.equal(limpa.length, 2);
+  assert.equal(limpa[0].valor, 12);
+  assert.equal(limpa[0].qtd, 1);
+  assert.equal(limpa[1].valor, 0);
+  assert.equal(limpa[1].qtd, 3);
+  assert.equal(limpa[1].horas, null);
+});
+
+test('safeStorageSet: dispara aviso uma única vez quando localStorage falha', () => {
+  let avisos = 0;
+  const mini = {
+    btoa,
+    atob,
+    localStorage: { setItem() { throw new Error('QuotaExceededError'); } },
+    window: { _onStorageError() { avisos++; } }
+  };
+  vm.createContext(mini);
+  vm.runInContext(fs.readFileSync(path.join(SRC, 'core/util.js'), 'utf8'), mini);
+  assert.equal(mini.safeStorageSet('k1', 'v1'), false);
+  assert.equal(mini.safeStorageSet('k2', 'v2'), false);
+  assert.equal(avisos, 1);
 });

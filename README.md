@@ -122,6 +122,11 @@ Achou um número diferente do livro? Abra uma issue dizendo o item, os materiais
 
 ## O que mudou em cada versão
 
+### v8.3
+- **Backup `.json` v2:** exporta arquivo datado incluindo as preferências do Cartão PNG e mostra a data do último backup no rodapé. Ao importar, abre um modal de prévia com seleção por bloco, opção de **Mesclar** (somando listas, estoques, receitas e homebrew sem perder o que já existe), **Substituir** e **Desfazer**, além de validação e limpeza de campos quebrados (mantendo compatibilidade com backups v1).
+- **Links compartilháveis e cópia Discord:** links `?s=` e `?l=` cortados ou corrompidos agora são limpos com aviso; abrir `?s=` oferece **Voltar à minha conta**; abrir `?l=` soma à lista existente com **Desfazer** (e avisa se a URL ficar longa demais). Corrigi também a cópia da Lista para Discord, que exibia `0 PO`.
+- **Persistência e PWA offline:** gravação segura no `localStorage` com aviso único em caso de cota cheia, sincronia automática entre abas abertas, pré-cache do `manifest.webmanifest` no `sw.js`, checagem de atualização ao voltar para a aba e indicador leve de modo offline/online. A suíte subiu para 47 testes unitários e 8 fluxos no Playwright (incluindo recarga offline real do Service Worker).
+
 ### v8.2
 - No celular, os botões do Estoque (`−1`, `−0,5`, `+0,5`, `+1`), os círculos de uso por descanso, as receitas descobertas e os botões de apagar ganharam área maior de toque; os campos `PO`, `PP` e `PC` da Carteira ficam em 3 colunas lado a lado, o preview do **Cartão PNG** sobe para o topo e a barra de atualização fica acima do resumo fixo.
 - Na Enciclopédia de Materiais, entrou o botão **Limpar filtros** quando há busca ou filtro ativo, com foco automático na busca ao abrir e retorno de foco ao fechar os modais.

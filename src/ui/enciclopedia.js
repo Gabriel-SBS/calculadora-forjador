@@ -15,7 +15,7 @@
   } catch (e) {}
 
   function saveReceitasDescobertas() {
-    try { localStorage.setItem(RECEITAS_KEY, JSON.stringify(receitasDescobertas)); } catch (e) {}
+    safeStorageSet(RECEITAS_KEY, JSON.stringify(receitasDescobertas));
   }
 
   function isReceitaConhecida(matId) {

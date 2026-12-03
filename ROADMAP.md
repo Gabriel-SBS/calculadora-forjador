@@ -29,7 +29,7 @@ Bugs urgentes que aparecerem no meio do caminho entram como patch (`8.1.1`, `8.2
 - [x] **v8.2 — Design, celular e acessibilidade**
   Revisar os modais novos (*Cartão PNG* e *Enciclopédia de Materiais*) em telas pequenas, ajustar espaçamentos, foco por teclado, contraste nos temas claro e escuro e acabamento dos cards de Carteira, Durabilidade e Receitas.
 
-- [ ] **v8.3 — Estabilidade, backup e PWA**
+- [x] **v8.3 — Estabilidade, backup e PWA**
   Blindar a importação do Backup `.json` (aviso de versão, validação segura e opção de mesclar sem perder o que já está salvo), testar o fluxo offline do `sw.js` e revisar os links compartilháveis (`?s=` e `?l=`).
 
 ### Bloco 2: Melhorias no que já existe

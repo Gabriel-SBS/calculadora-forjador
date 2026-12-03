@@ -2951,3 +2951,82 @@
   @media (max-width: 480px) {
     .enc-selects { grid-template-columns: 1fr; }
   }
+  .foot-backup-meta {
+    margin: 6px 0 0;
+    font-size: 11.5px;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .backup-import-warn {
+    margin: 0 0 10px;
+    padding: 9px 12px;
+    border-radius: 9px;
+    border: 1px solid color-mix(in srgb, var(--accent) 42%, var(--line));
+    background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: var(--ink);
+  }
+  .backup-import-warn[hidden] { display: none; }
+  .backup-import-toolbar {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+  .backup-import-list {
+    display: grid;
+    gap: 6px;
+    max-height: 44vh;
+    overflow-y: auto;
+    padding-right: 2px;
+  }
+  .backup-import-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 9px;
+    border: 1px solid var(--line-soft);
+    background: var(--surface-2);
+    cursor: pointer;
+    font-size: 13px;
+  }
+  .backup-import-row-left {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+  }
+  .backup-import-row input[type="checkbox"] {
+    width: 17px;
+    height: 17px;
+    accent-color: var(--accent);
+    flex-shrink: 0;
+  }
+  .backup-import-row-meta {
+    font-size: 12px;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    white-space: nowrap;
+  }
+  .backup-import-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-top: 14px;
+  }
+  @media (max-width: 560px) {
+    .backup-import-row {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+    }
+    .backup-import-row-meta {
+      padding-left: 26px;
+      white-space: normal;
+      text-align: left;
+    }
+  }

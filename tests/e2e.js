@@ -2,6 +2,8 @@
 // Teste ponta a ponta (Playwright) da Calculadora do Forjador.
 // Rode via skill/playwright ou com Playwright instalado: node tests/e2e.js
 const { chromium } = require('playwright');
+const http = require('http');
+const fs = require('fs');
 const path = require('path');
 
 (async () => {
@@ -91,10 +93,100 @@ const path = require('path');
   const cartHerb = await page.locator('#carteira-badge').textContent();
   if (cartHerb !== '84 PO') throw new Error('Comprar ramos pela Carteira falhou: ' + cartHerb);
 
+  // 6) Backup .json: modal de prévia seletiva, Mesclar e Desfazer
+  const backupJson = JSON.stringify({
+    app: 'forjador',
+    versaoBackup: 2,
+    versaoApp: 'v8.3',
+    exportadoEm: '2026-12-03T12:00:00.000Z',
+    carteira: { po: 500, pp: 0, pc: 0, hist: [] },
+    lista: [{ id: 'bk_item_1', oficina: 'forja', nome: 'Adaga de Prata', valor: 25, qtd: 1, horas: 2 }],
+    receitasDescobertas: { raros: { metal_adamante: true }, magicos: [] }
+  });
+  await page.locator('#backup-file-input').setInputFiles({
+    name: 'teste-backup.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(backupJson, 'utf8')
+  });
+  const dlgOpen = await page.locator('#backup-import-dialog').evaluate((el) => el.open);
+  if (!dlgOpen) throw new Error('Modal de importação de backup não abriu');
+  // Desmarca Carteira para garantir que o saldo local (84 PO) não muda no merge
+  await page.locator('#backup-import-list input[data-bkey="carteira"]').uncheck();
+  await page.locator('#backup-apply-merge').click();
+  const cartPosMerge = await page.locator('#carteira-badge').textContent();
+  const listaCountPosMerge = await page.locator('#lista-items .lista-item').count();
+  if (cartPosMerge !== '84 PO' || listaCountPosMerge !== 2) {
+    throw new Error(`Merge seletivo falhou: carteira=${cartPosMerge}, lista=${listaCountPosMerge}`);
+  }
+  await page.locator('#toast-undo').click();
+  const listaPosUndo = await page.locator('#lista-items .lista-item').count();
+  if (listaPosUndo !== 1) throw new Error('Desfazer da importação de backup falhou: ' + listaPosUndo);
+
+  // 7) Links compartilháveis (?s= corrompido, ?s= válido com Voltar, ?l= somando na lista)
+  await page.goto(fileUrl + '?s=!!!link_quebrado!!!');
+  await page.waitForTimeout(150);
+  const toastBroken = await page.locator('#toast-msg').textContent();
+  if (!/incompleto ou corrompido/i.test(toastBroken)) {
+    throw new Error('Link ?s= corrompido não exibiu aviso: ' + toastBroken);
+  }
+  const b64Lista = Buffer.from(JSON.stringify({
+    app: 'forjador',
+    v: 1,
+    itens: [{ id: 'sh_1', oficina: 'forja', nome: 'Escudo de Aço', valor: 30, qtd: 1 }]
+  })).toString('base64url');
+  await page.goto(fileUrl + '?l=' + b64Lista);
+  await page.waitForTimeout(300);
+  const listaMergedCount = await page.locator('#lista-items .lista-item').count();
+  if (listaMergedCount !== 2) throw new Error('Link ?l= não somou à lista existente: ' + listaMergedCount);
+
+  // 8) PWA offline real via servidor HTTP local + Service Worker + context.setOffline(true)
+  const rootDir = path.resolve(__dirname, '..');
+  const server = http.createServer((req, res) => {
+    const cleanUrl = (req.url || '/').split('?')[0];
+    const rel = cleanUrl === '/' ? 'index.html' : cleanUrl.replace(/^\/+/, '');
+    const full = path.join(rootDir, rel);
+    if (!fs.existsSync(full) || fs.statSync(full).isDirectory()) {
+      res.writeHead(404);
+      res.end('Not found');
+      return;
+    }
+    const ext = path.extname(full);
+    const mime = ext === '.html' ? 'text/html; charset=utf-8'
+      : ext === '.js' ? 'application/javascript; charset=utf-8'
+      : ext === '.webmanifest' ? 'application/manifest+json; charset=utf-8'
+      : 'application/octet-stream';
+    res.writeHead(200, { 'Content-Type': mime });
+    fs.createReadStream(full).pipe(res);
+  });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const { port } = server.address();
+  try {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const pwaPage = await ctx.newPage();
+    const pwaErrors = [];
+    pwaPage.on('pageerror', (e) => pwaErrors.push(e.message));
+    await pwaPage.goto(`http://127.0.0.1:${port}/index.html`, { waitUntil: 'load' });
+    // Aguarda SW ativo e controlando a página
+    await pwaPage.evaluate(() => navigator.serviceWorker.ready);
+    await pwaPage.reload({ waitUntil: 'load' });
+    const hasCtrl = await pwaPage.evaluate(() => !!navigator.serviceWorker.controller);
+    if (!hasCtrl) throw new Error('Service Worker não assumiu controle da página');
+    // Simula queda total de internet e recarrega a raiz '/'
+    await ctx.setOffline(true);
+    await pwaPage.goto(`http://127.0.0.1:${port}/`, { waitUntil: 'domcontentloaded' });
+    const titleOffline = await pwaPage.title();
+    if (!/Forjador/i.test(titleOffline)) throw new Error('Página não carregou offline via SW: ' + titleOffline);
+    if (pwaErrors.length) throw new Error('Erros no modo offline PWA: ' + pwaErrors.join(' | '));
+    await ctx.close();
+  } finally {
+    if (server.closeAllConnections) server.closeAllConnections();
+    server.close();
+  }
+
   if (errors.length) {
     throw new Error('Erros no console/página: ' + errors.join(' | '));
   }
-  console.log('E2E v8.1 OK — 5 fluxos verificados com 0 erros.');
+  console.log('E2E v8.3 OK — 8 fluxos (incluindo backup, links e PWA offline) verificados com 0 erros.');
   await browser.close();
 })().catch((err) => {
   console.error(err);

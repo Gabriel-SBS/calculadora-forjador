@@ -1539,6 +1539,7 @@
       <input id="backup-file-input" type="file" accept=".json,application/json" hidden />
       <button type="button" class="btn-reset" id="reset-btn">restaurar padrão</button>
     </div>
+    <p class="foot-backup-meta" id="backup-last-meta"></p>
   </footer>
 </div>
 
@@ -1685,6 +1686,34 @@
   </div>
 </dialog>
 
+<dialog class="nov-dialog" id="backup-import-dialog" aria-labelledby="backup-import-title">
+  <div class="nov-card">
+    <header class="nov-head">
+      <div>
+        <h2 id="backup-import-title">Importar backup</h2>
+        <p class="nov-sub" id="backup-import-meta">Escolha os blocos que deseja trazer do arquivo</p>
+      </div>
+      <button type="button" class="nov-close" id="backup-import-close" aria-label="Fechar importação" title="Fechar">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <div class="nov-body">
+      <p class="backup-import-warn" id="backup-import-warn" hidden></p>
+      <div class="backup-import-toolbar">
+        <button type="button" class="btn-reset" id="backup-sel-all">Marcar tudo</button>
+        <button type="button" class="btn-reset" id="backup-sel-col">Só coleções</button>
+      </div>
+      <div class="backup-import-list" id="backup-import-list"></div>
+      <p class="mao-obra-note" style="margin:10px 0 0"><strong>Mesclar</strong> soma listas, estoques, receitas e homebrew sem apagar o que você já tem. <strong>Substituir</strong> troca os blocos marcados pelo conteúdo do arquivo. Em ambos os casos dá para desfazer logo após importar.</p>
+      <div class="backup-import-actions">
+        <button type="button" class="btn-ghost btn-strong" id="backup-apply-merge">Mesclar selecionados</button>
+        <button type="button" class="btn-ghost" id="backup-apply-replace">Substituir selecionados</button>
+        <button type="button" class="btn-reset" id="backup-apply-cancel">Cancelar</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
 <div class="pwa-update-bar" id="pwa-update-bar" role="status" hidden>
   <span>Saiu atualização nova da calculadora.</span>
   <button type="button" class="btn-ghost btn-strong" id="pwa-update-btn">Atualizar</button>
@@ -1742,6 +1771,13 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
             avisarAtualizacao(sw);
           }
         });
+      });
+      var ultimoCheck = Date.now();
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState !== 'visible') return;
+        if (Date.now() - ultimoCheck < 5 * 60 * 1000) return;
+        ultimoCheck = Date.now();
+        reg.update().catch(function () {});
       });
     }).catch(function () {});
   });

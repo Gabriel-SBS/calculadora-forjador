@@ -41,7 +41,7 @@
           materialVivo: !!m.materialVivo, forcaPesado: !!m.forcaPesado, homebrew: true
         };
       });
-      localStorage.setItem(HB_MAT_KEY, JSON.stringify(clean));
+      safeStorageSet(HB_MAT_KEY, JSON.stringify(clean));
     } catch (e) {}
   }
 
@@ -286,7 +286,7 @@
   var hbEqCountEl = document.getElementById('hb-equip-count');
 
   function saveHomebrewEquips() {
-    try { localStorage.setItem(HB_EQ_KEY, JSON.stringify(HOMEBREW_EQUIPS)); } catch (e) {}
+    safeStorageSet(HB_EQ_KEY, JSON.stringify(HOMEBREW_EQUIPS));
   }
 
   function renderHomebrewEquips() {

@@ -183,7 +183,7 @@
   if (!Array.isArray(lista)) lista = [];
 
   function salvarLista() {
-    try { localStorage.setItem(LISTA_KEY, JSON.stringify(lista)); } catch (e) {}
+    safeStorageSet(LISTA_KEY, JSON.stringify(lista));
   }
   function totaisLista() {
     var po = 0, horas = 0, semTempo = 0, pendPo = 0, pendHoras = 0, feitasHoras = 0, feitos = 0, totalQtd = 0, kg = 0, pendKg = 0;
@@ -528,12 +528,18 @@
       var t = totaisLista();
       var linhas = ['**Lista da Sessão — Calculadora do Forjador**'];
       lista.forEach(function (r) {
-        var q = r.qtd || 1;
+        var q = Math.max(1, r.qtd || 1);
         var st = r.feito ? '✅' : '▫️';
         var nome = (q > 1 ? q + '× ' : '') + r.nome;
-        var valor = fmtMoeda((r.po || 0) * q);
-        var hrs = r.horas ? ' · ' + fmtHorasForjador(r.horas * q) : '';
-        var sub = r.sub ? ' — *' + r.sub + '*' : '';
+        var unitVal = r.valor != null ? r.valor : (r.po || 0);
+        var valor = fmtMoeda(unitVal * q);
+        var hrs = r.horas != null ? ' · ' + fmtHorasForjador(r.horas * q) : '';
+        var det = r.sub || [
+          (r.mats && r.mats.length) ? r.mats.join(' + ') : '',
+          r.rende ? 'rende ' + r.rende : '',
+          r.detalhes || ''
+        ].filter(Boolean).join(' · ');
+        var sub = det ? ' — *' + det + '*' : '';
         linhas.push(st + ' **' + nome + '** (' + valor + hrs + ')' + sub);
       });
       linhas.push('**Total:** ' + t.totalQtd + (t.totalQtd === 1 ? ' item' : ' itens') + ' · **' + fmtMoeda(t.po) + '**' +
@@ -558,7 +564,11 @@
       var url = base + '?l=' + encodeJsonB64({ app: APP_ID, v: APP_LINK_V, itens: lista });
       copiarTexto(url).then(function () {
         morphBtn(listaShareBtnEl, ICON_CHECK + ' Link copiado');
-        showToast('Link da lista copiado. Quem abrir recebe todos os itens.');
+        if (url.length > 6000) {
+          showToast('Link copiado, mas está muito grande (' + url.length + ' caracteres) e pode cortar em mensageiros. Prefira o Backup .json no rodapé.', '', null, 7000);
+        } else {
+          showToast('Link da lista copiado. Quem abrir recebe todos os itens.');
+        }
       }, function () {
         showToast('Não consegui copiar o link automaticamente neste navegador.');
       });
@@ -596,39 +606,61 @@
 
   (function loadSharedLista() {
     var q = window.location.search || '';
-    var m = q.match(/[?&]l=([A-Za-z0-9_-]+)/);
-    if (!m) return;
-    var parsed = decodeJsonB64(m[1]);
-    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed) && !linkDesteApp(parsed)) {
+    if (!/[?&]l=/.test(q)) return;
+    var limparUrl = function () {
       try {
         if (window.history && window.history.replaceState) window.history.replaceState(null, '', window.location.pathname);
       } catch (e) {}
+    };
+    var m = q.match(/[?&]l=([A-Za-z0-9_-]+)/);
+    var parsed = m ? decodeJsonB64(m[1]) : null;
+    if (!parsed || typeof parsed !== 'object') {
+      limparUrl();
+      setTimeout(function () {
+        showToast('Este link de lista parece incompleto ou corrompido e foi ignorado.');
+      }, 200);
+      return;
+    }
+    if (!Array.isArray(parsed) && !linkDesteApp(parsed)) {
+      limparUrl();
       setTimeout(function () {
         showToast('Este link pertence a outra calculadora e foi ignorado.');
       }, 200);
       return;
     }
     // Links antigos mandavam a lista pura; os novos vêm com app e versão
-    var itens = Array.isArray(parsed) ? parsed : (linkDesteApp(parsed) && Array.isArray(parsed.itens) ? parsed.itens : null);
-    if (itens) itens = itens.filter(function (r) { return r && typeof r === 'object' && typeof r.nome === 'string'; });
-    if (!itens || !itens.length) return;
+    var brutos = Array.isArray(parsed) ? parsed : (linkDesteApp(parsed) && Array.isArray(parsed.itens) ? parsed.itens : null);
+    var itens = sanitizarLista(brutos);
+    if (!itens.length) {
+      limparUrl();
+      setTimeout(function () {
+        showToast('Este link de lista não contém itens válidos e foi ignorado.');
+      }, 200);
+      return;
+    }
     var anterior = lista.slice();
-    lista = itens;
+    if (anterior.length) {
+      lista = _mesclarPorChave(anterior, itens, function (x) {
+        return x.id ? ('id:' + x.id) : ('n:' + normalizeSearch(x.nome) + ':' + (x.valor || 0));
+      });
+    } else {
+      lista = itens;
+    }
     salvarLista();
-    try {
-      if (window.history && window.history.replaceState) {
-        window.history.replaceState(null, '', window.location.pathname);
-      }
-    } catch (e) {}
+    limparUrl();
     setTimeout(function () {
       if (anterior.length) {
-        showToast('Lista compartilhada carregada (' + lista.length + ' itens).', 'Restaurar anterior', function () {
+        var adicionados = lista.length - anterior.length;
+        var msgSoma = adicionados > 0
+          ? 'Lista compartilhada somada à sua (+' + adicionados + (adicionados === 1 ? ' item' : ' itens') + ').'
+          : 'Os itens do link já estavam na sua lista.';
+        showToast(msgSoma, 'Desfazer', function () {
           lista = anterior;
           salvarLista();
           renderLista();
-        }, 6000);
+        }, 7000);
       } else {
-        showToast('Lista compartilhada carregada (' + lista.length + ' itens).');
+        showToast('Lista compartilhada carregada (' + lista.length + (lista.length === 1 ? ' item' : ' itens') + ').');
       }
     }, 200);
   })();

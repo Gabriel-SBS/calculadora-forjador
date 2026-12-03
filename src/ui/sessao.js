@@ -15,7 +15,7 @@
   if (favBuscaInput) favBuscaInput.addEventListener('input', renderFavoritos);
 
   function saveFavoritos() {
-    try { localStorage.setItem(FAVORITOS_KEY, JSON.stringify(favoritos)); } catch (e) {}
+    safeStorageSet(FAVORITOS_KEY, JSON.stringify(favoritos));
   }
 
   function renderFavoritos() {
@@ -213,7 +213,7 @@
   var manutNoteEl = document.getElementById('manut-grupo-note');
 
   function saveManutGrupo() {
-    try { localStorage.setItem(MANUT_KEY, JSON.stringify(manutGrupo)); } catch (e) {}
+    safeStorageSet(MANUT_KEY, JSON.stringify(manutGrupo));
   }
 
   function renderManutOptions() {
@@ -354,7 +354,7 @@
   } catch (e) {}
 
   function saveUsosDescanso() {
-    try { localStorage.setItem(USOS_KEY, JSON.stringify(usosDescanso)); } catch (e) {}
+    safeStorageSet(USOS_KEY, JSON.stringify(usosDescanso));
   }
 
   function listaUsosPorNivel(prog) {

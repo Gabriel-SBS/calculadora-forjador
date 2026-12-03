@@ -86,3 +86,19 @@
   function linkDesteApp(obj) {
     return !!obj && typeof obj === 'object' && (obj.app == null || obj.app === APP_ID);
   }
+
+  // Gravação segura no localStorage: avisa uma única vez se o navegador bloquear ou lotar a cota
+  var _storageWarned = false;
+  function safeStorageSet(key, val) {
+    try {
+      if (typeof localStorage === 'undefined') return false;
+      localStorage.setItem(key, val);
+      return true;
+    } catch (e) {
+      if (!_storageWarned && typeof window !== 'undefined' && typeof window._onStorageError === 'function') {
+        _storageWarned = true;
+        window._onStorageError(e);
+      }
+      return false;
+    }
+  }
