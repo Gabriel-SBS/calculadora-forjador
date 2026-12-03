@@ -231,7 +231,10 @@
           <h2 id="sec-mat">Materiais</h2>
           <p id="mat-sub">Até 4 materiais; cada um multiplica o PDE</p>
         </div>
-        <button type="button" id="add-material" class="btn-ghost section-action"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg> material</button>
+        <div class="forj-card-actions">
+          <button type="button" id="enciclo-open-btn" class="btn-ghost section-action" title="Explorar todos os 69 materiais por função, tier e propriedades">Explorar catálogo</button>
+          <button type="button" id="add-material" class="btn-ghost section-action"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg> material</button>
+        </div>
       </header>
 
       <div class="materials" id="materials-wrap">
@@ -1081,6 +1084,7 @@
     <div class="result-actions">
       <button type="button" class="btn-ghost btn-strong" id="add-lista-btn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg> Adicionar à lista</button>
       <button type="button" class="btn-ghost" id="copy-btn">Copiar resultado</button>
+      <button type="button" class="btn-ghost" id="cartao-item-btn" title="Gerar cartão visual em PNG ou Markdown para Discord e VTT">Cartão PNG</button>
       <button type="button" class="btn-ghost" id="share-btn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11 4.93M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07L13 19.07"/></svg> Copiar link</button>
       <button type="button" class="btn-ghost" id="forja-encantar-btn" hidden>Encantar item →</button>
     </div>
@@ -1348,6 +1352,29 @@
     </div>
   </details>
 
+  <details class="magicos" id="receitas-descobertas-details" data-oficina-panel="forja">
+    <summary class="magicos-summary">Receitas Descobertas <span class="magicos-sub">(Tier A/S e diagramas mágicos · p. 128)</span> <span class="mods-total" id="receitas-desc-badge">0/33 raros</span></summary>
+    <div class="magicos-body">
+      <p class="magicos-note" id="receitas-desc-note">Pelo Guia (p. 128), materiais Tier A e S exigem receitas secretas até o 14º nível. Marque abaixo quais você já descobriu na campanha.</p>
+      <input id="receitas-desc-filtro" type="search" placeholder="Filtrar materiais raros (Tier A e S)..." aria-label="Filtrar receitas raras" />
+      <div class="rec-pills" id="receitas-raros-list"></div>
+      <p class="magicos-block-title" style="margin:12px 0 6px">Diagramas de Itens Mágicos</p>
+      <div class="forj-inline-form">
+        <input id="rec-mag-nome" type="text" placeholder="Nome do item mágico (ex.: Espada Flamejante)" aria-label="Nome do diagrama mágico" />
+        <select id="rec-mag-rar" aria-label="Raridade do diagrama">
+          <option value="Comum">Comum</option>
+          <option value="Incomum">Incomum</option>
+          <option value="Raro" selected>Raro</option>
+          <option value="Muito Raro">Muito Raro</option>
+          <option value="Lendário">Lendário</option>
+        </select>
+        <input id="rec-mag-nota" type="text" placeholder="Onde achou / notas" aria-label="Notas do diagrama mágico" />
+        <button type="button" class="btn-ghost" id="rec-mag-add-btn">Anotar</button>
+      </div>
+      <div class="forj-card-list" id="receitas-magicos-list"></div>
+    </div>
+  </details>
+
   <details class="magicos" id="herbal-ramos-details" data-oficina-panel="herbalismo" hidden>
     <summary class="magicos-summary">Tabela dos 8 Ramos <span class="magicos-sub">(p. 148 · venda pela metade do preço)</span></summary>
     <div class="magicos-body">
@@ -1543,6 +1570,119 @@
   </div>
 </dialog>
 
+<dialog class="nov-dialog nov-dialog-wide" id="cartao-dialog" aria-labelledby="cartao-title">
+  <div class="nov-card">
+    <header class="nov-head">
+      <div>
+        <h2 id="cartao-title">Cartão do Item</h2>
+        <p class="nov-sub">Exporte em PNG 2× HD ou copie em Markdown para Discord, Obsidian e VTT</p>
+      </div>
+      <button type="button" class="nov-close" id="cartao-close" aria-label="Fechar cartão" title="Fechar">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <div class="nov-body">
+      <div class="cartao-layout">
+        <div class="cartao-controls">
+          <div class="field-group">
+            <span class="label">Estilo da carta</span>
+            <div class="cartao-estilos" id="cartao-estilo-seg">
+              <button type="button" class="btn-chip active" data-cestilo="forja" aria-pressed="true">1 · Forja Clássica</button>
+              <button type="button" class="btn-chip" data-cestilo="pergaminho" aria-pressed="false">2 · Pergaminho</button>
+              <button type="button" class="btn-chip" data-cestilo="carta" aria-pressed="false">3 · Carta Mítica</button>
+            </div>
+          </div>
+          <div class="field-group">
+            <label for="cartao-nome-input">Nome na carta</label>
+            <input id="cartao-nome-input" type="text" placeholder="Nome do item" />
+          </div>
+          <div class="field-group">
+            <label for="cartao-autor-input">Assinatura / Forjado por</label>
+            <input id="cartao-autor-input" type="text" placeholder="Ex.: Jordan · Forjador Nv. 7" />
+          </div>
+          <div class="field-group">
+            <label for="cartao-nota-input">Nota extra (opcional)</label>
+            <input id="cartao-nota-input" type="text" placeholder="Ex.: Presente para o paladino" />
+          </div>
+          <div class="forj-hb-actions">
+            <button type="button" class="btn-ghost btn-strong" id="cartao-dl-btn">Baixar PNG (2× HD)</button>
+            <button type="button" class="btn-ghost" id="cartao-md-discord-btn">Markdown Discord</button>
+            <button type="button" class="btn-ghost" id="cartao-md-vtt-btn">Markdown VTT</button>
+          </div>
+        </div>
+        <div class="cartao-preview-wrap">
+          <canvas id="cartao-canvas"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="nov-dialog nov-dialog-wide" id="enciclo-dialog" aria-labelledby="enciclo-title">
+  <div class="nov-card">
+    <header class="nov-head">
+      <div>
+        <h2 id="enciclo-title">Enciclopédia de Materiais</h2>
+        <p class="nov-sub">Filtre os 69 materiais do Guia (+ Homebrew) por função, tier e propriedades</p>
+      </div>
+      <button type="button" class="nov-close" id="enciclo-close" aria-label="Fechar enciclopédia" title="Fechar">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <div class="nov-body">
+      <div class="enc-filters">
+        <input id="enc-busca" type="search" placeholder="Buscar por nome, efeito ou propriedade..." aria-label="Buscar na enciclopédia" />
+        <div class="enc-selects">
+          <select id="enc-funcao" aria-label="Filtrar por função">
+            <option value="todas">Todas as funções</option>
+            <option value="melee">Arma corpo a corpo / arremesso</option>
+            <option value="distancia">Arma à distância / Munição</option>
+            <option value="armadura">Armadura</option>
+            <option value="escudo">Escudo</option>
+            <option value="foco">Foco de Conjuração</option>
+            <option value="encantar">Base para Encantamento (Star*)</option>
+          </select>
+          <select id="enc-tier" aria-label="Filtrar por tier">
+            <option value="">Todos os tiers</option>
+            <option value="S">Tier S (+3)</option>
+            <option value="A">Tier A (+2)</option>
+            <option value="B">Tier B (+1)</option>
+            <option value="C">Tier C (0)</option>
+            <option value="D">Tier D (−1 / −2)</option>
+          </select>
+          <select id="enc-cat" aria-label="Filtrar por categoria">
+            <option value="">Todas as categorias</option>
+            <option value="Metais">Metais</option>
+            <option value="Vegetais">Vegetais</option>
+            <option value="Geológicos">Geológicos</option>
+            <option value="Orgânicos">Orgânicos</option>
+          </select>
+          <select id="enc-ordem" aria-label="Ordenar materiais">
+            <option value="tier-desc">Tier: S → D</option>
+            <option value="tier-asc">Tier: D → S</option>
+            <option value="mult-asc">Mais barato primeiro</option>
+            <option value="mult-desc">Mais caro primeiro</option>
+            <option value="dur-desc">Maior dureza</option>
+          </select>
+        </div>
+        <div class="enc-flags" id="enc-flags">
+          <button type="button" class="btn-chip" data-encflag="leve" aria-pressed="false">Peso leve (÷2)</button>
+          <button type="button" class="btn-chip" data-encflag="vivo" aria-pressed="false">Material Vivo</button>
+          <button type="button" class="btn-chip" data-encflag="inf" aria-pressed="false">Indestrutível (∞)</button>
+          <button type="button" class="btn-chip" data-encflag="conhecidas" aria-pressed="false">Só receitas conhecidas</button>
+        </div>
+        <p class="mao-obra-note" id="enc-count" style="margin:0"></p>
+      </div>
+      <div class="enc-grid" id="enc-grid"></div>
+    </div>
+  </div>
+</dialog>
+
+<div class="pwa-update-bar" id="pwa-update-bar" role="status" hidden>
+  <span>Nova versão da Calculadora disponível.</span>
+  <button type="button" class="btn-ghost btn-strong" id="pwa-update-btn">Atualizar agora</button>
+</div>
+
 <script>
 (function () {
   'use strict';
@@ -1562,7 +1702,37 @@
 <script>
 // Funciona sem internet quando servida pela web (GitHub Pages); aberta como arquivo, não precisa
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-  window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+  window.addEventListener('load', function () {
+    var bar = document.getElementById('pwa-update-bar');
+    var btn = document.getElementById('pwa-update-btn');
+    var reloading = false;
+    function avisarAtualizacao(worker) {
+      if (!bar || !btn || !worker) return;
+      bar.hidden = false;
+      btn.onclick = function () {
+        btn.disabled = true;
+        btn.textContent = 'Atualizando...';
+        worker.postMessage({ type: 'SKIP_WAITING' });
+      };
+    }
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (reloading) return;
+      reloading = true;
+      window.location.reload();
+    });
+    navigator.serviceWorker.register('sw.js').then(function (reg) {
+      if (reg.waiting) avisarAtualizacao(reg.waiting);
+      reg.addEventListener('updatefound', function () {
+        var sw = reg.installing;
+        if (!sw) return;
+        sw.addEventListener('statechange', function () {
+          if (sw.state === 'installed' && navigator.serviceWorker.controller) {
+            avisarAtualizacao(sw);
+          }
+        });
+      });
+    }).catch(function () {});
+  });
 }
 </script>
 

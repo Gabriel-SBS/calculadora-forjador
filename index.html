@@ -2744,6 +2744,162 @@
     font-weight: 700;
   }
 
+  /* v8.0: Cartão do Item, Enciclopédia de Materiais, Receitas Descobertas e Aviso PWA */
+  .nov-dialog-wide {
+    max-width: 880px;
+  }
+  .cartao-layout {
+    display: grid;
+    grid-template-columns: minmax(240px, 310px) 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+  .cartao-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .cartao-estilos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .cartao-preview-wrap {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 12px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: color-mix(in srgb, var(--bg) 60%, var(--surface));
+  }
+  #cartao-canvas {
+    width: 100%;
+    max-width: 440px;
+    height: auto;
+    border-radius: 12px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, .35);
+    display: block;
+  }
+  .enc-filters {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .enc-selects {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .enc-flags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .enc-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .enc-card {
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 11px 13px;
+    background: var(--surface);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .enc-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .enc-card-title-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+    font-size: 14px;
+  }
+  .enc-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .enc-tag {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text-dim);
+  }
+  .enc-desc {
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: var(--text);
+  }
+  .enc-desc-neg {
+    color: var(--text-dim);
+  }
+  .rec-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .rec-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-dim);
+    font: inherit;
+    font-size: 12.5px;
+    cursor: pointer;
+    transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+  }
+  .rec-pill.is-known {
+    border-color: color-mix(in srgb, var(--good) 65%, var(--border));
+    background: color-mix(in srgb, var(--good) 14%, var(--surface));
+    color: var(--text);
+    font-weight: 600;
+  }
+  .pwa-update-bar {
+    position: fixed;
+    left: 50%;
+    bottom: 20px;
+    transform: translateX(-50%);
+    z-index: 95;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--border));
+    background: var(--surface-2);
+    color: var(--text);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, .4);
+    font-size: 13px;
+  }
+  .pwa-update-bar[hidden] { display: none; }
+  @media (max-width: 760px) {
+    .cartao-layout { grid-template-columns: 1fr; }
+    .enc-selects { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 480px) {
+    .enc-selects { grid-template-columns: 1fr; }
+  }
+
 </style>
 </head>
 <body>
@@ -2949,7 +3105,10 @@
           <h2 id="sec-mat">Materiais</h2>
           <p id="mat-sub">Até 4 materiais; cada um multiplica o PDE</p>
         </div>
-        <button type="button" id="add-material" class="btn-ghost section-action"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg> material</button>
+        <div class="forj-card-actions">
+          <button type="button" id="enciclo-open-btn" class="btn-ghost section-action" title="Explorar todos os 69 materiais por função, tier e propriedades">Explorar catálogo</button>
+          <button type="button" id="add-material" class="btn-ghost section-action"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg> material</button>
+        </div>
       </header>
 
       <div class="materials" id="materials-wrap">
@@ -3799,6 +3958,7 @@
     <div class="result-actions">
       <button type="button" class="btn-ghost btn-strong" id="add-lista-btn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg> Adicionar à lista</button>
       <button type="button" class="btn-ghost" id="copy-btn">Copiar resultado</button>
+      <button type="button" class="btn-ghost" id="cartao-item-btn" title="Gerar cartão visual em PNG ou Markdown para Discord e VTT">Cartão PNG</button>
       <button type="button" class="btn-ghost" id="share-btn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11 4.93M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07L13 19.07"/></svg> Copiar link</button>
       <button type="button" class="btn-ghost" id="forja-encantar-btn" hidden>Encantar item →</button>
     </div>
@@ -4066,6 +4226,29 @@
     </div>
   </details>
 
+  <details class="magicos" id="receitas-descobertas-details" data-oficina-panel="forja">
+    <summary class="magicos-summary">Receitas Descobertas <span class="magicos-sub">(Tier A/S e diagramas mágicos · p. 128)</span> <span class="mods-total" id="receitas-desc-badge">0/33 raros</span></summary>
+    <div class="magicos-body">
+      <p class="magicos-note" id="receitas-desc-note">Pelo Guia (p. 128), materiais Tier A e S exigem receitas secretas até o 14º nível. Marque abaixo quais você já descobriu na campanha.</p>
+      <input id="receitas-desc-filtro" type="search" placeholder="Filtrar materiais raros (Tier A e S)..." aria-label="Filtrar receitas raras" />
+      <div class="rec-pills" id="receitas-raros-list"></div>
+      <p class="magicos-block-title" style="margin:12px 0 6px">Diagramas de Itens Mágicos</p>
+      <div class="forj-inline-form">
+        <input id="rec-mag-nome" type="text" placeholder="Nome do item mágico (ex.: Espada Flamejante)" aria-label="Nome do diagrama mágico" />
+        <select id="rec-mag-rar" aria-label="Raridade do diagrama">
+          <option value="Comum">Comum</option>
+          <option value="Incomum">Incomum</option>
+          <option value="Raro" selected>Raro</option>
+          <option value="Muito Raro">Muito Raro</option>
+          <option value="Lendário">Lendário</option>
+        </select>
+        <input id="rec-mag-nota" type="text" placeholder="Onde achou / notas" aria-label="Notas do diagrama mágico" />
+        <button type="button" class="btn-ghost" id="rec-mag-add-btn">Anotar</button>
+      </div>
+      <div class="forj-card-list" id="receitas-magicos-list"></div>
+    </div>
+  </details>
+
   <details class="magicos" id="herbal-ramos-details" data-oficina-panel="herbalismo" hidden>
     <summary class="magicos-summary">Tabela dos 8 Ramos <span class="magicos-sub">(p. 148 · venda pela metade do preço)</span></summary>
     <div class="magicos-body">
@@ -4260,6 +4443,119 @@
     <div class="nov-body" id="novidades-body"></div>
   </div>
 </dialog>
+
+<dialog class="nov-dialog nov-dialog-wide" id="cartao-dialog" aria-labelledby="cartao-title">
+  <div class="nov-card">
+    <header class="nov-head">
+      <div>
+        <h2 id="cartao-title">Cartão do Item</h2>
+        <p class="nov-sub">Exporte em PNG 2× HD ou copie em Markdown para Discord, Obsidian e VTT</p>
+      </div>
+      <button type="button" class="nov-close" id="cartao-close" aria-label="Fechar cartão" title="Fechar">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <div class="nov-body">
+      <div class="cartao-layout">
+        <div class="cartao-controls">
+          <div class="field-group">
+            <span class="label">Estilo da carta</span>
+            <div class="cartao-estilos" id="cartao-estilo-seg">
+              <button type="button" class="btn-chip active" data-cestilo="forja" aria-pressed="true">1 · Forja Clássica</button>
+              <button type="button" class="btn-chip" data-cestilo="pergaminho" aria-pressed="false">2 · Pergaminho</button>
+              <button type="button" class="btn-chip" data-cestilo="carta" aria-pressed="false">3 · Carta Mítica</button>
+            </div>
+          </div>
+          <div class="field-group">
+            <label for="cartao-nome-input">Nome na carta</label>
+            <input id="cartao-nome-input" type="text" placeholder="Nome do item" />
+          </div>
+          <div class="field-group">
+            <label for="cartao-autor-input">Assinatura / Forjado por</label>
+            <input id="cartao-autor-input" type="text" placeholder="Ex.: Jordan · Forjador Nv. 7" />
+          </div>
+          <div class="field-group">
+            <label for="cartao-nota-input">Nota extra (opcional)</label>
+            <input id="cartao-nota-input" type="text" placeholder="Ex.: Presente para o paladino" />
+          </div>
+          <div class="forj-hb-actions">
+            <button type="button" class="btn-ghost btn-strong" id="cartao-dl-btn">Baixar PNG (2× HD)</button>
+            <button type="button" class="btn-ghost" id="cartao-md-discord-btn">Markdown Discord</button>
+            <button type="button" class="btn-ghost" id="cartao-md-vtt-btn">Markdown VTT</button>
+          </div>
+        </div>
+        <div class="cartao-preview-wrap">
+          <canvas id="cartao-canvas"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="nov-dialog nov-dialog-wide" id="enciclo-dialog" aria-labelledby="enciclo-title">
+  <div class="nov-card">
+    <header class="nov-head">
+      <div>
+        <h2 id="enciclo-title">Enciclopédia de Materiais</h2>
+        <p class="nov-sub">Filtre os 69 materiais do Guia (+ Homebrew) por função, tier e propriedades</p>
+      </div>
+      <button type="button" class="nov-close" id="enciclo-close" aria-label="Fechar enciclopédia" title="Fechar">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <div class="nov-body">
+      <div class="enc-filters">
+        <input id="enc-busca" type="search" placeholder="Buscar por nome, efeito ou propriedade..." aria-label="Buscar na enciclopédia" />
+        <div class="enc-selects">
+          <select id="enc-funcao" aria-label="Filtrar por função">
+            <option value="todas">Todas as funções</option>
+            <option value="melee">Arma corpo a corpo / arremesso</option>
+            <option value="distancia">Arma à distância / Munição</option>
+            <option value="armadura">Armadura</option>
+            <option value="escudo">Escudo</option>
+            <option value="foco">Foco de Conjuração</option>
+            <option value="encantar">Base para Encantamento (Star*)</option>
+          </select>
+          <select id="enc-tier" aria-label="Filtrar por tier">
+            <option value="">Todos os tiers</option>
+            <option value="S">Tier S (+3)</option>
+            <option value="A">Tier A (+2)</option>
+            <option value="B">Tier B (+1)</option>
+            <option value="C">Tier C (0)</option>
+            <option value="D">Tier D (−1 / −2)</option>
+          </select>
+          <select id="enc-cat" aria-label="Filtrar por categoria">
+            <option value="">Todas as categorias</option>
+            <option value="Metais">Metais</option>
+            <option value="Vegetais">Vegetais</option>
+            <option value="Geológicos">Geológicos</option>
+            <option value="Orgânicos">Orgânicos</option>
+          </select>
+          <select id="enc-ordem" aria-label="Ordenar materiais">
+            <option value="tier-desc">Tier: S → D</option>
+            <option value="tier-asc">Tier: D → S</option>
+            <option value="mult-asc">Mais barato primeiro</option>
+            <option value="mult-desc">Mais caro primeiro</option>
+            <option value="dur-desc">Maior dureza</option>
+          </select>
+        </div>
+        <div class="enc-flags" id="enc-flags">
+          <button type="button" class="btn-chip" data-encflag="leve" aria-pressed="false">Peso leve (÷2)</button>
+          <button type="button" class="btn-chip" data-encflag="vivo" aria-pressed="false">Material Vivo</button>
+          <button type="button" class="btn-chip" data-encflag="inf" aria-pressed="false">Indestrutível (∞)</button>
+          <button type="button" class="btn-chip" data-encflag="conhecidas" aria-pressed="false">Só receitas conhecidas</button>
+        </div>
+        <p class="mao-obra-note" id="enc-count" style="margin:0"></p>
+      </div>
+      <div class="enc-grid" id="enc-grid"></div>
+    </div>
+  </div>
+</dialog>
+
+<div class="pwa-update-bar" id="pwa-update-bar" role="status" hidden>
+  <span>Nova versão da Calculadora disponível.</span>
+  <button type="button" class="btn-ghost btn-strong" id="pwa-update-btn">Atualizar agora</button>
+</div>
 
 <script>
 (function () {
@@ -4820,9 +5116,22 @@
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v7.6';
+  var NOVIDADES_VERSAO = 'v8.0';
 
   var NOVIDADES = [
+    {
+      versao: 'v8.0',
+      titulo: 'Cartão de Item (PNG/VTT), Enciclopédia por Função, Receitas Descobertas e PWA com aviso de atualização',
+      novo: [
+        'Cartão do Item pronto: clique em "Cartão PNG" no painel de resultado para gerar uma carta visual 2× HD em 3 estilos (Forja Clássica, Pergaminho do Guia e Carta Mítica VTT), baixar em .png ou copiar em Markdown formatado para Discord e Obsidian/VTT.',
+        'Enciclopédia de Materiais (botão "Explorar catálogo" na Forja): filtre os 69 materiais do Guia (+ Homebrew) por função (corpo a corpo, distância, armadura, escudo, foco ou base de encantamento), tier, categoria, peso leve (÷2), Material Vivo, indestrutível (∞) e receitas conhecidas, aplicando direto na Forja em 1 clique.',
+        'Registro de Receitas Descobertas (p. 128): marque quais materiais Tier A e S você já descobriu na campanha, anote diagramas de itens mágicos com raridade e origem, tudo salvo no navegador e incluído no Backup .json.',
+        'PWA completo com manifest.webmanifest dedicado e aviso discreto "Nova versão disponível — Atualizar agora" quando sair atualização no site.'
+      ],
+      alterado: [
+        'Cache offline atualizado para forjador-v8-0 sem recarregar a página à força durante uma sessão.'
+      ]
+    },
     {
       versao: 'v7.6',
       titulo: 'Usos por descanso, Durabilidade, Compra de ramos e Forjar + Pagar',
@@ -7759,6 +8068,7 @@
     syncHighLevelBadge();
     updateMagicos();
     if (typeof renderEstoqueForjarResumo === 'function') renderEstoqueForjarResumo();
+    if (typeof renderReceitasDescobertas === 'function') renderReceitasDescobertas();
 
     // Atualiza o tempo na barra mobile e no aviso de acessibilidade
     var temTempo = resultTimeEl.textContent !== '—';
@@ -10894,6 +11204,867 @@
       if (ev.target === dialog) fechar();
     });
   })();
+  // Cartão de Item Pronto (PNG 2x HD em <canvas> + Markdown para Discord e Obsidian/VTT)
+  var CARTAO_TIER_COLORS = {
+    D: { main: '#8c857d', soft: 'rgba(140,133,125,0.22)', text: '#d8d2ca' },
+    C: { main: '#6495c4', soft: 'rgba(100,149,196,0.22)', text: '#c7e1fa' },
+    B: { main: '#4fa876', soft: 'rgba(79,168,118,0.22)', text: '#c1f0d5' },
+    A: { main: '#d49a3a', soft: 'rgba(212,154,58,0.22)', text: '#fce2b0' },
+    S: { main: '#d9534f', soft: 'rgba(217,83,79,0.22)', text: '#ffc9c7' },
+    Artefato: { main: '#a86be8', soft: 'rgba(168,107,232,0.25)', text: '#e5cffc' }
+  };
+
+  var CARTAO_ESTILO_KEY = 'forjador-cartao-estilo-v1';
+  var CARTAO_AUTOR_KEY = 'forjador-cartao-autor-v1';
+  var cartaoEstilo = 'forja';
+  var cartaoAutorSalvo = '';
+  try {
+    var stC = localStorage.getItem(CARTAO_ESTILO_KEY);
+    if (stC === 'forja' || stC === 'pergaminho' || stC === 'carta') cartaoEstilo = stC;
+    cartaoAutorSalvo = localStorage.getItem(CARTAO_AUTOR_KEY) || '';
+  } catch (e) {}
+
+  var cartaoDialogEl = document.getElementById('cartao-dialog');
+  var cartaoOpenBtn = document.getElementById('cartao-item-btn');
+  var cartaoCloseBtn = document.getElementById('cartao-close');
+  var cartaoCanvasEl = document.getElementById('cartao-canvas');
+  var cartaoNomeEl = document.getElementById('cartao-nome-input');
+  var cartaoAutorEl = document.getElementById('cartao-autor-input');
+  var cartaoNotaEl = document.getElementById('cartao-nota-input');
+  var cartaoDlBtn = document.getElementById('cartao-dl-btn');
+  var cartaoMdDiscordBtn = document.getElementById('cartao-md-discord-btn');
+  var cartaoMdVttBtn = document.getElementById('cartao-md-vtt-btn');
+  var cartaoBaseAtual = null;
+
+  function cartaoWrapText(ctx, text, maxWidth) {
+    var words = String(text || '').split(/\s+/).filter(Boolean);
+    var lines = [];
+    var line = '';
+    for (var i = 0; i < words.length; i++) {
+      var test = line ? line + ' ' + words[i] : words[i];
+      if (ctx.measureText(test).width > maxWidth && line) {
+        lines.push(line);
+        line = words[i];
+      } else {
+        line = test;
+      }
+    }
+    if (line) lines.push(line);
+    return lines;
+  }
+
+  function cartaoRoundRect(ctx, x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function coletarDadosCartao() {
+    var r = typeof resumoAtual === 'function' ? resumoAtual() : null;
+    if (!r) return null;
+    var tier = 'C';
+    var sub = '';
+    var modTxt = '—';
+    var durTxt = '—';
+    var pesoTxt = r.pesoKg != null ? fmtKg(r.pesoKg) : '—';
+    var valorTxt = r.valor != null ? fmtMoeda(r.valor) : '—';
+    var matsTxt = '';
+    var vant = [];
+    var desv = [];
+
+    if (r.oficina === 'forja') {
+      var eq = state.equipNome ? equipByNome(state.equipNome) : null;
+      var matsObjs = (state.materials || []).map(function (m) { return m.materialId ? materialById(m.materialId) : null; }).filter(Boolean);
+      var maxIdx = -1;
+      (state.materials || []).forEach(function (m) {
+        var idx = TIER_ORDER.indexOf(m.tier);
+        if (idx > maxIdx) { maxIdx = idx; tier = m.tier; }
+      });
+      if (r.excalibur) tier = 'Artefato';
+      var partesSub = [];
+      if (eq && eq.grupo) partesSub.push(eq.grupo.replace(/s$/, ''));
+      else partesSub.push(TIPO_NOME[state.tipoItem] || 'Equipamento');
+      if (eq && eq.maestria) partesSub.push('Maestria: ' + eq.maestria);
+      if (r.obra) partesSub.push('Obra-Prima');
+      if (r.pressa) partesSub.push('Pressa');
+      if (r.excalibur) partesSub.push('Excalibur');
+      sub = partesSub.join(' · ');
+      if (r.mod != null) modTxt = (r.mod >= 0 ? '+' : '−') + Math.abs(r.mod);
+      if (r.dureza) durTxt = r.dureza;
+      var matsStr = (r.mats || []).join(' + ');
+      var modsStr = (r.mods || []).join(', ');
+      matsTxt = [matsStr, modsStr].filter(Boolean).join(' · ');
+
+      matsObjs.forEach(function (m) {
+        if (m.vantagens) {
+          m.vantagens.split(';').map(function (s) { return s.trim(); }).filter(Boolean).forEach(function (s) {
+            if (vant.indexOf(s) === -1) vant.push(s);
+          });
+        }
+        if (m.desvantagens && m.desvantagens.indexOf('sem desvantagem') === -1) {
+          m.desvantagens.split(';').map(function (s) { return s.trim(); }).filter(Boolean).forEach(function (s) {
+            if (desv.indexOf(s) === -1) desv.push(s);
+          });
+        }
+      });
+    } else if (r.oficina === 'arcano') {
+      tier = state.magicoRaridade === 'lendario' ? 'Artefato' : (state.magicoRaridade === 'muitoRaro' ? 'S' : (state.magicoRaridade === 'raro' ? 'A' : 'B'));
+      sub = 'Arcano & Alquimia';
+      if (r.detalhes) vant.push(r.detalhes);
+    } else if (r.oficina === 'bombas') {
+      tier = 'B';
+      sub = 'Bombas e Munições' + (r.rende ? ' · ' + r.rende : '');
+      if (r.detalhes) vant.push(r.detalhes);
+      if (r.receita) matsTxt = r.receita;
+    } else if (r.oficina === 'herbalismo') {
+      tier = 'B';
+      sub = 'Herbalismo' + (r.rende ? ' · rende ' + r.rende : '');
+      if (r.detalhes) vant.push(r.detalhes);
+      if (r.receita) matsTxt = r.receita;
+    }
+
+    var nomeAuto = r.nome + (r.oficina === 'forja' && r.mats && r.mats.length ? ' de ' + r.mats.map(function (x) { return x.replace(/\s*\([A-Z]\)$/, ''); }).join(' + ') : '');
+    var autorPadrao = cartaoAutorSalvo || ('Forjador Nv. ' + (state.nivelForjador || 1));
+
+    return {
+      nome: nomeAuto,
+      sub: sub,
+      tier: tier,
+      mod: modTxt,
+      dur: durTxt,
+      peso: pesoTxt,
+      valor: valorTxt,
+      autor: autorPadrao,
+      mats: matsTxt,
+      vant: vant.slice(0, 6),
+      desv: desv.slice(0, 4)
+    };
+  }
+
+  function itemCartaoComEdicao() {
+    if (!cartaoBaseAtual) return null;
+    var copy = Object.assign({}, cartaoBaseAtual);
+    copy.nome = (cartaoNomeEl && cartaoNomeEl.value.trim()) || cartaoBaseAtual.nome;
+    copy.autor = (cartaoAutorEl && cartaoAutorEl.value.trim()) || '';
+    var notaExtra = cartaoNotaEl && cartaoNotaEl.value.trim();
+    copy.desv = cartaoBaseAtual.desv.slice();
+    if (notaExtra) copy.desv.push(notaExtra);
+    return copy;
+  }
+
+  function desenharCartaoCanvas(item, estilo) {
+    if (!cartaoCanvasEl || !item) return;
+    var ctx = cartaoCanvasEl.getContext('2d');
+    var scale = 2;
+    var W = 520;
+    var pad = 28;
+    var innerW = W - pad * 2;
+    var tc = CARTAO_TIER_COLORS[item.tier] || CARTAO_TIER_COLORS.B;
+
+    var palettes = {
+      forja: {
+        bg1: '#1b1714', bg2: '#13100e', card: '#221d19', border: '#3d342c',
+        text: '#f5efe6', dim: '#a99f93', plus: '#6ed497', minus: '#f0827a',
+        pillBg: '#2b241f', headerGlow: tc.soft, serif: 'Georgia, serif'
+      },
+      pergaminho: {
+        bg1: '#f5ecd9', bg2: '#e9dcc0', card: '#fbf5e8', border: '#bfa985',
+        text: '#2a2016', dim: '#6d5c49', plus: '#1f6f43', minus: '#a12f2a',
+        pillBg: '#efe3ca', headerGlow: 'rgba(138,98,45,0.12)', serif: 'Georgia, serif'
+      },
+      carta: {
+        bg1: '#141724', bg2: '#0d0f18', card: '#1b1f31', border: tc.main,
+        text: '#f2f4fb', dim: '#9aa4bf', plus: '#6be5a2', minus: '#ff8a8a',
+        pillBg: '#232942', headerGlow: tc.soft, serif: 'Georgia, serif'
+      }
+    };
+    var pal = palettes[estilo] || palettes.forja;
+
+    ctx.font = 'bold 25px ' + pal.serif;
+    var titleLines = cartaoWrapText(ctx, item.nome, innerW - 96);
+    ctx.font = '600 13px system-ui, sans-serif';
+    var matLines = item.mats ? cartaoWrapText(ctx, item.mats, innerW - 24) : [];
+    ctx.font = '14px system-ui, sans-serif';
+    var vantWrapped = (item.vant || []).map(function (v) { return cartaoWrapText(ctx, v, innerW - 42); });
+    var desvWrapped = (item.desv || []).map(function (d) { return cartaoWrapText(ctx, d, innerW - 42); });
+
+    var H = 36 + titleLines.length * 31 + (item.sub ? 24 : 0) + 14;
+    H += 66;
+    if (matLines.length) H += matLines.length * 19 + 32;
+    if (vantWrapped.length) {
+      H += 22;
+      vantWrapped.forEach(function (ls) { H += ls.length * 20 + 6; });
+      H += 8;
+    }
+    if (desvWrapped.length) {
+      H += 22;
+      desvWrapped.forEach(function (ls) { H += ls.length * 20 + 6; });
+      H += 8;
+    }
+    H += 46;
+
+    cartaoCanvasEl.width = W * scale;
+    cartaoCanvasEl.height = H * scale;
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+
+    var grad = ctx.createLinearGradient(0, 0, 0, H);
+    grad.addColorStop(0, pal.bg1);
+    grad.addColorStop(1, pal.bg2);
+    cartaoRoundRect(ctx, 0, 0, W, H, 16);
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    var hGlow = ctx.createRadialGradient(W * 0.85, 20, 10, W * 0.85, 20, 280);
+    hGlow.addColorStop(0, pal.headerGlow);
+    hGlow.addColorStop(1, 'transparent');
+    cartaoRoundRect(ctx, 0, 0, W, H, 16);
+    ctx.fillStyle = hGlow;
+    ctx.fill();
+
+    cartaoRoundRect(ctx, 1, 1, W - 2, H - 2, 16);
+    ctx.strokeStyle = estilo === 'carta' ? tc.main : pal.border;
+    ctx.lineWidth = estilo === 'carta' ? 2.5 : 1.5;
+    ctx.stroke();
+
+    cartaoRoundRect(ctx, 8, 8, W - 16, H - 16, 11);
+    ctx.strokeStyle = estilo === 'pergaminho' ? 'rgba(150,120,76,0.45)' : 'rgba(255,255,255,0.07)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    cartaoRoundRect(ctx, 20, 16, innerW + 16, 4, 2);
+    ctx.fillStyle = tc.main;
+    ctx.fill();
+
+    var y = 36;
+    var tierTxt = item.tier === 'Artefato' ? 'ARTEFATO' : 'TIER ' + item.tier;
+    ctx.font = 'bold 11.5px system-ui, sans-serif';
+    var tw = ctx.measureText(tierTxt).width + 20;
+    cartaoRoundRect(ctx, W - pad - tw, y, tw, 24, 12);
+    ctx.fillStyle = tc.main;
+    ctx.fill();
+    ctx.fillStyle = '#14110f';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(tierTxt, W - pad - tw + 10, y + 12.5);
+
+    ctx.fillStyle = pal.text;
+    ctx.font = 'bold 25px ' + pal.serif;
+    ctx.textBaseline = 'top';
+    titleLines.forEach(function (line) {
+      ctx.fillText(line, pad, y);
+      y += 31;
+    });
+
+    if (item.sub) {
+      ctx.fillStyle = pal.dim;
+      ctx.font = '13.5px system-ui, sans-serif';
+      ctx.fillText(item.sub, pad, y + 2);
+      y += 24;
+    }
+    y += 14;
+
+    var kpis = [
+      { k: 'BÔNUS', v: item.mod, hi: true },
+      { k: 'DUREZA', v: item.dur },
+      { k: 'PESO', v: item.peso },
+      { k: 'VALOR', v: item.valor }
+    ];
+    var gap = 8;
+    var kw = (innerW - gap * 3) / 4;
+    kpis.forEach(function (kp, i) {
+      var x = pad + i * (kw + gap);
+      cartaoRoundRect(ctx, x, y, kw, 52, 9);
+      ctx.fillStyle = kp.hi ? tc.soft : pal.pillBg;
+      ctx.fill();
+      ctx.strokeStyle = kp.hi ? tc.main : pal.border;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      ctx.fillStyle = pal.dim;
+      ctx.font = 'bold 10px system-ui, sans-serif';
+      ctx.fillText(kp.k, x + 10, y + 9);
+
+      ctx.fillStyle = kp.hi && estilo !== 'pergaminho' ? tc.text : pal.text;
+      ctx.font = 'bold 14.5px system-ui, sans-serif';
+      var valTxt = String(kp.v || '—');
+      if (valTxt.length > 13) valTxt = valTxt.slice(0, 12) + '…';
+      ctx.fillText(valTxt, x + 10, y + 26);
+    });
+    y += 66;
+
+    if (matLines.length) {
+      var mh = matLines.length * 19 + 18;
+      cartaoRoundRect(ctx, pad, y, innerW, mh, 9);
+      ctx.fillStyle = pal.card;
+      ctx.fill();
+      ctx.strokeStyle = pal.border;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.fillStyle = pal.dim;
+      ctx.font = '600 13px system-ui, sans-serif';
+      matLines.forEach(function (ln, idx) {
+        ctx.fillText(ln, pad + 12, y + 10 + idx * 19);
+      });
+      y += mh + 14;
+    }
+
+    if (vantWrapped.length) {
+      ctx.fillStyle = pal.plus;
+      ctx.font = 'bold 11.5px system-ui, sans-serif';
+      ctx.fillText('PROPRIEDADES & VANTAGENS', pad, y);
+      y += 20;
+      vantWrapped.forEach(function (ls) {
+        ctx.fillStyle = pal.plus;
+        ctx.font = 'bold 15px system-ui, sans-serif';
+        ctx.fillText('+', pad + 2, y - 1);
+        ctx.fillStyle = pal.text;
+        ctx.font = '14px system-ui, sans-serif';
+        ls.forEach(function (ln) {
+          ctx.fillText(ln, pad + 18, y);
+          y += 20;
+        });
+        y += 6;
+      });
+      y += 6;
+    }
+
+    if (desvWrapped.length) {
+      ctx.fillStyle = pal.minus;
+      ctx.font = 'bold 11.5px system-ui, sans-serif';
+      ctx.fillText('DESVANTAGENS & NOTAS', pad, y);
+      y += 20;
+      desvWrapped.forEach(function (ls) {
+        ctx.fillStyle = pal.minus;
+        ctx.font = 'bold 15px system-ui, sans-serif';
+        ctx.fillText('−', pad + 2, y - 1);
+        ctx.fillStyle = pal.dim;
+        ctx.font = '14px system-ui, sans-serif';
+        ls.forEach(function (ln) {
+          ctx.fillText(ln, pad + 18, y);
+          y += 20;
+        });
+        y += 6;
+      });
+      y += 6;
+    }
+
+    ctx.strokeStyle = pal.border;
+    ctx.beginPath();
+    ctx.moveTo(pad, H - 36);
+    ctx.lineTo(W - pad, H - 36);
+    ctx.stroke();
+
+    ctx.fillStyle = pal.dim;
+    ctx.font = '11.5px system-ui, sans-serif';
+    ctx.fillText(item.autor || 'Guia de Xyleff Sualky', pad, H - 24);
+    var tagRight = 'Calculadora do Forjador';
+    ctx.fillText(tagRight, W - pad - ctx.measureText(tagRight).width, H - 24);
+  }
+
+  function cartaoMarkdownDiscord(item) {
+    var lines = [
+      '**' + item.nome + '** — `' + (item.tier === 'Artefato' ? 'Artefato' : 'Tier ' + item.tier) + '`',
+      item.sub ? '*' + item.sub + '*' : '',
+      '> **Bônus:** ' + item.mod + ' · **Dureza:** ' + item.dur + ' · **Peso:** ' + item.peso + ' · **Valor:** ' + item.valor,
+      item.mats ? '> **Materiais:** ' + item.mats : ''
+    ].filter(Boolean);
+    if (item.vant && item.vant.length) {
+      lines.push('');
+      item.vant.forEach(function (v) { lines.push('+ ' + v); });
+    }
+    if (item.desv && item.desv.length) {
+      lines.push('');
+      item.desv.forEach(function (d) { lines.push('- ' + d); });
+    }
+    if (item.autor) lines.push('', '*Forjado por ' + item.autor + '*');
+    return lines.join('\n');
+  }
+
+  function cartaoMarkdownVtt(item) {
+    var lines = [
+      '> [!info] ' + item.nome + ' (' + (item.tier === 'Artefato' ? 'Artefato' : 'Tier ' + item.tier) + ')',
+      item.sub ? '> *' + item.sub + '*' : '',
+      '> | Bônus | Dureza | Peso | Valor |',
+      '> | :---: | :---: | :---: | :---: |',
+      '> | **' + item.mod + '** | ' + item.dur + ' | ' + item.peso + ' | ' + item.valor + ' |',
+      item.mats ? '> **Materiais:** ' + item.mats : ''
+    ].filter(Boolean);
+    (item.vant || []).forEach(function (v) { lines.push('> - **(+)** ' + v); });
+    (item.desv || []).forEach(function (d) { lines.push('> - **(−)** ' + d); });
+    if (item.autor) lines.push('> — *' + item.autor + '*');
+    return lines.join('\n');
+  }
+
+  function atualizarPreviewCartao() {
+    var it = itemCartaoComEdicao();
+    if (!it) return;
+    desenharCartaoCanvas(it, cartaoEstilo);
+  }
+
+  function syncCartaoEstiloBtns() {
+    Array.prototype.forEach.call(document.querySelectorAll('#cartao-estilo-seg [data-cestilo]'), function (b) {
+      var on = b.getAttribute('data-cestilo') === cartaoEstilo;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
+  if (cartaoOpenBtn && cartaoDialogEl) {
+    cartaoOpenBtn.addEventListener('click', function () {
+      var dados = coletarDadosCartao();
+      if (!dados) {
+        showToast('Monte um item ou receita antes de gerar o cartão.');
+        return;
+      }
+      cartaoBaseAtual = dados;
+      if (cartaoNomeEl) cartaoNomeEl.value = dados.nome;
+      if (cartaoAutorEl) cartaoAutorEl.value = dados.autor;
+      if (cartaoNotaEl) cartaoNotaEl.value = '';
+      syncCartaoEstiloBtns();
+      atualizarPreviewCartao();
+      if (typeof cartaoDialogEl.showModal === 'function') cartaoDialogEl.showModal();
+      else cartaoDialogEl.setAttribute('open', '');
+    });
+  }
+
+  if (cartaoCloseBtn && cartaoDialogEl) {
+    cartaoCloseBtn.addEventListener('click', function () {
+      if (typeof cartaoDialogEl.close === 'function') cartaoDialogEl.close();
+      else cartaoDialogEl.removeAttribute('open');
+    });
+    cartaoDialogEl.addEventListener('click', function (ev) {
+      if (ev.target === cartaoDialogEl && typeof cartaoDialogEl.close === 'function') cartaoDialogEl.close();
+    });
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('#cartao-estilo-seg [data-cestilo]'), function (btn) {
+    btn.addEventListener('click', function () {
+      cartaoEstilo = btn.getAttribute('data-cestilo') || 'forja';
+      try { localStorage.setItem(CARTAO_ESTILO_KEY, cartaoEstilo); } catch (e) {}
+      syncCartaoEstiloBtns();
+      atualizarPreviewCartao();
+    });
+  });
+
+  [cartaoNomeEl, cartaoNotaEl].forEach(function (el) {
+    if (el) el.addEventListener('input', atualizarPreviewCartao);
+  });
+  if (cartaoAutorEl) {
+    cartaoAutorEl.addEventListener('input', function () {
+      cartaoAutorSalvo = cartaoAutorEl.value.trim();
+      try { localStorage.setItem(CARTAO_AUTOR_KEY, cartaoAutorSalvo); } catch (e) {}
+      atualizarPreviewCartao();
+    });
+  }
+
+  if (cartaoDlBtn) {
+    cartaoDlBtn.addEventListener('click', function () {
+      var it = itemCartaoComEdicao();
+      if (!it || !cartaoCanvasEl) return;
+      atualizarPreviewCartao();
+      var slug = normalizeSearch(it.nome).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'item-forjado';
+      var a = document.createElement('a');
+      a.download = slug + '-' + cartaoEstilo + '.png';
+      a.href = cartaoCanvasEl.toDataURL('image/png');
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      showToast('Cartão PNG baixado: ' + a.download);
+    });
+  }
+
+  if (cartaoMdDiscordBtn) {
+    cartaoMdDiscordBtn.addEventListener('click', function () {
+      var it = itemCartaoComEdicao();
+      if (!it) return;
+      copiarTexto(cartaoMarkdownDiscord(it)).then(function () {
+        morphBtn(cartaoMdDiscordBtn, ICON_CHECK + ' Copiado');
+        showToast('Cartão copiado em Markdown para Discord.');
+      });
+    });
+  }
+
+  if (cartaoMdVttBtn) {
+    cartaoMdVttBtn.addEventListener('click', function () {
+      var it = itemCartaoComEdicao();
+      if (!it) return;
+      copiarTexto(cartaoMarkdownVtt(it)).then(function () {
+        morphBtn(cartaoMdVttBtn, ICON_CHECK + ' Copiado');
+        showToast('Cartão copiado em Markdown para Obsidian / VTT.');
+      });
+    });
+  }
+  // Registro de Receitas Descobertas (Tier A/S e Diagramas Mágicos, p. 128) + Enciclopédia de Materiais por Função
+  var RECEITAS_KEY = 'forjador-receitas-v1';
+  var receitasDescobertas = { raros: {}, magicos: [] };
+  try {
+    var rawRec = localStorage.getItem(RECEITAS_KEY);
+    if (rawRec) {
+      var pr = JSON.parse(rawRec);
+      if (pr && typeof pr === 'object') {
+        receitasDescobertas = {
+          raros: (pr.raros && typeof pr.raros === 'object') ? pr.raros : {},
+          magicos: Array.isArray(pr.magicos) ? pr.magicos : []
+        };
+      }
+    }
+  } catch (e) {}
+
+  function saveReceitasDescobertas() {
+    try { localStorage.setItem(RECEITAS_KEY, JSON.stringify(receitasDescobertas)); } catch (e) {}
+  }
+
+  function isReceitaConhecida(matId) {
+    if (!matId) return false;
+    return !!(receitasDescobertas && receitasDescobertas.raros && receitasDescobertas.raros[matId]);
+  }
+
+  function toggleReceitaRara(matId, nota) {
+    if (!matId) return;
+    if (!receitasDescobertas.raros) receitasDescobertas.raros = {};
+    if (receitasDescobertas.raros[matId]) {
+      delete receitasDescobertas.raros[matId];
+    } else {
+      receitasDescobertas.raros[matId] = { nota: nota || '' };
+    }
+    saveReceitasDescobertas();
+    renderReceitasDescobertas();
+    if (encDialogEl && encDialogEl.open) renderEnciclopedia();
+  }
+
+  // Classificação por função para o Explorador de Materiais
+  function materialBateFuncao(m, funcao) {
+    if (!funcao || funcao === 'todas') return true;
+    var txt = normalizeSearch((m.vantagens || '') + ' ' + (m.desvantagens || ''));
+    if (funcao === 'melee') return /arma|corpo a corpo|lamina|corte|perfuracao|concussao|empurrao|arremesso|critico|oleos|venenos/.test(txt);
+    if (funcao === 'distancia') return /munic|alcance|distancia longa|disparo|flecha|ricochete|rastro/.test(txt);
+    if (funcao === 'armadura') return /armadura|furtividade|dormir|resistencia|imunidade|exaustao|criticos sofridos|reducao|reduz|dano cortante/.test(txt);
+    if (funcao === 'escudo') return /escudo|aparar|defletir|misseis magicos|empurra|reacao/.test(txt);
+    if (funcao === 'foco') return /foco|magia|conjuracao|teletransporte|feiticaria|ki|necrotico|psiquic|escudo arcano|area/.test(txt);
+    if (funcao === 'encantar') return m.id === 'veg_starwood' || m.id === 'geo_starstone' || m.id === 'metal_starmetal';
+    return true;
+  }
+
+  // Elementos do bloco Receitas Descobertas
+  var recBadgeEl = document.getElementById('receitas-desc-badge');
+  var recNoteEl = document.getElementById('receitas-desc-note');
+  var recFiltroEl = document.getElementById('receitas-desc-filtro');
+  var recRarosListEl = document.getElementById('receitas-raros-list');
+  var recMagNomeEl = document.getElementById('rec-mag-nome');
+  var recMagRarEl = document.getElementById('rec-mag-rar');
+  var recMagNotaEl = document.getElementById('rec-mag-nota');
+  var recMagAddBtn = document.getElementById('rec-mag-add-btn');
+  var recMagListEl = document.getElementById('receitas-magicos-list');
+
+  function renderReceitasDescobertas() {
+    var rarosDb = todosMateriais().filter(function (m) { return m.tier === 'A' || m.tier === 'S'; });
+    var conhecidas = rarosDb.filter(function (m) { return isReceitaConhecida(m.id); }).length;
+    var qtdMag = (receitasDescobertas.magicos || []).length;
+    if (recBadgeEl) {
+      recBadgeEl.textContent = conhecidas + '/' + rarosDb.length + ' raros' + (qtdMag ? ' · ' + qtdMag + ' mág.' : '');
+    }
+    if (recNoteEl && state) {
+      var prog = forjadorProgresso(state.nivelForjador, state.arquetipoForjador, state);
+      recNoteEl.textContent = prog.melhorDosMelhores
+        ? 'No 14º nível (O Melhor dos Melhores, p. 128) você já domina todas as receitas Tier A e S — use este registro para anotar origens e diagramas mágicos da campanha.'
+        : 'Pelo Guia (p. 128), materiais Tier A e S exigem receitas secretas até o 14º nível. Marque abaixo quais você já descobriu na campanha.';
+    }
+    if (recRarosListEl) {
+      recRarosListEl.innerHTML = '';
+      var q = normalizeSearch(recFiltroEl ? recFiltroEl.value : '');
+      var vis = rarosDb.filter(function (m) {
+        if (!q) return true;
+        var nota = (receitasDescobertas.raros[m.id] && receitasDescobertas.raros[m.id].nota) || '';
+        return normalizeSearch(m.nome + ' ' + m.categoria + ' tier ' + m.tier + ' ' + nota).indexOf(q) !== -1;
+      });
+      if (!vis.length) {
+        var p0 = document.createElement('p');
+        p0.className = 'mao-obra-note';
+        p0.textContent = 'Nenhum material raro bate com o filtro.';
+        recRarosListEl.appendChild(p0);
+      } else {
+        vis.forEach(function (m) {
+          var on = isReceitaConhecida(m.id);
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'rec-pill' + (on ? ' is-known' : '');
+          btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+          btn.title = on ? 'Receita conhecida (clique para desmarcar)' : 'Clique para marcar como receita descoberta';
+          var tb = document.createElement('span');
+          tb.className = 'tier-badge';
+          tb.setAttribute('data-tier', m.tier);
+          tb.textContent = m.tier;
+          btn.appendChild(tb);
+          btn.appendChild(document.createTextNode(m.nome));
+          btn.addEventListener('click', function () {
+            toggleReceitaRara(m.id, '');
+          });
+          recRarosListEl.appendChild(btn);
+        });
+      }
+    }
+    if (recMagListEl) {
+      recMagListEl.innerHTML = '';
+      var mags = receitasDescobertas.magicos || [];
+      if (!mags.length) {
+        var pm = document.createElement('p');
+        pm.className = 'mao-obra-note';
+        pm.textContent = 'Nenhum diagrama de item mágico anotado ainda.';
+        recMagListEl.appendChild(pm);
+      } else {
+        mags.forEach(function (it, idx) {
+          var card = document.createElement('div');
+          card.className = 'forj-card';
+          var head = document.createElement('div');
+          head.className = 'forj-card-head';
+          var title = document.createElement('span');
+          title.className = 'forj-card-title';
+          title.textContent = it.nome;
+          var meta = document.createElement('span');
+          meta.className = 'forj-card-meta';
+          meta.textContent = it.raridade || 'Raro';
+          title.appendChild(meta);
+          var rmBtn = document.createElement('button');
+          rmBtn.type = 'button';
+          rmBtn.className = 'btn-remove';
+          rmBtn.innerHTML = ICON_X;
+          rmBtn.setAttribute('aria-label', 'Remover diagrama ' + it.nome);
+          rmBtn.addEventListener('click', function () {
+            var rem = receitasDescobertas.magicos.splice(idx, 1)[0];
+            saveReceitasDescobertas();
+            renderReceitasDescobertas();
+            showToast('Diagrama removido: ' + rem.nome, 'Desfazer', function () {
+              receitasDescobertas.magicos.splice(idx, 0, rem);
+              saveReceitasDescobertas();
+              renderReceitasDescobertas();
+            });
+          });
+          head.appendChild(title);
+          head.appendChild(rmBtn);
+          card.appendChild(head);
+          if (it.nota) {
+            var desc = document.createElement('p');
+            desc.className = 'forj-card-desc';
+            desc.textContent = it.nota;
+            card.appendChild(desc);
+          }
+          recMagListEl.appendChild(card);
+        });
+      }
+    }
+  }
+
+  if (recFiltroEl) recFiltroEl.addEventListener('input', renderReceitasDescobertas);
+  if (recMagAddBtn) {
+    recMagAddBtn.addEventListener('click', function () {
+      var nome = (recMagNomeEl && recMagNomeEl.value ? recMagNomeEl.value : '').trim();
+      if (!nome) { showToast('Informe o nome do diagrama mágico.'); return; }
+      receitasDescobertas.magicos.push({
+        id: Date.now().toString(36),
+        nome: nome,
+        raridade: recMagRarEl ? recMagRarEl.value : 'Raro',
+        nota: (recMagNotaEl && recMagNotaEl.value ? recMagNotaEl.value : '').trim()
+      });
+      if (recMagNomeEl) recMagNomeEl.value = '';
+      if (recMagNotaEl) recMagNotaEl.value = '';
+      saveReceitasDescobertas();
+      renderReceitasDescobertas();
+      showToast('Diagrama mágico registrado: ' + nome);
+    });
+  }
+
+  // Elementos da Enciclopédia / Explorador de Materiais
+  var encDialogEl = document.getElementById('enciclo-dialog');
+  var encOpenBtn = document.getElementById('enciclo-open-btn');
+  var encCloseBtn = document.getElementById('enciclo-close');
+  var encBuscaEl = document.getElementById('enc-busca');
+  var encFuncaoEl = document.getElementById('enc-funcao');
+  var encTierEl = document.getElementById('enc-tier');
+  var encCatEl = document.getElementById('enc-cat');
+  var encOrdemEl = document.getElementById('enc-ordem');
+  var encCountEl = document.getElementById('enc-count');
+  var encGridEl = document.getElementById('enc-grid');
+  var encFlags = { leve: false, vivo: false, inf: false, conhecidas: false };
+
+  function aplicarMaterialNaForja(mat) {
+    if (!mat) return;
+    var row = { materialId: mat.id, name: mat.nome, mult: String(mat.mult), tier: mat.tier };
+    var slot = -1;
+    for (var i = 0; i < state.materials.length; i++) {
+      if (!state.materials[i].materialId && !state.materials[i].name) { slot = i; break; }
+    }
+    if (slot !== -1) state.materials[slot] = row;
+    else if (state.materials.length < maxMaterials()) state.materials.push(row);
+    else state.materials[state.materials.length - 1] = row;
+    saveState();
+    hydrateForm();
+    setOficina('forja');
+    if (encDialogEl && typeof encDialogEl.close === 'function') encDialogEl.close();
+    showToast(mat.nome + ' (Tier ' + mat.tier + ') aplicado na Forja.');
+  }
+
+  function renderEnciclopedia() {
+    if (!encGridEl) return;
+    var q = normalizeSearch(encBuscaEl ? encBuscaEl.value : '');
+    var fn = encFuncaoEl ? encFuncaoEl.value : 'todas';
+    var tr = encTierEl ? encTierEl.value : '';
+    var cat = encCatEl ? encCatEl.value : '';
+    var ord = encOrdemEl ? encOrdemEl.value : 'tier-desc';
+
+    var list = todosMateriais().filter(function (m) {
+      if (tr && m.tier !== tr) return false;
+      if (cat && m.categoria !== cat) return false;
+      if (!materialBateFuncao(m, fn)) return false;
+      if (encFlags.leve && m.pesoMult !== 0.5) return false;
+      if (encFlags.vivo && !m.materialVivo) return false;
+      if (encFlags.inf && m.dureza !== '∞') return false;
+      if (encFlags.conhecidas) {
+        if ((m.tier === 'A' || m.tier === 'S') && !isReceitaConhecida(m.id)) return false;
+      }
+      if (q) {
+        var blob = normalizeSearch(m.nome + ' ' + m.categoria + ' tier ' + m.tier + ' ' + (m.vantagens || '') + ' ' + (m.desvantagens || ''));
+        if (blob.indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+
+    list.sort(function (a, b) {
+      if (ord === 'tier-asc') return (TIER_ORDER.indexOf(a.tier) - TIER_ORDER.indexOf(b.tier)) || (a.mult - b.mult);
+      if (ord === 'mult-asc') return (a.mult - b.mult) || (TIER_ORDER.indexOf(b.tier) - TIER_ORDER.indexOf(a.tier));
+      if (ord === 'mult-desc') return (b.mult - a.mult) || (TIER_ORDER.indexOf(b.tier) - TIER_ORDER.indexOf(a.tier));
+      if (ord === 'dur-desc') return ((DUREZA_RANK[b.dureza] || 0) - (DUREZA_RANK[a.dureza] || 0)) || (b.mult - a.mult);
+      return (TIER_ORDER.indexOf(b.tier) - TIER_ORDER.indexOf(a.tier)) || (b.mult - a.mult);
+    });
+
+    if (encCountEl) {
+      encCountEl.textContent = list.length + (list.length === 1 ? ' material encontrado' : ' materiais encontrados');
+    }
+    encGridEl.innerHTML = '';
+    if (!list.length) {
+      var p = document.createElement('p');
+      p.className = 'mao-obra-note';
+      p.textContent = 'Nenhum material corresponde aos filtros selecionados.';
+      encGridEl.appendChild(p);
+      return;
+    }
+
+    list.forEach(function (m) {
+      var card = document.createElement('div');
+      card.className = 'enc-card';
+      var head = document.createElement('div');
+      head.className = 'enc-card-head';
+
+      var left = document.createElement('div');
+      left.className = 'enc-card-title-wrap';
+      var tb = document.createElement('span');
+      tb.className = 'tier-badge';
+      tb.setAttribute('data-tier', m.tier);
+      tb.textContent = m.tier;
+      var nm = document.createElement('strong');
+      nm.textContent = m.nome;
+      var meta = document.createElement('span');
+      meta.className = 'forj-card-meta';
+      meta.textContent = m.categoria + ' · ×' + m.mult + ' · ' + m.dureza + ' · ' + m.mod;
+      left.appendChild(tb);
+      left.appendChild(nm);
+      left.appendChild(meta);
+
+      var acts = document.createElement('div');
+      acts.className = 'forj-card-actions';
+      if (m.tier === 'A' || m.tier === 'S') {
+        var known = isReceitaConhecida(m.id);
+        var recBtn = document.createElement('button');
+        recBtn.type = 'button';
+        recBtn.className = 'btn-chip' + (known ? ' active' : '');
+        recBtn.textContent = known ? '★ Conhecida' : '☆ Receita';
+        recBtn.title = known ? 'Receita rara marcada como descoberta' : 'Marcar como receita descoberta';
+        recBtn.addEventListener('click', function () { toggleReceitaRara(m.id, ''); });
+        acts.appendChild(recBtn);
+      }
+      var useBtn = document.createElement('button');
+      useBtn.type = 'button';
+      useBtn.className = 'btn-ghost btn-strong li-open-btn';
+      useBtn.textContent = 'Usar na Forja';
+      useBtn.addEventListener('click', function () { aplicarMaterialNaForja(m); });
+      acts.appendChild(useBtn);
+
+      head.appendChild(left);
+      head.appendChild(acts);
+      card.appendChild(head);
+
+      var tags = [];
+      if (m.pesoMult === 0.5) tags.push('Peso ÷2');
+      if (m.pesoMult === 2) tags.push('Peso ×2');
+      if (m.materialVivo) tags.push('Material Vivo');
+      if (m.dureza === '∞') tags.push('Indestrutível');
+      if (m.forcaPesado) tags.push('Pesado (+2 FOR)');
+      if (m.id === 'veg_starwood') tags.push('Encantar: Raro');
+      if (m.id === 'geo_starstone') tags.push('Encantar: Muito Raro');
+      if (m.id === 'metal_starmetal') tags.push('Encantar: Lendário');
+      if (tags.length) {
+        var tRow = document.createElement('div');
+        tRow.className = 'enc-tags';
+        tags.forEach(function (tg) {
+          var sp = document.createElement('span');
+          sp.className = 'enc-tag';
+          sp.textContent = tg;
+          tRow.appendChild(sp);
+        });
+        card.appendChild(tRow);
+      }
+
+      if (m.vantagens) {
+        var pv = document.createElement('p');
+        pv.className = 'enc-desc';
+        pv.textContent = '+ ' + m.vantagens;
+        card.appendChild(pv);
+      }
+      if (m.desvantagens) {
+        var pd = document.createElement('p');
+        pd.className = 'enc-desc enc-desc-neg';
+        pd.textContent = '− ' + m.desvantagens;
+        card.appendChild(pd);
+      }
+      encGridEl.appendChild(card);
+    });
+  }
+
+  if (encOpenBtn && encDialogEl) {
+    encOpenBtn.addEventListener('click', function () {
+      renderEnciclopedia();
+      if (typeof encDialogEl.showModal === 'function') encDialogEl.showModal();
+      else encDialogEl.setAttribute('open', '');
+    });
+  }
+  if (encCloseBtn && encDialogEl) {
+    encCloseBtn.addEventListener('click', function () {
+      if (typeof encDialogEl.close === 'function') encDialogEl.close();
+      else encDialogEl.removeAttribute('open');
+    });
+    encDialogEl.addEventListener('click', function (ev) {
+      if (ev.target === encDialogEl && typeof encDialogEl.close === 'function') encDialogEl.close();
+    });
+  }
+
+  [encBuscaEl, encFuncaoEl, encTierEl, encCatEl, encOrdemEl].forEach(function (el) {
+    if (!el) return;
+    el.addEventListener(el.tagName === 'INPUT' ? 'input' : 'change', renderEnciclopedia);
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('#enc-flags [data-encflag]'), function (btn) {
+    btn.addEventListener('click', function () {
+      var k = btn.getAttribute('data-encflag');
+      encFlags[k] = !encFlags[k];
+      btn.classList.toggle('active', encFlags[k]);
+      btn.setAttribute('aria-pressed', encFlags[k] ? 'true' : 'false');
+      renderEnciclopedia();
+    });
+  });
+
+  renderReceitasDescobertas();
   function hydrateOficinas() {
     if (!bombaComboEl) {
       bombaComboEl = buildCatalogCombo(
@@ -13117,6 +14288,7 @@
         carteira: carteira,
         itensDurabilidade: itensDurabilidade,
         usosDescanso: usosDescanso,
+        receitasDescobertas: typeof receitasDescobertas !== 'undefined' ? receitasDescobertas : { raros: {}, magicos: [] },
         homebrewEquips: HOMEBREW_EQUIPS,
         homebrewMateriais: HOMEBREW_MATERIALS.map(function (m) {
           return {
@@ -13206,6 +14378,14 @@
             usosDescanso = data.usosDescanso;
             saveUsosDescanso();
             renderEconomiaForjador();
+          }
+          if (data.receitasDescobertas && typeof data.receitasDescobertas === 'object' && typeof receitasDescobertas !== 'undefined') {
+            receitasDescobertas = {
+              raros: (data.receitasDescobertas.raros && typeof data.receitasDescobertas.raros === 'object') ? data.receitasDescobertas.raros : {},
+              magicos: Array.isArray(data.receitasDescobertas.magicos) ? data.receitasDescobertas.magicos : []
+            };
+            if (typeof saveReceitasDescobertas === 'function') saveReceitasDescobertas();
+            if (typeof renderReceitasDescobertas === 'function') renderReceitasDescobertas();
           }
           if (Array.isArray(data.homebrewEquips)) {
             HOMEBREW_EQUIPS.length = 0;
@@ -14468,7 +15648,37 @@
 <script>
 // Funciona sem internet quando servida pela web (GitHub Pages); aberta como arquivo, não precisa
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-  window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+  window.addEventListener('load', function () {
+    var bar = document.getElementById('pwa-update-bar');
+    var btn = document.getElementById('pwa-update-btn');
+    var reloading = false;
+    function avisarAtualizacao(worker) {
+      if (!bar || !btn || !worker) return;
+      bar.hidden = false;
+      btn.onclick = function () {
+        btn.disabled = true;
+        btn.textContent = 'Atualizando...';
+        worker.postMessage({ type: 'SKIP_WAITING' });
+      };
+    }
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (reloading) return;
+      reloading = true;
+      window.location.reload();
+    });
+    navigator.serviceWorker.register('sw.js').then(function (reg) {
+      if (reg.waiting) avisarAtualizacao(reg.waiting);
+      reg.addEventListener('updatefound', function () {
+        var sw = reg.installing;
+        if (!sw) return;
+        sw.addEventListener('statechange', function () {
+          if (sw.state === 'installed' && navigator.serviceWorker.controller) {
+            avisarAtualizacao(sw);
+          }
+        });
+      });
+    }).catch(function () {});
+  });
 }
 </script>
 

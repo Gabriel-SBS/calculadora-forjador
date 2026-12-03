@@ -1,9 +1,22 @@
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v7.6';
+  var NOVIDADES_VERSAO = 'v8.0';
 
   var NOVIDADES = [
+    {
+      versao: 'v8.0',
+      titulo: 'Cartão de Item (PNG/VTT), Enciclopédia por Função, Receitas Descobertas e PWA com aviso de atualização',
+      novo: [
+        'Cartão do Item pronto: clique em "Cartão PNG" no painel de resultado para gerar uma carta visual 2× HD em 3 estilos (Forja Clássica, Pergaminho do Guia e Carta Mítica VTT), baixar em .png ou copiar em Markdown formatado para Discord e Obsidian/VTT.',
+        'Enciclopédia de Materiais (botão "Explorar catálogo" na Forja): filtre os 69 materiais do Guia (+ Homebrew) por função (corpo a corpo, distância, armadura, escudo, foco ou base de encantamento), tier, categoria, peso leve (÷2), Material Vivo, indestrutível (∞) e receitas conhecidas, aplicando direto na Forja em 1 clique.',
+        'Registro de Receitas Descobertas (p. 128): marque quais materiais Tier A e S você já descobriu na campanha, anote diagramas de itens mágicos com raridade e origem, tudo salvo no navegador e incluído no Backup .json.',
+        'PWA completo com manifest.webmanifest dedicado e aviso discreto "Nova versão disponível — Atualizar agora" quando sair atualização no site.'
+      ],
+      alterado: [
+        'Cache offline atualizado para forjador-v8-0 sem recarregar a página à força durante uma sessão.'
+      ]
+    },
     {
       versao: 'v7.6',
       titulo: 'Usos por descanso, Durabilidade, Compra de ramos e Forjar + Pagar',

@@ -120,6 +120,12 @@ Achou um número diferente do livro? Abra uma issue dizendo o item, os materiais
 
 ## O que mudou em cada versão
 
+### v8.0
+- **Cartão do Item (PNG 2× HD e Markdown):** botão **Cartão PNG** no painel de resultado gera uma carta visual do item atual em 3 estilos (*Forja Clássica*, *Pergaminho do Guia* e *Carta Mítica VTT*), pronta para baixar em `.png` ou copiar em Markdown para Discord, Obsidian e VTT.
+- **Enciclopédia de Materiais por Função:** botão **Explorar catálogo** na Forja abre um explorador dos 69 materiais (+ Homebrew) com filtros por função (corpo a corpo, distância, armadura, escudo, foco, encantamento), tier, categoria, peso leve (`÷2`), Material Vivo, indestrutível (`∞`) e receitas conhecidas, além de ordenação e botão **Usar na Forja**.
+- **Registro de Receitas Descobertas (p. 128):** bloco para marcar materiais raros (Tier A e S) descobertos na campanha e anotar diagramas de itens mágicos, integrado à Enciclopédia e ao Backup `.json`.
+- **PWA com aviso de atualização:** `manifest.webmanifest` dedicado e aviso discreto *"Nova versão disponível — Atualizar agora"* para atualizar sem interromper a conta no meio da mesa.
+
 ### v7.6
 - **Marcadores de usos por descanso:** caixinhas clicáveis em *Economia de Ação* para controlar Trabalho Braçal, Aprimoramento Meticuloso e espaços de magia da Forja Arcana (1º–4º círculo), zerando junto com o botão **Descanso longo (+1d)**.
 - **Durabilidade dos Itens (p. 172–173):** bloco para acompanhar o dado de desgaste de cada arma ou armadura (`d100 → d4 → Quebrado`), com importação direta da Forja atual e botões de desgastar, reparar e restaurar.

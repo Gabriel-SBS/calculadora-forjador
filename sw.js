@@ -1,5 +1,11 @@
-const CACHE = 'forjador-v7-6';
+const CACHE = 'forjador-v8-0';
 const PAGINA = './index.html';
+
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
+});
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -7,7 +13,6 @@ self.addEventListener('install', (event) => {
       // Busca direto na rede: evita esperar o cache HTTP que a própria página está usando
       .then((cache) => fetch(new Request(PAGINA, { cache: 'reload' }))
         .then((res) => { if (!res.ok) throw new Error('sem página'); return cache.put(PAGINA, res); }))
-      .then(() => self.skipWaiting())
   );
 });
 

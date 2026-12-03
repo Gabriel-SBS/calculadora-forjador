@@ -2221,6 +2221,7 @@
         carteira: carteira,
         itensDurabilidade: itensDurabilidade,
         usosDescanso: usosDescanso,
+        receitasDescobertas: typeof receitasDescobertas !== 'undefined' ? receitasDescobertas : { raros: {}, magicos: [] },
         homebrewEquips: HOMEBREW_EQUIPS,
         homebrewMateriais: HOMEBREW_MATERIALS.map(function (m) {
           return {
@@ -2310,6 +2311,14 @@
             usosDescanso = data.usosDescanso;
             saveUsosDescanso();
             renderEconomiaForjador();
+          }
+          if (data.receitasDescobertas && typeof data.receitasDescobertas === 'object' && typeof receitasDescobertas !== 'undefined') {
+            receitasDescobertas = {
+              raros: (data.receitasDescobertas.raros && typeof data.receitasDescobertas.raros === 'object') ? data.receitasDescobertas.raros : {},
+              magicos: Array.isArray(data.receitasDescobertas.magicos) ? data.receitasDescobertas.magicos : []
+            };
+            if (typeof saveReceitasDescobertas === 'function') saveReceitasDescobertas();
+            if (typeof renderReceitasDescobertas === 'function') renderReceitasDescobertas();
           }
           if (Array.isArray(data.homebrewEquips)) {
             HOMEBREW_EQUIPS.length = 0;

@@ -38,6 +38,8 @@ APP_PARTS = [
     SRC / "ui" / "bombas.js",
     SRC / "ui" / "herbalismo.js",
     SRC / "ui" / "novidades.js",
+    SRC / "ui" / "cartao.js",
+    SRC / "ui" / "enciclopedia.js",
     SRC / "ui" / "init.js",
 ]
 

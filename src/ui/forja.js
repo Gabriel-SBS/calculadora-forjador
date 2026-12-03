@@ -1526,6 +1526,7 @@
     syncHighLevelBadge();
     updateMagicos();
     if (typeof renderEstoqueForjarResumo === 'function') renderEstoqueForjarResumo();
+    if (typeof renderReceitasDescobertas === 'function') renderReceitasDescobertas();
 
     // Atualiza o tempo na barra mobile e no aviso de acessibilidade
     var temTempo = resultTimeEl.textContent !== '—';
