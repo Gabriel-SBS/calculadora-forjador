@@ -2913,6 +2913,12 @@
       bottom: calc(96px + env(safe-area-inset-bottom));
     }
   }
+  .pwa-update-bar.perfil-tab-banner {
+    top: calc(12px + env(safe-area-inset-top));
+    bottom: auto;
+    z-index: 120;
+    border-color: color-mix(in srgb, var(--danger, #d94f57) 60%, var(--border));
+  }
   @media (max-width: 760px) {
     .cartao-layout { grid-template-columns: 1fr; }
     .cartao-preview-wrap { order: -1; }
@@ -3195,3 +3201,101 @@
 .forj-inline-form { flex-wrap: wrap; }
 .forj-inline-form .field-group { min-width: 0; max-width: 100%; }
 .forj-inline-form select { max-width: 100%; }
+
+/* v9.0 — Personagens e Mesas */
+.perfil-sel-wrap { gap: 6px; }
+.perfil-dot {
+  width: 10px;
+  height: 10px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--perfil-cor, var(--accent));
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--perfil-cor, var(--accent)) 30%, transparent);
+}
+#perfil-sel {
+  height: 34px;
+  max-width: 230px;
+  padding: 4px 10px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.perfis-abas { margin-bottom: 14px; }
+.perfis-novo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.perfis-novo input[type="text"] { flex: 1 1 180px; min-width: 0; height: 36px; }
+.perfis-novo select { flex: 0 1 170px; min-width: 0; height: 36px; }
+.perfis-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+}
+.perfis-lista { display: grid; gap: 8px; }
+.perfis-card {
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--perfil-cor, var(--border));
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+.perfis-card.is-ativo { border-color: color-mix(in srgb, var(--perfil-cor, var(--accent)) 55%, var(--border)); }
+.perfis-card-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+.perfis-card-nome { font-weight: 700; font-size: 15px; }
+.perfis-card-meta { font-size: var(--fs-sm); color: var(--text-dim); }
+.perfis-ativo-tag {
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  background: color-mix(in srgb, var(--perfil-cor, var(--accent)) 18%, transparent);
+  color: var(--text);
+}
+.perfis-card-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.perfis-card-acoes select { height: 32px; max-width: 170px; font-size: 13px; }
+.perfis-cores { display: inline-flex; gap: 4px; }
+.perfis-cor {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  background: var(--cor);
+  cursor: pointer;
+}
+.perfis-cor[aria-pressed="true"] { border-color: var(--text); }
+.perfis-confirma {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--border);
+}
+.perfis-confirma input { flex: 1 1 160px; min-width: 0; height: 32px; }
+.perfis-confirma .btn-perigo:not(:disabled) { color: var(--danger); border-color: var(--danger); }
+@media (max-width: 560px) {
+  .perfil-sel-wrap { flex: 1 1 100%; }
+  #perfil-sel { max-width: none; width: 100%; }
+  .perfis-card-acoes select { max-width: 100%; flex: 1 1 140px; }
+  .perfis-cor { width: 28px; height: 28px; }
+}

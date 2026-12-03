@@ -1179,3 +1179,184 @@ test('Nome do personagem (v8.9): aparece no Resumo p/ Mestre e na Ficha da Ofici
   assert.ok(resumo.includes('Jordan · Forjador Nv. 7'));
   assert.ok(md.includes('# Ficha da Oficina — Jordan · Forjador Nv. 7'));
 });
+
+test('Perfis v9.0: Ponto de Recuperação fica na gaveta de cada personagem', () => {
+  assert.ok(app.CHAVES_PERFIL.some((c) => c.key === 'forjador-autosnapshot-v1'));
+  assert.ok(!app.CHAVES_GLOBAIS.some((c) => c.key === 'forjador-autosnapshot-v1'));
+
+  const st = {
+    'forjador-calc-v5': JSON.stringify({ nomePersonagem: 'Jordan', nivelForjador: 7 }),
+    'forjador-autosnapshot-v1': JSON.stringify({ motivo: 'foto do Jordan', snapshot: {} }),
+  };
+  const ini = app.criarIndiceInicial(st).indice;
+  const tharion = app.criarNovoPerfilNoStorage(st, { nome: 'Tharion' }).perfil;
+
+  app.executarTrocaPerfil(st, tharion.id);
+  assert.equal(st['forjador-autosnapshot-v1'], undefined, 'Tharion não pode herdar a foto do Jordan');
+
+  app.executarTrocaPerfil(st, ini.perfilAtivoId);
+  assert.ok(String(st['forjador-autosnapshot-v1']).includes('foto do Jordan'));
+
+  const copia = app.criarNovoPerfilNoStorage(st, { nome: 'Teste de Build', duplicarDeId: ini.perfilAtivoId }).perfil;
+  const gaveta = JSON.parse(st['forjador-perfil-' + copia.id + '-v1']);
+  assert.ok(gaveta['forjador-calc-v5'], 'a cópia leva o estado');
+  assert.equal(gaveta['forjador-autosnapshot-v1'], undefined, 'a cópia não leva o Ponto de Recuperação');
+});
+
+test('Perfis v9.0: evento de outra aba que indica troca de personagem', () => {
+  const idx = (id) => JSON.stringify({ perfilAtivoId: id, perfis: [{ id }] });
+  const f = app.eventoIndicaTrocaDePerfil;
+  // O lock chega antes das chaves ativas: é ele que congela a aba
+  assert.equal(f('forjador-troca-lock-v1', null, '{"destinoPerfilId":"p2"}'), true);
+  assert.equal(f('forjador-troca-lock-v1', '{"destinoPerfilId":"p2"}', null), false);
+  assert.equal(f('forjador-indice-v1', idx('p1'), idx('p2')), true);
+  assert.equal(f('forjador-indice-v1', idx('p1'), idx('p1')), false, 'renomear não é troca');
+  assert.equal(f('forjador-indice-v1', null, idx('p1')), false, 'índice criado agora não é troca');
+  assert.equal(f('forjador-indice-v1', '{quebrado', idx('p2')), false);
+  assert.equal(f('forjador-carteira-v1', '{}', '{"po":1}'), false);
+});
+
+// Perfis e Mesas (v9.0 — Etapa 1)
+
+function storageJordan() {
+  return {
+    'forjador-calc-v5': JSON.stringify({ nomePersonagem: 'Jordan', nivelForjador: 7, arquetipoForjador: 'batalha' }),
+    'forjador-carteira-v1': JSON.stringify({ po: 120, pp: 5, pc: 0, hist: [] }),
+    'forjador-lista-v1': JSON.stringify([{ id: 'a', nome: 'Espada', feito: false }, { id: 'b', nome: 'Adaga', feito: true }]),
+    'forjador-regras-casa-v1': JSON.stringify({ horasDia: 10 }),
+    'tema': 'dark',
+  };
+}
+
+test('Perfis v9.0: índice inicial migra o personagem que já existia', () => {
+  const st = storageJordan();
+  const r = app.criarIndiceInicial(st);
+  assert.equal(r.migrado, true);
+  assert.equal(r.indice.perfis.length, 1);
+  assert.equal(r.indice.perfis[0].nome, 'Jordan');
+  assert.equal(r.indice.perfis[0].nivel, 7);
+  assert.equal(app.criarIndiceInicial(st).migrado, false, 'a segunda chamada não recria');
+});
+
+test('Perfis v9.0: trocar não mistura Carteira, Lista nem Regras da Casa', () => {
+  const st = storageJordan();
+  const jordanId = app.criarIndiceInicial(st).indice.perfilAtivoId;
+  const mesa2 = app.criarNovaMesaNoStorage(st, { nome: 'Mesa do Caio' }).mesa;
+  const tharion = app.criarNovoPerfilNoStorage(st, { nome: 'Tharion', mesaId: mesa2.id }).perfil;
+
+  const res = app.executarTrocaPerfil(st, tharion.id);
+  assert.equal(res.ok, true);
+  assert.equal(res.trocouMesa, true);
+  assert.equal(st['forjador-carteira-v1'], undefined, 'Tharion começa sem a Carteira do Jordan');
+  assert.equal(st['forjador-lista-v1'], undefined);
+  assert.equal(st['forjador-regras-casa-v1'], undefined, 'a mesa nova não herda as Regras da Casa');
+  assert.equal(JSON.parse(st['forjador-calc-v5']).nomePersonagem, 'Tharion');
+  assert.equal(st.tema, 'dark', 'chaves do navegador não mudam');
+
+  st['forjador-carteira-v1'] = JSON.stringify({ po: 3, pp: 0, pc: 0, hist: [] });
+  app.executarTrocaPerfil(st, jordanId);
+  assert.equal(JSON.parse(st['forjador-carteira-v1']).po, 120);
+  assert.equal(JSON.parse(st['forjador-regras-casa-v1']).horasDia, 10);
+  app.executarTrocaPerfil(st, tharion.id);
+  assert.equal(JSON.parse(st['forjador-carteira-v1']).po, 3);
+  assert.equal(st['forjador-troca-lock-v1'], undefined, 'o lock some no fim da troca');
+});
+
+test('Perfis v9.0: troca interrompida no meio é concluída no próximo boot', () => {
+  const st = storageJordan();
+  app.criarIndiceInicial(st);
+  const tharion = app.criarNovoPerfilNoStorage(st, { nome: 'Tharion' }).perfil;
+  // Simula a queda logo depois de gravar o lock e a gaveta do Jordan
+  const idx = app.lerIndicePerfis(st);
+  st['forjador-troca-lock-v1'] = JSON.stringify({
+    origemPerfilId: idx.perfilAtivoId, destinoPerfilId: tharion.id,
+    origemMesaId: idx.mesaAtivaId, destinoMesaId: idx.mesaAtivaId,
+  });
+  st['forjador-perfil-' + idx.perfilAtivoId + '-v1'] = JSON.stringify({ 'forjador-calc-v5': st['forjador-calc-v5'] });
+
+  assert.equal(app.recuperarTrocaInterrompida(st).recuperado, true);
+  assert.equal(app.lerIndicePerfis(st).perfilAtivoId, tharion.id);
+  assert.equal(JSON.parse(st['forjador-calc-v5']).nomePersonagem, 'Tharion');
+  assert.equal(st['forjador-troca-lock-v1'], undefined);
+});
+
+test('Perfis v9.0: limites de 12 personagens e 6 mesas', () => {
+  const st = storageJordan();
+  app.criarIndiceInicial(st);
+  for (let i = 0; i < 11; i++) assert.equal(app.criarNovoPerfilNoStorage(st, { nome: 'P' + i }).ok, true);
+  const extra = app.criarNovoPerfilNoStorage(st, { nome: 'Demais' });
+  assert.equal(extra.ok, false);
+  assert.ok(extra.erro.includes('12'));
+  for (let i = 0; i < 5; i++) assert.equal(app.criarNovaMesaNoStorage(st, { nome: 'M' + i }).ok, true);
+  assert.equal(app.criarNovaMesaNoStorage(st, { nome: 'Demais' }).ok, false);
+});
+
+test('Perfis v9.0: renomear, trocar cor e sincronizar nível com o estado', () => {
+  const st = storageJordan();
+  const ini = app.criarIndiceInicial(st).indice;
+  const tharion = app.criarNovoPerfilNoStorage(st, { nome: 'Tharion' }).perfil;
+
+  app.atualizarPerfilNoStorage(st, tharion.id, { nome: 'Tharion Pedraforte', cor: 'safira' });
+  const gav = JSON.parse(st['forjador-perfil-' + tharion.id + '-v1']);
+  assert.equal(JSON.parse(gav['forjador-calc-v5']).nomePersonagem, 'Tharion Pedraforte', 'nome vai para a gaveta');
+  assert.equal(app.lerIndicePerfis(st).perfis[1].cor, 'safira');
+  assert.equal(app.atualizarPerfilNoStorage(st, tharion.id, { nome: '   ' }).ok, false);
+  assert.equal(app.atualizarPerfilNoStorage(st, tharion.id, { cor: 'neon' }).perfil.cor, 'safira', 'cor inválida é ignorada');
+
+  app.atualizarPerfilNoStorage(st, ini.perfilAtivoId, { nome: 'Jordan Martelo' });
+  assert.equal(JSON.parse(st['forjador-calc-v5']).nomePersonagem, 'Jordan Martelo', 'ativo: grava na chave solta');
+
+  st['forjador-calc-v5'] = JSON.stringify({ nomePersonagem: 'Jordan Martelo', nivelForjador: 9, arquetipoForjador: 'arcano' });
+  const idx = app.sincronizarMetaPerfilAtivo(st);
+  assert.equal(idx.perfis[0].nivel, 9);
+  assert.equal(idx.perfis[0].arquetipo, 'arcano');
+});
+
+test('Perfis v9.0: mover de mesa e renomear/excluir mesa', () => {
+  const st = storageJordan();
+  const ini = app.criarIndiceInicial(st).indice;
+  const mesa2 = app.criarNovaMesaNoStorage(st, { nome: 'Mesa 2', copiarAtual: true }).mesa;
+  assert.equal(JSON.parse(JSON.parse(st['forjador-mesa-' + mesa2.id + '-v1'])['forjador-regras-casa-v1']).horasDia, 10, 'copiou as Regras da Casa');
+
+  const tharion = app.criarNovoPerfilNoStorage(st, { nome: 'Tharion' }).perfil;
+  const inativo = app.moverPerfilDeMesa(st, tharion.id, mesa2.id);
+  assert.equal(inativo.ok, true);
+  assert.equal(inativo.precisaRecarregar, false);
+
+  // Mover o ativo troca as Regras da Casa em uso e guarda as da mesa antiga
+  st['forjador-regras-casa-v1'] = JSON.stringify({ horasDia: 6 });
+  const mesa3 = app.criarNovaMesaNoStorage(st, { nome: 'Mesa 3' }).mesa;
+  const ativo = app.moverPerfilDeMesa(st, ini.perfilAtivoId, mesa3.id);
+  assert.equal(ativo.precisaRecarregar, true);
+  assert.equal(st['forjador-regras-casa-v1'], undefined);
+  assert.equal(JSON.parse(JSON.parse(st['forjador-mesa-mesa_principal-v1'])['forjador-regras-casa-v1']).horasDia, 6);
+  assert.equal(app.lerIndicePerfis(st).mesaAtivaId, mesa3.id);
+
+  assert.equal(app.renomearMesaNoStorage(st, mesa2.id, 'Mesa do Caio').mesa.nome, 'Mesa do Caio');
+  assert.equal(app.excluirMesaNoStorage(st, mesa2.id).ok, false, 'mesa com personagem não sai');
+  const vazia = app.excluirMesaNoStorage(st, 'mesa_principal');
+  assert.equal(vazia.ok, true);
+  assert.equal(st['forjador-mesa-mesa_principal-v1'], undefined);
+});
+
+test('Perfis v9.0: excluir vai para a lixeira e dá para restaurar', () => {
+  const st = storageJordan();
+  app.criarIndiceInicial(st);
+  const tharion = app.criarNovoPerfilNoStorage(st, { nome: 'Tharion' }).perfil;
+  st['forjador-perfil-' + tharion.id + '-v1'] = JSON.stringify({ 'forjador-carteira-v1': JSON.stringify({ po: 77, pp: 0, pc: 0, hist: [] }) });
+
+  assert.equal(app.excluirPerfilNoStorage(st, tharion.id).ok, true);
+  assert.equal(app.lerIndicePerfis(st).perfis.length, 1);
+  assert.equal(app.lerLixeiraPerfil(st).perfil.nome, 'Tharion');
+
+  const rest = app.restaurarPerfilExcluido(st);
+  assert.equal(rest.ok, true);
+  const gav = JSON.parse(st['forjador-perfil-' + rest.perfil.id + '-v1']);
+  assert.equal(JSON.parse(gav['forjador-carteira-v1']).po, 77, 'a Carteira volta junto');
+  assert.equal(app.lerLixeiraPerfil(st), null);
+  assert.equal(app.restaurarPerfilExcluido(st).ok, false);
+
+  const unico = storageJordan();
+  const idx = app.criarIndiceInicial(unico).indice;
+  assert.equal(app.excluirPerfilNoStorage(unico, idx.perfilAtivoId).ok, false, 'não exclui o único personagem');
+});

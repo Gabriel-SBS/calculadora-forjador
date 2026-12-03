@@ -2940,6 +2940,12 @@
       bottom: calc(96px + env(safe-area-inset-bottom));
     }
   }
+  .pwa-update-bar.perfil-tab-banner {
+    top: calc(12px + env(safe-area-inset-top));
+    bottom: auto;
+    z-index: 120;
+    border-color: color-mix(in srgb, var(--danger, #d94f57) 60%, var(--border));
+  }
   @media (max-width: 760px) {
     .cartao-layout { grid-template-columns: 1fr; }
     .cartao-preview-wrap { order: -1; }
@@ -3223,6 +3229,104 @@
 .forj-inline-form .field-group { min-width: 0; max-width: 100%; }
 .forj-inline-form select { max-width: 100%; }
 
+/* v9.0 — Personagens e Mesas */
+.perfil-sel-wrap { gap: 6px; }
+.perfil-dot {
+  width: 10px;
+  height: 10px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--perfil-cor, var(--accent));
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--perfil-cor, var(--accent)) 30%, transparent);
+}
+#perfil-sel {
+  height: 34px;
+  max-width: 230px;
+  padding: 4px 10px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.perfis-abas { margin-bottom: 14px; }
+.perfis-novo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.perfis-novo input[type="text"] { flex: 1 1 180px; min-width: 0; height: 36px; }
+.perfis-novo select { flex: 0 1 170px; min-width: 0; height: 36px; }
+.perfis-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+}
+.perfis-lista { display: grid; gap: 8px; }
+.perfis-card {
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--perfil-cor, var(--border));
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+.perfis-card.is-ativo { border-color: color-mix(in srgb, var(--perfil-cor, var(--accent)) 55%, var(--border)); }
+.perfis-card-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+.perfis-card-nome { font-weight: 700; font-size: 15px; }
+.perfis-card-meta { font-size: var(--fs-sm); color: var(--text-dim); }
+.perfis-ativo-tag {
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  background: color-mix(in srgb, var(--perfil-cor, var(--accent)) 18%, transparent);
+  color: var(--text);
+}
+.perfis-card-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.perfis-card-acoes select { height: 32px; max-width: 170px; font-size: 13px; }
+.perfis-cores { display: inline-flex; gap: 4px; }
+.perfis-cor {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  background: var(--cor);
+  cursor: pointer;
+}
+.perfis-cor[aria-pressed="true"] { border-color: var(--text); }
+.perfis-confirma {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--border);
+}
+.perfis-confirma input { flex: 1 1 160px; min-width: 0; height: 32px; }
+.perfis-confirma .btn-perigo:not(:disabled) { color: var(--danger); border-color: var(--danger); }
+@media (max-width: 560px) {
+  .perfil-sel-wrap { flex: 1 1 100%; }
+  #perfil-sel { max-width: none; width: 100%; }
+  .perfis-card-acoes select { max-width: 100%; flex: 1 1 140px; }
+  .perfis-cor { width: 28px; height: 28px; }
+}
+
 </style>
 </head>
 <body>
@@ -3311,6 +3415,11 @@
   </nav>
 
   <section class="forj-perfil-bar" id="forj-perfil-bar" aria-label="Perfil do Forjador">
+    <div class="forj-perfil-item perfil-sel-wrap">
+      <span class="perfil-dot" id="perfil-sel-dot" aria-hidden="true"></span>
+      <label for="perfil-sel" class="sr-only">Trocar de personagem (Alt+P)</label>
+      <select id="perfil-sel" title="Trocar de personagem (Alt+P)"></select>
+    </div>
     <div class="forj-perfil-item forj-perfil-nome">
       <label for="perfil-nome">Personagem</label>
       <input id="perfil-nome" type="text" maxlength="60" placeholder="Ex.: Jordan" />
@@ -5188,6 +5297,56 @@
   </div>
 </dialog>
 
+<dialog class="nov-dialog" id="perfis-dialog" aria-labelledby="perfis-title">
+  <div class="nov-card">
+    <header class="nov-head">
+      <div>
+        <h2 id="perfis-title">Personagens e Mesas</h2>
+        <p class="nov-sub" id="perfis-sub">Cada personagem guarda a própria Carteira, Lista, Estoques e Arsenal. Cada mesa guarda as Regras da Casa e o Homebrew.</p>
+      </div>
+      <button type="button" class="nov-close" id="perfis-close" aria-label="Fechar personagens e mesas" title="Fechar">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <div class="nov-body">
+      <div class="segmented perfis-abas" role="tablist" aria-label="Personagens ou mesas">
+        <button type="button" class="seg-btn active" id="perfis-aba-perfis" role="tab" aria-selected="true" aria-controls="perfis-painel-perfis">Personagens</button>
+        <button type="button" class="seg-btn" id="perfis-aba-mesas" role="tab" aria-selected="false" aria-controls="perfis-painel-mesas">Mesas</button>
+      </div>
+
+      <div id="perfis-painel-perfis" role="tabpanel" aria-labelledby="perfis-aba-perfis">
+        <form class="perfis-novo" id="perfis-novo-form">
+          <input id="perfis-novo-nome" type="text" maxlength="60" placeholder="Nome do novo personagem" aria-label="Nome do novo personagem" />
+          <select id="perfis-novo-mesa" aria-label="Mesa do novo personagem"></select>
+          <button type="submit" class="btn-ghost btn-strong">+ Criar em branco</button>
+        </form>
+        <p class="mao-obra-note" id="perfis-limite" hidden></p>
+        <div class="perfis-lista" id="perfis-lista"></div>
+        <div class="diag-box" id="perfis-lixeira" hidden>
+          <p class="diag-title">Último personagem excluído</p>
+          <p class="mao-obra-note" id="perfis-lixeira-meta" style="margin:0 0 8px"></p>
+          <button type="button" class="btn-ghost" id="perfis-lixeira-btn">Restaurar</button>
+        </div>
+      </div>
+
+      <div id="perfis-painel-mesas" role="tabpanel" aria-labelledby="perfis-aba-mesas" hidden>
+        <form class="perfis-novo" id="mesas-novo-form">
+          <input id="mesas-novo-nome" type="text" maxlength="60" placeholder="Nome da nova mesa" aria-label="Nome da nova mesa" />
+          <label class="perfis-check"><input type="checkbox" id="mesas-novo-copiar" /> Copiar Regras da Casa e Homebrew da mesa atual</label>
+          <button type="submit" class="btn-ghost btn-strong">+ Criar mesa</button>
+        </form>
+        <p class="mao-obra-note" id="mesas-limite" hidden></p>
+        <div class="perfis-lista" id="mesas-lista"></div>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<div class="pwa-update-bar perfil-tab-banner" id="perfil-tab-banner" role="alert" hidden>
+  <span>Outra aba trocou de personagem. Esta aba parou de salvar para não misturar os dados.</span>
+  <button type="button" class="btn-ghost btn-strong" id="perfil-tab-reload">Recarregar</button>
+</div>
+
 <div class="pwa-update-bar" id="pwa-update-bar" role="status" hidden>
   <span>Saiu atualização nova da calculadora.</span>
   <button type="button" class="btn-ghost btn-strong" id="pwa-update-btn">Atualizar</button>
@@ -6213,6 +6372,7 @@
   var _storageWarned = false;
   function safeStorageSet(key, val) {
     try {
+      if (typeof window !== 'undefined' && window._storageFrozen) return false;
       if (typeof localStorage === 'undefined') return false;
       localStorage.setItem(key, val);
       return true;
@@ -7912,14 +8072,29 @@
       source: 'Guia de Xyleff Sualky'
     }, null, 2);
   }
-  // Camada de preparação para Múltiplos Perfis (v9.0): inventário de chaves,
-  // diagnóstico de armazenamento e simulador dry-run de migração.
+  // Camada de Múltiplos Perfis e Mesas (v9.0): inventário de chaves em 3 níveis,
+  // índice + gavetas, troca segura em duas etapas, diagnóstico e simulador de migração.
+  var INDICE_PERFIS_KEY = 'forjador-indice-v1';
+  var TROCA_LOCK_KEY = 'forjador-troca-lock-v1';
+  var LIXEIRA_PERFIL_KEY = 'forjador-lixeira-v1';
+  var MAX_PERFIS = 12;
+  var MAX_MESAS = 6;
+
+  var PERFIL_CORES = [
+    { id: 'ouro',      label: 'Ouro',      hex: '#d9a441' },
+    { id: 'rubi',      label: 'Rubi',      hex: '#d94f57' },
+    { id: 'esmeralda', label: 'Esmeralda', hex: '#3fb37f' },
+    { id: 'safira',    label: 'Safira',    hex: '#4d8ee6' },
+    { id: 'ametista',  label: 'Ametista',  hex: '#a569e8' },
+    { id: 'obsidiana', label: 'Obsidiana', hex: '#9aa0a8' }
+  ];
+
   var CHAVES_PERFIL = [
     { key: 'forjador-calc-v5', secao: 'state', label: 'Configuração da calculadora' },
     { key: 'forjador-carteira-v1', secao: 'carteira', label: 'Carteira (PO / PP / PC)' },
     { key: 'forjador-lista-v1', secao: 'lista', label: 'Lista da sessão' },
     { key: 'forjador-estoque-mat-v1', secao: 'estoqueMateriais', label: 'Estoque de Matéria-Prima' },
-    { key: 'forjador-durabilidade-v1', secao: 'itensDurabilidade', label: 'Durabilidade dos Itens' },
+    { key: 'forjador-durabilidade-v1', secao: 'itensDurabilidade', label: 'Durabilidade / Arsenal' },
     { key: 'forjador-receitas-v1', secao: 'receitasDescobertas', label: 'Receitas Descobertas' },
     { key: 'forjador-favoritos-v1', secao: 'favoritos', label: 'Projetos Favoritos' },
     { key: 'forjador-manut-v1', secao: 'manutGrupo', label: 'Manutenção Diária' },
@@ -7929,13 +8104,20 @@
     { key: 'forjador-sintonizacao-v1', secao: 'itensSintonizados', label: 'Itens Mágicos Sintonizados' },
     { key: 'forjador-notas-v1', secao: 'notasOficina', label: 'Caderno da Oficina' },
     { key: 'forjador-cartao-autor-v1', secao: 'cartaoAutor', label: 'Assinatura do Cartão' },
-    { key: 'forjador-oficina', secao: 'oficina', label: 'Aba ativa' }
+    { key: 'forjador-oficina', secao: 'oficina', label: 'Aba ativa' },
+    // Fica na gaveta do perfil: se fosse do navegador, restaurar no Tharion
+    // poderia trazer a foto que o Jordan salvou por último.
+    { key: 'forjador-autosnapshot-v1', secao: 'pontoRecuperacao', label: 'Ponto de Recuperação' }
+  ];
+  var CHAVES_SO_DO_PROPRIO_PERFIL = ['forjador-autosnapshot-v1'];
+
+  var CHAVES_MESA = [
+    { key: 'forjador-regras-casa-v1', secao: 'regrasCasa', label: 'Regras da Casa da mesa' },
+    { key: 'forjador-homebrew-mats-v1', secao: 'homebrewMateriais', label: 'Materiais Homebrew' },
+    { key: 'forjador-homebrew-equips-v1', secao: 'homebrewEquips', label: 'Equipamentos Homebrew' }
   ];
 
-  var CHAVES_GLOBAIS = [
-    { key: 'forjador-regras-casa-v1', label: 'Regras da Casa da mesa' },
-    { key: 'forjador-homebrew-mats-v1', label: 'Materiais Homebrew' },
-    { key: 'forjador-homebrew-equips-v1', label: 'Equipamentos Homebrew' },
+  var CHAVES_NAVEGADOR = [
     { key: 'forjador-cartao-estilo-v1', label: 'Estilo do Cartão PNG' },
     { key: 'forjador-cartao-efeitos-v1', label: 'Efeitos do Cartão PNG' },
     { key: 'forjador-cartao-icone-v1', label: 'Ícone do Cartão PNG' },
@@ -7943,9 +8125,522 @@
     { key: 'forjador-modo-forja', label: 'Animação de partículas' },
     { key: 'forjador-ultimo-backup-v1', label: 'Data do último backup' },
     { key: 'forjador-novidades-visto', label: 'Versão vista em Novidades' },
-    { key: 'forjador-autosnapshot-v1', label: 'Ponto de Recuperação' },
+    { key: INDICE_PERFIS_KEY, label: 'Índice de Perfis e Mesas' },
+    { key: TROCA_LOCK_KEY, label: 'Marcador de troca segura' },
+    { key: LIXEIRA_PERFIL_KEY, label: 'Último personagem excluído' },
     { key: 'tema', label: 'Tema (claro / escuro)' }
   ];
+
+  // Mantido para compatibilidade com diagnósticos e testes da v8.9
+  var CHAVES_GLOBAIS = CHAVES_MESA.concat(CHAVES_NAVEGADOR);
+
+  function _stGet(st, key) {
+    if (!st) return null;
+    try {
+      if (typeof st.getItem === 'function') return st.getItem(key);
+      return key in st ? st[key] : null;
+    } catch (e) { return null; }
+  }
+
+  function _stSet(st, key, val) {
+    if (!st) return false;
+    try {
+      if (typeof st.setItem === 'function') st.setItem(key, val);
+      else st[key] = val;
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function _stRemove(st, key) {
+    if (!st) return;
+    try {
+      if (typeof st.removeItem === 'function') st.removeItem(key);
+      else delete st[key];
+    } catch (e) {}
+  }
+
+  function gavetaPerfilKey(id) { return 'forjador-perfil-' + id + '-v1'; }
+  function gavetaMesaKey(id) { return 'forjador-mesa-' + id + '-v1'; }
+
+  function corPerfilHex(corId) {
+    for (var i = 0; i < PERFIL_CORES.length; i++) {
+      if (PERFIL_CORES[i].id === corId) return PERFIL_CORES[i].hex;
+    }
+    return PERFIL_CORES[0].hex;
+  }
+
+  function extrairChavesAtivas(st, listaChaves) {
+    var out = {};
+    (listaChaves || []).forEach(function (def) {
+      var v = _stGet(st, def.key);
+      if (v != null) out[def.key] = v;
+    });
+    return out;
+  }
+
+  function aplicarChavesAtivas(st, mapa, listaChaves) {
+    var dados = mapa && typeof mapa === 'object' ? mapa : {};
+    (listaChaves || []).forEach(function (def) {
+      if (def.key in dados && dados[def.key] != null) {
+        _stSet(st, def.key, String(dados[def.key]));
+      } else {
+        _stRemove(st, def.key);
+      }
+    });
+  }
+
+  function lerIndicePerfis(st) {
+    var raw = _stGet(st, INDICE_PERFIS_KEY);
+    if (!raw) return null;
+    try {
+      var obj = JSON.parse(raw);
+      if (!obj || typeof obj !== 'object' || !Array.isArray(obj.perfis) || !obj.perfis.length) return null;
+      if (!Array.isArray(obj.mesas) || !obj.mesas.length) {
+        obj.mesas = [{ id: 'mesa_principal', nome: 'Mesa Principal', criadaEm: new Date().toISOString() }];
+      }
+      obj.perfis.forEach(function (p) {
+        if (!p.mesaId) p.mesaId = obj.mesas[0].id;
+        if (!p.cor) p.cor = 'ouro';
+      });
+      var temAtivo = obj.perfis.some(function (p) { return p.id === obj.perfilAtivoId; });
+      if (!temAtivo) obj.perfilAtivoId = obj.perfis[0].id;
+      var perfilAtivo = obj.perfis.filter(function (p) { return p.id === obj.perfilAtivoId; })[0];
+      obj.mesaAtivaId = perfilAtivo ? perfilAtivo.mesaId : obj.mesas[0].id;
+      return obj;
+    } catch (e) { return null; }
+  }
+
+  function gravarIndicePerfis(st, indice) {
+    return _stSet(st, INDICE_PERFIS_KEY, JSON.stringify(indice));
+  }
+
+  function criarIndiceInicial(st) {
+    var existente = lerIndicePerfis(st);
+    if (existente) return { indice: existente, migrado: false };
+    var nome = 'Forjador Principal';
+    var nv = 1;
+    var arq = 'geral';
+    var rawState = _stGet(st, 'forjador-calc-v5');
+    if (rawState) {
+      try {
+        var parsed = JSON.parse(rawState);
+        if (parsed && typeof parsed === 'object') {
+          if (typeof parsed.nomePersonagem === 'string' && parsed.nomePersonagem.trim()) {
+            nome = parsed.nomePersonagem.trim().slice(0, 60);
+          }
+          nv = Math.max(1, Math.min(20, Math.floor(num(parsed.nivelForjador, 1))));
+          if (typeof parsed.arquetipoForjador === 'string' && parsed.arquetipoForjador) {
+            arq = parsed.arquetipoForjador;
+          }
+        }
+      } catch (e) {}
+    }
+    var agora = new Date().toISOString();
+    var indice = {
+      v: 1,
+      perfilAtivoId: 'perfil_principal',
+      mesaAtivaId: 'mesa_principal',
+      mesas: [
+        { id: 'mesa_principal', nome: 'Mesa Principal', criadaEm: agora }
+      ],
+      perfis: [
+        {
+          id: 'perfil_principal',
+          mesaId: 'mesa_principal',
+          nome: nome,
+          cor: 'ouro',
+          nivel: nv,
+          arquetipo: arq,
+          criadoEm: agora,
+          atualizadoEm: agora
+        }
+      ]
+    };
+    gravarIndicePerfis(st, indice);
+    return { indice: indice, migrado: true };
+  }
+
+  function recuperarTrocaInterrompida(st) {
+    var rawLock = _stGet(st, TROCA_LOCK_KEY);
+    if (!rawLock) return { recuperado: false };
+    try {
+      var lock = JSON.parse(rawLock);
+      if (lock && lock.destinoPerfilId) {
+        var indice = lerIndicePerfis(st);
+        if (indice) {
+          var destino = indice.perfis.filter(function (p) { return p.id === lock.destinoPerfilId; })[0];
+          if (destino) {
+            var rawDest = _stGet(st, gavetaPerfilKey(destino.id));
+            if (rawDest) {
+              aplicarChavesAtivas(st, JSON.parse(rawDest), CHAVES_PERFIL);
+              indice.perfilAtivoId = destino.id;
+              if (lock.destinoMesaId && lock.destinoMesaId !== lock.origemMesaId) {
+                var rawMesa = _stGet(st, gavetaMesaKey(lock.destinoMesaId));
+                if (rawMesa) aplicarChavesAtivas(st, JSON.parse(rawMesa), CHAVES_MESA);
+                indice.mesaAtivaId = lock.destinoMesaId;
+              }
+              gravarIndicePerfis(st, indice);
+            }
+          }
+        }
+      }
+    } catch (e) {}
+    _stRemove(st, TROCA_LOCK_KEY);
+    return { recuperado: true };
+  }
+
+  function executarTrocaPerfil(st, destinoPerfilId) {
+    var indice = lerIndicePerfis(st);
+    if (!indice) return { ok: false, erro: 'Índice de perfis não encontrado.' };
+    if (indice.perfilAtivoId === destinoPerfilId) return { ok: true, jaAtivo: true, indice: indice };
+    var destino = null;
+    for (var i = 0; i < indice.perfis.length; i++) {
+      if (indice.perfis[i].id === destinoPerfilId) { destino = indice.perfis[i]; break; }
+    }
+    if (!destino) return { ok: false, erro: 'Perfil de destino não encontrado.' };
+
+    var origemId = indice.perfilAtivoId;
+    var origemMesaId = indice.mesaAtivaId;
+    var destinoMesaId = destino.mesaId || indice.mesas[0].id;
+
+    // 1) Marca troca em andamento (proteção contra queda no meio)
+    _stSet(st, TROCA_LOCK_KEY, JSON.stringify({
+      ts: new Date().toISOString(),
+      origemPerfilId: origemId,
+      destinoPerfilId: destinoPerfilId,
+      origemMesaId: origemMesaId,
+      destinoMesaId: destinoMesaId
+    }));
+
+    // 2) Salva o perfil atual na gaveta dele
+    var dadosOrigem = extrairChavesAtivas(st, CHAVES_PERFIL);
+    _stSet(st, gavetaPerfilKey(origemId), JSON.stringify(dadosOrigem));
+
+    // Se trocou de mesa, salva a mesa atual na gaveta dela
+    if (destinoMesaId !== origemMesaId) {
+      var dadosMesaOrigem = extrairChavesAtivas(st, CHAVES_MESA);
+      _stSet(st, gavetaMesaKey(origemMesaId), JSON.stringify(dadosMesaOrigem));
+    }
+
+    // 3) Carrega a gaveta do destino nas chaves ativas
+    var rawDest = _stGet(st, gavetaPerfilKey(destinoPerfilId));
+    var dadosDest = {};
+    if (rawDest) {
+      try { dadosDest = JSON.parse(rawDest) || {}; } catch (e) { dadosDest = {}; }
+    }
+    aplicarChavesAtivas(st, dadosDest, CHAVES_PERFIL);
+
+    // Se trocou de mesa, carrega a gaveta da mesa de destino
+    if (destinoMesaId !== origemMesaId) {
+      var rawMesaDest = _stGet(st, gavetaMesaKey(destinoMesaId));
+      var dadosMesaDest = {};
+      if (rawMesaDest) {
+        try { dadosMesaDest = JSON.parse(rawMesaDest) || {}; } catch (e) { dadosMesaDest = {}; }
+      }
+      aplicarChavesAtivas(st, dadosMesaDest, CHAVES_MESA);
+    }
+
+    // 4) Atualiza o índice e remove o marcador de lock
+    indice.perfilAtivoId = destinoPerfilId;
+    indice.mesaAtivaId = destinoMesaId;
+    destino.atualizadoEm = new Date().toISOString();
+    gravarIndicePerfis(st, indice);
+    _stRemove(st, TROCA_LOCK_KEY);
+
+    return { ok: true, trocouMesa: destinoMesaId !== origemMesaId, destino: destino, indice: indice };
+  }
+
+  // Lê um evento 'storage' vindo de outra aba e diz se ela começou ou concluiu
+  // uma troca de perfil. A troca grava o lock antes de mexer nas chaves ativas,
+  // então quem ouve o lock congela a aba antes de receber os dados do outro personagem.
+  function eventoIndicaTrocaDePerfil(key, oldValue, newValue) {
+    if (key === TROCA_LOCK_KEY) return newValue != null;
+    if (key !== INDICE_PERFIS_KEY || oldValue == null || newValue == null) return false;
+    try {
+      var antes = JSON.parse(oldValue);
+      var depois = JSON.parse(newValue);
+      if (!antes || !depois || !antes.perfilAtivoId) return false;
+      return antes.perfilAtivoId !== depois.perfilAtivoId;
+    } catch (e) { return false; }
+  }
+
+  function criarNovoPerfilNoStorage(st, opts) {
+    var indice = lerIndicePerfis(st) || criarIndiceInicial(st).indice;
+    if (indice.perfis.length >= MAX_PERFIS) {
+      return { ok: false, erro: 'Limite de ' + MAX_PERFIS + ' personagens atingido. Exclua um antigo antes de criar outro.' };
+    }
+    var o = opts || {};
+    var nome = (typeof o.nome === 'string' && o.nome.trim()) ? o.nome.trim().slice(0, 60) : ('Personagem ' + (indice.perfis.length + 1));
+    var mesaId = o.mesaId || indice.mesaAtivaId || indice.mesas[0].id;
+    var cor = PERFIL_CORES.some(function (c) { return c.id === o.cor; }) ? o.cor : PERFIL_CORES[indice.perfis.length % PERFIL_CORES.length].id;
+    var id = 'perf_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5);
+    var agora = new Date().toISOString();
+
+    var gavetaDados = {};
+    var nv = 1;
+    var arq = 'geral';
+    if (o.duplicarDeId) {
+      var srcDados = o.duplicarDeId === indice.perfilAtivoId
+        ? extrairChavesAtivas(st, CHAVES_PERFIL)
+        : (function () {
+          try { return JSON.parse(_stGet(st, gavetaPerfilKey(o.duplicarDeId)) || '{}'); } catch (e) { return {}; }
+        })();
+      gavetaDados = Object.assign({}, srcDados);
+      CHAVES_SO_DO_PROPRIO_PERFIL.forEach(function (k) { delete gavetaDados[k]; });
+      if (gavetaDados['forjador-calc-v5']) {
+        try {
+          var stObj = JSON.parse(gavetaDados['forjador-calc-v5']);
+          stObj.nomePersonagem = nome;
+          nv = Math.max(1, Math.min(20, Math.floor(num(stObj.nivelForjador, 1))));
+          arq = stObj.arquetipoForjador || 'geral';
+          gavetaDados['forjador-calc-v5'] = JSON.stringify(stObj);
+        } catch (e) {}
+      }
+    } else if (o.dadosIniciais && typeof o.dadosIniciais === 'object') {
+      gavetaDados = Object.assign({}, o.dadosIniciais);
+    } else {
+      var baseState = typeof estadoPadrao === 'function' ? estadoPadrao() : { nivelForjador: 1, arquetipoForjador: 'geral' };
+      baseState.nomePersonagem = nome;
+      gavetaDados['forjador-calc-v5'] = JSON.stringify(baseState);
+    }
+
+    _stSet(st, gavetaPerfilKey(id), JSON.stringify(gavetaDados));
+    var novo = {
+      id: id,
+      mesaId: mesaId,
+      nome: nome,
+      cor: cor,
+      nivel: nv,
+      arquetipo: arq,
+      criadoEm: agora,
+      atualizadoEm: agora
+    };
+    indice.perfis.push(novo);
+    gravarIndicePerfis(st, indice);
+    return { ok: true, perfil: novo, indice: indice };
+  }
+
+  function criarNovaMesaNoStorage(st, opts) {
+    var indice = lerIndicePerfis(st) || criarIndiceInicial(st).indice;
+    if (indice.mesas.length >= MAX_MESAS) {
+      return { ok: false, erro: 'Limite de ' + MAX_MESAS + ' mesas atingido.' };
+    }
+    var o = opts || {};
+    var nome = (typeof o.nome === 'string' && o.nome.trim()) ? o.nome.trim().slice(0, 60) : ('Mesa ' + (indice.mesas.length + 1));
+    var id = 'mesa_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5);
+    var mesa = { id: id, nome: nome, criadaEm: new Date().toISOString() };
+    var dadosMesa = {};
+    if (o.copiarAtual) {
+      dadosMesa = extrairChavesAtivas(st, CHAVES_MESA);
+    }
+    _stSet(st, gavetaMesaKey(id), JSON.stringify(dadosMesa));
+    indice.mesas.push(mesa);
+    gravarIndicePerfis(st, indice);
+    return { ok: true, mesa: mesa, indice: indice };
+  }
+
+  function excluirPerfilNoStorage(st, id) {
+    var indice = lerIndicePerfis(st);
+    if (!indice) return { ok: false, erro: 'Índice não encontrado.' };
+    if (indice.perfis.length <= 1) return { ok: false, erro: 'Não é possível excluir o único personagem restante.' };
+    var idx = -1;
+    for (var i = 0; i < indice.perfis.length; i++) {
+      if (indice.perfis[i].id === id) { idx = i; break; }
+    }
+    if (idx === -1) return { ok: false, erro: 'Personagem não encontrado.' };
+
+    // Se for o perfil ativo, troca primeiro para o primeiro outro disponível
+    var eraAtivo = indice.perfilAtivoId === id;
+    if (eraAtivo) {
+      var substituto = indice.perfis[idx === 0 ? 1 : 0];
+      var resTroca = executarTrocaPerfil(st, substituto.id);
+      if (!resTroca.ok) return resTroca;
+      indice = resTroca.indice;
+    }
+
+    var removido = indice.perfis.filter(function (p) { return p.id === id; })[0];
+    var gavetaBackup = _stGet(st, gavetaPerfilKey(id));
+    // A lixeira guarda só o último excluído: é o que dá para desfazer mesmo depois
+    // de o aviso sumir ou de a página recarregar.
+    _stSet(st, LIXEIRA_PERFIL_KEY, JSON.stringify({
+      excluidoEm: new Date().toISOString(),
+      perfil: removido,
+      gaveta: gavetaBackup || '{}'
+    }));
+    indice.perfis = indice.perfis.filter(function (p) { return p.id !== id; });
+    _stRemove(st, gavetaPerfilKey(id));
+    gravarIndicePerfis(st, indice);
+    return { ok: true, eraAtivo: eraAtivo, removido: removido, gavetaBackup: gavetaBackup, indice: indice };
+  }
+
+  function lerLixeiraPerfil(st) {
+    try {
+      var obj = JSON.parse(_stGet(st, LIXEIRA_PERFIL_KEY) || 'null');
+      if (obj && obj.perfil && obj.perfil.id) return obj;
+    } catch (e) {}
+    return null;
+  }
+
+  function restaurarPerfilExcluido(st) {
+    var lix = lerLixeiraPerfil(st);
+    if (!lix) return { ok: false, erro: 'Nenhum personagem excluído para restaurar.' };
+    var indice = lerIndicePerfis(st) || criarIndiceInicial(st).indice;
+    if (indice.perfis.length >= MAX_PERFIS) {
+      return { ok: false, erro: 'Limite de ' + MAX_PERFIS + ' personagens atingido. Exclua outro antes de restaurar.' };
+    }
+    var perfil = Object.assign({}, lix.perfil);
+    if (indice.perfis.some(function (p) { return p.id === perfil.id; })) {
+      perfil.id = 'perf_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5);
+    }
+    if (!indice.mesas.some(function (m) { return m.id === perfil.mesaId; })) {
+      perfil.mesaId = indice.mesaAtivaId || indice.mesas[0].id;
+    }
+    _stSet(st, gavetaPerfilKey(perfil.id), typeof lix.gaveta === 'string' ? lix.gaveta : JSON.stringify(lix.gaveta || {}));
+    indice.perfis.push(perfil);
+    gravarIndicePerfis(st, indice);
+    _stRemove(st, LIXEIRA_PERFIL_KEY);
+    return { ok: true, perfil: perfil, indice: indice };
+  }
+
+  // Lê e grava o forjador-calc-v5 de um perfil, esteja ele ativo (chave solta) ou na gaveta
+  function _editarEstadoDoPerfil(st, indice, id, fn) {
+    if (id === indice.perfilAtivoId) {
+      try {
+        var atual = JSON.parse(_stGet(st, 'forjador-calc-v5') || '{}') || {};
+        fn(atual);
+        _stSet(st, 'forjador-calc-v5', JSON.stringify(atual));
+      } catch (e) {}
+      return;
+    }
+    try {
+      var gaveta = JSON.parse(_stGet(st, gavetaPerfilKey(id)) || '{}') || {};
+      var est = JSON.parse(gaveta['forjador-calc-v5'] || '{}') || {};
+      fn(est);
+      gaveta['forjador-calc-v5'] = JSON.stringify(est);
+      _stSet(st, gavetaPerfilKey(id), JSON.stringify(gaveta));
+    } catch (e) {}
+  }
+
+  function _acharPerfil(indice, id) {
+    for (var i = 0; i < indice.perfis.length; i++) if (indice.perfis[i].id === id) return indice.perfis[i];
+    return null;
+  }
+
+  // Renomear e trocar a cor. O nome também vai para o estado do personagem,
+  // que é o que aparece no campo "Personagem", no Cartão e na Ficha .md.
+  function atualizarPerfilNoStorage(st, id, campos) {
+    var indice = lerIndicePerfis(st);
+    if (!indice) return { ok: false, erro: 'Índice não encontrado.' };
+    var perfil = _acharPerfil(indice, id);
+    if (!perfil) return { ok: false, erro: 'Personagem não encontrado.' };
+    var c = campos || {};
+    if (typeof c.nome === 'string') {
+      var nome = c.nome.trim().slice(0, 60);
+      if (!nome) return { ok: false, erro: 'O nome não pode ficar vazio.' };
+      perfil.nome = nome;
+      _editarEstadoDoPerfil(st, indice, id, function (est) { est.nomePersonagem = nome; });
+    }
+    if (typeof c.cor === 'string' && PERFIL_CORES.some(function (x) { return x.id === c.cor; })) {
+      perfil.cor = c.cor;
+    }
+    perfil.atualizadoEm = new Date().toISOString();
+    gravarIndicePerfis(st, indice);
+    return { ok: true, perfil: perfil, indice: indice };
+  }
+
+  // Copia nome, nível e arquétipo do estado ativo para o índice, para o seletor
+  // mostrar o que está na tela. Roda antes de trocar e quando o nome muda.
+  function sincronizarMetaPerfilAtivo(st) {
+    var indice = lerIndicePerfis(st);
+    if (!indice) return null;
+    var perfil = _acharPerfil(indice, indice.perfilAtivoId);
+    if (!perfil) return null;
+    try {
+      var est = JSON.parse(_stGet(st, 'forjador-calc-v5') || '{}') || {};
+      if (typeof est.nomePersonagem === 'string' && est.nomePersonagem.trim()) perfil.nome = est.nomePersonagem.trim().slice(0, 60);
+      perfil.nivel = Math.max(1, Math.min(20, Math.floor(num(est.nivelForjador, perfil.nivel || 1))));
+      if (typeof est.arquetipoForjador === 'string' && est.arquetipoForjador) perfil.arquetipo = est.arquetipoForjador;
+    } catch (e) {}
+    gravarIndicePerfis(st, indice);
+    return indice;
+  }
+
+  // Mover de mesa. Se o personagem for o ativo, as Regras da Casa e o Homebrew
+  // em uso também trocam, então a tela precisa recarregar.
+  function moverPerfilDeMesa(st, id, mesaId) {
+    var indice = lerIndicePerfis(st);
+    if (!indice) return { ok: false, erro: 'Índice não encontrado.' };
+    var perfil = _acharPerfil(indice, id);
+    if (!perfil) return { ok: false, erro: 'Personagem não encontrado.' };
+    if (!indice.mesas.some(function (m) { return m.id === mesaId; })) return { ok: false, erro: 'Mesa não encontrada.' };
+    if (perfil.mesaId === mesaId) return { ok: true, precisaRecarregar: false, indice: indice };
+    var eraAtivo = id === indice.perfilAtivoId;
+    if (eraAtivo) {
+      _stSet(st, gavetaMesaKey(indice.mesaAtivaId), JSON.stringify(extrairChavesAtivas(st, CHAVES_MESA)));
+      var dados = {};
+      try { dados = JSON.parse(_stGet(st, gavetaMesaKey(mesaId)) || '{}') || {}; } catch (e) { dados = {}; }
+      aplicarChavesAtivas(st, dados, CHAVES_MESA);
+      indice.mesaAtivaId = mesaId;
+    }
+    perfil.mesaId = mesaId;
+    perfil.atualizadoEm = new Date().toISOString();
+    gravarIndicePerfis(st, indice);
+    return { ok: true, precisaRecarregar: eraAtivo, indice: indice };
+  }
+
+  function renomearMesaNoStorage(st, mesaId, nome) {
+    var indice = lerIndicePerfis(st);
+    if (!indice) return { ok: false, erro: 'Índice não encontrado.' };
+    var n = typeof nome === 'string' ? nome.trim().slice(0, 60) : '';
+    if (!n) return { ok: false, erro: 'O nome da mesa não pode ficar vazio.' };
+    var mesa = indice.mesas.filter(function (m) { return m.id === mesaId; })[0];
+    if (!mesa) return { ok: false, erro: 'Mesa não encontrada.' };
+    mesa.nome = n;
+    gravarIndicePerfis(st, indice);
+    return { ok: true, mesa: mesa, indice: indice };
+  }
+
+  function excluirMesaNoStorage(st, mesaId) {
+    var indice = lerIndicePerfis(st);
+    if (!indice) return { ok: false, erro: 'Índice não encontrado.' };
+    if (indice.mesas.length <= 1) return { ok: false, erro: 'Não é possível excluir a única mesa restante.' };
+    var temPerfis = indice.perfis.some(function (p) { return p.mesaId === mesaId; });
+    if (temPerfis) return { ok: false, erro: 'Mova ou exclua os personagens desta mesa antes de removê-la.' };
+    indice.mesas = indice.mesas.filter(function (m) { return m.id !== mesaId; });
+    _stRemove(st, gavetaMesaKey(mesaId));
+    gravarIndicePerfis(st, indice);
+    return { ok: true, indice: indice };
+  }
+
+  function resumoRapidoPerfil(st, perfil, isAtivo) {
+    var mapa = isAtivo
+      ? extrairChavesAtivas(st, CHAVES_PERFIL)
+      : (function () {
+        try { return JSON.parse(_stGet(st, gavetaPerfilKey(perfil.id)) || '{}'); } catch (e) { return {}; }
+      })();
+    var po = 0, pp = 0, pc = 0, pendentes = 0, nivel = perfil.nivel || 1, arq = perfil.arquetipo || 'geral';
+    try {
+      if (mapa['forjador-calc-v5']) {
+        var cs = JSON.parse(mapa['forjador-calc-v5']);
+        if (cs.nivelForjador) nivel = Math.max(1, Math.min(20, Math.floor(num(cs.nivelForjador, 1))));
+        if (cs.arquetipoForjador) arq = cs.arquetipoForjador;
+      }
+    } catch (e) {}
+    try {
+      if (mapa['forjador-carteira-v1']) {
+        var ct = JSON.parse(mapa['forjador-carteira-v1']);
+        po = num(ct.po, 0); pp = num(ct.pp, 0); pc = num(ct.pc, 0);
+      }
+    } catch (e) {}
+    try {
+      if (mapa['forjador-lista-v1']) {
+        var ls = JSON.parse(mapa['forjador-lista-v1']);
+        if (Array.isArray(ls)) pendentes = ls.filter(function (x) { return x && !x.feito; }).length;
+      }
+    } catch (e) {}
+    var saldoPo = (Math.floor(po) * 100 + Math.floor(pp) * 10 + Math.floor(pc)) / 100;
+    return { nivel: nivel, arquetipo: arq, saldoPo: saldoPo, pendentes: pendentes };
+  }
 
   function perfilMetaAtual(snapshot, metaExtra) {
     var snap = snapshot || {};
@@ -7986,11 +8681,7 @@
     function medir(key, label, escopo) {
       if (vistos[key]) return;
       vistos[key] = true;
-      var val = null;
-      try {
-        if (st && typeof st.getItem === 'function') val = st.getItem(key);
-        else if (st && typeof st === 'object' && key in st) val = st[key];
-      } catch (e) {}
+      var val = _stGet(st, key);
       if (val == null || val === '') return;
       var str = String(val);
       var bytes = (key.length + str.length) * 2;
@@ -8005,9 +8696,9 @@
     }
 
     CHAVES_PERFIL.forEach(function (c) { medir(c.key, c.label, 'perfil'); });
-    CHAVES_GLOBAIS.forEach(function (c) { medir(c.key, c.label, 'global'); });
+    CHAVES_MESA.forEach(function (c) { medir(c.key, c.label, 'mesa'); });
+    CHAVES_NAVEGADOR.forEach(function (c) { medir(c.key, c.label, 'global'); });
 
-    // Detecta chaves extras do app que não estejam no catálogo
     try {
       var keys = [];
       if (st && typeof st.length === 'number' && typeof st.key === 'function') {
@@ -8017,7 +8708,8 @@
       }
       keys.forEach(function (k) {
         if (k && !vistos[k] && k.indexOf('forjador-') === 0) {
-          medir(k, k, 'extra');
+          var esc = k.indexOf('forjador-perfil-') === 0 ? 'gaveta-perfil' : (k.indexOf('forjador-mesa-') === 0 ? 'gaveta-mesa' : 'extra');
+          medir(k, k, esc);
         }
       });
     } catch (e) {}
@@ -8918,6 +9610,526 @@
       }
     };
   }
+  // Perfis e Mesas (v9.0). Roda antes de ui/forja.js: se uma troca caiu no meio,
+  // termina ela, e garante o índice antes de a tela ler o estado salvo.
+  (function bootPerfis() {
+    if (typeof localStorage === 'undefined') return;
+    try {
+      recuperarTrocaInterrompida(localStorage);
+      criarIndiceInicial(localStorage);
+    } catch (e) {}
+  })();
+
+  // Grava agora o que estava esperando debounce. Sem isso, um timer que dispara
+  // depois da troca escreveria dados do personagem antigo nas chaves do novo.
+  function descarregarSalvamentosPendentes() {
+    if (typeof perfilNomeTimer !== 'undefined' && perfilNomeTimer) {
+      clearTimeout(perfilNomeTimer);
+      perfilNomeTimer = null;
+      saveState();
+    }
+    if (typeof notasSaveTimer !== 'undefined' && notasSaveTimer) {
+      clearTimeout(notasSaveTimer);
+      notasSaveTimer = null;
+      saveNotasOficina();
+    }
+  }
+
+  // A tela guarda uns 15 estados em memória; em vez de reidratar um por um,
+  // a troca grava tudo, congela a aba e recarrega a página do zero.
+  function trocarPerfilComSeguranca(destinoPerfilId) {
+    if (window._storageFrozen) {
+      showToast('Esta aba está desatualizada. Recarregue antes de trocar de personagem.');
+      return { ok: false, erro: 'aba congelada' };
+    }
+    descarregarSalvamentosPendentes();
+    window._storageFrozen = true;
+    var res = executarTrocaPerfil(localStorage, destinoPerfilId);
+    if (!res.ok) {
+      window._storageFrozen = false;
+      showToast(res.erro || 'Não foi possível trocar de personagem.');
+      return res;
+    }
+    if (!res.jaAtivo) window.location.reload();
+    else window._storageFrozen = false;
+    return res;
+  }
+
+  // ---------- Seletor no topo e gerenciador de Personagens e Mesas ----------
+  var ARQ_LABEL = { geral: 'Sem arquétipo', batalha: 'Forjado na Batalha', arcano: 'Forja Arcana', alquimista: 'Alquimista' };
+  var TITULO_BASE = document.title;
+  var perfilSel = document.getElementById('perfil-sel');
+  var perfilSelDot = document.getElementById('perfil-sel-dot');
+  var perfisDlg = document.getElementById('perfis-dialog');
+  var perfisLista = document.getElementById('perfis-lista');
+  var mesasLista = document.getElementById('mesas-lista');
+  var perfisNovoForm = document.getElementById('perfis-novo-form');
+  var perfisNovoNome = document.getElementById('perfis-novo-nome');
+  var perfisNovoMesa = document.getElementById('perfis-novo-mesa');
+  var perfisLimite = document.getElementById('perfis-limite');
+  var mesasNovoForm = document.getElementById('mesas-novo-form');
+  var mesasNovoNome = document.getElementById('mesas-novo-nome');
+  var mesasNovoCopiar = document.getElementById('mesas-novo-copiar');
+  var mesasLimite = document.getElementById('mesas-limite');
+  var lixeiraBox = document.getElementById('perfis-lixeira');
+  var lixeiraMeta = document.getElementById('perfis-lixeira-meta');
+  var lixeiraBtn = document.getElementById('perfis-lixeira-btn');
+  var abaPerfisBtn = document.getElementById('perfis-aba-perfis');
+  var abaMesasBtn = document.getElementById('perfis-aba-mesas');
+  var painelPerfis = document.getElementById('perfis-painel-perfis');
+  var painelMesas = document.getElementById('perfis-painel-mesas');
+
+  function indiceAtual() {
+    if (typeof localStorage === 'undefined') return null;
+    return lerIndicePerfis(localStorage);
+  }
+
+  // Toda ação que grava passa por aqui: aba congelada não mexe em nada
+  function abaPodeGravar() {
+    if (window._storageFrozen) {
+      showToast('Esta aba está desatualizada. Recarregue antes de mexer nos personagens.');
+      return false;
+    }
+    return true;
+  }
+
+  function nomeMesa(indice, mesaId) {
+    var m = indice.mesas.filter(function (x) { return x.id === mesaId; })[0];
+    return m ? m.nome : 'Mesa';
+  }
+
+  function fmtPo(v) {
+    return (Math.round(v * 100) / 100).toLocaleString('pt-BR', { maximumFractionDigits: 2 }) + ' PO';
+  }
+
+  function elPerfil(tag, cls, txt) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (txt != null) e.textContent = txt;
+    return e;
+  }
+
+  function botaoPerfil(txt, cls, fn, titulo) {
+    var b = elPerfil('button', cls || 'btn-ghost', txt);
+    b.type = 'button';
+    if (titulo) b.title = titulo;
+    b.addEventListener('click', fn);
+    return b;
+  }
+
+  function renderSeletorPerfis() {
+    var indice = indiceAtual();
+    if (!perfilSel || !indice) return;
+    perfilSel.innerHTML = '';
+    var variasMesas = indice.mesas.length > 1;
+    indice.mesas.forEach(function (mesa) {
+      var perfisMesa = indice.perfis.filter(function (p) { return p.mesaId === mesa.id; });
+      if (!perfisMesa.length) return;
+      var alvo = perfilSel;
+      if (variasMesas) {
+        alvo = elPerfil('optgroup');
+        alvo.label = mesa.nome;
+        perfilSel.appendChild(alvo);
+      }
+      perfisMesa.forEach(function (p) {
+        var o = elPerfil('option', null, p.nome + ' · Nv ' + (p.nivel || 1));
+        o.value = p.id;
+        alvo.appendChild(o);
+      });
+    });
+    var acoes = elPerfil('optgroup');
+    acoes.label = 'Ações';
+    var oNovo = elPerfil('option', null, '+ Novo personagem');
+    oNovo.value = '__novo';
+    var oGer = elPerfil('option', null, 'Gerenciar personagens e mesas...');
+    oGer.value = '__gerenciar';
+    acoes.appendChild(oNovo);
+    acoes.appendChild(oGer);
+    perfilSel.appendChild(acoes);
+    perfilSel.value = indice.perfilAtivoId;
+
+    var ativo = indice.perfis.filter(function (p) { return p.id === indice.perfilAtivoId; })[0];
+    var hex = corPerfilHex(ativo ? ativo.cor : 'ouro');
+    if (perfilSelDot) perfilSelDot.style.setProperty('--perfil-cor', hex);
+    document.documentElement.style.setProperty('--perfil-cor', hex);
+    document.title = ativo ? ativo.nome + ' · ' + TITULO_BASE : TITULO_BASE;
+  }
+
+  function atualizarMetaAtivo() {
+    if (window._storageFrozen || typeof localStorage === 'undefined') return;
+    sincronizarMetaPerfilAtivo(localStorage);
+    renderSeletorPerfis();
+  }
+
+  function renderListaPerfis() {
+    var indice = indiceAtual();
+    if (!perfisLista || !indice) return;
+    perfisLista.innerHTML = '';
+
+    perfisNovoMesa.innerHTML = '';
+    indice.mesas.forEach(function (m) {
+      var o = elPerfil('option', null, m.nome);
+      o.value = m.id;
+      perfisNovoMesa.appendChild(o);
+    });
+    perfisNovoMesa.value = indice.mesaAtivaId;
+    perfisNovoMesa.hidden = indice.mesas.length < 2;
+
+    var cheio = indice.perfis.length >= MAX_PERFIS;
+    Array.prototype.forEach.call(perfisNovoForm.elements, function (x) { x.disabled = cheio; });
+    perfisLimite.hidden = !cheio;
+    perfisLimite.textContent = cheio ? 'Limite de ' + MAX_PERFIS + ' personagens atingido. Exclua um antigo para criar ou duplicar.' : '';
+
+    var ordem = [];
+    indice.mesas.forEach(function (m) {
+      indice.perfis.forEach(function (p) { if (p.mesaId === m.id) ordem.push(p); });
+    });
+
+    ordem.forEach(function (p) {
+      var ativo = p.id === indice.perfilAtivoId;
+      var r = resumoRapidoPerfil(localStorage, p, ativo);
+      var card = elPerfil('div', 'perfis-card' + (ativo ? ' is-ativo' : ''));
+      card.style.setProperty('--perfil-cor', corPerfilHex(p.cor));
+      card.setAttribute('data-perfil-id', p.id);
+
+      var head = elPerfil('div', 'perfis-card-head');
+      head.appendChild(elPerfil('span', 'perfis-card-nome', p.nome));
+      if (ativo) head.appendChild(elPerfil('span', 'perfis-ativo-tag', 'Em uso'));
+      var meta = ['Nv ' + r.nivel, ARQ_LABEL[r.arquetipo] || r.arquetipo, fmtPo(r.saldoPo),
+        r.pendentes + (r.pendentes === 1 ? ' pendente' : ' pendentes')];
+      if (indice.mesas.length > 1) meta.push(nomeMesa(indice, p.mesaId));
+      head.appendChild(elPerfil('span', 'perfis-card-meta', meta.join(' · ')));
+      card.appendChild(head);
+
+      var acoes = elPerfil('div', 'perfis-card-acoes');
+      if (!ativo) {
+        acoes.appendChild(botaoPerfil('Usar', 'btn-ghost btn-strong', function () {
+          fecharPerfisDialog();
+          trocarPerfilComSeguranca(p.id);
+        }));
+      }
+      acoes.appendChild(botaoPerfil('Renomear', 'btn-ghost', function () { abrirRenomear(card, p); }));
+
+      var cores = elPerfil('span', 'perfis-cores');
+      cores.setAttribute('role', 'group');
+      cores.setAttribute('aria-label', 'Cor de ' + p.nome);
+      PERFIL_CORES.forEach(function (c) {
+        var b = botaoPerfil('', 'perfis-cor', function () {
+          if (!abaPodeGravar()) return;
+          atualizarPerfilNoStorage(localStorage, p.id, { cor: c.id });
+          renderPerfisUi();
+        }, c.label);
+        b.style.setProperty('--cor', c.hex);
+        b.setAttribute('aria-label', c.label);
+        b.setAttribute('aria-pressed', p.cor === c.id ? 'true' : 'false');
+        cores.appendChild(b);
+      });
+      acoes.appendChild(cores);
+
+      if (indice.mesas.length > 1) {
+        var selMesa = elPerfil('select');
+        selMesa.setAttribute('aria-label', 'Mesa de ' + p.nome);
+        indice.mesas.forEach(function (m) {
+          var o = elPerfil('option', null, m.nome);
+          o.value = m.id;
+          selMesa.appendChild(o);
+        });
+        selMesa.value = p.mesaId;
+        selMesa.addEventListener('change', function () { moverDeMesa(p, selMesa.value); });
+        acoes.appendChild(selMesa);
+      }
+
+      var dup = botaoPerfil('Duplicar', 'btn-ghost', function () { duplicarPerfil(p); }, 'Cria uma cópia com os mesmos dados (útil para testar uma build)');
+      dup.disabled = cheio;
+      acoes.appendChild(dup);
+
+      var exc = botaoPerfil('Excluir', 'btn-ghost', function () { abrirConfirmaExclusao(card, p); });
+      if (ativo) {
+        exc.disabled = true;
+        exc.title = 'Troque para outro personagem antes de excluir este';
+      } else if (indice.perfis.length <= 1) {
+        exc.disabled = true;
+      }
+      acoes.appendChild(exc);
+      card.appendChild(acoes);
+      perfisLista.appendChild(card);
+    });
+
+    var lix = lerLixeiraPerfil(localStorage);
+    lixeiraBox.hidden = !lix;
+    if (lix) {
+      var quando = new Date(lix.excluidoEm);
+      lixeiraMeta.textContent = lix.perfil.nome + ' · excluído em ' +
+        (isNaN(quando) ? '?' : quando.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }));
+      lixeiraBtn.disabled = cheio;
+    }
+  }
+
+  function abrirRenomear(card, p) {
+    if (card.querySelector('.perfis-confirma')) return;
+    var box = elPerfil('form', 'perfis-confirma');
+    var inp = elPerfil('input');
+    inp.type = 'text';
+    inp.maxLength = 60;
+    inp.value = p.nome;
+    inp.setAttribute('aria-label', 'Novo nome de ' + p.nome);
+    box.appendChild(inp);
+    var salvar = elPerfil('button', 'btn-ghost btn-strong', 'Salvar');
+    salvar.type = 'submit';
+    box.appendChild(salvar);
+    box.appendChild(botaoPerfil('Cancelar', 'btn-reset', function () { box.remove(); }));
+    box.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      if (!abaPodeGravar()) return;
+      var nome = inp.value.trim().slice(0, 60);
+      if (!nome) { inp.focus(); return; }
+      var indice = indiceAtual();
+      if (indice && p.id === indice.perfilAtivoId) {
+        // O estado em memória salvaria o nome antigo por cima
+        state.nomePersonagem = nome;
+        saveState();
+        var campo = document.getElementById('perfil-nome');
+        if (campo) campo.value = nome;
+      }
+      var res = atualizarPerfilNoStorage(localStorage, p.id, { nome: nome });
+      if (!res.ok) { showToast(res.erro); return; }
+      renderPerfisUi();
+    });
+    card.appendChild(box);
+    inp.focus();
+    inp.select();
+  }
+
+  function abrirConfirmaExclusao(card, p) {
+    if (card.querySelector('.perfis-confirma')) return;
+    var box = elPerfil('div', 'perfis-confirma');
+    var inp = elPerfil('input');
+    inp.type = 'text';
+    inp.placeholder = 'Digite ' + p.nome + ' para confirmar';
+    inp.setAttribute('aria-label', 'Digite o nome ' + p.nome + ' para confirmar a exclusão');
+    box.appendChild(inp);
+    var ok = botaoPerfil('Excluir de vez', 'btn-ghost btn-perigo', function () {
+      if (!abaPodeGravar()) return;
+      var res = excluirPerfilNoStorage(localStorage, p.id);
+      if (!res.ok) { showToast(res.erro); return; }
+      renderPerfisUi();
+      showToast(p.nome + ' foi excluído.', 'Desfazer', function () {
+        if (!abaPodeGravar()) return;
+        var rest = restaurarPerfilExcluido(localStorage);
+        showToast(rest.ok ? rest.perfil.nome + ' voltou.' : rest.erro);
+        renderPerfisUi();
+      }, 10000);
+    });
+    ok.disabled = true;
+    inp.addEventListener('input', function () { ok.disabled = inp.value.trim() !== p.nome; });
+    box.appendChild(ok);
+    box.appendChild(botaoPerfil('Cancelar', 'btn-reset', function () { box.remove(); }));
+    card.appendChild(box);
+    inp.focus();
+  }
+
+  function duplicarPerfil(p) {
+    if (!abaPodeGravar()) return;
+    descarregarSalvamentosPendentes();
+    var res = criarNovoPerfilNoStorage(localStorage, { nome: p.nome + ' (cópia)', duplicarDeId: p.id, mesaId: p.mesaId, cor: p.cor });
+    showToast(res.ok ? 'Cópia criada: ' + res.perfil.nome + '.' : res.erro);
+    renderPerfisUi();
+  }
+
+  function moverDeMesa(p, mesaId) {
+    if (!abaPodeGravar()) return;
+    var indice = indiceAtual();
+    var eraAtivo = indice && p.id === indice.perfilAtivoId;
+    if (eraAtivo) {
+      // As Regras da Casa e o Homebrew em memória são da mesa antiga
+      descarregarSalvamentosPendentes();
+      window._storageFrozen = true;
+    }
+    var res = moverPerfilDeMesa(localStorage, p.id, mesaId);
+    if (!res.ok) {
+      window._storageFrozen = false;
+      showToast(res.erro);
+      renderPerfisUi();
+      return;
+    }
+    if (res.precisaRecarregar) { window.location.reload(); return; }
+    if (eraAtivo) window._storageFrozen = false;
+    renderPerfisUi();
+  }
+
+  function renderListaMesas() {
+    var indice = indiceAtual();
+    if (!mesasLista || !indice) return;
+    mesasLista.innerHTML = '';
+    var cheio = indice.mesas.length >= MAX_MESAS;
+    Array.prototype.forEach.call(mesasNovoForm.elements, function (x) { x.disabled = cheio; });
+    mesasLimite.hidden = !cheio;
+    mesasLimite.textContent = cheio ? 'Limite de ' + MAX_MESAS + ' mesas atingido.' : '';
+
+    indice.mesas.forEach(function (m) {
+      var qtd = indice.perfis.filter(function (p) { return p.mesaId === m.id; }).length;
+      var ativa = m.id === indice.mesaAtivaId;
+      var card = elPerfil('div', 'perfis-card' + (ativa ? ' is-ativo' : ''));
+      var head = elPerfil('div', 'perfis-card-head');
+      head.appendChild(elPerfil('span', 'perfis-card-nome', m.nome));
+      if (ativa) head.appendChild(elPerfil('span', 'perfis-ativo-tag', 'Em uso'));
+      head.appendChild(elPerfil('span', 'perfis-card-meta', qtd + (qtd === 1 ? ' personagem' : ' personagens')));
+      card.appendChild(head);
+
+      var acoes = elPerfil('div', 'perfis-card-acoes');
+      acoes.appendChild(botaoPerfil('Renomear', 'btn-ghost', function () {
+        if (card.querySelector('.perfis-confirma')) return;
+        var box = elPerfil('form', 'perfis-confirma');
+        var inp = elPerfil('input');
+        inp.type = 'text';
+        inp.maxLength = 60;
+        inp.value = m.nome;
+        inp.setAttribute('aria-label', 'Novo nome da mesa ' + m.nome);
+        box.appendChild(inp);
+        var salvar = elPerfil('button', 'btn-ghost btn-strong', 'Salvar');
+        salvar.type = 'submit';
+        box.appendChild(salvar);
+        box.appendChild(botaoPerfil('Cancelar', 'btn-reset', function () { box.remove(); }));
+        box.addEventListener('submit', function (ev) {
+          ev.preventDefault();
+          if (!abaPodeGravar()) return;
+          var res = renomearMesaNoStorage(localStorage, m.id, inp.value);
+          if (!res.ok) { showToast(res.erro); return; }
+          renderPerfisUi();
+        });
+        card.appendChild(box);
+        inp.focus();
+        inp.select();
+      }));
+      var exc = botaoPerfil('Excluir', 'btn-ghost', function () {
+        if (!abaPodeGravar()) return;
+        var res = excluirMesaNoStorage(localStorage, m.id);
+        showToast(res.ok ? 'Mesa ' + m.nome + ' excluída.' : res.erro);
+        renderPerfisUi();
+      });
+      if (qtd > 0 || indice.mesas.length <= 1) {
+        exc.disabled = true;
+        exc.title = qtd > 0 ? 'Mova ou exclua os personagens desta mesa antes' : 'É a única mesa';
+      }
+      acoes.appendChild(exc);
+      card.appendChild(acoes);
+      mesasLista.appendChild(card);
+    });
+  }
+
+  function renderPerfisUi() {
+    renderSeletorPerfis();
+    if (perfisDlg && perfisDlg.open) {
+      renderListaPerfis();
+      renderListaMesas();
+    }
+  }
+
+  function mostrarAbaPerfis(qual) {
+    var mesas = qual === 'mesas';
+    abaPerfisBtn.classList.toggle('active', !mesas);
+    abaMesasBtn.classList.toggle('active', mesas);
+    abaPerfisBtn.setAttribute('aria-selected', mesas ? 'false' : 'true');
+    abaMesasBtn.setAttribute('aria-selected', mesas ? 'true' : 'false');
+    painelPerfis.hidden = mesas;
+    painelMesas.hidden = !mesas;
+  }
+
+  function abrirPerfisDialog(opts) {
+    if (!perfisDlg) return;
+    var o = opts || {};
+    atualizarMetaAtivo();
+    mostrarAbaPerfis(o.aba || 'perfis');
+    if (!perfisDlg.open && perfisDlg.showModal) perfisDlg.showModal();
+    renderListaPerfis();
+    renderListaMesas();
+    if (o.focarNovo && perfisNovoNome && !perfisNovoNome.disabled) perfisNovoNome.focus();
+  }
+
+  function fecharPerfisDialog() {
+    if (perfisDlg && perfisDlg.open && perfisDlg.close) perfisDlg.close();
+  }
+
+  if (perfilSel) {
+    renderSeletorPerfis();
+    // Nível e nome podem ter mudado desde o último render: atualiza antes de abrir a lista
+    perfilSel.addEventListener('focus', atualizarMetaAtivo);
+    perfilSel.addEventListener('mousedown', atualizarMetaAtivo);
+    perfilSel.addEventListener('change', function () {
+      var v = perfilSel.value;
+      var indice = indiceAtual();
+      if (v === '__novo' || v === '__gerenciar') {
+        if (indice) perfilSel.value = indice.perfilAtivoId;
+        abrirPerfisDialog({ aba: 'perfis', focarNovo: v === '__novo' });
+        return;
+      }
+      var res = trocarPerfilComSeguranca(v);
+      if (!res.ok && indice) perfilSel.value = indice.perfilAtivoId;
+    });
+  }
+
+  var perfilNomeCampo = document.getElementById('perfil-nome');
+  if (perfilNomeCampo) {
+    var perfilNomeMetaTimer = null;
+    perfilNomeCampo.addEventListener('input', function () {
+      clearTimeout(perfilNomeMetaTimer);
+      // Depois do debounce de 200 ms do saveState
+      perfilNomeMetaTimer = setTimeout(atualizarMetaAtivo, 260);
+    });
+  }
+  ['perfil-nivel', 'perfil-arquetipo'].forEach(function (id) {
+    var c = document.getElementById(id);
+    if (c) c.addEventListener('change', function () { setTimeout(atualizarMetaAtivo, 0); });
+  });
+
+  if (perfisDlg) {
+    document.getElementById('perfis-close').addEventListener('click', fecharPerfisDialog);
+    perfisDlg.addEventListener('click', function (ev) { if (ev.target === perfisDlg) fecharPerfisDialog(); });
+    abaPerfisBtn.addEventListener('click', function () { mostrarAbaPerfis('perfis'); });
+    abaMesasBtn.addEventListener('click', function () { mostrarAbaPerfis('mesas'); });
+
+    perfisNovoForm.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      if (!abaPodeGravar()) return;
+      var res = criarNovoPerfilNoStorage(localStorage, { nome: perfisNovoNome.value, mesaId: perfisNovoMesa.value });
+      if (!res.ok) { showToast(res.erro); return; }
+      perfisNovoNome.value = '';
+      renderPerfisUi();
+      showToast(res.perfil.nome + ' criado.', 'Usar agora', function () {
+        fecharPerfisDialog();
+        trocarPerfilComSeguranca(res.perfil.id);
+      });
+    });
+
+    mesasNovoForm.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      if (!abaPodeGravar()) return;
+      var res = criarNovaMesaNoStorage(localStorage, { nome: mesasNovoNome.value, copiarAtual: mesasNovoCopiar.checked });
+      if (!res.ok) { showToast(res.erro); return; }
+      mesasNovoNome.value = '';
+      mesasNovoCopiar.checked = false;
+      renderPerfisUi();
+      showToast('Mesa ' + res.mesa.nome + ' criada. Mova ou crie personagens nela na aba Personagens.');
+    });
+
+    lixeiraBtn.addEventListener('click', function () {
+      if (!abaPodeGravar()) return;
+      var res = restaurarPerfilExcluido(localStorage);
+      showToast(res.ok ? res.perfil.nome + ' voltou.' : res.erro);
+      renderPerfisUi();
+    });
+  }
+
+  // Alt+P: abre a troca de personagem de qualquer lugar da página
+  document.addEventListener('keydown', function (ev) {
+    if (!ev.altKey || ev.ctrlKey || ev.metaKey) return;
+    if (String(ev.key || '').toLowerCase() !== 'p') return;
+    if (document.querySelector('dialog[open]') || !perfilSel) return;
+    ev.preventDefault();
+    atualizarMetaAtivo();
+    perfilSel.focus();
+    try { if (perfilSel.showPicker) perfilSel.showPicker(); } catch (e) {}
+  });
 
   var state = null;
 
@@ -19363,10 +20575,32 @@
     });
   }
 
+  // Outra aba trocou de personagem: as chaves ativas agora são dele. Esta aba para de
+  // gravar (safeStorageSet respeita _storageFrozen) e pede para recarregar.
+  function congelarAbaPorTrocaDePerfil() {
+    if (window._storageFrozen) return;
+    window._storageFrozen = true;
+    var banner = document.getElementById('perfil-tab-banner');
+    if (banner) {
+      banner.hidden = false;
+      var btn = document.getElementById('perfil-tab-reload');
+      if (btn) btn.onclick = function () { window.location.reload(); };
+    } else {
+      showToast('Outra aba trocou de personagem. Recarregue esta aba antes de continuar.', '', null, 15000);
+    }
+  }
+
   // Sincronia automática entre abas abertas (evita sobrescrever Carteira/Lista/Estoque em sessões com 2 abas)
   if (typeof window !== 'undefined' && window.addEventListener) {
     window.addEventListener('storage', function (ev) {
-      if (!ev || !ev.key || ev.newValue == null) return;
+      if (!ev || !ev.key || window._storageFrozen) return;
+      // Antes de qualquer chave ativa: se a outra aba está trocando de perfil, os próximos
+      // eventos trazem dados de outro personagem e não podem entrar nesta tela.
+      if (eventoIndicaTrocaDePerfil(ev.key, ev.oldValue, ev.newValue)) {
+        congelarAbaPorTrocaDePerfil();
+        return;
+      }
+      if (ev.newValue == null) return;
       try {
         if (ev.key === STORAGE_KEY) {
           state = mergeEstado(JSON.parse(ev.newValue));

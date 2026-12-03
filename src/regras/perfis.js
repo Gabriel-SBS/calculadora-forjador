@@ -2,6 +2,7 @@
   // índice + gavetas, troca segura em duas etapas, diagnóstico e simulador de migração.
   var INDICE_PERFIS_KEY = 'forjador-indice-v1';
   var TROCA_LOCK_KEY = 'forjador-troca-lock-v1';
+  var LIXEIRA_PERFIL_KEY = 'forjador-lixeira-v1';
   var MAX_PERFIS = 12;
   var MAX_MESAS = 6;
 
@@ -29,8 +30,12 @@
     { key: 'forjador-sintonizacao-v1', secao: 'itensSintonizados', label: 'Itens Mágicos Sintonizados' },
     { key: 'forjador-notas-v1', secao: 'notasOficina', label: 'Caderno da Oficina' },
     { key: 'forjador-cartao-autor-v1', secao: 'cartaoAutor', label: 'Assinatura do Cartão' },
-    { key: 'forjador-oficina', secao: 'oficina', label: 'Aba ativa' }
+    { key: 'forjador-oficina', secao: 'oficina', label: 'Aba ativa' },
+    // Fica na gaveta do perfil: se fosse do navegador, restaurar no Tharion
+    // poderia trazer a foto que o Jordan salvou por último.
+    { key: 'forjador-autosnapshot-v1', secao: 'pontoRecuperacao', label: 'Ponto de Recuperação' }
   ];
+  var CHAVES_SO_DO_PROPRIO_PERFIL = ['forjador-autosnapshot-v1'];
 
   var CHAVES_MESA = [
     { key: 'forjador-regras-casa-v1', secao: 'regrasCasa', label: 'Regras da Casa da mesa' },
@@ -46,9 +51,9 @@
     { key: 'forjador-modo-forja', label: 'Animação de partículas' },
     { key: 'forjador-ultimo-backup-v1', label: 'Data do último backup' },
     { key: 'forjador-novidades-visto', label: 'Versão vista em Novidades' },
-    { key: 'forjador-autosnapshot-v1', label: 'Ponto de Recuperação' },
     { key: INDICE_PERFIS_KEY, label: 'Índice de Perfis e Mesas' },
     { key: TROCA_LOCK_KEY, label: 'Marcador de troca segura' },
+    { key: LIXEIRA_PERFIL_KEY, label: 'Último personagem excluído' },
     { key: 'tema', label: 'Tema (claro / escuro)' }
   ];
 
@@ -271,6 +276,20 @@
     return { ok: true, trocouMesa: destinoMesaId !== origemMesaId, destino: destino, indice: indice };
   }
 
+  // Lê um evento 'storage' vindo de outra aba e diz se ela começou ou concluiu
+  // uma troca de perfil. A troca grava o lock antes de mexer nas chaves ativas,
+  // então quem ouve o lock congela a aba antes de receber os dados do outro personagem.
+  function eventoIndicaTrocaDePerfil(key, oldValue, newValue) {
+    if (key === TROCA_LOCK_KEY) return newValue != null;
+    if (key !== INDICE_PERFIS_KEY || oldValue == null || newValue == null) return false;
+    try {
+      var antes = JSON.parse(oldValue);
+      var depois = JSON.parse(newValue);
+      if (!antes || !depois || !antes.perfilAtivoId) return false;
+      return antes.perfilAtivoId !== depois.perfilAtivoId;
+    } catch (e) { return false; }
+  }
+
   function criarNovoPerfilNoStorage(st, opts) {
     var indice = lerIndicePerfis(st) || criarIndiceInicial(st).indice;
     if (indice.perfis.length >= MAX_PERFIS) {
@@ -293,6 +312,7 @@
           try { return JSON.parse(_stGet(st, gavetaPerfilKey(o.duplicarDeId)) || '{}'); } catch (e) { return {}; }
         })();
       gavetaDados = Object.assign({}, srcDados);
+      CHAVES_SO_DO_PROPRIO_PERFIL.forEach(function (k) { delete gavetaDados[k]; });
       if (gavetaDados['forjador-calc-v5']) {
         try {
           var stObj = JSON.parse(gavetaDados['forjador-calc-v5']);
@@ -366,10 +386,144 @@
 
     var removido = indice.perfis.filter(function (p) { return p.id === id; })[0];
     var gavetaBackup = _stGet(st, gavetaPerfilKey(id));
+    // A lixeira guarda só o último excluído: é o que dá para desfazer mesmo depois
+    // de o aviso sumir ou de a página recarregar.
+    _stSet(st, LIXEIRA_PERFIL_KEY, JSON.stringify({
+      excluidoEm: new Date().toISOString(),
+      perfil: removido,
+      gaveta: gavetaBackup || '{}'
+    }));
     indice.perfis = indice.perfis.filter(function (p) { return p.id !== id; });
     _stRemove(st, gavetaPerfilKey(id));
     gravarIndicePerfis(st, indice);
     return { ok: true, eraAtivo: eraAtivo, removido: removido, gavetaBackup: gavetaBackup, indice: indice };
+  }
+
+  function lerLixeiraPerfil(st) {
+    try {
+      var obj = JSON.parse(_stGet(st, LIXEIRA_PERFIL_KEY) || 'null');
+      if (obj && obj.perfil && obj.perfil.id) return obj;
+    } catch (e) {}
+    return null;
+  }
+
+  function restaurarPerfilExcluido(st) {
+    var lix = lerLixeiraPerfil(st);
+    if (!lix) return { ok: false, erro: 'Nenhum personagem excluído para restaurar.' };
+    var indice = lerIndicePerfis(st) || criarIndiceInicial(st).indice;
+    if (indice.perfis.length >= MAX_PERFIS) {
+      return { ok: false, erro: 'Limite de ' + MAX_PERFIS + ' personagens atingido. Exclua outro antes de restaurar.' };
+    }
+    var perfil = Object.assign({}, lix.perfil);
+    if (indice.perfis.some(function (p) { return p.id === perfil.id; })) {
+      perfil.id = 'perf_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5);
+    }
+    if (!indice.mesas.some(function (m) { return m.id === perfil.mesaId; })) {
+      perfil.mesaId = indice.mesaAtivaId || indice.mesas[0].id;
+    }
+    _stSet(st, gavetaPerfilKey(perfil.id), typeof lix.gaveta === 'string' ? lix.gaveta : JSON.stringify(lix.gaveta || {}));
+    indice.perfis.push(perfil);
+    gravarIndicePerfis(st, indice);
+    _stRemove(st, LIXEIRA_PERFIL_KEY);
+    return { ok: true, perfil: perfil, indice: indice };
+  }
+
+  // Lê e grava o forjador-calc-v5 de um perfil, esteja ele ativo (chave solta) ou na gaveta
+  function _editarEstadoDoPerfil(st, indice, id, fn) {
+    if (id === indice.perfilAtivoId) {
+      try {
+        var atual = JSON.parse(_stGet(st, 'forjador-calc-v5') || '{}') || {};
+        fn(atual);
+        _stSet(st, 'forjador-calc-v5', JSON.stringify(atual));
+      } catch (e) {}
+      return;
+    }
+    try {
+      var gaveta = JSON.parse(_stGet(st, gavetaPerfilKey(id)) || '{}') || {};
+      var est = JSON.parse(gaveta['forjador-calc-v5'] || '{}') || {};
+      fn(est);
+      gaveta['forjador-calc-v5'] = JSON.stringify(est);
+      _stSet(st, gavetaPerfilKey(id), JSON.stringify(gaveta));
+    } catch (e) {}
+  }
+
+  function _acharPerfil(indice, id) {
+    for (var i = 0; i < indice.perfis.length; i++) if (indice.perfis[i].id === id) return indice.perfis[i];
+    return null;
+  }
+
+  // Renomear e trocar a cor. O nome também vai para o estado do personagem,
+  // que é o que aparece no campo "Personagem", no Cartão e na Ficha .md.
+  function atualizarPerfilNoStorage(st, id, campos) {
+    var indice = lerIndicePerfis(st);
+    if (!indice) return { ok: false, erro: 'Índice não encontrado.' };
+    var perfil = _acharPerfil(indice, id);
+    if (!perfil) return { ok: false, erro: 'Personagem não encontrado.' };
+    var c = campos || {};
+    if (typeof c.nome === 'string') {
+      var nome = c.nome.trim().slice(0, 60);
+      if (!nome) return { ok: false, erro: 'O nome não pode ficar vazio.' };
+      perfil.nome = nome;
+      _editarEstadoDoPerfil(st, indice, id, function (est) { est.nomePersonagem = nome; });
+    }
+    if (typeof c.cor === 'string' && PERFIL_CORES.some(function (x) { return x.id === c.cor; })) {
+      perfil.cor = c.cor;
+    }
+    perfil.atualizadoEm = new Date().toISOString();
+    gravarIndicePerfis(st, indice);
+    return { ok: true, perfil: perfil, indice: indice };
+  }
+
+  // Copia nome, nível e arquétipo do estado ativo para o índice, para o seletor
+  // mostrar o que está na tela. Roda antes de trocar e quando o nome muda.
+  function sincronizarMetaPerfilAtivo(st) {
+    var indice = lerIndicePerfis(st);
+    if (!indice) return null;
+    var perfil = _acharPerfil(indice, indice.perfilAtivoId);
+    if (!perfil) return null;
+    try {
+      var est = JSON.parse(_stGet(st, 'forjador-calc-v5') || '{}') || {};
+      if (typeof est.nomePersonagem === 'string' && est.nomePersonagem.trim()) perfil.nome = est.nomePersonagem.trim().slice(0, 60);
+      perfil.nivel = Math.max(1, Math.min(20, Math.floor(num(est.nivelForjador, perfil.nivel || 1))));
+      if (typeof est.arquetipoForjador === 'string' && est.arquetipoForjador) perfil.arquetipo = est.arquetipoForjador;
+    } catch (e) {}
+    gravarIndicePerfis(st, indice);
+    return indice;
+  }
+
+  // Mover de mesa. Se o personagem for o ativo, as Regras da Casa e o Homebrew
+  // em uso também trocam, então a tela precisa recarregar.
+  function moverPerfilDeMesa(st, id, mesaId) {
+    var indice = lerIndicePerfis(st);
+    if (!indice) return { ok: false, erro: 'Índice não encontrado.' };
+    var perfil = _acharPerfil(indice, id);
+    if (!perfil) return { ok: false, erro: 'Personagem não encontrado.' };
+    if (!indice.mesas.some(function (m) { return m.id === mesaId; })) return { ok: false, erro: 'Mesa não encontrada.' };
+    if (perfil.mesaId === mesaId) return { ok: true, precisaRecarregar: false, indice: indice };
+    var eraAtivo = id === indice.perfilAtivoId;
+    if (eraAtivo) {
+      _stSet(st, gavetaMesaKey(indice.mesaAtivaId), JSON.stringify(extrairChavesAtivas(st, CHAVES_MESA)));
+      var dados = {};
+      try { dados = JSON.parse(_stGet(st, gavetaMesaKey(mesaId)) || '{}') || {}; } catch (e) { dados = {}; }
+      aplicarChavesAtivas(st, dados, CHAVES_MESA);
+      indice.mesaAtivaId = mesaId;
+    }
+    perfil.mesaId = mesaId;
+    perfil.atualizadoEm = new Date().toISOString();
+    gravarIndicePerfis(st, indice);
+    return { ok: true, precisaRecarregar: eraAtivo, indice: indice };
+  }
+
+  function renomearMesaNoStorage(st, mesaId, nome) {
+    var indice = lerIndicePerfis(st);
+    if (!indice) return { ok: false, erro: 'Índice não encontrado.' };
+    var n = typeof nome === 'string' ? nome.trim().slice(0, 60) : '';
+    if (!n) return { ok: false, erro: 'O nome da mesa não pode ficar vazio.' };
+    var mesa = indice.mesas.filter(function (m) { return m.id === mesaId; })[0];
+    if (!mesa) return { ok: false, erro: 'Mesa não encontrada.' };
+    mesa.nome = n;
+    gravarIndicePerfis(st, indice);
+    return { ok: true, mesa: mesa, indice: indice };
   }
 
   function excluirMesaNoStorage(st, mesaId) {

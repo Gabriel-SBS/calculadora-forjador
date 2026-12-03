@@ -415,10 +415,32 @@
     });
   }
 
+  // Outra aba trocou de personagem: as chaves ativas agora são dele. Esta aba para de
+  // gravar (safeStorageSet respeita _storageFrozen) e pede para recarregar.
+  function congelarAbaPorTrocaDePerfil() {
+    if (window._storageFrozen) return;
+    window._storageFrozen = true;
+    var banner = document.getElementById('perfil-tab-banner');
+    if (banner) {
+      banner.hidden = false;
+      var btn = document.getElementById('perfil-tab-reload');
+      if (btn) btn.onclick = function () { window.location.reload(); };
+    } else {
+      showToast('Outra aba trocou de personagem. Recarregue esta aba antes de continuar.', '', null, 15000);
+    }
+  }
+
   // Sincronia automática entre abas abertas (evita sobrescrever Carteira/Lista/Estoque em sessões com 2 abas)
   if (typeof window !== 'undefined' && window.addEventListener) {
     window.addEventListener('storage', function (ev) {
-      if (!ev || !ev.key || ev.newValue == null) return;
+      if (!ev || !ev.key || window._storageFrozen) return;
+      // Antes de qualquer chave ativa: se a outra aba está trocando de perfil, os próximos
+      // eventos trazem dados de outro personagem e não podem entrar nesta tela.
+      if (eventoIndicaTrocaDePerfil(ev.key, ev.oldValue, ev.newValue)) {
+        congelarAbaPorTrocaDePerfil();
+        return;
+      }
+      if (ev.newValue == null) return;
       try {
         if (ev.key === STORAGE_KEY) {
           state = mergeEstado(JSON.parse(ev.newValue));

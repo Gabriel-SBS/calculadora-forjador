@@ -8,7 +8,9 @@ const path = require('path');
 
 (async () => {
   const browser = await chromium.launch({ channel: 'chrome', headless: true });
-  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  // Contexto explícito para o teste de duas abas abrir a segunda no mesmo localStorage
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (msg) => {
@@ -279,7 +281,17 @@ const path = require('path');
     await pwaPage.goto(`http://127.0.0.1:${port}/index.html`, { waitUntil: 'load' });
     // Aguarda SW ativo e controlando a página
     await pwaPage.evaluate(() => navigator.serviceWorker.ready);
-    await pwaPage.reload({ waitUntil: 'load' });
+    // O app também recarrega sozinho no controllerchange do SW; se as duas recargas
+    // se cruzarem, o Playwright perde a página. Tenta de novo em vez de falhar.
+    for (let tentativa = 1; ; tentativa++) {
+      try {
+        await pwaPage.reload({ waitUntil: 'load' });
+        break;
+      } catch (err) {
+        if (tentativa >= 3) throw err;
+        await pwaPage.waitForTimeout(500);
+      }
+    }
     const hasCtrl = await pwaPage.evaluate(() => !!navigator.serviceWorker.controller);
     if (!hasCtrl) throw new Error('Service Worker não assumiu controle da página');
     // Simula queda total de internet e recarrega a raiz '/'
@@ -338,6 +350,76 @@ const path = require('path');
   await page.click('#diag-snap-restore-btn');
   await page.click('#diag-close');
 
+  // v9.0: outra aba começa a trocar de personagem → esta congela antes de receber os dados dele
+  const outraAba = await page.context().newPage();
+  await outraAba.goto(page.url());
+  await outraAba.evaluate(() => {
+    localStorage.setItem('forjador-troca-lock-v1', JSON.stringify({ destinoPerfilId: 'perf_x', origemPerfilId: 'perfil_principal' }));
+    localStorage.setItem('forjador-carteira-v1', JSON.stringify({ po: 999, pp: 0, pc: 0, hist: [] }));
+  });
+  await page.locator('#perfil-tab-banner').waitFor({ state: 'visible', timeout: 3000 });
+  const congelada = await page.evaluate(() => window._storageFrozen === true);
+  if (!congelada) throw new Error('A aba não congelou ao ver a troca de perfil em outra aba');
+  const poNaTela = await page.locator('#carteira-po').inputValue().catch(() => '');
+  if (poNaTela === '999') throw new Error('A aba congelada recebeu a Carteira do outro personagem');
+  await outraAba.evaluate(() => localStorage.removeItem('forjador-troca-lock-v1'));
+  await outraAba.close();
+  await page.click('#perfil-tab-reload');
+  await page.waitForLoadState('load');
+  if (await page.locator('#perfil-tab-banner').isVisible()) throw new Error('Banner de outra aba continuou após recarregar');
+
+  // v9.0 Etapa 1: criar Tharion, alternar sem misturar Carteira/Lista e criar segunda mesa
+  const lerStorage = () => page.evaluate(() => ({
+    carteira: localStorage.getItem('forjador-carteira-v1'),
+    lista: localStorage.getItem('forjador-lista-v1'),
+    indice: JSON.parse(localStorage.getItem('forjador-indice-v1') || 'null'),
+  }));
+  const antes = await lerStorage();
+  if (!antes.indice || antes.indice.perfis.length !== 1) throw new Error('Índice de perfis não foi criado no boot');
+  const jordanId = antes.indice.perfilAtivoId;
+  if (!(await page.title()).includes('Jordan')) throw new Error('Título da aba sem o nome do personagem: ' + await page.title());
+
+  await page.selectOption('#perfil-sel', '__novo');
+  await page.locator('#perfis-dialog[open]').waitFor();
+  await page.fill('#perfis-novo-nome', 'Tharion');
+  await page.click('#perfis-novo-form button[type="submit"]');
+  const cardTharion = page.locator('#perfis-lista .perfis-card', { hasText: 'Tharion' });
+  await cardTharion.waitFor();
+  await Promise.all([
+    page.waitForEvent('load'),
+    cardTharion.getByRole('button', { name: 'Usar' }).click(),
+  ]);
+  const noTharion = await lerStorage();
+  if (noTharion.indice.perfilAtivoId === jordanId) throw new Error('Não trocou para o Tharion');
+  if (noTharion.carteira === antes.carteira && antes.carteira) throw new Error('Tharion herdou a Carteira do Jordan');
+  if (noTharion.lista === antes.lista && antes.lista && antes.lista !== '[]') throw new Error('Tharion herdou a Lista do Jordan');
+  if ((await page.inputValue('#perfil-nome')) !== 'Tharion') throw new Error('Campo Personagem não mostra Tharion');
+  if (!(await page.title()).includes('Tharion')) throw new Error('Título da aba não mudou para Tharion');
+
+  await Promise.all([page.waitForEvent('load'), page.selectOption('#perfil-sel', jordanId)]);
+  const deVolta = await lerStorage();
+  if (deVolta.carteira !== antes.carteira) throw new Error('A Carteira do Jordan não voltou igual');
+  if (deVolta.lista !== antes.lista) throw new Error('A Lista do Jordan não voltou igual');
+
+  await page.selectOption('#perfil-sel', '__gerenciar');
+  await page.click('#perfis-aba-mesas');
+  await page.fill('#mesas-novo-nome', 'Mesa do Caio');
+  await page.click('#mesas-novo-form button[type="submit"]');
+  await page.locator('#mesas-lista .perfis-card', { hasText: 'Mesa do Caio' }).waitFor();
+  const grupos = await page.locator('#perfil-sel optgroup').count();
+  if (grupos < 1) throw new Error('Seletor não foi atualizado depois de criar a mesa');
+
+  // Modal em 390px: nada pode vazar para o lado
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.click('#perfis-aba-perfis');
+  const vazaModal = await page.evaluate(() => {
+    const card = document.querySelector('#perfis-dialog .nov-card');
+    return card.scrollWidth - card.clientWidth;
+  });
+  if (vazaModal > 2) throw new Error(`Modal de personagens vaza ${vazaModal}px em 390px`);
+  await page.click('#perfis-close');
+  await page.setViewportSize({ width: 1280, height: 900 });
+
   // Auditoria mobile 390px sem overflow horizontal nas 4 abas
   await page.setViewportSize({ width: 390, height: 844 });
   for (const tabId of ['#tab-forja', '#tab-arcano', '#tab-bombas', '#tab-herbalismo']) {
@@ -358,7 +440,7 @@ const path = require('path');
   if (errors.length) {
     throw new Error('Erros no console/página: ' + errors.join(' | '));
   }
-  console.log('E2E v8.9 OK — 10 fluxos (incluindo v8.9, Diagnóstico, Ponto de Recuperação, 390px mobile e PWA offline) verificados com 0 erros.');
+  console.log('E2E OK — 12 fluxos (incluindo Diagnóstico, Ponto de Recuperação, Personagens e Mesas, troca de perfil em outra aba, 390px mobile e PWA offline) verificados com 0 erros.');
   await browser.close();
 })().catch((err) => {
   console.error(err);

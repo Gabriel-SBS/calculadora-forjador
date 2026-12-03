@@ -1,6 +1,6 @@
 # Roadmap e Padrão de Versionamento
 
-Este documento organiza como as versões da Calculadora do Forjador vão evoluir daqui para frente. Em vez de lançar atualizações soltas, cada número menor tem um foco definido: primeiro arrumamos a casa (estrutura, design e estabilidade), depois melhoramos o que já existe e só no final do ciclo empilhamos conteúdo novo antes da próxima major.
+Este documento organiza como as versões da Calculadora do Forjador vão evoluir daqui para frente. A major (`X.0`) é o lançamento: chega grande, com a mudança de estrutura e os recursos novos juntos. Os números menores vêm depois para lapidar o que a major trouxe, cada um com um foco definido: primeiro arrumamos a casa (estrutura, design e estabilidade), depois melhoramos o que já existe e só no final do ciclo empilhamos conteúdo novo antes da próxima major.
 
 ## Regra dos números (`X.1` a `X.9` → `X+1.0`)
 
@@ -13,7 +13,7 @@ Este documento organiza como as versões da Calculadora do Forjador vão evoluir
 - `.7` — Recursos menores novos que encaixam no fluxo atual
 - `.8` — Conteúdo novo e opções de personalização
 - `.9` — Estabilização geral e preparação do formato de dados para a próxima major
-- `X+1.0` — Mudança grande de estrutura ou forma de uso
+- `X+1.0` — Lançamento grande: mudança de estrutura ou forma de uso junto com o pacote de recursos novos da versão
 
 Bugs urgentes que aparecerem no meio do caminho entram como patch (`8.1.1`, `8.2.1`...) sem bagunçar a ordem do ciclo.
 

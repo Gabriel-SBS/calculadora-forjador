@@ -114,6 +114,11 @@
   </nav>
 
   <section class="forj-perfil-bar" id="forj-perfil-bar" aria-label="Perfil do Forjador">
+    <div class="forj-perfil-item perfil-sel-wrap">
+      <span class="perfil-dot" id="perfil-sel-dot" aria-hidden="true"></span>
+      <label for="perfil-sel" class="sr-only">Trocar de personagem (Alt+P)</label>
+      <select id="perfil-sel" title="Trocar de personagem (Alt+P)"></select>
+    </div>
     <div class="forj-perfil-item forj-perfil-nome">
       <label for="perfil-nome">Personagem</label>
       <input id="perfil-nome" type="text" maxlength="60" placeholder="Ex.: Jordan" />
@@ -1990,6 +1995,56 @@
     </div>
   </div>
 </dialog>
+
+<dialog class="nov-dialog" id="perfis-dialog" aria-labelledby="perfis-title">
+  <div class="nov-card">
+    <header class="nov-head">
+      <div>
+        <h2 id="perfis-title">Personagens e Mesas</h2>
+        <p class="nov-sub" id="perfis-sub">Cada personagem guarda a própria Carteira, Lista, Estoques e Arsenal. Cada mesa guarda as Regras da Casa e o Homebrew.</p>
+      </div>
+      <button type="button" class="nov-close" id="perfis-close" aria-label="Fechar personagens e mesas" title="Fechar">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <div class="nov-body">
+      <div class="segmented perfis-abas" role="tablist" aria-label="Personagens ou mesas">
+        <button type="button" class="seg-btn active" id="perfis-aba-perfis" role="tab" aria-selected="true" aria-controls="perfis-painel-perfis">Personagens</button>
+        <button type="button" class="seg-btn" id="perfis-aba-mesas" role="tab" aria-selected="false" aria-controls="perfis-painel-mesas">Mesas</button>
+      </div>
+
+      <div id="perfis-painel-perfis" role="tabpanel" aria-labelledby="perfis-aba-perfis">
+        <form class="perfis-novo" id="perfis-novo-form">
+          <input id="perfis-novo-nome" type="text" maxlength="60" placeholder="Nome do novo personagem" aria-label="Nome do novo personagem" />
+          <select id="perfis-novo-mesa" aria-label="Mesa do novo personagem"></select>
+          <button type="submit" class="btn-ghost btn-strong">+ Criar em branco</button>
+        </form>
+        <p class="mao-obra-note" id="perfis-limite" hidden></p>
+        <div class="perfis-lista" id="perfis-lista"></div>
+        <div class="diag-box" id="perfis-lixeira" hidden>
+          <p class="diag-title">Último personagem excluído</p>
+          <p class="mao-obra-note" id="perfis-lixeira-meta" style="margin:0 0 8px"></p>
+          <button type="button" class="btn-ghost" id="perfis-lixeira-btn">Restaurar</button>
+        </div>
+      </div>
+
+      <div id="perfis-painel-mesas" role="tabpanel" aria-labelledby="perfis-aba-mesas" hidden>
+        <form class="perfis-novo" id="mesas-novo-form">
+          <input id="mesas-novo-nome" type="text" maxlength="60" placeholder="Nome da nova mesa" aria-label="Nome da nova mesa" />
+          <label class="perfis-check"><input type="checkbox" id="mesas-novo-copiar" /> Copiar Regras da Casa e Homebrew da mesa atual</label>
+          <button type="submit" class="btn-ghost btn-strong">+ Criar mesa</button>
+        </form>
+        <p class="mao-obra-note" id="mesas-limite" hidden></p>
+        <div class="perfis-lista" id="mesas-lista"></div>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<div class="pwa-update-bar perfil-tab-banner" id="perfil-tab-banner" role="alert" hidden>
+  <span>Outra aba trocou de personagem. Esta aba parou de salvar para não misturar os dados.</span>
+  <button type="button" class="btn-ghost btn-strong" id="perfil-tab-reload">Recarregar</button>
+</div>
 
 <div class="pwa-update-bar" id="pwa-update-bar" role="status" hidden>
   <span>Saiu atualização nova da calculadora.</span>
