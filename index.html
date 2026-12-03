@@ -3747,7 +3747,9 @@
               <button type="button" class="li-qty-btn" id="bm-polv-dec" aria-label="Remover 1 carga de pólvora">−</button>
               <button type="button" class="li-qty-btn" id="bm-polv-inc" aria-label="Adicionar 1 carga de pólvora">+</button>
               <button type="button" class="li-qty-btn li-qty-btn-wide" id="bm-polv-lote" title="Adicionar +2 cargas">+2</button>
+              <button type="button" class="li-qty-btn li-qty-btn-wide" id="bm-polv-lote5" title="Adicionar +5 cargas">+5</button>
               <button type="button" class="btn-ghost li-open-btn" id="bm-polv-usar" hidden>Descontar</button>
+              <button type="button" class="btn-reset" id="bm-polv-clear" hidden>zerar</button>
             </span>
           </div>
           <div class="tipo-info" id="bomba-polvora-search-info" role="region" hidden>
@@ -4307,6 +4309,11 @@
         <span class="label">Ramos na mochila</span>
         <button type="button" class="btn-reset" id="herbal-estoque-clear">zerar estoque</button>
       </div>
+      <div class="enc-flags" id="herbal-estoque-chips">
+        <button type="button" class="btn-chip active" data-herbf="todos" aria-pressed="true">Todos (8)</button>
+        <button type="button" class="btn-chip" data-herbf="mochila" aria-pressed="false">Na mochila</button>
+        <button type="button" class="btn-chip" data-herbf="faltam" aria-pressed="false">Faltam p/ Lista</button>
+      </div>
       <div class="forj-estoque-grid" id="herbal-estoque-grid"></div>
       <div class="forj-compras-box" id="herbal-compras-box">
         <div class="label-row">
@@ -4353,7 +4360,7 @@
     </div>
   </details>
 
-  <details class="magicos" id="manut-grupo-details" data-oficina-panel="forja">
+  <details class="magicos" id="manut-grupo-details">
     <summary class="magicos-summary">Manutenção Diária no Grupo <span class="magicos-sub">(Aprimoramento Meticuloso · p. 126–127)</span> <span class="mods-total" id="manut-grupo-badge">0 itens</span></summary>
     <div class="magicos-body">
       <p class="magicos-note" id="manut-grupo-note">Disponível a partir do 3º nível (1 item/h; 2/h no nv. 6; 3/h no nv. 9). Cada item suporta até 2 aprimoramentos por 24h.</p>
@@ -4442,7 +4449,7 @@
     </div>
   </details>
 
-  <details class="magicos" id="receitas-descobertas-details" data-oficina-panel="forja">
+  <details class="magicos" id="receitas-descobertas-details" data-oficina-panel="forja arcano">
     <summary class="magicos-summary">Receitas Descobertas <span class="magicos-sub">(Tier A/S e diagramas mágicos · p. 128)</span> <span class="mods-total" id="receitas-desc-badge">0/33 raros</span></summary>
     <div class="magicos-body">
       <p class="magicos-note" id="receitas-desc-note">Pelo Guia (p. 128), materiais Tier A e S exigem receitas secretas até o 14º nível. Marque abaixo quais você já descobriu na campanha.</p>
@@ -5380,9 +5387,22 @@
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v8.5';
+  var NOVIDADES_VERSAO = 'v8.5.1';
 
   var NOVIDADES = [
+    {
+      versao: 'v8.5.1',
+      titulo: 'Receitas em Arcano, Manutenção nas 4 abas e atalhos em Bombas e Herbalismo',
+      novo: [
+        'No Estoque dos 8 Ramos (Herbalismo), entraram os filtros Todos (8), Na mochila e Faltam p/ Lista para ver na hora o que você tem ou precisa comprar.',
+        'No Estoque de Pólvora (Bombas), entraram o atalho +5 cargas e o botão zerar (com Desfazer).'
+      ],
+      alterado: [
+        'Receitas Descobertas agora também aparece na aba Arcano & Alquimia (junto com Itens Mágicos e Transmutação).',
+        'Manutenção Diária no Grupo agora aparece nas 4 abas (respeitando o 3º nível quando a Progressão está ligada).',
+        'Cache offline atualizado para forjador-v8-5-1.'
+      ]
+    },
     {
       versao: 'v8.5',
       titulo: 'Conclusão integrada na Lista, Cartão direto dos Favoritos e pontes entre blocos',
@@ -8979,7 +8999,7 @@
     if (melhorSet) melhorSet.hidden = isProg && !prog.melhorDosMelhores;
     if (autoSet) autoSet.hidden = isProg && !prog.criacoesAutomaticas;
     if (excalSet) excalSet.hidden = isProg && !prog.excalibur;
-    if (manutDet) manutDet.hidden = (state.oficina !== 'forja') || (isProg && prog.nivel < 3);
+    if (manutDet) manutDet.hidden = isProg && prog.nivel < 3;
     if (descansoBtn) descansoBtn.hidden = isProg && prog.nivel < 3;
     if (obraSub) {
       obraSub.textContent = (!isProg || prog.nivel >= 2)
@@ -10755,7 +10775,8 @@
       b.setAttribute('aria-selected', on ? 'true' : 'false');
     });
     oficinaPanels.forEach(function (p) {
-      p.hidden = p.getAttribute('data-oficina-panel') !== ofi;
+      var alvos = (p.getAttribute('data-oficina-panel') || '').split(/\s+/).filter(Boolean);
+      p.hidden = alvos.indexOf(ofi) === -1;
     });
 
     // Notifica o canvas de partículas e a barra de tema
@@ -10881,7 +10902,9 @@
   var bmPolvDecBtn = document.getElementById('bm-polv-dec');
   var bmPolvIncBtn = document.getElementById('bm-polv-inc');
   var bmPolvLoteBtn = document.getElementById('bm-polv-lote');
+  var bmPolvLote5Btn = document.getElementById('bm-polv-lote5');
   var bmPolvUsarBtn = document.getElementById('bm-polv-usar');
+  var bmPolvClearBtn = document.getElementById('bm-polv-clear');
 
   var POLVORA_ESTOQUE_KEY = 'forjador-polvora-estoque-v1';
   var estoquePolvora = 0;
@@ -10890,12 +10913,13 @@
     if (rawPolv != null) estoquePolvora = Math.max(0, Math.floor(Number(rawPolv) || 0));
   } catch (e) {}
   function saveEstoquePolvora() {
-    try { localStorage.setItem(POLVORA_ESTOQUE_KEY, String(estoquePolvora)); } catch (e) {}
+    safeStorageSet(POLVORA_ESTOQUE_KEY, String(estoquePolvora));
   }
   function renderEstoquePolvora(cargasNecessarias) {
     if (!bmPolvStockVal) return;
     bmPolvStockVal.textContent = String(estoquePolvora);
     if (bmPolvDecBtn) bmPolvDecBtn.disabled = estoquePolvora <= 0;
+    if (bmPolvClearBtn) bmPolvClearBtn.hidden = estoquePolvora <= 0;
     var need = Math.max(0, Math.floor(cargasNecessarias || 0));
     if (bmPolvStockNeed) {
       bmPolvStockNeed.textContent = need > 0 ? '(precisa de ' + need + (need === 1 ? ' carga)' : ' cargas)') : '';
@@ -10926,6 +10950,26 @@
     saveEstoquePolvora();
     if (state && state.oficina === 'bombas') updateBombas();
     else renderEstoquePolvora(0);
+  });
+  if (bmPolvLote5Btn) bmPolvLote5Btn.addEventListener('click', function () {
+    estoquePolvora = Math.min(999, estoquePolvora + 5);
+    saveEstoquePolvora();
+    if (state && state.oficina === 'bombas') updateBombas();
+    else renderEstoquePolvora(0);
+  });
+  if (bmPolvClearBtn) bmPolvClearBtn.addEventListener('click', function () {
+    if (estoquePolvora <= 0) return;
+    var prev = estoquePolvora;
+    estoquePolvora = 0;
+    saveEstoquePolvora();
+    if (state && state.oficina === 'bombas') updateBombas();
+    else renderEstoquePolvora(0);
+    showToast('Estoque de pólvora zerado.', 'Desfazer', function () {
+      estoquePolvora = prev;
+      saveEstoquePolvora();
+      if (state && state.oficina === 'bombas') updateBombas();
+      else renderEstoquePolvora(0);
+    });
   });
   if (bmPolvUsarBtn) bmPolvUsarBtn.addEventListener('click', function () {
     var cb = calcBombas();
@@ -11856,6 +11900,7 @@
   var herbalComprarCarteiraBtn = document.getElementById('herbal-comprar-carteira-btn');
   var herbalComboEl = null;
   var ultimaListaComprasHerbal = null;
+  var herbalEstoqueFiltro = 'todos';
 
   var RAMOS_ESTOQUE_KEY = 'forjador-ramos-estoque-v1';
   var estoqueRamos = estoqueRamosVazio();
@@ -11865,7 +11910,7 @@
   } catch (e) {}
 
   function saveEstoqueRamos() {
-    try { localStorage.setItem(RAMOS_ESTOQUE_KEY, JSON.stringify(estoqueRamos)); } catch (e) {}
+    safeStorageSet(RAMOS_ESTOQUE_KEY, JSON.stringify(estoqueRamos));
   }
 
   function renderListaComprasHerbal() {
@@ -11896,11 +11941,20 @@
   function renderEstoqueRamos() {
     if (!herbalEstoqueGrid) return;
     var total = 0;
+    var faltamMap = {};
+    if (herbalEstoqueFiltro === 'faltam') {
+      var lcCur = calcListaComprasHerbal(typeof lista !== 'undefined' ? lista : [], estoqueRamos, state ? state.herbalArtesao !== false : true);
+      (lcCur && lcCur.faltando || []).forEach(function (f) { faltamMap[f.id] = f.falta; });
+    }
     herbalEstoqueGrid.innerHTML = '';
+    var exibidos = 0;
     RAMOS_DB.forEach(function (r) {
       var val = Math.max(0, Math.floor(num(estoqueRamos[r.id], 0)));
       estoqueRamos[r.id] = val;
       total += val;
+      if (herbalEstoqueFiltro === 'mochila' && val <= 0) return;
+      if (herbalEstoqueFiltro === 'faltam' && !faltamMap[r.id]) return;
+      exibidos++;
       var card = document.createElement('div');
       card.className = 'forj-ramo-stock';
       var nm = document.createElement('span');
@@ -11958,9 +12012,30 @@
       card.appendChild(ctrl);
       herbalEstoqueGrid.appendChild(card);
     });
+    if (!exibidos) {
+      var pV = document.createElement('p');
+      pV.className = 'mao-obra-note';
+      pV.style.gridColumn = '1 / -1';
+      pV.textContent = herbalEstoqueFiltro === 'mochila'
+        ? 'Nenhum ramo na mochila ainda.'
+        : 'Nenhum ramo faltando para a Lista da sessão.';
+      herbalEstoqueGrid.appendChild(pV);
+    }
     if (herbalEstoqueBadge) herbalEstoqueBadge.textContent = total + (total === 1 ? ' ramo' : ' ramos');
     renderListaComprasHerbal();
   }
+
+  Array.prototype.forEach.call(document.querySelectorAll('#herbal-estoque-chips [data-herbf]'), function (btn) {
+    btn.addEventListener('click', function () {
+      herbalEstoqueFiltro = btn.getAttribute('data-herbf') || 'todos';
+      Array.prototype.forEach.call(document.querySelectorAll('#herbal-estoque-chips [data-herbf]'), function (b) {
+        var on = b === btn;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      renderEstoqueRamos();
+    });
+  });
 
   if (herbalEstoqueClearBtn) {
     herbalEstoqueClearBtn.addEventListener('click', function () {

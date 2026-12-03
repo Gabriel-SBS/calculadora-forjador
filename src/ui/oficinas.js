@@ -48,7 +48,8 @@
       b.setAttribute('aria-selected', on ? 'true' : 'false');
     });
     oficinaPanels.forEach(function (p) {
-      p.hidden = p.getAttribute('data-oficina-panel') !== ofi;
+      var alvos = (p.getAttribute('data-oficina-panel') || '').split(/\s+/).filter(Boolean);
+      p.hidden = alvos.indexOf(ofi) === -1;
     });
 
     // Notifica o canvas de partículas e a barra de tema

@@ -24,7 +24,9 @@
   var bmPolvDecBtn = document.getElementById('bm-polv-dec');
   var bmPolvIncBtn = document.getElementById('bm-polv-inc');
   var bmPolvLoteBtn = document.getElementById('bm-polv-lote');
+  var bmPolvLote5Btn = document.getElementById('bm-polv-lote5');
   var bmPolvUsarBtn = document.getElementById('bm-polv-usar');
+  var bmPolvClearBtn = document.getElementById('bm-polv-clear');
 
   var POLVORA_ESTOQUE_KEY = 'forjador-polvora-estoque-v1';
   var estoquePolvora = 0;
@@ -33,12 +35,13 @@
     if (rawPolv != null) estoquePolvora = Math.max(0, Math.floor(Number(rawPolv) || 0));
   } catch (e) {}
   function saveEstoquePolvora() {
-    try { localStorage.setItem(POLVORA_ESTOQUE_KEY, String(estoquePolvora)); } catch (e) {}
+    safeStorageSet(POLVORA_ESTOQUE_KEY, String(estoquePolvora));
   }
   function renderEstoquePolvora(cargasNecessarias) {
     if (!bmPolvStockVal) return;
     bmPolvStockVal.textContent = String(estoquePolvora);
     if (bmPolvDecBtn) bmPolvDecBtn.disabled = estoquePolvora <= 0;
+    if (bmPolvClearBtn) bmPolvClearBtn.hidden = estoquePolvora <= 0;
     var need = Math.max(0, Math.floor(cargasNecessarias || 0));
     if (bmPolvStockNeed) {
       bmPolvStockNeed.textContent = need > 0 ? '(precisa de ' + need + (need === 1 ? ' carga)' : ' cargas)') : '';
@@ -69,6 +72,26 @@
     saveEstoquePolvora();
     if (state && state.oficina === 'bombas') updateBombas();
     else renderEstoquePolvora(0);
+  });
+  if (bmPolvLote5Btn) bmPolvLote5Btn.addEventListener('click', function () {
+    estoquePolvora = Math.min(999, estoquePolvora + 5);
+    saveEstoquePolvora();
+    if (state && state.oficina === 'bombas') updateBombas();
+    else renderEstoquePolvora(0);
+  });
+  if (bmPolvClearBtn) bmPolvClearBtn.addEventListener('click', function () {
+    if (estoquePolvora <= 0) return;
+    var prev = estoquePolvora;
+    estoquePolvora = 0;
+    saveEstoquePolvora();
+    if (state && state.oficina === 'bombas') updateBombas();
+    else renderEstoquePolvora(0);
+    showToast('Estoque de pólvora zerado.', 'Desfazer', function () {
+      estoquePolvora = prev;
+      saveEstoquePolvora();
+      if (state && state.oficina === 'bombas') updateBombas();
+      else renderEstoquePolvora(0);
+    });
   });
   if (bmPolvUsarBtn) bmPolvUsarBtn.addEventListener('click', function () {
     var cb = calcBombas();

@@ -1,9 +1,22 @@
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v8.5';
+  var NOVIDADES_VERSAO = 'v8.5.1';
 
   var NOVIDADES = [
+    {
+      versao: 'v8.5.1',
+      titulo: 'Receitas em Arcano, Manutenção nas 4 abas e atalhos em Bombas e Herbalismo',
+      novo: [
+        'No Estoque dos 8 Ramos (Herbalismo), entraram os filtros Todos (8), Na mochila e Faltam p/ Lista para ver na hora o que você tem ou precisa comprar.',
+        'No Estoque de Pólvora (Bombas), entraram o atalho +5 cargas e o botão zerar (com Desfazer).'
+      ],
+      alterado: [
+        'Receitas Descobertas agora também aparece na aba Arcano & Alquimia (junto com Itens Mágicos e Transmutação).',
+        'Manutenção Diária no Grupo agora aparece nas 4 abas (respeitando o 3º nível quando a Progressão está ligada).',
+        'Cache offline atualizado para forjador-v8-5-1.'
+      ]
+    },
     {
       versao: 'v8.5',
       titulo: 'Conclusão integrada na Lista, Cartão direto dos Favoritos e pontes entre blocos',

@@ -122,6 +122,10 @@ Achou um número diferente do livro? Abra uma issue dizendo o item, os materiais
 
 ## O que mudou em cada versão
 
+### v8.5.1
+- **Receitas Descobertas** agora aparece também na aba **Arcano & Alquimia** (junto com encantamentos e transmutação) e **Manutenção Diária no Grupo** ficou acessível nas 4 abas (respeitando a trava do 3º nível da Progressão).
+- **Herbalismo e Bombas:** filtros *Todos (8)*, *Na mochila* e *Faltam p/ Lista* no Estoque dos 8 Ramos; atalho `+5` e botão **zerar** (com *Desfazer*) no Estoque de Pólvora.
+
 ### v8.5
 - **Conclusão integrada na Lista da sessão:** botões **Concluir** (por item) e **Concluir pendentes** (em lote) aplicam de uma vez **Carteira**, **Estoque de Matéria-Prima** (Forja), **Estoque dos 8 Ramos** (Herbalismo), **Estoque de Pólvora** (Bombas/Pólvora) e registro automático em **Durabilidade**, sempre com **Desfazer** único. O rodapé da Lista também avisa quando falta ouro na Carteira para os itens pendentes.
 - **Cartão PNG e `+ Lista` sem sair da conta atual:** botões **Cartão** direto na Lista e nos Projetos Favoritos, além de **`+ Lista`** nos Favoritos para encomendar receitas em 1 clique.

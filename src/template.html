@@ -678,7 +678,9 @@
               <button type="button" class="li-qty-btn" id="bm-polv-dec" aria-label="Remover 1 carga de pólvora">−</button>
               <button type="button" class="li-qty-btn" id="bm-polv-inc" aria-label="Adicionar 1 carga de pólvora">+</button>
               <button type="button" class="li-qty-btn li-qty-btn-wide" id="bm-polv-lote" title="Adicionar +2 cargas">+2</button>
+              <button type="button" class="li-qty-btn li-qty-btn-wide" id="bm-polv-lote5" title="Adicionar +5 cargas">+5</button>
               <button type="button" class="btn-ghost li-open-btn" id="bm-polv-usar" hidden>Descontar</button>
+              <button type="button" class="btn-reset" id="bm-polv-clear" hidden>zerar</button>
             </span>
           </div>
           <div class="tipo-info" id="bomba-polvora-search-info" role="region" hidden>
@@ -1238,6 +1240,11 @@
         <span class="label">Ramos na mochila</span>
         <button type="button" class="btn-reset" id="herbal-estoque-clear">zerar estoque</button>
       </div>
+      <div class="enc-flags" id="herbal-estoque-chips">
+        <button type="button" class="btn-chip active" data-herbf="todos" aria-pressed="true">Todos (8)</button>
+        <button type="button" class="btn-chip" data-herbf="mochila" aria-pressed="false">Na mochila</button>
+        <button type="button" class="btn-chip" data-herbf="faltam" aria-pressed="false">Faltam p/ Lista</button>
+      </div>
       <div class="forj-estoque-grid" id="herbal-estoque-grid"></div>
       <div class="forj-compras-box" id="herbal-compras-box">
         <div class="label-row">
@@ -1284,7 +1291,7 @@
     </div>
   </details>
 
-  <details class="magicos" id="manut-grupo-details" data-oficina-panel="forja">
+  <details class="magicos" id="manut-grupo-details">
     <summary class="magicos-summary">Manutenção Diária no Grupo <span class="magicos-sub">(Aprimoramento Meticuloso · p. 126–127)</span> <span class="mods-total" id="manut-grupo-badge">0 itens</span></summary>
     <div class="magicos-body">
       <p class="magicos-note" id="manut-grupo-note">Disponível a partir do 3º nível (1 item/h; 2/h no nv. 6; 3/h no nv. 9). Cada item suporta até 2 aprimoramentos por 24h.</p>
@@ -1373,7 +1380,7 @@
     </div>
   </details>
 
-  <details class="magicos" id="receitas-descobertas-details" data-oficina-panel="forja">
+  <details class="magicos" id="receitas-descobertas-details" data-oficina-panel="forja arcano">
     <summary class="magicos-summary">Receitas Descobertas <span class="magicos-sub">(Tier A/S e diagramas mágicos · p. 128)</span> <span class="mods-total" id="receitas-desc-badge">0/33 raros</span></summary>
     <div class="magicos-body">
       <p class="magicos-note" id="receitas-desc-note">Pelo Guia (p. 128), materiais Tier A e S exigem receitas secretas até o 14º nível. Marque abaixo quais você já descobriu na campanha.</p>

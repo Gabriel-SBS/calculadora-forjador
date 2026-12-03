@@ -1327,7 +1327,7 @@
     if (melhorSet) melhorSet.hidden = isProg && !prog.melhorDosMelhores;
     if (autoSet) autoSet.hidden = isProg && !prog.criacoesAutomaticas;
     if (excalSet) excalSet.hidden = isProg && !prog.excalibur;
-    if (manutDet) manutDet.hidden = (state.oficina !== 'forja') || (isProg && prog.nivel < 3);
+    if (manutDet) manutDet.hidden = isProg && prog.nivel < 3;
     if (descansoBtn) descansoBtn.hidden = isProg && prog.nivel < 3;
     if (obraSub) {
       obraSub.textContent = (!isProg || prog.nivel >= 2)

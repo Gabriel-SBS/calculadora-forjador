@@ -116,6 +116,12 @@ const path = require('path');
   await page.locator('#herbal-comprar-carteira-btn').click();
   const cartHerb = await page.locator('#carteira-badge').textContent();
   if (cartHerb !== '84 PO') throw new Error('Comprar ramos pela Carteira falhou: ' + cartHerb);
+  // v8.5.1: Manutenção visível em Herbalismo e Receitas Descobertas visível em Arcano
+  const manutVisHerb = await page.locator('#manut-grupo-details').isVisible();
+  if (!manutVisHerb) throw new Error('Manutenção Diária não ficou visível na aba Herbalismo');
+  await page.locator('[data-oficina="arcano"]').click();
+  const recVisArc = await page.locator('#receitas-descobertas-details').isVisible();
+  if (!recVisArc) throw new Error('Receitas Descobertas não ficou visível na aba Arcano');
 
   // v8.5: Favoritos (+ Lista e Cartão) + Concluir na Lista com Desfazer + Enciclopédia (Mochila + Comparar)
   await page.locator('[data-oficina="forja"]').click();

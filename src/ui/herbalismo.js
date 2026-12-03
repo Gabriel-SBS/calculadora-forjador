@@ -30,6 +30,7 @@
   var herbalComprarCarteiraBtn = document.getElementById('herbal-comprar-carteira-btn');
   var herbalComboEl = null;
   var ultimaListaComprasHerbal = null;
+  var herbalEstoqueFiltro = 'todos';
 
   var RAMOS_ESTOQUE_KEY = 'forjador-ramos-estoque-v1';
   var estoqueRamos = estoqueRamosVazio();
@@ -39,7 +40,7 @@
   } catch (e) {}
 
   function saveEstoqueRamos() {
-    try { localStorage.setItem(RAMOS_ESTOQUE_KEY, JSON.stringify(estoqueRamos)); } catch (e) {}
+    safeStorageSet(RAMOS_ESTOQUE_KEY, JSON.stringify(estoqueRamos));
   }
 
   function renderListaComprasHerbal() {
@@ -70,11 +71,20 @@
   function renderEstoqueRamos() {
     if (!herbalEstoqueGrid) return;
     var total = 0;
+    var faltamMap = {};
+    if (herbalEstoqueFiltro === 'faltam') {
+      var lcCur = calcListaComprasHerbal(typeof lista !== 'undefined' ? lista : [], estoqueRamos, state ? state.herbalArtesao !== false : true);
+      (lcCur && lcCur.faltando || []).forEach(function (f) { faltamMap[f.id] = f.falta; });
+    }
     herbalEstoqueGrid.innerHTML = '';
+    var exibidos = 0;
     RAMOS_DB.forEach(function (r) {
       var val = Math.max(0, Math.floor(num(estoqueRamos[r.id], 0)));
       estoqueRamos[r.id] = val;
       total += val;
+      if (herbalEstoqueFiltro === 'mochila' && val <= 0) return;
+      if (herbalEstoqueFiltro === 'faltam' && !faltamMap[r.id]) return;
+      exibidos++;
       var card = document.createElement('div');
       card.className = 'forj-ramo-stock';
       var nm = document.createElement('span');
@@ -132,9 +142,30 @@
       card.appendChild(ctrl);
       herbalEstoqueGrid.appendChild(card);
     });
+    if (!exibidos) {
+      var pV = document.createElement('p');
+      pV.className = 'mao-obra-note';
+      pV.style.gridColumn = '1 / -1';
+      pV.textContent = herbalEstoqueFiltro === 'mochila'
+        ? 'Nenhum ramo na mochila ainda.'
+        : 'Nenhum ramo faltando para a Lista da sessão.';
+      herbalEstoqueGrid.appendChild(pV);
+    }
     if (herbalEstoqueBadge) herbalEstoqueBadge.textContent = total + (total === 1 ? ' ramo' : ' ramos');
     renderListaComprasHerbal();
   }
+
+  Array.prototype.forEach.call(document.querySelectorAll('#herbal-estoque-chips [data-herbf]'), function (btn) {
+    btn.addEventListener('click', function () {
+      herbalEstoqueFiltro = btn.getAttribute('data-herbf') || 'todos';
+      Array.prototype.forEach.call(document.querySelectorAll('#herbal-estoque-chips [data-herbf]'), function (b) {
+        var on = b === btn;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      renderEstoqueRamos();
+    });
+  });
 
   if (herbalEstoqueClearBtn) {
     herbalEstoqueClearBtn.addEventListener('click', function () {
