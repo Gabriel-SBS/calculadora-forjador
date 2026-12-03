@@ -34,6 +34,8 @@ Os valores ficam salvos no navegador e dá para exportar ou importar um **backup
 ### Copiar, compartilhar, lista, favoritos e carteira
 
 - **Copiar resultado** gera um texto pronto para colar no Discord ou no WhatsApp da mesa, com item, materiais, custo, tempo, modificador e dureza.
+- **Cartão PNG** gera uma carta visual do item atual em 2× HD nos temas das 4 oficinas (**Forja**, **Arcano**, **Bombas**, **Herbalismo**), **Pergaminho** ou **Carta Mítica**, com os efeitos visuais de cada modo (brasas, éter/cristais, ondas de pólvora e folhas) e exportação em `.png` ou Markdown para Discord e Obsidian/VTT.
+- **Explorar catálogo** (na seção Materiais) abre a **Enciclopédia de Materiais** com filtros por função, tier, categoria, peso leve, Material Vivo, indestrutível e receitas conhecidas, além de botão para aplicar direto na Forja.
 - **Copiar link** gera um endereço (`?s=...`) com a oficina, o item, os materiais e as opções preenchidos. Quem abrir o link vê a mesma conta no navegador (links da Calculadora do Cozinheiro são ignorados com aviso).
 - **Adicionar à lista** guarda o item atual na **Lista da sessão**, que soma custo, tempo e peso em kg de todas as oficinas. Dá para ajustar quantidade (`−` e `+`), clicar em **Abrir** (mantendo o perfil atual do personagem), **Copiar** um item isolado, copiar toda a lista formatada para o **Discord**, usar os botões de **Downtime** (`+4h`, `+8h`, `+12h / 1 dia` gerais ou `+4h` em um item específico), marcar o que já ficou pronto, enviar a lista por link (`?l=...`) e apagar só os concluídos.
 - **Projetos Favoritos** guarda receitas frequentes de qualquer oficina com campo de busca para recarregar em 1 clique sem misturar com as encomendas pendentes da sessão.
@@ -121,10 +123,10 @@ Achou um número diferente do livro? Abra uma issue dizendo o item, os materiais
 ## O que mudou em cada versão
 
 ### v8.0
-- **Cartão do Item (PNG 2× HD e Markdown):** botão **Cartão PNG** no painel de resultado gera uma carta visual do item atual em 3 estilos (*Forja Clássica*, *Pergaminho do Guia* e *Carta Mítica VTT*), pronta para baixar em `.png` ou copiar em Markdown para Discord, Obsidian e VTT.
+- **Cartão do Item (PNG 2× HD e Markdown):** botão **Cartão PNG** no painel de resultado gera uma carta visual do item atual em 6 estilos (*Forja*, *Arcano*, *Bombas*, *Herbalismo*, *Pergaminho* e *Carta Mítica*) com os efeitos visuais reais de cada modo (brasas com bokeh, cristais e éter, ondas de pólvora e folhas), pronta para baixar em `.png` ou copiar em Markdown para Discord, Obsidian e VTT.
 - **Enciclopédia de Materiais por Função:** botão **Explorar catálogo** na Forja abre um explorador dos 69 materiais (+ Homebrew) com filtros por função (corpo a corpo, distância, armadura, escudo, foco, encantamento), tier, categoria, peso leve (`÷2`), Material Vivo, indestrutível (`∞`) e receitas conhecidas, além de ordenação e botão **Usar na Forja**.
 - **Registro de Receitas Descobertas (p. 128):** bloco para marcar materiais raros (Tier A e S) descobertos na campanha e anotar diagramas de itens mágicos, integrado à Enciclopédia e ao Backup `.json`.
-- **PWA com aviso de atualização:** `manifest.webmanifest` dedicado e aviso discreto *"Nova versão disponível — Atualizar agora"* para atualizar sem interromper a conta no meio da mesa.
+- **Correção na venda com materiais em posse e PWA:** o modo *Para venda* com *Já tenho os materiais* ligado passou a usar a base de referência sem posse + margem de lucro (não zera mais na Forja, no Comparador nem em Bombas); entrou `manifest.webmanifest` dedicado e aviso discreto *"Nova versão disponível — Atualizar agora"*.
 
 ### v7.6
 - **Marcadores de usos por descanso:** caixinhas clicáveis em *Economia de Ação* para controlar Trabalho Braçal, Aprimoramento Meticuloso e espaços de magia da Forja Arcana (1º–4º círculo), zerando junto com o botão **Descanso longo (+1d)**.
