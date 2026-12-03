@@ -1,9 +1,22 @@
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v7.5';
+  var NOVIDADES_VERSAO = 'v7.6';
 
   var NOVIDADES = [
+    {
+      versao: 'v7.6',
+      titulo: 'Usos por descanso, Durabilidade, Compra de ramos e Forjar + Pagar',
+      novo: [
+        'Marcadores de usos por Descanso Longo dentro de Economia de Ação (Trabalho Braçal, Aprimoramento Meticuloso e espaços de magia da Forja Arcana 1º–4º círculo), zerados automaticamente pelo botão "Descanso longo (+1d)" com opção de Desfazer.',
+        'Rastreador de Durabilidade dos Itens (p. 172–173) com cadastro manual ou importação em 1 clique da Forja atual, botões de Desgastar (↓), Reparar (↑) e Restaurar na escala d100 → d4 → Quebrado.',
+        'Botão "Comprar pela Carteira" na Lista de Compras de Herbalismo: paga os ramos faltantes direto na Carteira e já soma no Estoque dos 8 Ramos, com Desfazer.',
+        'Botão "Forjar + Pagar" no Estoque de Matéria-Prima: desconta os kg da mochila e o ouro da Carteira de uma só vez, com Desfazer.'
+      ],
+      alterado: [
+        'Backup completo em .json agora inclui também os itens de Durabilidade e os usos marcados por descanso.'
+      ]
+    },
     {
       versao: 'v7.5',
       titulo: 'Carteira de moedas, forja direta do estoque e abas reorganizadas',

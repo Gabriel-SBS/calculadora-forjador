@@ -1,4 +1,4 @@
-const CACHE = 'forjador-v7-5';
+const CACHE = 'forjador-v7-6';
 const PAGINA = './index.html';
 
 self.addEventListener('install', (event) => {

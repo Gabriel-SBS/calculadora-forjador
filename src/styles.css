@@ -2299,6 +2299,80 @@
     color: var(--text);
     line-height: 1.45;
   }
+  .forj-usos-box {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    margin-bottom: 12px;
+  }
+  .forj-usos-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .forj-uso-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 13px;
+  }
+  .forj-uso-checks {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  .forj-uso-dot {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    border: 1.5px solid var(--border-strong);
+    background: var(--bg);
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    transition: background-color 140ms ease, border-color 140ms ease, transform 120ms ease;
+  }
+  .forj-uso-dot:active { transform: scale(.92); }
+  .forj-uso-dot.is-used {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--bg);
+  }
+  .forj-uso-dot.is-used::after {
+    content: '✓';
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .dur-badge {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-2);
+    color: var(--text);
+  }
+  .dur-badge.is-warn {
+    border-color: color-mix(in srgb, var(--accent) 60%, var(--border));
+    color: var(--accent);
+  }
+  .dur-badge.is-broken {
+    border-color: color-mix(in srgb, var(--danger, #c6453a) 65%, var(--border));
+    background: color-mix(in srgb, var(--danger, #c6453a) 14%, var(--surface));
+    color: var(--danger, #c6453a);
+  }
   .cm-vant {
     margin: 8px 0 0;
     padding-top: 8px;

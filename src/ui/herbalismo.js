@@ -27,6 +27,7 @@
   var herbalComprasMsg = document.getElementById('herbal-compras-msg');
   var herbalComprasPills = document.getElementById('herbal-compras-pills');
   var herbalCopiarComprasBtn = document.getElementById('herbal-copiar-compras-btn');
+  var herbalComprarCarteiraBtn = document.getElementById('herbal-comprar-carteira-btn');
   var herbalComboEl = null;
   var ultimaListaComprasHerbal = null;
 
@@ -46,7 +47,12 @@
     herbalComprasPills.innerHTML = '';
     var lc = calcListaComprasHerbal(typeof lista !== 'undefined' ? lista : [], estoqueRamos, state ? state.herbalArtesao !== false : true);
     ultimaListaComprasHerbal = lc;
-    if (herbalCopiarComprasBtn) herbalCopiarComprasBtn.hidden = !(lc && lc.faltando && lc.faltando.length);
+    var temFalta = !!(lc && lc.faltando && lc.faltando.length);
+    if (herbalCopiarComprasBtn) herbalCopiarComprasBtn.hidden = !temFalta;
+    if (herbalComprarCarteiraBtn) {
+      herbalComprarCarteiraBtn.hidden = !temFalta;
+      if (temFalta) herbalComprarCarteiraBtn.textContent = 'Comprar pela Carteira (−' + fmtMoeda(lc.custoFaltando) + ')';
+    }
     if (!lc.qtdItens || !lc.ramosTotais.length) {
       herbalComprasMsg.textContent = 'Adicione receitas herbáceas à Lista da sessão para calcular quantos ramos faltam comprar.';
       return;
@@ -204,6 +210,30 @@
       }, function () {
         showToast('Não consegui copiar automaticamente neste navegador.');
       });
+    });
+  }
+
+  if (herbalComprarCarteiraBtn) {
+    herbalComprarCarteiraBtn.addEventListener('click', function () {
+      var lc = ultimaListaComprasHerbal;
+      if (!lc || !lc.faltando || !lc.faltando.length) return;
+      if (typeof aplicarMovimentoCarteira !== 'function') return;
+      var prevEst = Object.assign({}, estoqueRamos);
+      var custoPc = Math.round(lc.custoFaltando * 100);
+      var qtdTotal = lc.faltando.reduce(function (s, f) { return s + f.falta; }, 0);
+      var ok = aplicarMovimentoCarteira(-custoPc, 'Compra de ' + qtdTotal + ' ramo(s)', function () {
+        estoqueRamos = prevEst;
+        saveEstoqueRamos();
+        renderEstoqueRamos();
+        if (state && state.oficina === 'herbalismo') updateHerbalismo();
+      });
+      if (!ok) return;
+      lc.faltando.forEach(function (f) {
+        estoqueRamos[f.id] = Math.min(999, (estoqueRamos[f.id] || 0) + f.falta);
+      });
+      saveEstoqueRamos();
+      renderEstoqueRamos();
+      if (state && state.oficina === 'herbalismo') updateHerbalismo();
     });
   }
 

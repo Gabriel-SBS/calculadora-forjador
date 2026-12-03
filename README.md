@@ -120,6 +120,11 @@ Achou um número diferente do livro? Abra uma issue dizendo o item, os materiais
 
 ## O que mudou em cada versão
 
+### v7.6
+- **Marcadores de usos por descanso:** caixinhas clicáveis em *Economia de Ação* para controlar Trabalho Braçal, Aprimoramento Meticuloso e espaços de magia da Forja Arcana (1º–4º círculo), zerando junto com o botão **Descanso longo (+1d)**.
+- **Durabilidade dos Itens (p. 172–173):** bloco para acompanhar o dado de desgaste de cada arma ou armadura (`d100 → d4 → Quebrado`), com importação direta da Forja atual e botões de desgastar, reparar e restaurar.
+- **Comprar ramos pela Carteira e Forjar + Pagar:** no Herbalismo, dá para pagar e adicionar os ramos faltantes da Lista de Compras em 1 clique; no Estoque de Matéria-Prima, o botão **Forjar + Pagar** desconta os kg e o ouro da Carteira de uma vez (tudo com Desfazer e incluído no Backup `.json`).
+
 ### v7.5
 - **Carteira de moedas (PO, PP e PC):** disponível em todas as 4 oficinas com edição direta das moedas, ajuste rápido com motivo e histórico recente, botão para pagar o item atual (ou receber venda), pagamento da Lista pendente, proteção contra saldo negativo, Desfazer e inclusão no Backup `.json`.
 - **Estoque de Matéria-Prima atualizado:** busca padronizada agrupada por categoria e tier, selos coloridos de tier nos cards, filtro por nome/tier/categoria/nota, botões `−1`, `−0,5`, `+0,5` e `+1` kg em cada card e botão **Forjar item atual**, que desconta automaticamente o peso final em kg dos materiais da calculadora (considerando *Estrutura Leve* e o dobro em *O Melhor dos Melhores*), com Desfazer.

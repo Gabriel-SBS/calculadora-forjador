@@ -1228,7 +1228,10 @@
       <div class="forj-compras-box" id="herbal-compras-box">
         <div class="label-row">
           <p class="magicos-block-title" style="margin:0">Lista de compras para a Lista da sessão</p>
-          <button type="button" class="btn-ghost li-open-btn" id="herbal-copiar-compras-btn" hidden>Copiar lista de compras</button>
+          <div class="forj-card-actions">
+            <button type="button" class="btn-ghost btn-strong li-open-btn" id="herbal-comprar-carteira-btn" hidden>Comprar pela Carteira</button>
+            <button type="button" class="btn-ghost li-open-btn" id="herbal-copiar-compras-btn" hidden>Copiar lista de compras</button>
+          </div>
         </div>
         <p class="magicos-note" id="herbal-compras-msg">Adicione receitas herbáceas à Lista da sessão para calcular quantos ramos faltam comprar.</p>
         <div class="recipe-ing" id="herbal-compras-pills"></div>
@@ -1256,6 +1259,7 @@
       <div class="forj-hb-actions">
         <button type="button" class="btn-ghost btn-strong" id="est-mat-add-btn">Guardar na mochila</button>
         <button type="button" class="btn-ghost" id="est-mat-forjar-btn" title="Desconta do estoque o peso em kg dos materiais do item atual na Forja">Forjar item atual</button>
+        <button type="button" class="btn-ghost" id="est-mat-forjar-pagar-btn" hidden title="Desconta os kg no Estoque e paga o valor do item atual na Carteira de uma vez">Forjar + Pagar</button>
         <button type="button" class="btn-ghost" id="est-mat-kit-btn" title="Adiciona 15 kg de matéria-prima inicial do 1º nível (p. 124)">Kit nv. 1 (+15 kg)</button>
       </div>
       <p class="mao-obra-note" id="est-mat-forjar-info" style="margin:0"></p>
@@ -1281,6 +1285,30 @@
         <button type="button" class="btn-reset" id="manut-clear-btn" hidden>limpar tudo</button>
       </div>
       <div class="forj-card-list" id="manut-grupo-list"></div>
+    </div>
+  </details>
+
+  <details class="magicos" id="durabilidade-details">
+    <summary class="magicos-summary">Durabilidade dos Itens <span class="magicos-sub">(acompanhe o dado de desgaste · p. 172–173)</span> <span class="mods-total" id="dur-count">0 itens</span></summary>
+    <div class="magicos-body">
+      <div class="forj-inline-form">
+        <input id="dur-item-nome" type="text" placeholder="Item e dono (ex.: Espada de Aço do Jordan)" aria-label="Nome do item para rastrear durabilidade" />
+        <select id="dur-item-dado" aria-label="Dado de dureza máximo">
+          <option value="d4">d4</option>
+          <option value="d6">d6</option>
+          <option value="d8" selected>d8</option>
+          <option value="d10">d10</option>
+          <option value="d12">d12</option>
+          <option value="d20">d20</option>
+          <option value="d100">d100</option>
+          <option value="∞">∞ (Indestrutível)</option>
+        </select>
+      </div>
+      <div class="forj-hb-actions">
+        <button type="button" class="btn-ghost btn-strong" id="dur-add-btn">Registrar item</button>
+        <button type="button" class="btn-ghost" id="dur-import-forja-btn" title="Importa o nome e a dureza do item atualmente montado na Forja">Importar da Forja atual</button>
+      </div>
+      <div class="forj-card-list" id="dur-list"></div>
     </div>
   </details>
 
