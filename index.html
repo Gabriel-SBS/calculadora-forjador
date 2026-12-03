@@ -11332,17 +11332,20 @@
       var modsStr = (r.mods || []).join(', ');
       matsTxt = [matsStr, modsStr].filter(Boolean).join(' · ');
 
+      var itemCtx = typeof currentForjaCtx === 'function' ? currentForjaCtx() : null;
       matsObjs.forEach(function (m) {
-        if (m.vantagens) {
-          m.vantagens.split(';').map(function (s) { return s.trim(); }).filter(Boolean).forEach(function (s) {
-            if (vant.indexOf(s) === -1) vant.push(s);
-          });
-        }
-        if (m.desvantagens && m.desvantagens.indexOf('sem desvantagem') === -1) {
-          m.desvantagens.split(';').map(function (s) { return s.trim(); }).filter(Boolean).forEach(function (s) {
-            if (desv.indexOf(s) === -1) desv.push(s);
-          });
-        }
+        var pros = typeof filterMaterialClauses === 'function'
+          ? filterMaterialClauses(m.vantagens, itemCtx)
+          : (m.vantagens ? m.vantagens.split(';').map(function (s) { return s.trim(); }).filter(Boolean) : []);
+        pros.forEach(function (s) {
+          if (vant.indexOf(s) === -1) vant.push(s);
+        });
+        var cons = typeof filterMaterialClauses === 'function'
+          ? filterMaterialClauses(m.desvantagens, itemCtx)
+          : (m.desvantagens ? m.desvantagens.split(';').map(function (s) { return s.trim(); }).filter(Boolean) : []);
+        cons.forEach(function (s) {
+          if (s.indexOf('sem desvantagem') === -1 && desv.indexOf(s) === -1) desv.push(s);
+        });
       });
     } else if (r.oficina === 'arcano') {
       tier = state.magicoRaridade === 'lendario' ? 'Artefato' : (state.magicoRaridade === 'muitoRaro' ? 'S' : (state.magicoRaridade === 'raro' ? 'A' : 'B'));
