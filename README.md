@@ -10,10 +10,10 @@ Fiz esta calculadora para a minha mesa de D&D 5e, onde jogo com a classe **Forja
 
 No topo da página ficam o switch de **Progressão** (ligado por padrão), a barra de **Nível e Arquétipo** do personagem e as quatro abas do Guia:
 
-- **Forja:** armas, armaduras, escudos, focos de conjuração e instrumentos musicais, com materiais, modificações, comparador lado a lado, materiais e equipamentos homebrew, **Manutenção Diária no Grupo** (*Aprimoramento Meticuloso*, p. 126–127), **Estoque de Matéria-Prima**, **Economia de Ação** e tabela 1–20.
-- **Arcano & Alquimia:** criação e encantamento de **Itens Mágicos** (p. 169) com vínculo ao item da Forja, **Conjuração da Forja Arcana** (CD/Ataque com INT) e **Transmutação de Material** do Alquimista (p. 130–131, com campo opcional de PDE avulso), com painel de custo/tempo próprio e envio para a Lista da sessão.
-- **Bombas:** as 16 bombas e bombinhas (p. 216–220), munições (inclusive de armas de fogo e canhão, p. 159–160) e as 11 pólvoras do Guia.
-- **Herbalismo:** as 23 receitas herbáceas, controle de estoque dos 8 ramos (com botão `+2` para forragear e opção *Do estoque* com desconto em 1 clique) e lista de compras automática para a Lista da sessão.
+- **Forja:** armas, armaduras, escudos, focos de conjuração e instrumentos musicais, com materiais, modificações, comparador lado a lado, materiais e equipamentos homebrew, **Manutenção Diária no Grupo** (*Aprimoramento Meticuloso*, p. 126–127), **Estoque de Matéria-Prima** (com busca por tier, ajuste rápido de kg e botão para descontar o item atual ao forjar), **Carteira** de moedas, **Economia de Ação** e tabela 1–20.
+- **Arcano & Alquimia:** criação e encantamento de **Itens Mágicos** (p. 169) com vínculo ao item da Forja, checagem automática de StarWood/StarStone/StarMetal, **Conjuração da Forja Arcana** (CD/Ataque com INT) e **Transmutação de Material** do Alquimista (p. 130–131, com campo opcional de PDE avulso), com painel de custo/tempo próprio e envio para a Lista da sessão.
+- **Bombas:** as 16 bombas e bombinhas (p. 216–220) com barra tática unificada e estoque de cargas de pólvora na mochila, munições (inclusive de armas de fogo e canhão, p. 159–160) e as 11 pólvoras do Guia.
+- **Herbalismo:** as 23 receitas herbáceas, controle de estoque dos 8 ramos (com botão `+2` para forragear e opção *Do estoque* com desconto em 1 clique), lista de compras automática com botão de copiar e destaque dos ramos usados na tabela.
 
 Logo abaixo das abas fica a barra de **Perfil do Forjador** com **Nível (1–20)**, **Arquétipo** (*Forjado na Batalha*, *Forja Arcana* ou *Alquimista*), **BP**, botão **Descanso longo (+1d)** (limpa aprimoramentos expirados de 24h) e **Talentos de Arquétipo** (*Arquétipo Extra* p. 211 e *Arquétipo Duplo* p. 214). Com **Progressão** ligada no topo, a tela mostra só o que o seu personagem já liberou e impede que habilidades acima do nível entrem na conta.
 
@@ -29,14 +29,16 @@ Os valores aparecem em moedas do D&D: peças de ouro (PO), prata (PP) e cobre (P
 
 Os campos de preço (PDE, PDE da munição e custo do encantamento) têm um seletor **PO / PP / PC** ao lado. Dá para digitar `5` em PC em vez de `0,05` em PO; a calculadora converte sozinha, e o link compartilhado guarda a moeda escolhida.
 
-Os valores ficam salvos no navegador e dá para exportar ou importar um **backup completo em `.json`** no rodapé (levando estado, lista, estoque de ramos, estoque de matéria-prima, manutenção do grupo, favoritos e itens homebrew entre celular e PC).
+Os valores ficam salvos no navegador e dá para exportar ou importar um **backup completo em `.json`** no rodapé (levando estado, lista, carteira, estoque de ramos, estoque de pólvora, estoque de matéria-prima, manutenção do grupo, favoritos e itens homebrew entre celular e PC).
 
-### Copiar, compartilhar, lista e favoritos
+### Copiar, compartilhar, lista, favoritos e carteira
 
 - **Copiar resultado** gera um texto pronto para colar no Discord ou no WhatsApp da mesa, com item, materiais, custo, tempo, modificador e dureza.
 - **Copiar link** gera um endereço (`?s=...`) com a oficina, o item, os materiais e as opções preenchidos. Quem abrir o link vê a mesma conta no navegador (links da Calculadora do Cozinheiro são ignorados com aviso).
-- **Adicionar à lista** guarda o item atual na **Lista da sessão**, que soma custo, tempo e peso em kg de todas as oficinas. Dá para ajustar quantidade (`−` e `+`), clicar em **Abrir** (mantendo o perfil atual do personagem), **Copiar** um item isolado, usar os botões de **Downtime** (`+4h`, `+8h`, `+12h / 1 dia` gerais ou `+4h` em um item específico), marcar o que já ficou pronto, enviar a lista por link (`?l=...`) e apagar só os concluídos.
-- **Projetos Favoritos** guarda receitas frequentes de qualquer oficina para recarregar em 1 clique sem misturar com as encomendas pendentes da sessão.
+- **Adicionar à lista** guarda o item atual na **Lista da sessão**, que soma custo, tempo e peso em kg de todas as oficinas. Dá para ajustar quantidade (`−` e `+`), clicar em **Abrir** (mantendo o perfil atual do personagem), **Copiar** um item isolado, copiar toda a lista formatada para o **Discord**, usar os botões de **Downtime** (`+4h`, `+8h`, `+12h / 1 dia` gerais ou `+4h` em um item específico), marcar o que já ficou pronto, enviar a lista por link (`?l=...`) e apagar só os concluídos.
+- **Projetos Favoritos** guarda receitas frequentes de qualquer oficina com campo de busca para recarregar em 1 clique sem misturar com as encomendas pendentes da sessão.
+- **Carteira (PO, PP e PC)** acompanha o ouro do personagem em todas as 4 abas, com ajuste rápido (`Receber +` / `Gastar −`), histórico recente, botão para pagar o item atual (ou receber venda) e quitar os itens pendentes da Lista da sessão, sempre com opção de Desfazer.
+- **Novidades** no topo e no rodapé abre o histórico completo de versões direto na página.
 
 ## Aparência
 
@@ -117,6 +119,22 @@ A calculadora não decide nada que o Guia deixa para o Mestre: o tempo de itens 
 Achou um número diferente do livro? Abra uma issue dizendo o item, os materiais e a página.
 
 ## O que mudou em cada versão
+
+### v7.5
+- **Carteira de moedas (PO, PP e PC):** disponível em todas as 4 oficinas com edição direta das moedas, ajuste rápido com motivo e histórico recente, botão para pagar o item atual (ou receber venda), pagamento da Lista pendente, proteção contra saldo negativo, Desfazer e inclusão no Backup `.json`.
+- **Estoque de Matéria-Prima atualizado:** busca padronizada agrupada por categoria e tier, selos coloridos de tier nos cards, filtro por nome/tier/categoria/nota, botões `−1`, `−0,5`, `+0,5` e `+1` kg em cada card e botão **Forjar item atual**, que desconta automaticamente o peso final em kg dos materiais da calculadora (considerando *Estrutura Leve* e o dobro em *O Melhor dos Melhores*), com Desfazer.
+- **Reorganização das 4 abas:** blocos de uso diário (Lista da sessão, Favoritos, Carteira, Estoque e Manutenção) agora ficam primeiro; Economia de Ação, Referência Rápida (ambas globais nas 4 abas), Tabela dos 8 Ramos e cadastros Homebrew ficam no final.
+
+### v7.4
+- Atalhos práticos nas 4 oficinas: botão **Encantar item →** e busca em Favoritos na Forja; verificação automática de StarWood/StarStone/StarMetal em Arcano & Alquimia; barra tática unificada e estoque de pólvora na mochila em Bombas; botão **Copiar lista de compras** e destaque dos ramos usados em Herbalismo; botão **Discord** na Lista da sessão.
+- Modo Progressão refinado para esconder Arquétipo, Manutenção Diária e Descanso Longo abaixo do 3º nível, Energia de item desencantado fora de Forja Arcana e menção a Prodígio no 1º nível.
+
+### v7.3
+- Ondas de choque duplas nas explosões do modo pólvora na aba Bombas (anel largo nos clarões de fundo e micro-onda rápida nos grãos acesos).
+
+### v7.2
+- Janela **O que tem de novo** no topo e no rodapé com o histórico completo de versões e indicador discreto de novidade não lida.
+- Correções visuais de contraste no botão de confirmação, aba ativa no celular, espaçamento no Estoque dos 8 Ramos e alinhamento dos contadores nos blocos recolhíveis.
 
 ### v7.1
 - **Manutenção Diária no Grupo (Aprimoramento Meticuloso, p. 126–127):** cadastre armas, armaduras, escudos e focos do grupo, marque até 2 aprimoramentos por item (filtrados pelo nível e arquétipo), veja quantas horas o grupo precisa no descanso e copie o resumo para o chat.

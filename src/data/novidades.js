@@ -1,9 +1,22 @@
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v7.4';
+  var NOVIDADES_VERSAO = 'v7.5';
 
   var NOVIDADES = [
+    {
+      versao: 'v7.5',
+      titulo: 'Carteira de moedas, forja direta do estoque e abas reorganizadas',
+      novo: [
+        'Carteira (PO, PP e PC) disponível nas 4 abas: edite moedas direto, registre ganhos e gastos com motivo e histórico das últimas 8 movimentações, pague o item atual (ou receba o valor em modo venda) e quite a Lista da sessão pendente com um clique, com Desfazer e inclusão no Backup .json.',
+        'Estoque de Matéria-Prima com ajuste rápido de peso (−1, −0,5, +0,5 e +1 kg) em cada card e botão "Forjar item atual", que calcula o peso final em kg (incluindo Estrutura Leve e o dobro em O Melhor dos Melhores) e desconta direto dos materiais na mochila com opção de Desfazer.',
+        'Busca padronizada no Estoque de Matéria-Prima agrupada por categoria e tier, selos coloridos de tier nos cards e filtro que aceita nome, tier, categoria ou nota.'
+      ],
+      alterado: [
+        'Seções recolhíveis reorganizadas nas 4 abas: ferramentas de uso diário (Lista da sessão, Favoritos, Carteira, Estoque e Manutenção) primeiro; referências (Economia de Ação, Referência Rápida e Tabela dos 8 Ramos) e cadastros Homebrew no final.',
+        'Economia de Ação e Referência Rápida passaram a aparecer em todas as 4 abas, e o resumo tático em Bombas foi unificado numa barra única.'
+      ]
+    },
     {
       versao: 'v7.4',
       titulo: 'Atalhos práticos em todas as oficinas e ajustes de progressão',
