@@ -187,6 +187,7 @@
   var encCatEl = document.getElementById('enc-cat');
   var encOrdemEl = document.getElementById('enc-ordem');
   var encCountEl = document.getElementById('enc-count');
+  var encClearBtn = document.getElementById('enc-clear-btn');
   var encGridEl = document.getElementById('enc-grid');
   var encFlags = { leve: false, vivo: false, inf: false, conhecidas: false };
 
@@ -242,6 +243,10 @@
 
     if (encCountEl) {
       encCountEl.textContent = list.length + (list.length === 1 ? ' material encontrado' : ' materiais encontrados');
+    }
+    if (encClearBtn) {
+      var temFiltro = !!(q || (fn && fn !== 'todas') || tr || cat || encFlags.leve || encFlags.vivo || encFlags.inf || encFlags.conhecidas);
+      encClearBtn.hidden = !temFiltro;
     }
     encGridEl.innerHTML = '';
     if (!list.length) {
@@ -338,6 +343,26 @@
       renderEnciclopedia();
       if (typeof encDialogEl.showModal === 'function') encDialogEl.showModal();
       else encDialogEl.setAttribute('open', '');
+      if (encBuscaEl) setTimeout(function () { encBuscaEl.focus(); }, 20);
+    });
+    encDialogEl.addEventListener('close', function () {
+      if (encOpenBtn && encOpenBtn.offsetParent !== null) encOpenBtn.focus();
+    });
+  }
+  if (encClearBtn) {
+    encClearBtn.addEventListener('click', function () {
+      if (encBuscaEl) encBuscaEl.value = '';
+      if (encFuncaoEl) encFuncaoEl.value = 'todas';
+      if (encTierEl) encTierEl.value = '';
+      if (encCatEl) encCatEl.value = '';
+      if (encOrdemEl) encOrdemEl.value = 'tier-desc';
+      encFlags = { leve: false, vivo: false, inf: false, conhecidas: false };
+      Array.prototype.forEach.call(document.querySelectorAll('#enc-flags [data-encflag]'), function (b) {
+        b.classList.remove('active');
+        b.setAttribute('aria-pressed', 'false');
+      });
+      renderEnciclopedia();
+      if (encBuscaEl) encBuscaEl.focus();
     });
   }
   if (encCloseBtn && encDialogEl) {

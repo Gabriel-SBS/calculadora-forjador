@@ -1929,7 +1929,7 @@
       will-change: auto;
     }
     .btn-ghost.is-morphing { filter: none; }
-    .seg-btn:active, .btn-ghost:active, .btn-chip:active, .btn-remove:active, .theme-btn:active, .toast-btn:active, .btn-info:active, .btn-reset:active, .mods-summary:active, .magicos-summary:active, .explain > summary:active, .forj-talentos-inline > summary:active, .nov-btn:active, .nov-close:active, .nov-old-summary:active, .switch:active, .cost-bar:active { transform: none; }
+    .seg-btn:active, .btn-ghost:active, .btn-chip:active, .btn-remove:active, .theme-btn:active, .toast-btn:active, .btn-info:active, .btn-reset:active, .mods-summary:active, .magicos-summary:active, .explain > summary:active, .forj-talentos-inline > summary:active, .nov-btn:active, .nov-close:active, .nov-old-summary:active, .switch:active, .cost-bar:active, .forj-uso-dot:active, .rec-pill:active { transform: none; }
     .nov-dialog[open] .nov-card { animation: fade-in 160ms ease both; }
     .mat-clear-btn:active { transform: translateY(-50%); }
     .theme-btn svg { transform: none !important; }
@@ -2860,29 +2860,72 @@
     gap: 6px;
     padding: 5px 10px;
     border-radius: 999px;
-    border: 1px solid var(--border);
+    border: 1px solid var(--border-strong);
     background: var(--surface);
     color: var(--text-dim);
     font: inherit;
     font-size: 12.5px;
     cursor: pointer;
-    transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+    transition: transform 120ms var(--ease-out), border-color 140ms ease, background-color 140ms ease, color 140ms ease;
   }
+  .rec-pill:active { transform: scale(0.97); }
   .rec-pill.is-known {
     border-color: color-mix(in srgb, var(--good) 65%, var(--border));
     background: color-mix(in srgb, var(--good) 14%, var(--surface));
     color: var(--text);
     font-weight: 600;
   }
+  .enc-count-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .forj-card-meta,
+  #estoque-mat-badge,
+  #carteira-badge,
+  #dur-count,
+  #receitas-desc-badge {
+    font-variant-numeric: tabular-nums;
+  }
+  .forj-card-meta.is-in {
+    color: var(--good);
+    font-weight: 600;
+  }
+  .forj-card-meta.is-out {
+    color: var(--danger, #c6453a);
+    font-weight: 600;
+  }
+  .forj-uso-dot:focus-visible,
+  .rec-pill:focus-visible,
+  .nov-close:focus-visible,
+  .li-qty-btn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  @media (hover: hover) {
+    .rec-pill:hover {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+    .forj-uso-dot:hover {
+      border-color: var(--accent);
+    }
+  }
   .pwa-update-bar {
     position: fixed;
     left: 50%;
-    bottom: 20px;
+    bottom: calc(20px + env(safe-area-inset-bottom));
     transform: translateX(-50%);
     z-index: 95;
     display: flex;
     align-items: center;
-    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px 12px;
+    width: max-content;
+    max-width: calc(100% - 24px);
     padding: 10px 14px;
     border-radius: 12px;
     border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--border));
@@ -2892,9 +2935,45 @@
     font-size: 13px;
   }
   .pwa-update-bar[hidden] { display: none; }
+  @media (max-width: 1059.98px) {
+    .pwa-update-bar {
+      bottom: calc(96px + env(safe-area-inset-bottom));
+    }
+  }
   @media (max-width: 760px) {
     .cartao-layout { grid-template-columns: 1fr; }
+    .cartao-preview-wrap { order: -1; }
     .enc-selects { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 560px), (pointer: coarse) {
+    .li-qty-btn-wide {
+      min-height: 36px;
+      min-width: 36px;
+      padding: 0 9px;
+      font-size: 12px;
+    }
+    .forj-uso-dot {
+      width: 34px;
+      height: 34px;
+    }
+    .forj-uso-checks {
+      gap: 8px;
+    }
+    .rec-pill {
+      min-height: 34px;
+      padding: 6px 12px;
+    }
+    .btn-reset {
+      min-height: 34px;
+    }
+  }
+  @media (max-width: 560px) {
+    .forj-carteira-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    #estoque-mat-details .forj-est-grid > .field-group:last-child {
+      grid-column: 1 / -1;
+    }
   }
   @media (max-width: 480px) {
     .enc-selects { grid-template-columns: 1fr; }
@@ -4060,7 +4139,7 @@
   <details class="magicos" id="carteira-details">
     <summary class="magicos-summary">Carteira <span class="magicos-sub">(ouro na bolsa · PO, PP e PC)</span> <span class="mods-total" id="carteira-badge">0 PO</span></summary>
     <div class="magicos-body">
-      <div class="forj-est-grid">
+      <div class="forj-est-grid forj-carteira-grid">
         <div class="field-group">
           <label for="carteira-po">Ouro (PO)</label>
           <input id="carteira-po" type="number" min="0" step="1" value="0" inputmode="numeric" />
@@ -4549,7 +4628,10 @@
           <button type="button" class="btn-chip" data-encflag="inf" aria-pressed="false">Indestrutível (∞)</button>
           <button type="button" class="btn-chip" data-encflag="conhecidas" aria-pressed="false">Só receitas conhecidas</button>
         </div>
-        <p class="mao-obra-note" id="enc-count" style="margin:0"></p>
+        <div class="enc-count-row">
+          <p class="mao-obra-note" id="enc-count" style="margin:0"></p>
+          <button type="button" class="btn-reset" id="enc-clear-btn" hidden>Limpar filtros</button>
+        </div>
       </div>
       <div class="enc-grid" id="enc-grid"></div>
     </div>
@@ -5121,9 +5203,24 @@
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v8.1';
+  var NOVIDADES_VERSAO = 'v8.2';
 
   var NOVIDADES = [
+    {
+      versao: 'v8.2',
+      titulo: 'Acabamento no celular, foco por teclado e Enciclopédia mais prática',
+      novo: [
+        'Botão "Limpar filtros" na Enciclopédia de Materiais, aparecendo sempre que há busca ou filtro ligado para zerar tudo em um toque.',
+        'Entradas e saídas no histórico da Carteira agora aparecem em verde e vermelho para bater o olho e saber o que entrou ou saiu.'
+      ],
+      alterado: [
+        'No celular, os botões de passo do Estoque (−1 / −0,5 / +0,5 / +1 kg), os círculos de uso por descanso, as receitas descobertas e os botões de apagar ficaram maiores para acertar com o polegar.',
+        'Os campos PO, PP e PC da Carteira agora ficam lado a lado em 3 colunas no celular em vez de empilhar, e o aviso de atualização sobe acima da barra inferior para não cobrir o resumo.',
+        'No Cartão PNG em telas pequenas, o preview da carta sobe para o topo logo acima dos controles de tema e efeito.',
+        'Navegação por teclado e micro-interações revisadas: foco automático na busca ao abrir a Enciclopédia, retorno de foco ao fechar os modais, contorno visível padronizado, resposta ao toque nos botões e suporte completo a reduzir movimento.',
+        'Cache offline atualizado para forjador-v8-2.'
+      ]
+    },
     {
       versao: 'v8.1',
       titulo: 'Organização interna dos módulos e mais testes',
@@ -12237,6 +12334,9 @@
     cartaoDialogEl.addEventListener('click', function (ev) {
       if (ev.target === cartaoDialogEl && typeof cartaoDialogEl.close === 'function') cartaoDialogEl.close();
     });
+    cartaoDialogEl.addEventListener('close', function () {
+      if (cartaoOpenBtn && cartaoOpenBtn.offsetParent !== null) cartaoOpenBtn.focus();
+    });
   }
 
   Array.prototype.forEach.call(document.querySelectorAll('#cartao-estilo-seg [data-cestilo]'), function (btn) {
@@ -12486,6 +12586,7 @@
   var encCatEl = document.getElementById('enc-cat');
   var encOrdemEl = document.getElementById('enc-ordem');
   var encCountEl = document.getElementById('enc-count');
+  var encClearBtn = document.getElementById('enc-clear-btn');
   var encGridEl = document.getElementById('enc-grid');
   var encFlags = { leve: false, vivo: false, inf: false, conhecidas: false };
 
@@ -12541,6 +12642,10 @@
 
     if (encCountEl) {
       encCountEl.textContent = list.length + (list.length === 1 ? ' material encontrado' : ' materiais encontrados');
+    }
+    if (encClearBtn) {
+      var temFiltro = !!(q || (fn && fn !== 'todas') || tr || cat || encFlags.leve || encFlags.vivo || encFlags.inf || encFlags.conhecidas);
+      encClearBtn.hidden = !temFiltro;
     }
     encGridEl.innerHTML = '';
     if (!list.length) {
@@ -12637,6 +12742,26 @@
       renderEnciclopedia();
       if (typeof encDialogEl.showModal === 'function') encDialogEl.showModal();
       else encDialogEl.setAttribute('open', '');
+      if (encBuscaEl) setTimeout(function () { encBuscaEl.focus(); }, 20);
+    });
+    encDialogEl.addEventListener('close', function () {
+      if (encOpenBtn && encOpenBtn.offsetParent !== null) encOpenBtn.focus();
+    });
+  }
+  if (encClearBtn) {
+    encClearBtn.addEventListener('click', function () {
+      if (encBuscaEl) encBuscaEl.value = '';
+      if (encFuncaoEl) encFuncaoEl.value = 'todas';
+      if (encTierEl) encTierEl.value = '';
+      if (encCatEl) encCatEl.value = '';
+      if (encOrdemEl) encOrdemEl.value = 'tier-desc';
+      encFlags = { leve: false, vivo: false, inf: false, conhecidas: false };
+      Array.prototype.forEach.call(document.querySelectorAll('#enc-flags [data-encflag]'), function (b) {
+        b.classList.remove('active');
+        b.setAttribute('aria-pressed', 'false');
+      });
+      renderEnciclopedia();
+      if (encBuscaEl) encBuscaEl.focus();
     });
   }
   if (encCloseBtn && encDialogEl) {
@@ -14546,7 +14671,7 @@
         title.className = 'forj-card-title';
         title.textContent = h.motivo || (h.deltaPc > 0 ? 'Recebido' : 'Gasto');
         var meta = document.createElement('span');
-        meta.className = 'forj-card-meta';
+        meta.className = 'forj-card-meta ' + (h.deltaPc > 0 ? 'is-in' : 'is-out');
         meta.textContent = (h.deltaPc > 0 ? '+' : '−') + fmtMoeda(Math.abs(h.deltaPc) / 100);
         head.appendChild(title);
         head.appendChild(meta);

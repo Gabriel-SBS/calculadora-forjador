@@ -26,7 +26,7 @@ Bugs urgentes que aparecerem no meio do caminho entram como patch (`8.1.1`, `8.2
 - [x] **v8.1 — Código e testes**
   Dividir `src/ui/init.js` em módulos menores por responsabilidade (perfil, carteira, estoque, durabilidade, manutenção e backup), eliminar código repetido e cobrir com testes automatizados (unitários e Playwright) os recursos da v8.0.
 
-- [ ] **v8.2 — Design, celular e acessibilidade**
+- [x] **v8.2 — Design, celular e acessibilidade**
   Revisar os modais novos (*Cartão PNG* e *Enciclopédia de Materiais*) em telas pequenas, ajustar espaçamentos, foco por teclado, contraste nos temas claro e escuro e acabamento dos cards de Carteira, Durabilidade e Receitas.
 
 - [ ] **v8.3 — Estabilidade, backup e PWA**

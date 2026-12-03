@@ -884,6 +884,9 @@
     cartaoDialogEl.addEventListener('click', function (ev) {
       if (ev.target === cartaoDialogEl && typeof cartaoDialogEl.close === 'function') cartaoDialogEl.close();
     });
+    cartaoDialogEl.addEventListener('close', function () {
+      if (cartaoOpenBtn && cartaoOpenBtn.offsetParent !== null) cartaoOpenBtn.focus();
+    });
   }
 
   Array.prototype.forEach.call(document.querySelectorAll('#cartao-estilo-seg [data-cestilo]'), function (btn) {

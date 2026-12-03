@@ -1,9 +1,24 @@
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v8.1';
+  var NOVIDADES_VERSAO = 'v8.2';
 
   var NOVIDADES = [
+    {
+      versao: 'v8.2',
+      titulo: 'Acabamento no celular, foco por teclado e Enciclopédia mais prática',
+      novo: [
+        'Botão "Limpar filtros" na Enciclopédia de Materiais, aparecendo sempre que há busca ou filtro ligado para zerar tudo em um toque.',
+        'Entradas e saídas no histórico da Carteira agora aparecem em verde e vermelho para bater o olho e saber o que entrou ou saiu.'
+      ],
+      alterado: [
+        'No celular, os botões de passo do Estoque (−1 / −0,5 / +0,5 / +1 kg), os círculos de uso por descanso, as receitas descobertas e os botões de apagar ficaram maiores para acertar com o polegar.',
+        'Os campos PO, PP e PC da Carteira agora ficam lado a lado em 3 colunas no celular em vez de empilhar, e o aviso de atualização sobe acima da barra inferior para não cobrir o resumo.',
+        'No Cartão PNG em telas pequenas, o preview da carta sobe para o topo logo acima dos controles de tema e efeito.',
+        'Navegação por teclado e micro-interações revisadas: foco automático na busca ao abrir a Enciclopédia, retorno de foco ao fechar os modais, contorno visível padronizado, resposta ao toque nos botões e suporte completo a reduzir movimento.',
+        'Cache offline atualizado para forjador-v8-2.'
+      ]
+    },
     {
       versao: 'v8.1',
       titulo: 'Organização interna dos módulos e mais testes',

@@ -1,4 +1,4 @@
-const CACHE = 'forjador-v8-1';
+const CACHE = 'forjador-v8-2';
 const PAGINA = './index.html';
 
 self.addEventListener('message', (event) => {

@@ -1186,7 +1186,7 @@
   <details class="magicos" id="carteira-details">
     <summary class="magicos-summary">Carteira <span class="magicos-sub">(ouro na bolsa · PO, PP e PC)</span> <span class="mods-total" id="carteira-badge">0 PO</span></summary>
     <div class="magicos-body">
-      <div class="forj-est-grid">
+      <div class="forj-est-grid forj-carteira-grid">
         <div class="field-group">
           <label for="carteira-po">Ouro (PO)</label>
           <input id="carteira-po" type="number" min="0" step="1" value="0" inputmode="numeric" />
@@ -1675,7 +1675,10 @@
           <button type="button" class="btn-chip" data-encflag="inf" aria-pressed="false">Indestrutível (∞)</button>
           <button type="button" class="btn-chip" data-encflag="conhecidas" aria-pressed="false">Só receitas conhecidas</button>
         </div>
-        <p class="mao-obra-note" id="enc-count" style="margin:0"></p>
+        <div class="enc-count-row">
+          <p class="mao-obra-note" id="enc-count" style="margin:0"></p>
+          <button type="button" class="btn-reset" id="enc-clear-btn" hidden>Limpar filtros</button>
+        </div>
       </div>
       <div class="enc-grid" id="enc-grid"></div>
     </div>

@@ -122,6 +122,11 @@ Achou um número diferente do livro? Abra uma issue dizendo o item, os materiais
 
 ## O que mudou em cada versão
 
+### v8.2
+- No celular, os botões do Estoque (`−1`, `−0,5`, `+0,5`, `+1`), os círculos de uso por descanso, as receitas descobertas e os botões de apagar ganharam área maior de toque; os campos `PO`, `PP` e `PC` da Carteira ficam em 3 colunas lado a lado, o preview do **Cartão PNG** sobe para o topo e a barra de atualização fica acima do resumo fixo.
+- Na Enciclopédia de Materiais, entrou o botão **Limpar filtros** quando há busca ou filtro ativo, com foco automático na busca ao abrir e retorno de foco ao fechar os modais.
+- O histórico da Carteira destaca entradas em verde e saídas em vermelho, os contadores usam dígitos tabulares e os botões ganharam resposta tátil ao toque, hover restrito a dispositivos com mouse, `:focus-visible` padronizado e suporte completo a `prefers-reduced-motion`.
+
 ### v8.1
 - Dividi o antigo `src/ui/init.js` em módulos menores por assunto (`homebrew.js`, `inventario.js`, `sessao.js`, `backup.js` e `init.js`) e separei as regras puras de Carteira, Durabilidade e Estoque em `src/regras/inventario.js`.
 - A suíte unitária subiu para 42 testes (cobrindo troco, saldo negativo, degraus de durabilidade, consumo de estoque em lotes e integridade do `build.py`), e entrou o teste ponta a ponta no navegador em `tests/e2e.js`.

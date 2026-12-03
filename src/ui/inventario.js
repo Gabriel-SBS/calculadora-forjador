@@ -450,7 +450,7 @@
         title.className = 'forj-card-title';
         title.textContent = h.motivo || (h.deltaPc > 0 ? 'Recebido' : 'Gasto');
         var meta = document.createElement('span');
-        meta.className = 'forj-card-meta';
+        meta.className = 'forj-card-meta ' + (h.deltaPc > 0 ? 'is-in' : 'is-out');
         meta.textContent = (h.deltaPc > 0 ? '+' : '−') + fmtMoeda(Math.abs(h.deltaPc) / 100);
         head.appendChild(title);
         head.appendChild(meta);
