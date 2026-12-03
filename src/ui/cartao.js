@@ -11,8 +11,10 @@
   var CARTAO_ESTILOS_VALIDOS = { forja: 1, arcano: 1, bombas: 1, herbalismo: 1, pergaminho: 1, carta: 1 };
   var CARTAO_ESTILO_KEY = 'forjador-cartao-estilo-v1';
   var CARTAO_AUTOR_KEY = 'forjador-cartao-autor-v1';
+  var CARTAO_EFEITOS_KEY = 'forjador-cartao-efeitos-v1';
   var cartaoEstilo = 'forja';
   var cartaoEstiloManual = false;
+  var cartaoEfeitosOn = true;
   var cartaoAutorSalvo = '';
   try {
     var stC = localStorage.getItem(CARTAO_ESTILO_KEY);
@@ -20,6 +22,8 @@
       cartaoEstilo = stC;
       cartaoEstiloManual = true;
     }
+    var efC = localStorage.getItem(CARTAO_EFEITOS_KEY);
+    if (efC === '0') cartaoEfeitosOn = false;
     cartaoAutorSalvo = localStorage.getItem(CARTAO_AUTOR_KEY) || '';
   } catch (e) {}
 
@@ -30,6 +34,7 @@
   var cartaoNomeEl = document.getElementById('cartao-nome-input');
   var cartaoAutorEl = document.getElementById('cartao-autor-input');
   var cartaoNotaEl = document.getElementById('cartao-nota-input');
+  var cartaoEfeitosBtn = document.getElementById('cartao-efeitos-btn');
   var cartaoDlBtn = document.getElementById('cartao-dl-btn');
   var cartaoMdDiscordBtn = document.getElementById('cartao-md-discord-btn');
   var cartaoMdVttBtn = document.getElementById('cartao-md-vtt-btn');
@@ -156,6 +161,219 @@
     return copy;
   }
 
+  function cartaoSeededRng(seed) {
+    var s = seed >>> 0;
+    return function () {
+      s = (s * 1664525 + 1013904223) >>> 0;
+      return s / 4294967296;
+    };
+  }
+
+  function desenharEfeitosModoCartao(ctx, W, H, estilo, tc) {
+    var rng = cartaoSeededRng(estilo === 'forja' ? 7101 : estilo === 'arcano' ? 8209 : estilo === 'bombas' ? 9311 : estilo === 'herbalismo' ? 6421 : 5503);
+    ctx.save();
+    cartaoRoundRect(ctx, 2, 2, W - 4, H - 4, 15);
+    ctx.clip();
+
+    if (estilo === 'forja') {
+      // Brilho de fornalha na base + brasas e faíscas subindo
+      var gBase = ctx.createRadialGradient(W * 0.5, H + 30, 10, W * 0.5, H + 10, W * 0.85);
+      gBase.addColorStop(0, 'rgba(232, 110, 38, 0.28)');
+      gBase.addColorStop(0.55, 'rgba(196, 72, 24, 0.09)');
+      gBase.addColorStop(1, 'transparent');
+      ctx.fillStyle = gBase;
+      ctx.fillRect(0, 0, W, H);
+
+      for (var i = 0; i < 34; i++) {
+        var x = rng() * W;
+        var y = H * (0.12 + rng() * 0.88);
+        var r = 1.1 + rng() * 2.8;
+        var a = 0.22 + rng() * 0.55;
+        var g = ctx.createRadialGradient(x, y, 0, x, y, r * 3.4);
+        g.addColorStop(0, 'rgba(255, 224, 150, ' + a + ')');
+        g.addColorStop(0.45, 'rgba(235, 115, 42, ' + (a * 0.65) + ')');
+        g.addColorStop(1, 'transparent');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(x, y, r * 3.4, 0, Math.PI * 2);
+        ctx.fill();
+        if (i % 4 === 0) {
+          ctx.strokeStyle = 'rgba(255, 178, 92, ' + (a * 0.45) + ')';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.lineTo(x + (rng() - 0.5) * 14, y - 10 - rng() * 14);
+          ctx.stroke();
+        }
+      }
+    } else if (estilo === 'arcano') {
+      // Nuvens etéreas + cristais facetados + estrelas 4 pontas
+      var gA1 = ctx.createRadialGradient(W * 0.14, H * 0.86, 8, W * 0.14, H * 0.86, 220);
+      gA1.addColorStop(0, 'rgba(124, 92, 245, 0.22)');
+      gA1.addColorStop(1, 'transparent');
+      ctx.fillStyle = gA1;
+      ctx.fillRect(0, 0, W, H);
+
+      var gA2 = ctx.createRadialGradient(W * 0.88, H * 0.22, 8, W * 0.88, H * 0.22, 200);
+      gA2.addColorStop(0, 'rgba(92, 210, 245, 0.16)');
+      gA2.addColorStop(1, 'transparent');
+      ctx.fillStyle = gA2;
+      ctx.fillRect(0, 0, W, H);
+
+      for (var c = 0; c < 9; c++) {
+        var cx = 24 + rng() * (W - 48);
+        var cy = 36 + rng() * (H - 72);
+        var sz = 7 + rng() * 11;
+        var ang = rng() * Math.PI;
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(ang);
+        ctx.beginPath();
+        ctx.moveTo(0, -sz);
+        ctx.lineTo(sz * 0.58, 0);
+        ctx.lineTo(0, sz);
+        ctx.lineTo(-sz * 0.58, 0);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(165, 134, 255, 0.10)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(196, 174, 255, 0.34)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.restore();
+      }
+      for (var s = 0; s < 22; s++) {
+        var sx = 18 + rng() * (W - 36);
+        var sy = 24 + rng() * (H - 48);
+        var sr = 2.5 + rng() * 4.5;
+        var sa = 0.25 + rng() * 0.5;
+        ctx.strokeStyle = s % 3 === 0 ? 'rgba(130, 232, 255, ' + sa + ')' : 'rgba(220, 205, 255, ' + sa + ')';
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(sx - sr, sy); ctx.lineTo(sx + sr, sy);
+        ctx.moveTo(sx, sy - sr); ctx.lineTo(sx, sy + sr);
+        ctx.stroke();
+      }
+    } else if (estilo === 'bombas') {
+      // Nuvens de fumaça + ondas de choque duplas + grãos de pólvora acesos
+      for (var f = 0; f < 5; f++) {
+        var fx = rng() * W;
+        var fy = rng() * H;
+        var fr = 70 + rng() * 95;
+        var gf = ctx.createRadialGradient(fx, fy, 4, fx, fy, fr);
+        gf.addColorStop(0, 'rgba(90, 74, 62, 0.18)');
+        gf.addColorStop(1, 'transparent');
+        ctx.fillStyle = gf;
+        ctx.beginPath();
+        ctx.arc(fx, fy, fr, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      var ondas = [
+        { x: W * 0.84, y: H * 0.18, r: 62 },
+        { x: W * 0.16, y: H * 0.82, r: 78 }
+      ];
+      ondas.forEach(function (o) {
+        var go = ctx.createRadialGradient(o.x, o.y, 2, o.x, o.y, o.r);
+        go.addColorStop(0, 'rgba(255, 168, 72, 0.26)');
+        go.addColorStop(0.65, 'rgba(232, 108, 36, 0.08)');
+        go.addColorStop(1, 'transparent');
+        ctx.fillStyle = go;
+        ctx.beginPath();
+        ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = 'rgba(255, 178, 92, 0.26)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(o.x, o.y, o.r * 0.65, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = 'rgba(255, 146, 64, 0.14)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(o.x, o.y, o.r * 0.96, 0, Math.PI * 2);
+        ctx.stroke();
+      });
+      for (var gIdx = 0; gIdx < 26; gIdx++) {
+        var gx = 16 + rng() * (W - 32);
+        var gy = 20 + rng() * (H - 40);
+        var gr = 1.2 + rng() * 2;
+        ctx.fillStyle = 'rgba(255, 198, 112, ' + (0.3 + rng() * 0.5) + ')';
+        ctx.beginPath();
+        ctx.arc(gx, gy, gr, 0, Math.PI * 2);
+        ctx.fill();
+        if (gIdx % 5 === 0) {
+          ctx.strokeStyle = 'rgba(255, 160, 74, 0.35)';
+          ctx.lineWidth = 0.9;
+          ctx.beginPath();
+          ctx.arc(gx, gy, gr * 4.2, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+    } else if (estilo === 'herbalismo') {
+      // Feixe botânico + folhas estilizadas + pólen dourado
+      var gH = ctx.createRadialGradient(W * 0.15, H * 0.85, 8, W * 0.15, H * 0.85, 230);
+      gH.addColorStop(0, 'rgba(77, 188, 120, 0.20)');
+      gH.addColorStop(1, 'transparent');
+      ctx.fillStyle = gH;
+      ctx.fillRect(0, 0, W, H);
+
+      for (var lf = 0; lf < 12; lf++) {
+        var lx = 20 + rng() * (W - 40);
+        var ly = 26 + rng() * (H - 52);
+        var lsz = 8 + rng() * 11;
+        var lang = rng() * Math.PI * 2;
+        ctx.save();
+        ctx.translate(lx, ly);
+        ctx.rotate(lang);
+        ctx.beginPath();
+        ctx.moveTo(-lsz, 0);
+        ctx.quadraticCurveTo(0, -lsz * 0.65, lsz, 0);
+        ctx.quadraticCurveTo(0, lsz * 0.65, -lsz, 0);
+        ctx.fillStyle = 'rgba(92, 196, 128, 0.14)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(134, 224, 162, 0.32)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(-lsz * 0.75, 0);
+        ctx.lineTo(lsz * 0.75, 0);
+        ctx.strokeStyle = 'rgba(134, 224, 162, 0.22)';
+        ctx.stroke();
+        ctx.restore();
+      }
+      for (var po = 0; po < 22; po++) {
+        var px = 16 + rng() * (W - 32);
+        var py = 20 + rng() * (H - 40);
+        var pr = 1.2 + rng() * 2.2;
+        ctx.fillStyle = 'rgba(232, 220, 128, ' + (0.22 + rng() * 0.4) + ')';
+        ctx.beginPath();
+        ctx.arc(px, py, pr, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (estilo === 'carta') {
+      // Brilhos sutis na cor do Tier para a Carta Mítica
+      for (var m = 0; m < 20; m++) {
+        var mx = 18 + rng() * (W - 36);
+        var my = 22 + rng() * (H - 44);
+        var mr = 2 + rng() * 3.5;
+        ctx.strokeStyle = tc.soft;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(mx - mr, my); ctx.lineTo(mx + mr, my);
+        ctx.moveTo(mx, my - mr); ctx.lineTo(mx, my + mr);
+        ctx.stroke();
+      }
+    } else if (estilo === 'pergaminho') {
+      // Textura suave de manchas quentes de papel antigo nos cantos
+      var gP = ctx.createRadialGradient(W * 0.1, H * 0.9, 10, W * 0.1, H * 0.9, 220);
+      gP.addColorStop(0, 'rgba(166, 124, 62, 0.13)');
+      gP.addColorStop(1, 'transparent');
+      ctx.fillStyle = gP;
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    ctx.restore();
+  }
+
   function desenharCartaoCanvas(item, estilo) {
     if (!cartaoCanvasEl || !item) return;
     var ctx = cartaoCanvasEl.getContext('2d');
@@ -239,6 +457,10 @@
     cartaoRoundRect(ctx, 0, 0, W, H, 16);
     ctx.fillStyle = hGlow;
     ctx.fill();
+
+    if (cartaoEfeitosOn) {
+      desenharEfeitosModoCartao(ctx, W, H, estilo, tc);
+    }
 
     cartaoRoundRect(ctx, 1, 1, W - 2, H - 2, 16);
     ctx.strokeStyle = estilo === 'carta' ? tc.main : pal.border;
@@ -424,6 +646,28 @@
       var on = b.getAttribute('data-cestilo') === cartaoEstilo;
       b.classList.toggle('active', on);
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    if (cartaoEfeitosBtn) {
+      var nomesEf = {
+        forja: 'Modo Forja (brasas)',
+        arcano: 'Modo Arcano (éter)',
+        bombas: 'Modo Pólvora (ondas)',
+        herbalismo: 'Modo Jardim (folhas)',
+        pergaminho: 'Textura de pergaminho',
+        carta: 'Brilho mítico'
+      };
+      cartaoEfeitosBtn.classList.toggle('active', cartaoEfeitosOn);
+      cartaoEfeitosBtn.setAttribute('aria-pressed', cartaoEfeitosOn ? 'true' : 'false');
+      cartaoEfeitosBtn.textContent = (nomesEf[cartaoEstilo] || 'Efeitos do modo') + ': ' + (cartaoEfeitosOn ? 'Ligado' : 'Desligado');
+    }
+  }
+
+  if (cartaoEfeitosBtn) {
+    cartaoEfeitosBtn.addEventListener('click', function () {
+      cartaoEfeitosOn = !cartaoEfeitosOn;
+      try { localStorage.setItem(CARTAO_EFEITOS_KEY, cartaoEfeitosOn ? '1' : '0'); } catch (e) {}
+      syncCartaoEstiloBtns();
+      atualizarPreviewCartao();
     });
   }
 
