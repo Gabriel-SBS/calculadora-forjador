@@ -38,7 +38,7 @@ Bugs urgentes que aparecerem no meio do caminho entram como patch (`8.1.1`, `8.2
 - [x] **v8.4 — Refino das ferramentas atuais**
   Permitir anotar origem/observação em cada receita rara descoberta, filtrar e resumir entradas/saídas na Carteira e facilitar a busca em Manutenção Diária e Durabilidade.
 
-- [ ] **v8.5 — Integrações entre blocos e oficinas**
+- [x] **v8.5 — Integrações entre blocos e oficinas**
   Adicionar ação de concluir item na Lista da sessão já descontando Carteira + Estoque de Matéria-Prima e registrando em Durabilidade, além de abrir o *Cartão PNG* direto a partir de itens salvos nos Favoritos ou na Lista.
 
 - [ ] **v8.6 — Qualidade de vida na mesa**

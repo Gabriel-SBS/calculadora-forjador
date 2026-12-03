@@ -311,6 +311,19 @@
           showToast(r.nome + ' carregado na calculadora.');
         });
         qtyWrap.appendChild(btnOpen);
+        var btnCardItem = document.createElement('button');
+        btnCardItem.type = 'button';
+        btnCardItem.className = 'btn-ghost li-open-btn';
+        btnCardItem.textContent = 'Cartão';
+        btnCardItem.title = 'Gerar Cartão PNG deste item sem alterar a conta atual';
+        btnCardItem.addEventListener('click', function () {
+          var parsed = decodeJsonB64(r.snap);
+          if (!linkDesteApp(parsed)) return;
+          if (typeof abrirCartaoDeSnapshot === 'function') {
+            abrirCartaoDeSnapshot(parsed, linhaTitulo(r), btnCardItem);
+          }
+        });
+        qtyWrap.appendChild(btnCardItem);
       }
       var btnCopyItem = document.createElement('button');
       btnCopyItem.type = 'button';
@@ -325,6 +338,18 @@
         });
       });
       qtyWrap.appendChild(btnCopyItem);
+
+      if (!r.feito) {
+        var btnConcluir = document.createElement('button');
+        btnConcluir.type = 'button';
+        btnConcluir.className = 'btn-ghost btn-strong li-open-btn';
+        btnConcluir.textContent = 'Concluir';
+        btnConcluir.title = 'Marca como pronto e aplica Carteira, Estoques disponíveis e Durabilidade';
+        btnConcluir.addEventListener('click', function () {
+          concluirItensListaIntegrado([r]);
+        });
+        qtyWrap.appendChild(btnConcluir);
+      }
 
       if (!r.feito && r.horas != null) {
         var btnDtItem = document.createElement('button');
@@ -408,6 +433,9 @@
     if (dtReset) dtReset.hidden = !lista.some(function (r) { return !r.feito && num(r.horasFeitas, 0) > 0; });
     var clearDoneBtnEl = document.getElementById('lista-clear-done-btn');
     if (clearDoneBtnEl) clearDoneBtnEl.hidden = t.feitos === 0;
+    var pendentesCount = lista.length - t.feitos;
+    var concluirTodosBtnEl = document.getElementById('lista-concluir-todos-btn');
+    if (concluirTodosBtnEl) concluirTodosBtnEl.hidden = pendentesCount < 2;
     listaTotalEl.innerHTML = '';
     var tl = document.createElement('span');
     tl.className = 'lt-label';
@@ -427,13 +455,184 @@
       tp.className = 'lt-pend';
       tp.textContent = t.feitos === lista.length
         ? 'Todos os itens marcados como fabricados.'
-        : 'Pendente (' + (lista.length - t.feitos) + '): ' + fmtMoeda(t.pendPo) +
+        : 'Pendente (' + pendentesCount + '): ' + fmtMoeda(t.pendPo) +
           (t.pendHoras ? ' · ' + fmtHorasForjador(t.pendHoras) + ' restantes' : '') +
           (t.pendKg > 0 ? ' · ' + fmtKg(t.pendKg) : '');
       listaTotalEl.appendChild(tp);
     }
+    if (pendentesCount > 0 && typeof carteira !== 'undefined' && carteira && typeof calcPendenteListaPc === 'function') {
+      var pendNet = calcPendenteListaPc();
+      var saldoCartPc = carteiraParaPc(carteira);
+      if (pendNet.netPc < 0 && Math.abs(pendNet.netPc) > saldoCartPc) {
+        var faltamCart = Math.abs(pendNet.netPc) - saldoCartPc;
+        var tWarn = document.createElement('span');
+        tWarn.className = 'lt-pend';
+        tWarn.textContent = 'Carteira: faltam ' + fmtMoeda(faltamCart / 100) + ' para quitar os itens pendentes.';
+        listaTotalEl.appendChild(tWarn);
+      }
+    }
     if (typeof renderListaComprasHerbal === 'function') renderListaComprasHerbal();
     if (typeof renderCarteiraAcoes === 'function') renderCarteiraAcoes();
+  }
+
+  function decodificarEstadoItemLista(r) {
+    if (!r || !r.snap) return null;
+    var parsed = decodeJsonB64(r.snap);
+    if (!linkDesteApp(parsed)) return null;
+    var keep = {
+      nivelForjador: state.nivelForjador,
+      arquetipoForjador: state.arquetipoForjador,
+      modoProgressao: state.modoProgressao,
+      modIntForjador: state.modIntForjador,
+      arquetiposExtras: state.arquetiposExtras,
+      arquetipoDuplo: state.arquetipoDuplo
+    };
+    var st = typeof mergeEstado === 'function' ? mergeEstado(parsed) : Object.assign(JSON.parse(JSON.stringify(DEFAULTS)), parsed);
+    return Object.assign(st, keep);
+  }
+
+  function concluirItensListaIntegrado(itensAlvo) {
+    var pends = (itensAlvo || []).filter(function (r) { return r && !r.feito; });
+    if (!pends.length) return;
+    var statesPorId = {};
+    pends.forEach(function (r) {
+      if (r.id) statesPorId[r.id] = decodificarEstadoItemLista(r);
+    });
+    var recursos = {
+      carteira: typeof carteira !== 'undefined' ? carteira : { po: 0, pp: 0, pc: 0 },
+      estoqueMateriais: typeof estoqueMateriais !== 'undefined' ? estoqueMateriais : [],
+      estoqueRamos: typeof estoqueRamos !== 'undefined' ? estoqueRamos : null,
+      estoquePolvora: typeof estoquePolvora !== 'undefined' ? estoquePolvora : null
+    };
+    var lote = planejarConclusaoLoteLista(pends, statesPorId, recursos);
+    if (!lote.ok) {
+      showToast(lote.msg || 'Não foi possível concluir os itens.');
+      return;
+    }
+
+    // Snapshot atômico para Desfazer
+    var prevLista = JSON.stringify(lista);
+    var prevCart = typeof carteira !== 'undefined' ? JSON.stringify(carteira) : null;
+    var prevEstMat = typeof estoqueMateriais !== 'undefined' ? JSON.stringify(estoqueMateriais) : null;
+    var prevEstRamos = typeof estoqueRamos !== 'undefined' ? JSON.stringify(estoqueRamos) : null;
+    var prevEstPolv = typeof estoquePolvora !== 'undefined' ? estoquePolvora : null;
+    var prevDur = typeof itensDurabilidade !== 'undefined' ? JSON.stringify(itensDurabilidade) : null;
+
+    // Aplica marcação na Lista
+    pends.forEach(function (r) {
+      var q = Math.max(1, r.qtd || 1);
+      r.feito = true;
+      if (r.horas != null) r.horasFeitas = +(r.horas * q).toFixed(2);
+    });
+    salvarLista();
+
+    // Aplica Carteira
+    if (lote.totalDeltaPc !== 0 && typeof carteira !== 'undefined' && carteira) {
+      carteira.po = lote.novoSaldo.po;
+      carteira.pp = lote.novoSaldo.pp;
+      carteira.pc = lote.novoSaldo.pc;
+      var motivoCart = pends.length === 1
+        ? (pends[0].venda ? 'Venda: ' : 'Concluído: ') + pends[0].nome
+        : 'Lista concluída (' + pends.length + ' itens)';
+      carteira.hist = [{ deltaPc: lote.totalDeltaPc, motivo: motivoCart }].concat(carteira.hist || []).slice(0, 20);
+      if (typeof saveCarteira === 'function') saveCarteira();
+      if (typeof renderCarteira === 'function') renderCarteira();
+    }
+
+    // Aplica Estoque de Matéria-Prima
+    if (lote.totalKg > 0 && typeof estoqueMateriais !== 'undefined') {
+      estoqueMateriais = lote.novoEstMat;
+      if (typeof saveEstoqueMateriais === 'function') saveEstoqueMateriais();
+      if (typeof renderEstoqueMateriais === 'function') renderEstoqueMateriais();
+    }
+
+    // Aplica Estoque de Ramos (Herbalismo)
+    if (lote.totalRamos > 0 && lote.novoEstRamos && typeof estoqueRamos !== 'undefined') {
+      estoqueRamos = lote.novoEstRamos;
+      if (typeof saveEstoqueRamos === 'function') saveEstoqueRamos();
+      if (typeof renderEstoqueRamos === 'function') renderEstoqueRamos();
+    }
+
+    // Aplica Estoque de Pólvora (Bombas/Pólvora)
+    if (lote.totalPolvoraDelta !== 0 && lote.novoEstPolv != null && typeof estoquePolvora !== 'undefined') {
+      estoquePolvora = lote.novoEstPolv;
+      if (typeof saveEstoquePolvora === 'function') saveEstoquePolvora();
+      if (typeof renderEstoquePolvora === 'function') renderEstoquePolvora(0);
+    }
+
+    // Registra novos itens em Durabilidade
+    var durAdicionados = 0;
+    if (lote.durNovos.length && typeof itensDurabilidade !== 'undefined') {
+      lote.durNovos.forEach(function (dn) {
+        itensDurabilidade.push({
+          id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+          nome: dn.nome,
+          maxDado: dn.maxDado,
+          atualDado: dn.atualDado,
+          snap: dn.snap || ''
+        });
+        durAdicionados++;
+      });
+      if (typeof saveDurabilidade === 'function') saveDurabilidade();
+      if (typeof renderDurabilidade === 'function') renderDurabilidade();
+    }
+
+    renderLista();
+
+    var resumoPartes = [];
+    if (lote.totalDeltaPc !== 0) {
+      resumoPartes.push((lote.totalDeltaPc > 0 ? '+' : '−') + fmtMoeda(Math.abs(lote.totalDeltaPc) / 100));
+    }
+    if (lote.totalKg > 0) resumoPartes.push('−' + fmtKg(lote.totalKg) + ' do estoque');
+    if (lote.totalRamos > 0) resumoPartes.push('−' + lote.totalRamos + (lote.totalRamos === 1 ? ' ramo' : ' ramos'));
+    if (lote.totalPolvoraDelta !== 0) {
+      resumoPartes.push((lote.totalPolvoraDelta > 0 ? '+' : '−') + Math.abs(lote.totalPolvoraDelta) + ' pólvora');
+    }
+    if (durAdicionados > 0) {
+      resumoPartes.push(durAdicionados === 1 ? 'Durabilidade (' + lote.durNovos[0].maxDado + ')' : durAdicionados + ' em Durabilidade');
+    }
+    var titulo = pends.length === 1 ? 'Concluído: ' + pends[0].nome : pends.length + ' itens concluídos';
+    var msg = titulo + (resumoPartes.length ? ' · ' + resumoPartes.join(' · ') : '') + '.';
+
+    showToast(msg, 'Desfazer', function () {
+      lista = JSON.parse(prevLista);
+      salvarLista();
+      if (prevCart != null && typeof carteira !== 'undefined') {
+        carteira = JSON.parse(prevCart);
+        if (typeof saveCarteira === 'function') saveCarteira();
+        if (typeof renderCarteira === 'function') renderCarteira();
+      }
+      if (prevEstMat != null && typeof estoqueMateriais !== 'undefined') {
+        estoqueMateriais = JSON.parse(prevEstMat);
+        if (typeof saveEstoqueMateriais === 'function') saveEstoqueMateriais();
+        if (typeof renderEstoqueMateriais === 'function') renderEstoqueMateriais();
+      }
+      if (prevEstRamos != null && typeof estoqueRamos !== 'undefined') {
+        estoqueRamos = JSON.parse(prevEstRamos);
+        if (typeof saveEstoqueRamos === 'function') saveEstoqueRamos();
+        if (typeof renderEstoqueRamos === 'function') renderEstoqueRamos();
+      }
+      if (prevEstPolv != null && typeof estoquePolvora !== 'undefined') {
+        estoquePolvora = prevEstPolv;
+        if (typeof saveEstoquePolvora === 'function') saveEstoquePolvora();
+        if (typeof renderEstoquePolvora === 'function') renderEstoquePolvora(0);
+      }
+      if (prevDur != null && typeof itensDurabilidade !== 'undefined') {
+        itensDurabilidade = JSON.parse(prevDur);
+        if (typeof saveDurabilidade === 'function') saveDurabilidade();
+        if (typeof renderDurabilidade === 'function') renderDurabilidade();
+      }
+      renderLista();
+      showToast('Conclusão desfeita.');
+    }, 8000);
+  }
+
+  var listaConcluirTodosBtn = document.getElementById('lista-concluir-todos-btn');
+  if (listaConcluirTodosBtn) {
+    listaConcluirTodosBtn.addEventListener('click', function () {
+      var pends = lista.filter(function (r) { return !r.feito; });
+      concluirItensListaIntegrado(pends);
+    });
   }
 
   var dtBarEl = document.getElementById('lista-downtime-bar');

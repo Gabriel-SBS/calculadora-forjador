@@ -96,6 +96,59 @@
         });
       });
       acts.appendChild(loadBtn);
+      if (fav.snapshot && typeof fav.snapshot === 'object') {
+        var addListFavBtn = document.createElement('button');
+        addListFavBtn.type = 'button';
+        addListFavBtn.className = 'btn-ghost li-open-btn';
+        addListFavBtn.textContent = '+ Lista';
+        addListFavBtn.title = 'Adicionar este favorito à Lista da sessão sem perder a conta atual';
+        addListFavBtn.addEventListener('click', function () {
+          var origState = state;
+          var origHoras = lastForjadorHoras;
+          var resItem = null;
+          try {
+            var keep = {
+              nivelForjador: origState.nivelForjador,
+              arquetipoForjador: origState.arquetipoForjador,
+              modoProgressao: origState.modoProgressao,
+              modIntForjador: origState.modIntForjador,
+              arquetiposExtras: origState.arquetiposExtras,
+              arquetipoDuplo: origState.arquetipoDuplo
+            };
+            state = mergeEstado(JSON.parse(JSON.stringify(fav.snapshot)));
+            Object.assign(state, keep);
+            if ((state.oficina || 'forja') === 'forja' && typeof forjaProducao === 'function') {
+              var tp = forjaProducao(state);
+              lastForjadorHoras = tp && !tp.semTempo ? tp.horasEfetivas : null;
+            }
+            resItem = resumoAtual();
+          } finally {
+            state = origState;
+            lastForjadorHoras = origHoras;
+          }
+          if (!resItem) {
+            showToast('Não foi possível montar este favorito para a Lista.');
+            return;
+          }
+          lista.push(resItem);
+          salvarLista();
+          renderLista();
+          showToast(fav.nome + ' adicionado à Lista da sessão.');
+        });
+        acts.appendChild(addListFavBtn);
+
+        var cardFavBtn = document.createElement('button');
+        cardFavBtn.type = 'button';
+        cardFavBtn.className = 'btn-ghost li-open-btn';
+        cardFavBtn.textContent = 'Cartão';
+        cardFavBtn.title = 'Gerar Cartão PNG deste favorito sem perder a conta atual';
+        cardFavBtn.addEventListener('click', function () {
+          if (typeof abrirCartaoDeSnapshot === 'function') {
+            abrirCartaoDeSnapshot(fav.snapshot, fav.nome, cardFavBtn);
+          }
+        });
+        acts.appendChild(cardFavBtn);
+      }
       acts.appendChild(rmBtn);
       head.appendChild(title);
       head.appendChild(acts);

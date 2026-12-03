@@ -378,6 +378,27 @@
         recBtn.addEventListener('click', function () { toggleReceitaRara(m.id, ''); });
         acts.appendChild(recBtn);
       }
+      var compBtn = document.createElement('button');
+      compBtn.type = 'button';
+      compBtn.className = 'btn-ghost li-open-btn';
+      compBtn.textContent = '+ Comparar';
+      compBtn.title = 'Enviar material para o Comparador Lado a Lado';
+      compBtn.addEventListener('click', function () {
+        if (!state || !Array.isArray(state.compMats)) return;
+        if (state.compMats.indexOf(m.id) !== -1) {
+          showToast(m.nome + ' já está no Comparador.');
+          return;
+        }
+        var slot = state.compMats.indexOf('');
+        if (slot === -1) slot = 2;
+        state.compMats[slot] = m.id;
+        saveState();
+        if (window._compMatCombos && window._compMatCombos[slot]) window._compMatCombos[slot]._sync();
+        if (typeof renderCompMateriais === 'function') renderCompMateriais();
+        showToast(m.nome + ' adicionado ao slot ' + (slot + 1) + ' do Comparador.');
+      });
+      acts.appendChild(compBtn);
+
       var useBtn = document.createElement('button');
       useBtn.type = 'button';
       useBtn.className = 'btn-ghost btn-strong li-open-btn';
@@ -390,6 +411,13 @@
       card.appendChild(head);
 
       var tags = [];
+      if (typeof estoqueMateriais !== 'undefined' && Array.isArray(estoqueMateriais)) {
+        var normM = normalizeSearch(m.nome);
+        var kgMochila = estoqueMateriais.reduce(function (acc, entry) {
+          return normalizeSearch(entry.nome || '') === normM ? acc + Math.max(0, num(entry.kg, 0)) : acc;
+        }, 0);
+        if (kgMochila > 0) tags.push('Mochila: ' + fmtKg(kgMochila));
+      }
       if (m.pesoMult === 0.5) tags.push('Peso ÷2');
       if (m.pesoMult === 2) tags.push('Peso ×2');
       if (m.materialVivo) tags.push('Material Vivo');

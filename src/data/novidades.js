@@ -1,9 +1,23 @@
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v8.4';
+  var NOVIDADES_VERSAO = 'v8.5';
 
   var NOVIDADES = [
+    {
+      versao: 'v8.5',
+      titulo: 'Conclusão integrada na Lista, Cartão direto dos Favoritos e pontes entre blocos',
+      novo: [
+        'Botões "Concluir" (por item) e "Concluir pendentes" (em lote) na Lista da sessão: marcam o item como pronto já aplicando Carteira, abatendo quilos no Estoque de Matéria-Prima, descontando ramos no Herbalismo, somando/abatendo cargas no Estoque de Pólvora e registrando peças da Forja em Durabilidade, tudo com um único Desfazer.',
+        'Botão "Cartão" direto nos cards da Lista da sessão e de Projetos Favoritos para gerar o Cartão PNG 2× HD sem perder a conta aberta na calculadora, além do atalho "+ Lista" nos Favoritos.',
+        'Em Durabilidade dos Itens, peças que chegam a Quebrado mostram "Consertar na Forja" (abrindo direto no modo Consertar quebrado) e cada item tem "+ Manut." para enviar à Manutenção Diária.',
+        'Na Enciclopédia de Materiais, itens que você já tem no Estoque mostram a tag "Mochila: X kg" e ganharam o botão "+ Comparar" para montar o Comparador Lado a Lado sem sair do catálogo.'
+      ],
+      alterado: [
+        'O rodapé da Lista da sessão avisa quando o saldo atual da Carteira não cobre os itens pendentes.',
+        'Cache offline atualizado para forjador-v8-5 e suíte ampliada para 52 testes unitários.'
+      ]
+    },
     {
       versao: 'v8.4',
       titulo: 'Anotações em receitas raras, resumo na Carteira e buscas em Durabilidade e Manutenção',

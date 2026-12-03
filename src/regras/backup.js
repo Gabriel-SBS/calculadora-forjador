@@ -84,7 +84,8 @@
         id: (typeof it.id === 'string' && it.id) ? it.id : ('dur_' + out.length + '_' + Math.random().toString(36).slice(2, 6)),
         nome: nome,
         maxDado: maxDado,
-        atualDado: atualDado
+        atualDado: atualDado,
+        snap: typeof it.snap === 'string' ? it.snap : ''
       });
     });
     return out;

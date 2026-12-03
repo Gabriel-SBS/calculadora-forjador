@@ -133,3 +133,166 @@
       saldoPc: entradasPc - saidasPc
     };
   }
+
+  function planejarConclusaoItemLista(item, itemState, recursos) {
+    if (!item || typeof item !== 'object') return { ok: false, motivo: 'invalido', msg: 'Item inválido.' };
+    var rec = recursos || {};
+    var q = Math.max(1, Math.floor(num(item.qtd, 1)));
+    var ofi = item.oficina || 'forja';
+    var cartAtual = rec.carteira || { po: 0, pp: 0, pc: 0 };
+    var estMatAtual = Array.isArray(rec.estoqueMateriais) ? rec.estoqueMateriais.map(function (e) { return Object.assign({}, e); }) : [];
+    var estRamosAtual = rec.estoqueRamos && typeof rec.estoqueRamos === 'object' ? Object.assign({}, rec.estoqueRamos) : null;
+    var estPolvAtual = typeof rec.estoquePolvora === 'number' && isFinite(rec.estoquePolvora) ? Math.max(0, Math.floor(rec.estoquePolvora)) : null;
+
+    // 1) Carteira
+    var valUnit = item.valor != null ? num(item.valor, 0) : num(item.po, 0);
+    var deltaPc = valUnit > 0 ? Math.round((item.venda ? valUnit : -valUnit) * q * 100) : 0;
+    var novoSaldo = pcParaMoedas(carteiraParaPc(cartAtual));
+    if (deltaPc !== 0) {
+      var resCart = aplicarDeltaCarteira(cartAtual, deltaPc);
+      if (!resCart.ok) {
+        return {
+          ok: false,
+          motivo: 'saldo',
+          faltamPc: resCart.faltamPc,
+          msg: 'Saldo insuficiente na Carteira para concluir ' + item.nome + ': faltam ' + fmtMoeda(resCart.faltamPc / 100) + '.'
+        };
+      }
+      novoSaldo = resCart.novoSaldo;
+    }
+
+    // 2) Estoque de Matéria-Prima (Forja, exceto conserto)
+    var estMatAplicado = false;
+    var estMatKgTotal = 0;
+    var estMatResumo = '';
+    var novoEstMat = estMatAtual;
+    if (ofi === 'forja' && !item.conserto && itemState && estMatAtual.length) {
+      var cons = calcConsumoEstoquePure(itemState, estMatAtual);
+      if (cons && cons.itens && cons.itens.length) {
+        var reqQtd = cons.itens.map(function (x) {
+          var precisa = Math.round(x.precisaKg * q * 100) / 100;
+          return { key: x.key, nome: x.nome, precisaKg: precisa, temKg: x.temKg, faltaKg: Math.max(0, Math.round((precisa - x.temKg) * 100) / 100) };
+        });
+        var faltaAlgo = reqQtd.some(function (x) { return x.faltaKg > 0; });
+        if (!faltaAlgo) {
+          novoEstMat = abaterEstoquePure(estMatAtual, reqQtd);
+          estMatAplicado = true;
+          estMatKgTotal = Math.round(cons.totalKg * q * 100) / 100;
+          estMatResumo = reqQtd.map(function (x) { return fmtKg(x.precisaKg) + ' de ' + x.nome; }).join(' + ');
+        }
+      }
+    }
+
+    // 3) Durabilidade (Forja com dureza, exceto venda/conserto)
+    var durNovo = null;
+    if (ofi === 'forja' && !item.venda && !item.conserto && item.dureza && (item.dureza === '∞' || DUR_ESCALA.indexOf(item.dureza) >= 1)) {
+      var matsTxt = Array.isArray(item.mats) && item.mats.length ? ' de ' + item.mats.join(' + ') : '';
+      durNovo = {
+        nome: (item.nome || 'Item forjado') + matsTxt,
+        maxDado: item.dureza,
+        atualDado: item.dureza,
+        snap: typeof item.snap === 'string' ? item.snap : ''
+      };
+    }
+
+    // 4) Herbalismo -> Estoque dos 8 Ramos (quando origem = 'estoque')
+    var ramosAplicado = false;
+    var ramosQtdTotal = 0;
+    var novoEstRamos = estRamosAtual;
+    if (ofi === 'herbalismo' && itemState && itemState.herbalOrigem === 'estoque' && itemState.herbalId && estRamosAtual && typeof herbalById === 'function') {
+      var hRec = herbalById(itemState.herbalId);
+      if (hRec && Array.isArray(hRec.ramos) && hRec.ramos.length) {
+        var multQtd = q * Math.max(1, Math.floor(num(itemState.herbalQtd, 1)));
+        var temTodosRamos = hRec.ramos.every(function (rm) {
+          return Math.max(0, Math.floor(num(estRamosAtual[rm.id], 0))) >= rm.qtd * multQtd;
+        });
+        if (temTodosRamos) {
+          novoEstRamos = Object.assign({}, estRamosAtual);
+          hRec.ramos.forEach(function (rm) {
+            novoEstRamos[rm.id] = Math.max(0, Math.floor(num(novoEstRamos[rm.id], 0)) - rm.qtd * multQtd);
+            ramosQtdTotal += rm.qtd * multQtd;
+          });
+          ramosAplicado = true;
+        }
+      }
+    }
+
+    // 5) Bombas & Pólvora -> Estoque de Pólvora
+    var polvoraDelta = 0;
+    var novoEstPolv = estPolvAtual;
+    if (ofi === 'bombas' && estPolvAtual != null) {
+      if (item.subtipo === 'polvora') {
+        var lotesP = q * Math.max(1, Math.floor(num(itemState && itemState.bmPolvQtd, 1)));
+        polvoraDelta = lotesP * 2;
+        novoEstPolv = estPolvAtual + polvoraDelta;
+      } else if (!item.subtipo || item.subtipo === 'bomba') {
+        var cargasUsadas = q * Math.max(1, Math.floor(num(itemState && itemState.bombaQtd, 1)));
+        if (estPolvAtual >= cargasUsadas) {
+          polvoraDelta = -cargasUsadas;
+          novoEstPolv = estPolvAtual - cargasUsadas;
+        }
+      }
+    }
+
+    return {
+      ok: true,
+      deltaPc: deltaPc,
+      novoSaldo: novoSaldo,
+      estMatAplicado: estMatAplicado,
+      estMatKgTotal: estMatKgTotal,
+      estMatResumo: estMatResumo,
+      novoEstMat: novoEstMat,
+      durNovo: durNovo,
+      ramosAplicado: ramosAplicado,
+      ramosQtdTotal: ramosQtdTotal,
+      novoEstRamos: novoEstRamos,
+      polvoraDelta: polvoraDelta,
+      novoEstPolv: novoEstPolv
+    };
+  }
+
+  function planejarConclusaoLoteLista(itensPendentes, statesPorId, recursos) {
+    var rec = {
+      carteira: recursos && recursos.carteira ? Object.assign({}, recursos.carteira) : { po: 0, pp: 0, pc: 0 },
+      estoqueMateriais: recursos && Array.isArray(recursos.estoqueMateriais) ? recursos.estoqueMateriais.map(function (e) { return Object.assign({}, e); }) : [],
+      estoqueRamos: recursos && recursos.estoqueRamos ? Object.assign({}, recursos.estoqueRamos) : null,
+      estoquePolvora: recursos && typeof recursos.estoquePolvora === 'number' ? recursos.estoquePolvora : null
+    };
+    var planos = [];
+    var totalDeltaPc = 0;
+    var totalKg = 0;
+    var totalRamos = 0;
+    var totalPolvoraDelta = 0;
+    var durNovos = [];
+
+    for (var i = 0; i < (itensPendentes || []).length; i++) {
+      var it = itensPendentes[i];
+      var st = statesPorId && it.id ? statesPorId[it.id] : null;
+      var p = planejarConclusaoItemLista(it, st, rec);
+      if (!p.ok) return p;
+      planos.push({ item: it, plano: p });
+      rec.carteira = Object.assign({}, rec.carteira, p.novoSaldo);
+      rec.estoqueMateriais = p.novoEstMat;
+      if (p.novoEstRamos) rec.estoqueRamos = p.novoEstRamos;
+      if (p.novoEstPolv != null) rec.estoquePolvora = p.novoEstPolv;
+      totalDeltaPc += p.deltaPc;
+      totalKg = Math.round((totalKg + p.estMatKgTotal) * 100) / 100;
+      totalRamos += p.ramosQtdTotal;
+      totalPolvoraDelta += p.polvoraDelta;
+      if (p.durNovo) durNovos.push(p.durNovo);
+    }
+    return {
+      ok: true,
+      count: planos.length,
+      totalDeltaPc: totalDeltaPc,
+      novoSaldo: pcParaMoedas(carteiraParaPc(rec.carteira)),
+      novoEstMat: rec.estoqueMateriais,
+      totalKg: totalKg,
+      novoEstRamos: rec.estoqueRamos,
+      totalRamos: totalRamos,
+      novoEstPolv: rec.estoquePolvora,
+      totalPolvoraDelta: totalPolvoraDelta,
+      durNovos: durNovos,
+      planos: planos
+    };
+  }

@@ -766,3 +766,71 @@ test('Receitas Descobertas: sanitizarReceitas e mesclarBackup preservam anotaç�
   assert.equal(merged.receitasDescobertas.raros.metal_adamante.nota, 'Caverna Subterrânea');
   assert.equal(merged.receitasDescobertas.magicos.length, 2);
 });
+
+test('Lista integrada: planejarConclusaoItemLista aplica Carteira, Estoque e Durabilidade', () => {
+  const sForja = estado({ equipNome: 'Espada Longa', pde: '50', peso: '2', materials: [ACO] });
+  const item = { id: 'it1', oficina: 'forja', nome: 'Espada Longa', mats: ['Aço (B)'], valor: 16, qtd: 2, dureza: 'd8', snap: 'abc' };
+  const plano = app.planejarConclusaoItemLista(item, sForja, {
+    carteira: { po: 50, pp: 0, pc: 0 },
+    estoqueMateriais: [{ nome: 'Aço', kg: 5 }]
+  });
+  assert.equal(plano.ok, true);
+  assert.equal(plano.deltaPc, -3200);
+  assert.equal(plano.novoSaldo.po, 18);
+  assert.equal(plano.estMatAplicado, true);
+  approx(plano.estMatKgTotal, 4);
+  approx(plano.novoEstMat[0].kg, 1);
+  assert.equal(plano.durNovo.maxDado, 'd8');
+  assert.equal(plano.durNovo.snap, 'abc');
+
+  // Saldo insuficiente bloqueia antes de alterar qualquer coisa
+  const semSaldo = app.planejarConclusaoItemLista(item, sForja, { carteira: { po: 10, pp: 0, pc: 0 } });
+  assert.equal(semSaldo.ok, false);
+  assert.equal(semSaldo.motivo, 'saldo');
+  assert.equal(semSaldo.faltamPc, 2200);
+
+  // Venda soma na Carteira e não registra em Durabilidade
+  const venda = app.planejarConclusaoItemLista(Object.assign({}, item, { venda: true, qtd: 1 }), sForja, {
+    carteira: { po: 10, pp: 0, pc: 0 }
+  });
+  assert.equal(venda.ok, true);
+  assert.equal(venda.novoSaldo.po, 26);
+  assert.equal(venda.durNovo, null);
+});
+
+test('Lista integrada: Herbalismo abate ramos do estoque e Pólvora soma cargas', () => {
+  const sHerb = estado({ oficina: 'herbalismo', herbalId: 'oleo_linhaca', herbalQtd: 2, herbalOrigem: 'estoque' });
+  const pHerb = app.planejarConclusaoItemLista(
+    { id: 'h1', oficina: 'herbalismo', nome: 'Óleo de Linhaça', valor: 0, qtd: 1 },
+    sHerb,
+    { carteira: { po: 0, pp: 0, pc: 0 }, estoqueRamos: { laranja: 5, roxo: 0 } }
+  );
+  assert.equal(pHerb.ok, true);
+  assert.equal(pHerb.ramosAplicado, true);
+  assert.equal(pHerb.ramosQtdTotal, 2);
+  assert.equal(pHerb.novoEstRamos.laranja, 3);
+
+  const sPolv = estado({ oficina: 'bombas', bmTipo: 'polvora', bmPolvId: 'negra', bmPolvQtd: 2 });
+  const pPolv = app.planejarConclusaoItemLista(
+    { id: 'p1', oficina: 'bombas', subtipo: 'polvora', nome: 'Pólvora Negra', valor: 5, qtd: 1 },
+    sPolv,
+    { carteira: { po: 20, pp: 0, pc: 0 }, estoquePolvora: 3 }
+  );
+  assert.equal(pPolv.ok, true);
+  assert.equal(pPolv.polvoraDelta, 4);
+  assert.equal(pPolv.novoEstPolv, 7);
+});
+
+test('Lista integrada: planejarConclusaoLoteLista valida saldo acumulado e consolida recursos', () => {
+  const it1 = { id: 'l1', oficina: 'forja', nome: 'Adaga', valor: 10, qtd: 1, dureza: 'd6' };
+  const it2 = { id: 'l2', oficina: 'arcano', nome: 'Encantar', valor: 25, qtd: 1 };
+  const loteOk = app.planejarConclusaoLoteLista([it1, it2], {}, { carteira: { po: 40, pp: 0, pc: 0 } });
+  assert.equal(loteOk.ok, true);
+  assert.equal(loteOk.count, 2);
+  assert.equal(loteOk.novoSaldo.po, 5);
+  assert.equal(loteOk.durNovos.length, 1);
+
+  const loteSem = app.planejarConclusaoLoteLista([it1, it2], {}, { carteira: { po: 20, pp: 0, pc: 0 } });
+  assert.equal(loteSem.ok, false);
+  assert.equal(loteSem.motivo, 'saldo');
+});

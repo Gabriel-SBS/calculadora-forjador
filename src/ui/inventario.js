@@ -697,6 +697,54 @@
           });
           acts.appendChild(bFull);
         }
+        if (curIdx === 0 && it.snap) {
+          var bFix = document.createElement('button');
+          bFix.type = 'button';
+          bFix.className = 'btn-ghost btn-strong li-open-btn';
+          bFix.textContent = 'Consertar na Forja';
+          bFix.title = 'Abre este item na Forja já no modo Consertar quebrado (p. 173)';
+          bFix.addEventListener('click', function () {
+            var parsed = decodeJsonB64(it.snap);
+            if (!linkDesteApp(parsed)) return;
+            var keep = {
+              nivelForjador: state.nivelForjador,
+              arquetipoForjador: state.arquetipoForjador,
+              modoProgressao: state.modoProgressao,
+              modIntForjador: state.modIntForjador,
+              arquetiposExtras: state.arquetiposExtras,
+              arquetipoDuplo: state.arquetipoDuplo
+            };
+            state = typeof mergeEstado === 'function' ? mergeEstado(parsed) : Object.assign(JSON.parse(JSON.stringify(DEFAULTS)), parsed);
+            Object.assign(state, keep);
+            state.oficina = 'forja';
+            state.modo = 'conserto';
+            saveState();
+            hydrateForm();
+            window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+            showToast(it.nome + ' aberto na Forja em modo Consertar quebrado.');
+          });
+          acts.appendChild(bFix);
+        }
+      }
+
+      var manutDetEl = document.getElementById('manut-grupo-details');
+      if (manutDetEl && !manutDetEl.hidden) {
+        var bMan = document.createElement('button');
+        bMan.type = 'button';
+        bMan.className = 'btn-ghost li-open-btn';
+        bMan.textContent = '+ Manut.';
+        bMan.title = 'Enviar este item para Manutenção Diária no Grupo';
+        bMan.addEventListener('click', function () {
+          manutDetEl.open = true;
+          var mInp = document.getElementById('manut-item-nome');
+          if (mInp) {
+            mInp.value = it.nome;
+            mInp.focus();
+          }
+          manutDetEl.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'nearest' });
+          showToast(it.nome + ' enviado para Manutenção Diária.');
+        });
+        acts.appendChild(bMan);
       }
 
       var rmBtn = document.createElement('button');
@@ -746,7 +794,8 @@
         return db ? db.nome : (m.name || '').trim();
       }).filter(Boolean);
       var nome = (state.equipNome || 'Item da Forja') + (mats.length ? ' de ' + mats.join(' + ') : '');
-      itensDurabilidade.push({ id: Date.now().toString(36), nome: nome, maxDado: props.dureza, atualDado: props.dureza });
+      var snapAtual = typeof encodeShareState === 'function' ? encodeShareState() : '';
+      itensDurabilidade.push({ id: Date.now().toString(36), nome: nome, maxDado: props.dureza, atualDado: props.dureza, snap: snapAtual });
       saveDurabilidade();
       renderDurabilidade();
       showToast('Importado da Forja: ' + nome + ' (' + props.dureza + ').');

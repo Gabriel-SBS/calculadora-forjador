@@ -73,6 +73,12 @@ const path = require('path');
   await page.locator('#dur-reparar-todos-btn').click();
   const durRep = await page.locator('#dur-list .dur-badge').first().textContent();
   if (durRep !== 'd6') throw new Error('Reparar todos em Durabilidade falhou: ' + durRep);
+  // v8.5: Desgastar até Quebrado e confirmar botão Consertar na Forja
+  await page.locator('#dur-list').getByRole('button', { name: '↓ Desgastar' }).click();
+  await page.locator('#dur-list').getByRole('button', { name: '↓ Desgastar' }).click();
+  const fixBtnVisible = await page.locator('#dur-list').getByRole('button', { name: 'Consertar na Forja' }).isVisible();
+  if (!fixBtnVisible) throw new Error('Botão Consertar na Forja não apareceu para item quebrado');
+  await page.locator('#dur-reparar-todos-btn').click();
   const cartResumoTxt = await page.locator('#carteira-hist-resumo').textContent();
   if (!/Entradas:.*100 PO/.test(cartResumoTxt)) throw new Error('Resumo da Carteira inesperado: ' + cartResumoTxt);
 
@@ -110,6 +116,38 @@ const path = require('path');
   await page.locator('#herbal-comprar-carteira-btn').click();
   const cartHerb = await page.locator('#carteira-badge').textContent();
   if (cartHerb !== '84 PO') throw new Error('Comprar ramos pela Carteira falhou: ' + cartHerb);
+
+  // v8.5: Favoritos (+ Lista e Cartão) + Concluir na Lista com Desfazer + Enciclopédia (Mochila + Comparar)
+  await page.locator('[data-oficina="forja"]').click();
+  await page.locator('#favoritos-details > summary').click();
+  await page.locator('#favorito-save-btn').click();
+  await page.locator('#favoritos-list').getByRole('button', { name: '+ Lista' }).first().click();
+  const listBeforeConc = await page.locator('#lista-items .lista-item').count();
+  if (listBeforeConc !== 2) throw new Error('Favorito + Lista falhou: ' + listBeforeConc);
+  // Abre Cartão direto da Lista
+  await page.locator('#lista-items .lista-item').last().getByRole('button', { name: 'Cartão' }).click();
+  const cartaoListaOpen = await page.locator('#cartao-dialog').evaluate((el) => el.open);
+  if (!cartaoListaOpen) throw new Error('Cartão direto da Lista não abriu');
+  await page.locator('#cartao-close').click();
+  // Concluir item da Forja na Lista (Carteira 84 -> 68 PO, Estoque 10 -> 8 kg, +1 Durabilidade) e Desfazer
+  await page.locator('#lista-items .lista-item').last().getByRole('button', { name: 'Concluir' }).click();
+  const cartPosConc = await page.locator('#carteira-badge').textContent();
+  if (cartPosConc !== '68 PO') throw new Error('Concluir na Lista não descontou Carteira: ' + cartPosConc);
+  await page.locator('#toast-undo').click();
+  const cartUndoConc = await page.locator('#carteira-badge').textContent();
+  if (cartUndoConc !== '84 PO') throw new Error('Desfazer de Concluir na Lista falhou: ' + cartUndoConc);
+  // Remove o item extra da Lista para manter a contagem esperada no fluxo de backup logo abaixo
+  await page.locator('#lista-items .lista-item').last().locator('.btn-remove').click();
+  await page.waitForTimeout(200);
+  // Enciclopédia: selo Mochila: X kg e + Comparar
+  await page.locator('#enciclo-open-btn').click();
+  await page.locator('#enc-clear-btn').click();
+  await page.locator('#enc-busca').fill('Ferro');
+  const ferroCard = page.locator('#enc-grid .enc-card', { hasText: 'Mochila: 10 kg' }).first();
+  const ferroTxt = await ferroCard.textContent();
+  if (!/Ferro/.test(ferroTxt)) throw new Error('Tag Mochila na Enciclopédia falhou: ' + ferroTxt);
+  await ferroCard.getByRole('button', { name: '+ Comparar' }).click();
+  await page.locator('#enciclo-close').click();
 
   // 6) Backup .json: modal de prévia seletiva, Mesclar e Desfazer
   const backupJson = JSON.stringify({
@@ -204,7 +242,7 @@ const path = require('path');
   if (errors.length) {
     throw new Error('Erros no console/página: ' + errors.join(' | '));
   }
-  console.log('E2E v8.4 OK — 8 fluxos (incluindo v8.4, backup, links e PWA offline) verificados com 0 erros.');
+  console.log('E2E v8.5 OK — 8 fluxos (incluindo integrações v8.5, backup, links e PWA offline) verificados com 0 erros.');
   await browser.close();
 })().catch((err) => {
   console.error(err);

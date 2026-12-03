@@ -39,6 +39,7 @@
   var cartaoMdDiscordBtn = document.getElementById('cartao-md-discord-btn');
   var cartaoMdVttBtn = document.getElementById('cartao-md-vtt-btn');
   var cartaoBaseAtual = null;
+  var cartaoReturnFocusEl = null;
 
   function cartaoWrapText(ctx, text, maxWidth) {
     var words = String(text || '').split(/\s+/).filter(Boolean);
@@ -855,24 +856,62 @@
     });
   }
 
+  function abrirCartaoComDados(dados, oficinaRef, nomeOverride, triggerEl) {
+    if (!dados || !cartaoDialogEl) {
+      showToast('Monte um item ou receita antes de gerar o cartão.');
+      return;
+    }
+    cartaoBaseAtual = dados;
+    cartaoReturnFocusEl = triggerEl || cartaoOpenBtn;
+    if (!cartaoEstiloManual && oficinaRef && CARTAO_ESTILOS_VALIDOS[oficinaRef]) {
+      cartaoEstilo = oficinaRef;
+    }
+    if (cartaoNomeEl) cartaoNomeEl.value = nomeOverride || dados.nome;
+    if (cartaoAutorEl) cartaoAutorEl.value = dados.autor;
+    if (cartaoNotaEl) cartaoNotaEl.value = '';
+    syncCartaoEstiloBtns();
+    atualizarPreviewCartao();
+    if (typeof cartaoDialogEl.showModal === 'function') cartaoDialogEl.showModal();
+    else cartaoDialogEl.setAttribute('open', '');
+  }
+
+  function abrirCartaoDeSnapshot(snapObj, nomeOverride, triggerEl) {
+    if (!snapObj || typeof snapObj !== 'object') {
+      showToast('Este item não tem dados salvos para gerar o cartão.');
+      return;
+    }
+    var origState = state;
+    var origHoras = lastForjadorHoras;
+    var dados = null;
+    var ofiRef = 'forja';
+    try {
+      var keep = {
+        nivelForjador: origState.nivelForjador,
+        arquetipoForjador: origState.arquetipoForjador,
+        modoProgressao: origState.modoProgressao,
+        modIntForjador: origState.modIntForjador,
+        arquetiposExtras: origState.arquetiposExtras,
+        arquetipoDuplo: origState.arquetipoDuplo
+      };
+      state = typeof mergeEstado === 'function' ? mergeEstado(JSON.parse(JSON.stringify(snapObj))) : Object.assign(JSON.parse(JSON.stringify(DEFAULTS)), snapObj);
+      Object.assign(state, keep);
+      ofiRef = state.oficina || 'forja';
+      if (ofiRef === 'forja' && typeof forjaProducao === 'function') {
+        var tp = forjaProducao(state);
+        lastForjadorHoras = tp && !tp.semTempo ? tp.horasEfetivas : null;
+      }
+      dados = coletarDadosCartao();
+    } finally {
+      state = origState;
+      lastForjadorHoras = origHoras;
+    }
+    abrirCartaoComDados(dados, ofiRef, nomeOverride, triggerEl);
+  }
+
   if (cartaoOpenBtn && cartaoDialogEl) {
     cartaoOpenBtn.addEventListener('click', function () {
       var dados = coletarDadosCartao();
-      if (!dados) {
-        showToast('Monte um item ou receita antes de gerar o cartão.');
-        return;
-      }
-      cartaoBaseAtual = dados;
-      if (!cartaoEstiloManual && state && CARTAO_ESTILOS_VALIDOS[state.oficina]) {
-        cartaoEstilo = state.oficina;
-      }
-      if (cartaoNomeEl) cartaoNomeEl.value = dados.nome;
-      if (cartaoAutorEl) cartaoAutorEl.value = dados.autor;
-      if (cartaoNotaEl) cartaoNotaEl.value = '';
-      syncCartaoEstiloBtns();
-      atualizarPreviewCartao();
-      if (typeof cartaoDialogEl.showModal === 'function') cartaoDialogEl.showModal();
-      else cartaoDialogEl.setAttribute('open', '');
+      abrirCartaoComDados(dados, state ? state.oficina : 'forja', '', cartaoOpenBtn);
     });
   }
 
@@ -885,7 +924,9 @@
       if (ev.target === cartaoDialogEl && typeof cartaoDialogEl.close === 'function') cartaoDialogEl.close();
     });
     cartaoDialogEl.addEventListener('close', function () {
-      if (cartaoOpenBtn && cartaoOpenBtn.offsetParent !== null) cartaoOpenBtn.focus();
+      var alvo = cartaoReturnFocusEl || cartaoOpenBtn;
+      if (alvo && alvo.offsetParent !== null && typeof alvo.focus === 'function') alvo.focus();
+      cartaoReturnFocusEl = null;
     });
   }
 

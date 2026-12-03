@@ -122,6 +122,11 @@ Achou um número diferente do livro? Abra uma issue dizendo o item, os materiais
 
 ## O que mudou em cada versão
 
+### v8.5
+- **Conclusão integrada na Lista da sessão:** botões **Concluir** (por item) e **Concluir pendentes** (em lote) aplicam de uma vez **Carteira**, **Estoque de Matéria-Prima** (Forja), **Estoque dos 8 Ramos** (Herbalismo), **Estoque de Pólvora** (Bombas/Pólvora) e registro automático em **Durabilidade**, sempre com **Desfazer** único. O rodapé da Lista também avisa quando falta ouro na Carteira para os itens pendentes.
+- **Cartão PNG e `+ Lista` sem sair da conta atual:** botões **Cartão** direto na Lista e nos Projetos Favoritos, além de **`+ Lista`** nos Favoritos para encomendar receitas em 1 clique.
+- **Pontes de Durabilidade e Enciclopédia:** itens *Quebrados* em Durabilidade oferecem **Consertar na Forja** (já abrindo no modo *Consertar quebrado*) e **`+ Manut.`** envia direto para a Manutenção Diária; na Enciclopédia, materiais presentes no Estoque exibem **`Mochila: X kg`** e ganharam **`+ Comparar`** para preencher o Comparador Lado a Lado.
+
 ### v8.4
 - **Receitas Descobertas:** chips *Todas*, *Descobertas* e *Faltam* e campo editável de origem/observação para cada material Tier A/S marcado (exibido também na Enciclopédia e preservado no Backup `.json`).
 - **Carteira:** histórico ampliado de 8 para 20 movimentações, com filtros *Tudo*, *Entradas (+)* e *Saídas (−)*, busca por motivo e barra de resumo (entradas, saídas e líquido).
