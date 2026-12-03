@@ -209,7 +209,9 @@
         itensDurabilidade: typeof itensDurabilidade !== 'undefined' ? itensDurabilidade : [],
         estoquePolvora: typeof estoquePolvora !== 'undefined' ? estoquePolvora : 0,
         estoqueRamos: typeof estoqueRamos !== 'undefined' ? estoqueRamos : null,
-        receitasDescobertas: typeof receitasDescobertas !== 'undefined' ? receitasDescobertas : null
+        receitasDescobertas: typeof receitasDescobertas !== 'undefined' ? receitasDescobertas : null,
+        itensSintonizados: typeof itensSintonizados !== 'undefined' ? itensSintonizados : [],
+        notasOficina: typeof notasOficina !== 'undefined' ? notasOficina : null
       });
       copiarTexto(txt).then(function () {
         morphBtn(resumoMestreBtn, ICON_CHECK + ' Resumo copiado');
@@ -232,6 +234,8 @@
     state.nivelForjador = nv;
     var linAtual = FORJADOR_NIVEIS[nv - 1] || FORJADOR_NIVEIS[0];
     if (refBadgeEl) refBadgeEl.textContent = 'Nv. ' + nv + ' · BP +' + linAtual.bp;
+    if (typeof renderSintonizados === 'function') renderSintonizados();
+    if (typeof renderTrabalhoBracalUI === 'function') renderTrabalhoBracalUI();
     if (!refTbodyEl) return;
     refTbodyEl.innerHTML = '';
     FORJADOR_NIVEIS.forEach(function (lin) {
@@ -584,3 +588,269 @@
 
   renderEconomiaForjador();
   renderManutOptions();
+
+  // Rastreador de Sintonização de Itens Mágicos (p. 129 · 3 slots padrão, 4 no nv. 10+)
+  var SINT_KEY = 'forjador-sintonizacao-v1';
+  var itensSintonizados = [];
+  try {
+    var rawSint = localStorage.getItem(SINT_KEY);
+    if (rawSint) itensSintonizados = sanitizarSintonizados(JSON.parse(rawSint));
+  } catch (e) {}
+
+  var sintBadgeEl = document.getElementById('sint-badge');
+  var sintNoteEl = document.getElementById('sint-note');
+  var sintNomeEl = document.getElementById('sint-nome');
+  var sintRarEl = document.getElementById('sint-rar');
+  var sintNotaEl = document.getElementById('sint-nota');
+  var sintAddBtn = document.getElementById('sint-add-btn');
+  var sintListEl = document.getElementById('sint-list');
+
+  function saveSintonizados() {
+    safeStorageSet(SINT_KEY, JSON.stringify(itensSintonizados));
+  }
+
+  function limiteSintonizacao() {
+    var nv = state ? Math.max(1, Math.min(20, Math.floor(num(state.nivelForjador, 1)))) : 1;
+    var progOff = state && state.modoProgressao === false;
+    return (nv >= 10 || progOff) ? 4 : 3;
+  }
+
+  function renderSintonizados() {
+    if (!Array.isArray(itensSintonizados)) return;
+    var lim = limiteSintonizacao();
+    var qtd = itensSintonizados.length;
+    if (sintBadgeEl) {
+      sintBadgeEl.textContent = qtd + '/' + lim + (qtd > lim ? ' (excedido!)' : '');
+    }
+    if (sintNoteEl) {
+      sintNoteEl.textContent = lim >= 4
+        ? 'No 10º nível (Perito em Itens Mágicos, p. 129) você pode sintonizar até 4 itens mágicos ao mesmo tempo.'
+        : 'Limite atual: até 3 itens mágicos sintonizados (sobe para 4 no 10º nível com Perito em Itens Mágicos, p. 129).';
+    }
+    if (!sintListEl) return;
+    sintListEl.innerHTML = '';
+    if (!qtd) {
+      var p = document.createElement('p');
+      p.className = 'mao-obra-note';
+      p.textContent = 'Nenhum item mágico sintonizado ainda.';
+      sintListEl.appendChild(p);
+      return;
+    }
+    itensSintonizados.forEach(function (it, idx) {
+      var card = document.createElement('div');
+      card.className = 'forj-card';
+      var head = document.createElement('div');
+      head.className = 'forj-card-head';
+      var title = document.createElement('span');
+      title.className = 'forj-card-title';
+      title.textContent = it.nome;
+      var meta = document.createElement('span');
+      meta.className = 'forj-card-meta';
+      meta.textContent = it.raridade || 'Raro';
+      title.appendChild(meta);
+      var rmBtn = document.createElement('button');
+      rmBtn.type = 'button';
+      rmBtn.className = 'btn-remove';
+      rmBtn.innerHTML = ICON_X;
+      rmBtn.setAttribute('aria-label', 'Remover sintonização de ' + it.nome);
+      rmBtn.addEventListener('click', function () {
+        var rem = itensSintonizados.splice(idx, 1)[0];
+        saveSintonizados();
+        renderSintonizados();
+        showToast('Sintonização encerrada: ' + rem.nome, 'Desfazer', function () {
+          itensSintonizados.splice(idx, 0, rem);
+          saveSintonizados();
+          renderSintonizados();
+        });
+      });
+      head.appendChild(title);
+      head.appendChild(rmBtn);
+      card.appendChild(head);
+      if (it.nota) {
+        var desc = document.createElement('p');
+        desc.className = 'forj-card-desc';
+        desc.textContent = it.nota;
+        card.appendChild(desc);
+      }
+      sintListEl.appendChild(card);
+    });
+  }
+
+  if (sintAddBtn) {
+    sintAddBtn.addEventListener('click', function () {
+      var nome = (sintNomeEl && sintNomeEl.value ? sintNomeEl.value : '').trim();
+      if (!nome) { showToast('Informe o nome do item mágico para sintonizar.'); return; }
+      var lim = limiteSintonizacao();
+      itensSintonizados.push({
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+        nome: nome.slice(0, 80),
+        raridade: sintRarEl ? sintRarEl.value : 'Raro',
+        nota: (sintNotaEl && sintNotaEl.value ? sintNotaEl.value : '').trim().slice(0, 140)
+      });
+      if (sintNomeEl) sintNomeEl.value = '';
+      if (sintNotaEl) sintNotaEl.value = '';
+      saveSintonizados();
+      renderSintonizados();
+      if (itensSintonizados.length > lim) {
+        showToast('Item adicionado, mas você passou do limite de ' + lim + ' itens sintonizados.');
+      } else {
+        showToast('Sintonizado: ' + nome + ' (' + itensSintonizados.length + '/' + lim + ').');
+      }
+    });
+  }
+  renderSintonizados();
+
+  // Caderno da Oficina e Campanha (anotações livres + checklist rápido)
+  var NOTAS_KEY = 'forjador-notas-v1';
+  var notasOficina = { texto: '', lembretes: [] };
+  try {
+    var rawNotas = localStorage.getItem(NOTAS_KEY);
+    if (rawNotas) notasOficina = sanitizarNotasOficina(JSON.parse(rawNotas));
+  } catch (e) {}
+
+  var notasBadgeEl = document.getElementById('notas-badge');
+  var notasCharsEl = document.getElementById('notas-chars');
+  var notasTextoEl = document.getElementById('notas-texto');
+  var notasCopyBtn = document.getElementById('notas-copy-btn');
+  var lembInputEl = document.getElementById('lembrete-input');
+  var lembAddBtn = document.getElementById('lembrete-add-btn');
+  var lembClearDoneBtn = document.getElementById('lembrete-clear-done-btn');
+  var lembListEl = document.getElementById('lembretes-list');
+
+  function saveNotasOficina() {
+    safeStorageSet(NOTAS_KEY, JSON.stringify(notasOficina));
+  }
+
+  function renderNotasOficina() {
+    if (!notasOficina) return;
+    var txt = notasOficina.texto || '';
+    var lembs = Array.isArray(notasOficina.lembretes) ? notasOficina.lembretes : [];
+    var pend = lembs.filter(function (l) { return !l.feito; }).length;
+    var feitos = lembs.length - pend;
+    if (notasTextoEl && document.activeElement !== notasTextoEl) notasTextoEl.value = txt;
+    if (notasCharsEl) notasCharsEl.textContent = txt.length + (txt.length === 1 ? ' caractere' : ' caracteres');
+    if (notasBadgeEl) {
+      var partesB = [];
+      if (pend > 0) partesB.push(pend + (pend === 1 ? ' lembrete' : ' lembretes'));
+      if (txt.trim()) partesB.push('notas');
+      notasBadgeEl.textContent = partesB.length ? partesB.join(' · ') : 'vazio';
+    }
+    if (lembClearDoneBtn) lembClearDoneBtn.hidden = feitos === 0;
+    if (!lembListEl) return;
+    lembListEl.innerHTML = '';
+    if (!lembs.length) {
+      var p = document.createElement('p');
+      p.className = 'mao-obra-note';
+      p.textContent = 'Nenhum lembrete ainda. Use para registrar encomendas, compras pendentes ou NPCs para visitar.';
+      lembListEl.appendChild(p);
+      return;
+    }
+    lembs.forEach(function (l, idx) {
+      var card = document.createElement('div');
+      card.className = 'forj-card lembrete-row' + (l.feito ? ' is-done' : '');
+      var head = document.createElement('div');
+      head.className = 'forj-card-head';
+      var left = document.createElement('span');
+      left.className = 'backup-import-row-left';
+      var chk = document.createElement('input');
+      chk.type = 'checkbox';
+      chk.checked = !!l.feito;
+      chk.setAttribute('aria-label', (l.feito ? 'Reabrir lembrete: ' : 'Concluir lembrete: ') + l.texto);
+      chk.addEventListener('change', function () {
+        l.feito = chk.checked;
+        saveNotasOficina();
+        renderNotasOficina();
+      });
+      var title = document.createElement('span');
+      title.className = 'forj-card-title';
+      title.textContent = l.texto;
+      left.appendChild(chk);
+      left.appendChild(title);
+      var rmBtn = document.createElement('button');
+      rmBtn.type = 'button';
+      rmBtn.className = 'btn-remove';
+      rmBtn.innerHTML = ICON_X;
+      rmBtn.setAttribute('aria-label', 'Remover lembrete ' + l.texto);
+      rmBtn.addEventListener('click', function () {
+        var rem = notasOficina.lembretes.splice(idx, 1)[0];
+        saveNotasOficina();
+        renderNotasOficina();
+        showToast('Lembrete removido.', 'Desfazer', function () {
+          notasOficina.lembretes.splice(idx, 0, rem);
+          saveNotasOficina();
+          renderNotasOficina();
+        });
+      });
+      head.appendChild(left);
+      head.appendChild(rmBtn);
+      card.appendChild(head);
+      lembListEl.appendChild(card);
+    });
+  }
+
+  if (notasTextoEl) {
+    notasTextoEl.addEventListener('input', function () {
+      notasOficina.texto = notasTextoEl.value.slice(0, 8000);
+      saveNotasOficina();
+      if (notasCharsEl) notasCharsEl.textContent = notasOficina.texto.length + (notasOficina.texto.length === 1 ? ' caractere' : ' caracteres');
+      var pend = (notasOficina.lembretes || []).filter(function (l) { return !l.feito; }).length;
+      if (notasBadgeEl) {
+        var pb = [];
+        if (pend > 0) pb.push(pend + (pend === 1 ? ' lembrete' : ' lembretes'));
+        if (notasOficina.texto.trim()) pb.push('notas');
+        notasBadgeEl.textContent = pb.length ? pb.join(' · ') : 'vazio';
+      }
+    });
+  }
+  if (notasCopyBtn) {
+    notasCopyBtn.addEventListener('click', function () {
+      var partes = [];
+      if (notasOficina.texto && notasOficina.texto.trim()) partes.push(notasOficina.texto.trim());
+      var lembs = notasOficina.lembretes || [];
+      if (lembs.length) {
+        partes.push('Lembretes:\n' + lembs.map(function (l) { return (l.feito ? '[✓] ' : '[ ] ') + l.texto; }).join('\n'));
+      }
+      if (!partes.length) { showToast('O caderno está vazio.'); return; }
+      copiarTexto(partes.join('\n\n')).then(function () {
+        morphBtn(notasCopyBtn, ICON_CHECK + ' Copiado');
+        showToast('Anotações copiadas.');
+      }, function () {
+        showToast('Não consegui copiar automaticamente neste navegador.');
+      });
+    });
+  }
+  function adicionarLembrete() {
+    var t = (lembInputEl && lembInputEl.value ? lembInputEl.value : '').trim();
+    if (!t) { showToast('Digite o texto do lembrete.'); return; }
+    if (!Array.isArray(notasOficina.lembretes)) notasOficina.lembretes = [];
+    notasOficina.lembretes.push({
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+      texto: t.slice(0, 160),
+      feito: false
+    });
+    if (lembInputEl) lembInputEl.value = '';
+    saveNotasOficina();
+    renderNotasOficina();
+  }
+  if (lembAddBtn) lembAddBtn.addEventListener('click', adicionarLembrete);
+  if (lembInputEl) {
+    lembInputEl.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter') { ev.preventDefault(); adicionarLembrete(); }
+    });
+  }
+  if (lembClearDoneBtn) {
+    lembClearDoneBtn.addEventListener('click', function () {
+      var prev = JSON.stringify(notasOficina.lembretes);
+      var remCount = notasOficina.lembretes.filter(function (l) { return l.feito; }).length;
+      if (!remCount) return;
+      notasOficina.lembretes = notasOficina.lembretes.filter(function (l) { return !l.feito; });
+      saveNotasOficina();
+      renderNotasOficina();
+      showToast(remCount + (remCount === 1 ? ' lembrete concluído removido.' : ' lembretes concluídos removidos.'), 'Desfazer', function () {
+        notasOficina.lembretes = JSON.parse(prev);
+        saveNotasOficina();
+        renderNotasOficina();
+      });
+    });
+  }
+  renderNotasOficina();

@@ -87,6 +87,8 @@
           materialVivo: !!m.materialVivo, forcaPesado: !!m.forcaPesado, homebrew: true
         };
       }),
+      itensSintonizados: JSON.parse(JSON.stringify(typeof itensSintonizados !== 'undefined' ? itensSintonizados : [])),
+      notasOficina: JSON.parse(JSON.stringify(typeof notasOficina !== 'undefined' ? notasOficina : { texto: '', lembretes: [] })),
       preferenciasCartao: lerPrefsCartaoAtuais()
     };
   }
@@ -161,6 +163,16 @@
       });
       saveHomebrewMaterials();
       renderHomebrewMaterials();
+    }
+    if (Array.isArray(dados.itensSintonizados) && typeof itensSintonizados !== 'undefined') {
+      itensSintonizados = sanitizarSintonizados(dados.itensSintonizados);
+      if (typeof saveSintonizados === 'function') saveSintonizados();
+      if (typeof renderSintonizados === 'function') renderSintonizados();
+    }
+    if (dados.notasOficina && typeof dados.notasOficina === 'object' && typeof notasOficina !== 'undefined') {
+      notasOficina = sanitizarNotasOficina(dados.notasOficina);
+      if (typeof saveNotasOficina === 'function') saveNotasOficina();
+      if (typeof renderNotasOficina === 'function') renderNotasOficina();
     }
     if (dados.preferenciasCartao) {
       gravarPrefsCartao(dados.preferenciasCartao);
@@ -381,6 +393,12 @@
         } else if (ev.key === POLVORA_ESTOQUE_KEY) {
           estoquePolvora = Math.max(0, Math.floor(num(ev.newValue, 0)));
           renderEstoquePolvora(0);
+        } else if (typeof SINT_KEY !== 'undefined' && ev.key === SINT_KEY && typeof itensSintonizados !== 'undefined') {
+          itensSintonizados = sanitizarSintonizados(JSON.parse(ev.newValue));
+          if (typeof renderSintonizados === 'function') renderSintonizados();
+        } else if (typeof NOTAS_KEY !== 'undefined' && ev.key === NOTAS_KEY && typeof notasOficina !== 'undefined') {
+          notasOficina = sanitizarNotasOficina(JSON.parse(ev.newValue));
+          if (typeof renderNotasOficina === 'function') renderNotasOficina();
         } else if (ev.key === ULTIMO_BACKUP_KEY) {
           renderUltimoBackupMeta();
         }

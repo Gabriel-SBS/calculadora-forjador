@@ -346,6 +346,11 @@
   var carteiraListaBtn = document.getElementById('carteira-lista-btn');
   var carteiraHistClearBtn = document.getElementById('carteira-hist-clear');
   var carteiraInfoEl = document.getElementById('carteira-info');
+  var tbBoxEl = document.getElementById('trabalho-bracal-box');
+  var tbDadosBadgeEl = document.getElementById('tb-dados-badge');
+  var tbGanhoInputEl = document.getElementById('tb-ganho-input');
+  var tbRegistrarBtnEl = document.getElementById('tb-registrar-btn');
+  var tbPreviewNoteEl = document.getElementById('tb-preview-note');
   var carteiraHistControlsEl = document.getElementById('carteira-hist-controls');
   var carteiraHistBuscaEl = document.getElementById('carteira-hist-busca');
   var carteiraHistResumoEl = document.getElementById('carteira-hist-resumo');
@@ -437,6 +442,76 @@
       }
       carteiraInfoEl.textContent = saldoTxt;
     }
+    renderTrabalhoBracalUI();
+  }
+
+  function renderTrabalhoBracalUI() {
+    if (!tbBoxEl) return;
+    var nv = state ? Math.max(1, Math.min(20, Math.floor(num(state.nivelForjador, 1)))) : 1;
+    var progOn = !state || state.modoProgressao !== false;
+    var liberado = !progOn || nv >= 2;
+    tbBoxEl.hidden = !liberado;
+    if (!liberado) return;
+    var prog = forjadorProgresso(nv, state ? state.arquetipoForjador : 'geral', state);
+    if (tbDadosBadgeEl) tbDadosBadgeEl.textContent = prog.trabalhoBracalDados + ' PO';
+    if (tbPreviewNoteEl) {
+      var rawG = tbGanhoInputEl ? tbGanhoInputEl.value : '';
+      if (rawG !== '' && isFinite(parseFloat(rawG))) {
+        var g = Math.max(0, num(rawG, 0));
+        var liq = g - 25;
+        var sinal = liq > 0 ? '+' : (liq < 0 ? '−' : '');
+        tbPreviewNoteEl.textContent = 'Investe 25 PO, recebe ' + fmtMoeda(g) + ' → líquido: ' + sinal + fmtMoeda(Math.abs(liq)) + '.';
+      } else {
+        tbPreviewNoteEl.textContent = 'Role ' + prog.trabalhoBracalDados + ' na mesa e digite o total ganho para lançar o líquido na Carteira.';
+      }
+    }
+  }
+
+  if (tbGanhoInputEl) tbGanhoInputEl.addEventListener('input', renderTrabalhoBracalUI);
+  if (tbRegistrarBtnEl) {
+    tbRegistrarBtnEl.addEventListener('click', function () {
+      var raw = tbGanhoInputEl ? tbGanhoInputEl.value.trim() : '';
+      if (raw === '' || !isFinite(parseFloat(raw)) || parseFloat(raw) < 0) {
+        showToast('Digite o total em PO rolado na mesa para registrar o Trabalho Braçal.');
+        if (tbGanhoInputEl) tbGanhoInputEl.focus();
+        return;
+      }
+      var nv = state ? state.nivelForjador : 2;
+      var ganho = num(raw, 0);
+      var res = calcularTrabalhoBracal(nv, ganho, carteira, 25);
+      if (!res.ok) {
+        showToast(res.msg);
+        return;
+      }
+      var prevCart = JSON.stringify(carteira);
+      var prevUsos = typeof usosDescanso !== 'undefined' ? JSON.stringify(usosDescanso) : null;
+      carteira.po = res.novoSaldo.po;
+      carteira.pp = res.novoSaldo.pp;
+      carteira.pc = res.novoSaldo.pc;
+      var motivo = 'Trabalho Braçal (8h · ' + res.dados + ' = ' + fmtMoeda(res.ganhoPo) + ' − 25 PO)';
+      if (res.deltaPc !== 0) {
+        carteira.hist = [{ deltaPc: res.deltaPc, motivo: motivo }].concat(carteira.hist || []).slice(0, 20);
+      }
+      saveCarteira();
+      if (typeof usosDescanso !== 'undefined') {
+        usosDescanso.trabalho_bracal = 1;
+        if (typeof saveUsosDescanso === 'function') saveUsosDescanso();
+        if (typeof renderEconomiaForjador === 'function') renderEconomiaForjador();
+      }
+      if (tbGanhoInputEl) tbGanhoInputEl.value = '';
+      renderCarteira();
+      var sinal = res.deltaPc > 0 ? '+' : (res.deltaPc < 0 ? '−' : '');
+      showToast('Trabalho Braçal registrado: ' + sinal + fmtMoeda(Math.abs(res.deltaPc) / 100) + ' líquidos.', 'Desfazer', function () {
+        carteira = JSON.parse(prevCart);
+        saveCarteira();
+        if (prevUsos != null && typeof usosDescanso !== 'undefined') {
+          usosDescanso = JSON.parse(prevUsos);
+          if (typeof saveUsosDescanso === 'function') saveUsosDescanso();
+          if (typeof renderEconomiaForjador === 'function') renderEconomiaForjador();
+        }
+        renderCarteira();
+      }, 8000);
+    });
   }
 
   function renderCarteira() {
@@ -702,6 +777,14 @@
       badge.className = 'dur-badge' + (!isInf && curIdx === 0 ? ' is-broken' : (!isInf && curIdx < maxIdx ? ' is-warn' : ''));
       badge.textContent = isInf ? '∞ Indestrutível' : (curIdx === 0 ? 'Quebrado (máx. ' + it.maxDado + ')' : it.atualDado + (curIdx < maxIdx ? ' / ' + it.maxDado : ''));
       title.appendChild(badge);
+      var oleoD = Math.max(0, Math.min(7, Math.floor(num(it.oleoDias, 0))));
+      if (oleoD > 0) {
+        var ob = document.createElement('span');
+        ob.className = 'oleo-badge';
+        ob.textContent = 'Óleo: ' + oleoD + 'd';
+        ob.title = 'Protegido com Óleo de Linhaça (p. 149 · cai 1 dia a cada Descanso longo)';
+        title.appendChild(ob);
+      }
 
       var acts = document.createElement('div');
       acts.className = 'forj-card-actions';
@@ -772,6 +855,19 @@
           acts.appendChild(bFix);
         }
       }
+
+      var bOleo = document.createElement('button');
+      bOleo.type = 'button';
+      bOleo.className = 'btn-ghost li-open-btn';
+      bOleo.textContent = oleoD > 0 ? 'Renovar Óleo' : 'Óleo (7d)';
+      bOleo.title = 'Aplica proteção de Óleo de Linhaça por 7 dias (p. 149)';
+      bOleo.addEventListener('click', function () {
+        it.oleoDias = 7;
+        saveDurabilidade();
+        renderDurabilidade();
+        showToast('Óleo de Linhaça aplicado em ' + it.nome + ' (7 dias).');
+      });
+      acts.appendChild(bOleo);
 
       var manutDetEl = document.getElementById('manut-grupo-details');
       if (manutDetEl && !manutDetEl.hidden) {

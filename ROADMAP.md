@@ -46,7 +46,7 @@ Bugs urgentes que aparecerem no meio do caminho entram como patch (`8.1.1`, `8.2
 
 ### Bloco 3: Conteúdo novo e preparação
 
-- [ ] **v8.7 — Recursos menores novos**
+- [x] **v8.7 — Recursos menores novos**
   Registro rápido de *Trabalho Braçal* (8h + 25 PO na cidade, p. 126) ligado à Carteira e bloco de anotações livres da oficina/campanha salvo no backup.
 
 - [ ] **v8.8 — Conteúdo e personalização**

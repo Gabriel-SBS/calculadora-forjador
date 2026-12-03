@@ -122,6 +122,12 @@ Achou um número diferente do livro? Abra uma issue dizendo o item, os materiais
 
 ## O que mudou em cada versão
 
+### v8.7
+- **Trabalho Braçal (p. 126) na Carteira:** disponível a partir do 2º nível (ou sem Progressão), mostra os dados do nível (`1d100` a `5d100` para rolar na mesa), calcula o líquido sobre os `25 PO` investidos, lança na Carteira e marca automaticamente o uso em *Economia de Ação* com *Desfazer*.
+- **Caderno da Oficina e Campanha (nas 4 abas):** anotações livres + checklist rápido de lembretes, integrados ao Backup `.json` v2 (com *Mesclar*), à sincronia entre abas e ao *Resumo p/ Mestre*.
+- **Óleo de Linhaça (7 dias, p. 149) em Durabilidade:** botão `Óleo (7d)` por item com contagem regressiva automática (`−1d`) ao clicar em **Descanso longo (+1d)**, avisando quais peças expiraram (com *Desfazer*).
+- **Itens Mágicos Sintonizados (p. 129) em Arcano & Alquimia:** rastreador com limite automático de 3 slots (subindo para 4 no 10º nível por *Perito em Itens Mágicos*), salvo no Backup `.json` e incluído no *Resumo p/ Mestre*.
+
 ### v8.6.1
 - Corrigi o estouro horizontal no celular (390 px) nos itens da Lista da sessão (`.li-qty` agora quebra linha) e mantive a barra das 4 oficinas fixa (`sticky`) apenas acima de 640 px para não ocupar espaço ao rolar no telefone.
 - Em *Arcano & Alquimia*, os atalhos de custo mágico agora ficam ocultos e bloqueados quando a raridade trava o campo de custo (só aparecem em *Personalizado*).

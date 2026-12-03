@@ -538,6 +538,7 @@
     descansoLongoBtn.addEventListener('click', function () {
       var prevManut = JSON.stringify(manutGrupo);
       var prevUsos = JSON.stringify(usosDescanso);
+      var prevDur = typeof itensDurabilidade !== 'undefined' ? JSON.stringify(itensDurabilidade) : null;
       var tinhaManut = manutGrupo.length;
       var tinhaUsos = Object.keys(usosDescanso).some(function (k) { return usosDescanso[k] > 0; });
       manutGrupo = [];
@@ -546,11 +547,25 @@
       saveUsosDescanso();
       renderManutGrupo();
       renderEconomiaForjador();
+      var resOleo = null;
+      if (typeof itensDurabilidade !== 'undefined' && typeof avancarDiaOleoDurabilidade === 'function') {
+        resOleo = avancarDiaOleoDurabilidade(itensDurabilidade);
+        if (resOleo.ativosAntes > 0) {
+          itensDurabilidade = resOleo.itens;
+          if (typeof saveDurabilidade === 'function') saveDurabilidade();
+          if (typeof renderDurabilidade === 'function') renderDurabilidade();
+        }
+      }
       var partes = [];
       if (tinhaManut) partes.push(tinhaManut + ' item(ns) de manutenção (24h) limpos');
       if (tinhaUsos) partes.push('usos de descanso recuperados');
-      var msg = 'Descanso longo (+1 dia): ' + (partes.length ? partes.join(' · ') + ' · ' : '') + 'lembre de reaplicar Aprimoramento Meticuloso e checar Óleo de Linhaça (7 dias).';
-      var podeDesfazer = !!(tinhaManut || tinhaUsos);
+      if (resOleo && resOleo.ativosAntes > 0) {
+        partes.push(resOleo.expirados.length
+          ? 'Óleo de Linhaça expirou em: ' + resOleo.expirados.join(', ')
+          : 'Óleo de Linhaça: −1 dia em ' + resOleo.ativosAntes + (resOleo.ativosAntes === 1 ? ' item' : ' itens'));
+      }
+      var msg = 'Descanso longo (+1 dia): ' + (partes.length ? partes.join(' · ') + '.' : 'lembre de reaplicar Aprimoramento Meticuloso.');
+      var podeDesfazer = !!(tinhaManut || tinhaUsos || (resOleo && resOleo.ativosAntes > 0));
       showToast(msg, podeDesfazer ? 'Desfazer' : '', podeDesfazer ? function () {
         manutGrupo = JSON.parse(prevManut);
         usosDescanso = JSON.parse(prevUsos);
@@ -558,6 +573,11 @@
         saveUsosDescanso();
         renderManutGrupo();
         renderEconomiaForjador();
+        if (prevDur != null && typeof itensDurabilidade !== 'undefined') {
+          itensDurabilidade = JSON.parse(prevDur);
+          if (typeof saveDurabilidade === 'function') saveDurabilidade();
+          if (typeof renderDurabilidade === 'function') renderDurabilidade();
+        }
       } : null, 8000);
     });
   }

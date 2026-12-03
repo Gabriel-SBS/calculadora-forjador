@@ -92,9 +92,15 @@ const path = require('path');
   await page.locator('#forj-eco-details > summary').click();
   const firstDot = page.locator('#forj-eco-body .forj-uso-dot').first();
   await firstDot.click();
+  // v8.7: Óleo (7d) em Durabilidade -> cai para 6d no Descanso longo (+1d)
+  await page.locator('#dur-list').getByRole('button', { name: 'Óleo (7d)' }).first().click();
+  const oleo7 = await page.locator('#dur-list .oleo-badge').first().textContent();
+  if (oleo7 !== 'Óleo: 7d') throw new Error('Óleo (7d) não aplicou: ' + oleo7);
   await page.locator('#forj-descanso-longo-btn').click();
   const stillUsed = await firstDot.evaluate((el) => el.classList.contains('is-used'));
   if (stillUsed) throw new Error('Descanso longo não resetou os usos');
+  const oleo6 = await page.locator('#dur-list .oleo-badge').first().textContent();
+  if (oleo6 !== 'Óleo: 6d') throw new Error('Descanso longo não reduziu Óleo para 6d: ' + oleo6);
 
   // 4) Cartão PNG (6 estilos e canvas 2x HD)
   await page.locator('#cartao-item-btn').click();
@@ -147,6 +153,24 @@ const path = require('path');
   if (cartTroco !== '85 PO 5 PP') throw new Error('Converter troco na Carteira falhou: ' + cartTroco);
   await page.locator('#toast-undo').click();
   await page.locator('#carteira-pp').fill('0');
+  // v8.7: Trabalho Braçal na Carteira (100 PO rolado -> +75 PO líquidos -> 84 + 75 = 159 PO) + Desfazer
+  await page.locator('#tb-ganho-input').fill('100');
+  await page.locator('#tb-registrar-btn').click();
+  const cartTb = await page.locator('#carteira-badge').textContent();
+  if (cartTb !== '159 PO') throw new Error('Trabalho Braçal falhou: ' + cartTb);
+  await page.locator('#toast-undo').click();
+  // v8.7: Sintonização em Arcano + Caderno da Oficina
+  await page.locator('#sintonizacao-details > summary').click();
+  await page.locator('#sint-nome').fill('Anel de Proteção');
+  await page.locator('#sint-add-btn').click();
+  const sintBadge = await page.locator('#sint-badge').textContent();
+  if (sintBadge !== '1/3') throw new Error('Sintonização falhou: ' + sintBadge);
+  await page.locator('#notas-oficina-details > summary').click();
+  await page.locator('#notas-texto').fill('Ferreiro anão em Baldur');
+  await page.locator('#lembrete-input').fill('Comprar 5 kg de Prata');
+  await page.locator('#lembrete-add-btn').click();
+  const notasBadge = await page.locator('#notas-badge').textContent();
+  if (!/1 lembrete/.test(notasBadge)) throw new Error('Caderno da Oficina falhou: ' + notasBadge);
 
   // v8.5: Favoritos (+ Lista e Cartão) + Concluir na Lista com Desfazer + Enciclopédia (Mochila + Comparar)
   await page.locator('[data-oficina="forja"]').click();
@@ -273,7 +297,7 @@ const path = require('path');
   if (errors.length) {
     throw new Error('Erros no console/página: ' + errors.join(' | '));
   }
-  console.log('E2E v8.6 OK — 8 fluxos (incluindo atalhos v8.6, integrações, backup, links e PWA offline) verificados com 0 erros.');
+  console.log('E2E v8.7 OK — 8 fluxos (incluindo v8.7, atalhos, integrações, backup, links e PWA offline) verificados com 0 erros.');
   await browser.close();
 })().catch((err) => {
   console.error(err);

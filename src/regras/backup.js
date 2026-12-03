@@ -15,6 +15,8 @@
     { key: 'usosDescanso', label: 'Usos por Descanso Longo', escalar: true },
     { key: 'homebrewMateriais', label: 'Materiais Homebrew', escalar: false },
     { key: 'homebrewEquips', label: 'Equipamentos Homebrew', escalar: false },
+    { key: 'itensSintonizados', label: 'Itens Mágicos Sintonizados', escalar: false },
+    { key: 'notasOficina', label: 'Caderno da Oficina e Lembretes', escalar: false },
     { key: 'preferenciasCartao', label: 'Preferências do Cartão PNG', escalar: true }
   ];
 
@@ -85,7 +87,8 @@
         nome: nome,
         maxDado: maxDado,
         atualDado: atualDado,
-        snap: typeof it.snap === 'string' ? it.snap : ''
+        snap: typeof it.snap === 'string' ? it.snap : '',
+        oleoDias: Math.max(0, Math.min(7, Math.floor(num(it.oleoDias, 0))))
       });
     });
     return out;
@@ -241,6 +244,44 @@
     return out;
   }
 
+  function sanitizarSintonizados(arr) {
+    if (!Array.isArray(arr)) return [];
+    var out = [];
+    arr.forEach(function (it) {
+      if (!it || typeof it !== 'object' || typeof it.nome !== 'string') return;
+      var nome = it.nome.trim();
+      if (!nome) return;
+      out.push({
+        id: (typeof it.id === 'string' && it.id) ? it.id : ('sint_' + out.length + '_' + Math.random().toString(36).slice(2, 6)),
+        nome: nome.slice(0, 80),
+        raridade: typeof it.raridade === 'string' && it.raridade ? it.raridade : 'Raro',
+        nota: typeof it.nota === 'string' ? it.nota.trim().slice(0, 140) : ''
+      });
+    });
+    return out;
+  }
+
+  function sanitizarNotasOficina(obj) {
+    var texto = '';
+    var lembretes = [];
+    if (obj && typeof obj === 'object') {
+      if (typeof obj.texto === 'string') texto = obj.texto.slice(0, 8000);
+      if (Array.isArray(obj.lembretes)) {
+        obj.lembretes.forEach(function (l) {
+          if (!l || typeof l !== 'object' || typeof l.texto !== 'string') return;
+          var t = l.texto.trim();
+          if (!t) return;
+          lembretes.push({
+            id: (typeof l.id === 'string' && l.id) ? l.id : ('lem_' + lembretes.length + '_' + Math.random().toString(36).slice(2, 6)),
+            texto: t.slice(0, 160),
+            feito: !!l.feito
+          });
+        });
+      }
+    }
+    return { texto: texto, lembretes: lembretes };
+  }
+
   function sanitizarPrefsCartao(p) {
     if (!p || typeof p !== 'object') return null;
     var estilos = ['oficina', 'forja', 'arcano', 'bombas', 'herbalismo', 'pergaminho', 'mitica'];
@@ -271,6 +312,8 @@
     }
     if (Array.isArray(data.homebrewMateriais)) out.homebrewMateriais = sanitizarHomebrewMateriais(data.homebrewMateriais);
     if (Array.isArray(data.homebrewEquips)) out.homebrewEquips = sanitizarHomebrewEquips(data.homebrewEquips);
+    if (Array.isArray(data.itensSintonizados)) out.itensSintonizados = sanitizarSintonizados(data.itensSintonizados);
+    if (data.notasOficina && typeof data.notasOficina === 'object') out.notasOficina = sanitizarNotasOficina(data.notasOficina);
     if (data.preferenciasCartao && typeof data.preferenciasCartao === 'object') {
       out.preferenciasCartao = sanitizarPrefsCartao(data.preferenciasCartao);
     }
@@ -312,6 +355,12 @@
     }
     if (key === 'homebrewMateriais') return limpo.homebrewMateriais.length + (limpo.homebrewMateriais.length === 1 ? ' material' : ' materiais');
     if (key === 'homebrewEquips') return limpo.homebrewEquips.length + (limpo.homebrewEquips.length === 1 ? ' equipamento' : ' equipamentos');
+    if (key === 'itensSintonizados') return limpo.itensSintonizados.length + (limpo.itensSintonizados.length === 1 ? ' item' : ' itens');
+    if (key === 'notasOficina') {
+      var nL = limpo.notasOficina.lembretes.length;
+      var temTxt = !!limpo.notasOficina.texto.trim();
+      return (temTxt ? 'notas' : 'sem texto') + (nL ? ' · ' + nL + (nL === 1 ? ' lembrete' : ' lembretes') : '');
+    }
     if (key === 'preferenciasCartao') {
       var p = limpo.preferenciasCartao;
       return p.autor ? 'Autor: ' + p.autor : ('Tema: ' + p.estilo);
@@ -443,6 +492,23 @@
       res.homebrewEquips = _mesclarPorChave(atual.homebrewEquips, limpo.homebrewEquips, function (x) {
         return x.id ? ('id:' + x.id) : ('n:' + normalizeSearch(x.nome));
       });
+    }
+    if (sel.itensSintonizados && Array.isArray(limpo.itensSintonizados)) {
+      res.itensSintonizados = _mesclarPorChave(atual.itensSintonizados, limpo.itensSintonizados, function (x) {
+        return x.id ? ('id:' + x.id) : ('n:' + normalizeSearch(x.nome));
+      });
+    }
+    if (sel.notasOficina && limpo.notasOficina) {
+      var curN = sanitizarNotasOficina(atual.notasOficina);
+      var incN = limpo.notasOficina;
+      var txtMerged = curN.texto;
+      if (incN.texto && incN.texto.trim() && curN.texto.indexOf(incN.texto.trim()) === -1) {
+        txtMerged = curN.texto.trim() ? (curN.texto.trim() + '\n\n' + incN.texto.trim()) : incN.texto.trim();
+      }
+      var lemMerged = _mesclarPorChave(curN.lembretes, incN.lembretes, function (x) {
+        return 't:' + normalizeSearch(x.texto);
+      });
+      res.notasOficina = { texto: txtMerged.slice(0, 8000), lembretes: lemMerged };
     }
     return res;
   }

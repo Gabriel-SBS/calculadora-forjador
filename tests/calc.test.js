@@ -896,3 +896,72 @@ test('Integridade HTML/JS: sem IDs duplicados e sem getElementById órfão em sr
   }
   assert.deepEqual(orfaos, [], `getElementById órfãos: ${orfaos.join(', ')}`);
 });
+
+test('Trabalho Braçal (p. 126): calcula líquido, valida 25 PO iniciais e escala 1d100 -> 5d100', () => {
+  const semOuro = app.calcularTrabalhoBracal(2, 80, { po: 10, pp: 0, pc: 0 }, 25);
+  assert.equal(semOuro.ok, false);
+  assert.equal(semOuro.motivo, 'investimento');
+  assert.equal(semOuro.faltamPc, 1500);
+
+  const lucro = app.calcularTrabalhoBracal(5, 112, { po: 30, pp: 0, pc: 0 }, 25);
+  assert.equal(lucro.ok, true);
+  assert.equal(lucro.dados, '2d100');
+  assert.equal(lucro.liquidoPo, 87);
+  assert.equal(lucro.novoSaldo.po, 117);
+
+  const prejuizo = app.calcularTrabalhoBracal(17, 10, { po: 25, pp: 0, pc: 0 }, 25);
+  assert.equal(prejuizo.ok, true);
+  assert.equal(prejuizo.dados, '5d100');
+  assert.equal(prejuizo.liquidoPo, -15);
+  assert.equal(prejuizo.novoSaldo.po, 10);
+});
+
+test('Óleo de Linhaça (p. 149): avancarDiaOleoDurabilidade decrementa dias e lista expirados', () => {
+  const res = app.avancarDiaOleoDurabilidade([
+    { nome: 'Espada', maxDado: 'd8', atualDado: 'd8', oleoDias: 7 },
+    { nome: 'Escudo', maxDado: 'd6', atualDado: 'd6', oleoDias: 1 },
+    { nome: 'Adaga', maxDado: 'd4', atualDado: 'd4', oleoDias: 0 }
+  ]);
+  assert.equal(res.ativosAntes, 2);
+  assert.equal(res.itens[0].oleoDias, 6);
+  assert.equal(res.itens[1].oleoDias, 0);
+  assert.equal(res.itens[2].oleoDias, 0);
+  assert.deepEqual([...res.expirados], ['Escudo']);
+});
+
+test('Backup v8.7: sanitiza e mescla itensSintonizados e notasOficina sem perder dados locais', () => {
+  const atual = {
+    itensSintonizados: [{ id: 's1', nome: 'Anel de Proteção', raridade: 'Raro', nota: '+1 CA' }],
+    notasOficina: { texto: 'Ferreiro anão em Baldur', lembretes: [{ id: 'l1', texto: 'Comprar Prata', feito: false }] }
+  };
+  const recebido = app.sanitizarBackup({
+    itensSintonizados: [
+      { id: 's1', nome: 'Anel de Proteção', raridade: 'Raro', nota: '+1 CA' },
+      { id: 's2', nome: 'Botas Élficas', raridade: 'Incomum', nota: 'Furtividade' },
+      { nome: '' }
+    ],
+    notasOficina: {
+      texto: 'Pista de Adamante na mina',
+      lembretes: [
+        { texto: 'Comprar Prata', feito: false },
+        { texto: 'Falar com o Mestre', feito: false }
+      ]
+    }
+  });
+  const merged = app.mesclarBackup(atual, recebido, { itensSintonizados: true, notasOficina: true });
+  assert.equal(merged.itensSintonizados.length, 2);
+  assert.ok(merged.notasOficina.texto.includes('Ferreiro anão em Baldur'));
+  assert.ok(merged.notasOficina.texto.includes('Pista de Adamante na mina'));
+  assert.equal(merged.notasOficina.lembretes.length, 2);
+});
+
+test('Resumo p/ Mestre: inclui itens sintonizados (3/4) e lembretes pendentes', () => {
+  const txt = app.gerarResumoSessaoDiscord({
+    state: { nivelForjador: 10, arquetipoForjador: 'arcano' },
+    itensSintonizados: [{ nome: 'Anel de Proteção' }, { nome: 'Cajado Arcano' }],
+    notasOficina: { texto: 'Nota', lembretes: [{ texto: 'Comprar Prata', feito: false }, { texto: 'Já feito', feito: true }] }
+  });
+  assert.ok(txt.includes('Sintonizados (2/4):** Anel de Proteção, Cajado Arcano'));
+  assert.ok(txt.includes('Lembretes:** Comprar Prata'));
+  assert.ok(!txt.includes('Já feito'));
+});

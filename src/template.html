@@ -1271,6 +1271,17 @@
         <button type="button" class="btn-reset" id="carteira-hist-clear" hidden>limpar histórico</button>
       </div>
       <p class="mao-obra-note" id="carteira-info" style="margin:0"></p>
+      <div class="tb-box" id="trabalho-bracal-box" hidden>
+        <div class="tb-head">
+          <span class="tb-title">Trabalho Braçal <span class="magicos-sub">(8h + 25 PO na cidade · p. 126)</span></span>
+          <span class="forj-card-meta" id="tb-dados-badge">1d100 PO</span>
+        </div>
+        <div class="forj-inline-form">
+          <input id="tb-ganho-input" type="number" min="0" step="1" placeholder="Total rolado na mesa (PO)" inputmode="numeric" aria-label="Total rolado em PO no Trabalho Braçal" />
+          <button type="button" class="btn-ghost btn-strong" id="tb-registrar-btn">Registrar Trabalho Braçal</button>
+        </div>
+        <p class="mao-obra-note" id="tb-preview-note" style="margin:4px 0 0">Role o dado na mesa e digite o total ganho para lançar o líquido na Carteira.</p>
+      </div>
       <div class="forj-filter-row" id="carteira-hist-controls" hidden>
         <div class="enc-flags" id="carteira-hist-chips">
           <button type="button" class="btn-chip active" data-chist="todos" aria-pressed="true">Tudo</button>
@@ -1462,6 +1473,49 @@
         <button type="button" class="btn-ghost" id="rec-mag-add-btn">Anotar</button>
       </div>
       <div class="forj-card-list" id="receitas-magicos-list"></div>
+    </div>
+  </details>
+
+  <details class="magicos" id="sintonizacao-details" data-oficina-panel="arcano" hidden>
+    <summary class="magicos-summary">Itens Mágicos Sintonizados <span class="magicos-sub">(p. 129 · 3 slots · 4 no nv. 10+)</span> <span class="mods-total" id="sint-badge">0/3</span></summary>
+    <div class="magicos-body">
+      <p class="magicos-note" id="sint-note">Você pode sintonizar até 3 itens mágicos (sobe para 4 no 10º nível com Perito em Itens Mágicos).</p>
+      <div class="forj-inline-form">
+        <input id="sint-nome" type="text" placeholder="Nome do item (ex.: Anel de Proteção)" aria-label="Nome do item sintonizado" />
+        <select id="sint-rar" aria-label="Raridade do item sintonizado">
+          <option value="Comum">Comum</option>
+          <option value="Incomum">Incomum</option>
+          <option value="Raro" selected>Raro</option>
+          <option value="Muito Raro">Muito Raro</option>
+          <option value="Lendário">Lendário</option>
+        </select>
+        <input id="sint-nota" type="text" placeholder="Efeito / nota curta" aria-label="Nota do item sintonizado" />
+        <button type="button" class="btn-ghost btn-strong" id="sint-add-btn">Sintonizar</button>
+      </div>
+      <div class="forj-card-list" id="sint-list"></div>
+    </div>
+  </details>
+
+  <details class="magicos" id="notas-oficina-details">
+    <summary class="magicos-summary">Caderno da Oficina e Campanha <span class="magicos-sub">(anotações livres e lembretes)</span> <span class="mods-total" id="notas-badge">vazio</span></summary>
+    <div class="magicos-body">
+      <div class="field-group">
+        <div class="label-row">
+          <label for="notas-texto">Anotações livres</label>
+          <div class="forj-card-actions">
+            <span class="forj-card-meta" id="notas-chars">0 caracteres</span>
+            <button type="button" class="btn-ghost li-open-btn" id="notas-copy-btn">Copiar notas</button>
+          </div>
+        </div>
+        <textarea id="notas-texto" class="notas-textarea" rows="4" maxlength="8000" placeholder="NPCs, ferreiros, preços de cidade, pedidos do grupo, pistas de materiais raros..."></textarea>
+      </div>
+      <p class="magicos-block-title" style="margin:10px 0 6px">Lembretes rápidos da mesa</p>
+      <div class="forj-inline-form">
+        <input id="lembrete-input" type="text" maxlength="160" placeholder="Novo lembrete (ex.: Comprar 5 kg de Prata)" aria-label="Novo lembrete da mesa" />
+        <button type="button" class="btn-ghost btn-strong" id="lembrete-add-btn">Adicionar</button>
+        <button type="button" class="btn-reset" id="lembrete-clear-done-btn" hidden>limpar concluídos</button>
+      </div>
+      <div class="forj-card-list" id="lembretes-list"></div>
     </div>
   </details>
 

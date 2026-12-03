@@ -1,9 +1,23 @@
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v8.6.1';
+  var NOVIDADES_VERSAO = 'v8.7';
 
   var NOVIDADES = [
+    {
+      versao: 'v8.7',
+      titulo: 'Trabalho Braçal na Carteira, Óleo 7d automático, Sintonização e Caderno da Oficina',
+      novo: [
+        'Bloco de Trabalho Braçal (p. 126) dentro da Carteira a partir do 2º nível: mostra o dado do seu nível (1d100 a 5d100 para você rolar na mesa), calcula o lucro/prejuízo líquido sobre os 25 PO investidos, lança na Carteira e já marca o uso em Economia de Ação (com Desfazer).',
+        'Caderno da Oficina e Campanha nas 4 abas: anotações livres com salvamento automático + checklist de lembretes rápidos da mesa, copiado junto no botão Copiar notas.',
+        'Botão "Óleo (7d)" em cada equipamento de Durabilidade dos Itens: aplica proteção de Óleo de Linhaça (p. 149) e o botão "Descanso longo (+1d)" agora desconta 1 dia automaticamente, avisando quando algum item perde a proteção.',
+        'Rastreador de Itens Mágicos Sintonizados em Arcano & Alquimia, acompanhando o limite oficial de 3 slots (subindo para 4 no 10º nível com Perito em Itens Mágicos, p. 129).'
+      ],
+      alterado: [
+        'Todos os novos blocos entram no Backup .json v2 (com Mesclar), sincronizam entre abas abertas e aparecem no Resumo p/ Mestre.',
+        'Cache offline atualizado para forjador-v8-7 e suíte ampliada para 59 testes unitários.'
+      ]
+    },
     {
       versao: 'v8.6.1',
       titulo: 'Varredura de bugs no celular, Arcano e integridade interna',

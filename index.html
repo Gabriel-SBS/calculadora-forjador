@@ -3117,6 +3117,60 @@
   }
   .li-info { min-width: 0; }
   .li-qty { flex-wrap: wrap; }
+  .tb-box {
+    margin: 10px 0 4px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--line-soft);
+    background: var(--surface-2);
+  }
+  .tb-box[hidden] { display: none; }
+  .tb-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .tb-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .oleo-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    background: color-mix(in srgb, var(--good) 16%, transparent);
+    color: var(--good);
+    border: 1px solid color-mix(in srgb, var(--good) 35%, transparent);
+    margin-left: 6px;
+  }
+  .notas-textarea {
+    width: 100%;
+    min-height: 92px;
+    resize: vertical;
+    padding: 9px 11px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--ink);
+    font: inherit;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .notas-textarea:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+  .lembrete-row.is-done .forj-card-title {
+    text-decoration: line-through;
+    opacity: 0.6;
+  }
   .carteira-div-wrap {
     display: inline-flex;
     align-items: center;
@@ -4374,6 +4428,17 @@
         <button type="button" class="btn-reset" id="carteira-hist-clear" hidden>limpar histórico</button>
       </div>
       <p class="mao-obra-note" id="carteira-info" style="margin:0"></p>
+      <div class="tb-box" id="trabalho-bracal-box" hidden>
+        <div class="tb-head">
+          <span class="tb-title">Trabalho Braçal <span class="magicos-sub">(8h + 25 PO na cidade · p. 126)</span></span>
+          <span class="forj-card-meta" id="tb-dados-badge">1d100 PO</span>
+        </div>
+        <div class="forj-inline-form">
+          <input id="tb-ganho-input" type="number" min="0" step="1" placeholder="Total rolado na mesa (PO)" inputmode="numeric" aria-label="Total rolado em PO no Trabalho Braçal" />
+          <button type="button" class="btn-ghost btn-strong" id="tb-registrar-btn">Registrar Trabalho Braçal</button>
+        </div>
+        <p class="mao-obra-note" id="tb-preview-note" style="margin:4px 0 0">Role o dado na mesa e digite o total ganho para lançar o líquido na Carteira.</p>
+      </div>
       <div class="forj-filter-row" id="carteira-hist-controls" hidden>
         <div class="enc-flags" id="carteira-hist-chips">
           <button type="button" class="btn-chip active" data-chist="todos" aria-pressed="true">Tudo</button>
@@ -4565,6 +4630,49 @@
         <button type="button" class="btn-ghost" id="rec-mag-add-btn">Anotar</button>
       </div>
       <div class="forj-card-list" id="receitas-magicos-list"></div>
+    </div>
+  </details>
+
+  <details class="magicos" id="sintonizacao-details" data-oficina-panel="arcano" hidden>
+    <summary class="magicos-summary">Itens Mágicos Sintonizados <span class="magicos-sub">(p. 129 · 3 slots · 4 no nv. 10+)</span> <span class="mods-total" id="sint-badge">0/3</span></summary>
+    <div class="magicos-body">
+      <p class="magicos-note" id="sint-note">Você pode sintonizar até 3 itens mágicos (sobe para 4 no 10º nível com Perito em Itens Mágicos).</p>
+      <div class="forj-inline-form">
+        <input id="sint-nome" type="text" placeholder="Nome do item (ex.: Anel de Proteção)" aria-label="Nome do item sintonizado" />
+        <select id="sint-rar" aria-label="Raridade do item sintonizado">
+          <option value="Comum">Comum</option>
+          <option value="Incomum">Incomum</option>
+          <option value="Raro" selected>Raro</option>
+          <option value="Muito Raro">Muito Raro</option>
+          <option value="Lendário">Lendário</option>
+        </select>
+        <input id="sint-nota" type="text" placeholder="Efeito / nota curta" aria-label="Nota do item sintonizado" />
+        <button type="button" class="btn-ghost btn-strong" id="sint-add-btn">Sintonizar</button>
+      </div>
+      <div class="forj-card-list" id="sint-list"></div>
+    </div>
+  </details>
+
+  <details class="magicos" id="notas-oficina-details">
+    <summary class="magicos-summary">Caderno da Oficina e Campanha <span class="magicos-sub">(anotações livres e lembretes)</span> <span class="mods-total" id="notas-badge">vazio</span></summary>
+    <div class="magicos-body">
+      <div class="field-group">
+        <div class="label-row">
+          <label for="notas-texto">Anotações livres</label>
+          <div class="forj-card-actions">
+            <span class="forj-card-meta" id="notas-chars">0 caracteres</span>
+            <button type="button" class="btn-ghost li-open-btn" id="notas-copy-btn">Copiar notas</button>
+          </div>
+        </div>
+        <textarea id="notas-texto" class="notas-textarea" rows="4" maxlength="8000" placeholder="NPCs, ferreiros, preços de cidade, pedidos do grupo, pistas de materiais raros..."></textarea>
+      </div>
+      <p class="magicos-block-title" style="margin:10px 0 6px">Lembretes rápidos da mesa</p>
+      <div class="forj-inline-form">
+        <input id="lembrete-input" type="text" maxlength="160" placeholder="Novo lembrete (ex.: Comprar 5 kg de Prata)" aria-label="Novo lembrete da mesa" />
+        <button type="button" class="btn-ghost btn-strong" id="lembrete-add-btn">Adicionar</button>
+        <button type="button" class="btn-reset" id="lembrete-clear-done-btn" hidden>limpar concluídos</button>
+      </div>
+      <div class="forj-card-list" id="lembretes-list"></div>
     </div>
   </details>
 
@@ -5472,9 +5580,23 @@
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v8.6.1';
+  var NOVIDADES_VERSAO = 'v8.7';
 
   var NOVIDADES = [
+    {
+      versao: 'v8.7',
+      titulo: 'Trabalho Braçal na Carteira, Óleo 7d automático, Sintonização e Caderno da Oficina',
+      novo: [
+        'Bloco de Trabalho Braçal (p. 126) dentro da Carteira a partir do 2º nível: mostra o dado do seu nível (1d100 a 5d100 para você rolar na mesa), calcula o lucro/prejuízo líquido sobre os 25 PO investidos, lança na Carteira e já marca o uso em Economia de Ação (com Desfazer).',
+        'Caderno da Oficina e Campanha nas 4 abas: anotações livres com salvamento automático + checklist de lembretes rápidos da mesa, copiado junto no botão Copiar notas.',
+        'Botão "Óleo (7d)" em cada equipamento de Durabilidade dos Itens: aplica proteção de Óleo de Linhaça (p. 149) e o botão "Descanso longo (+1d)" agora desconta 1 dia automaticamente, avisando quando algum item perde a proteção.',
+        'Rastreador de Itens Mágicos Sintonizados em Arcano & Alquimia, acompanhando o limite oficial de 3 slots (subindo para 4 no 10º nível com Perito em Itens Mágicos, p. 129).'
+      ],
+      alterado: [
+        'Todos os novos blocos entram no Backup .json v2 (com Mesclar), sincronizam entre abas abertas e aparecem no Resumo p/ Mestre.',
+        'Cache offline atualizado para forjador-v8-7 e suíte ampliada para 59 testes unitários.'
+      ]
+    },
     {
       versao: 'v8.6.1',
       titulo: 'Varredura de bugs no celular, Arcano e integridade interna',
@@ -7206,7 +7328,87 @@
     }
     if (extras.length) linhas.push('📦 **Oficinas:** ' + extras.join(' · '));
 
+    // Sintonização (p. 129)
+    if (Array.isArray(d.itensSintonizados) && d.itensSintonizados.length) {
+      var limSint = (nv >= 10 || st.modoProgressao === false) ? 4 : 3;
+      var sintNomes = d.itensSintonizados.map(function (s) { return s.nome; }).join(', ');
+      linhas.push('✨ **Sintonizados (' + d.itensSintonizados.length + '/' + limSint + '):** ' + sintNomes);
+    }
+
+    // Lembretes pendentes do Caderno da Oficina
+    if (d.notasOficina && Array.isArray(d.notasOficina.lembretes)) {
+      var pendLemb = d.notasOficina.lembretes.filter(function (l) { return l && !l.feito && l.texto; });
+      if (pendLemb.length) {
+        var lembTxt = pendLemb.slice(0, 4).map(function (l) { return l.texto; }).join(' · ');
+        if (pendLemb.length > 4) lembTxt += ' +' + (pendLemb.length - 4);
+        linhas.push('📝 **Lembretes:** ' + lembTxt);
+      }
+    }
+
     return linhas.join('\n');
+  }
+
+  function calcularTrabalhoBracal(nivel, ganhoBrutoPo, carteiraAtual, custoInvestimentoPo) {
+    var nv = Math.max(1, Math.min(20, Math.floor(num(nivel, 2))));
+    var prog = typeof forjadorProgresso === 'function' ? forjadorProgresso(nv, 'geral', {}) : { trabalhoBracalDados: '1d100' };
+    var investimentoPo = custoInvestimentoPo != null ? Math.max(0, num(custoInvestimentoPo, 25)) : 25;
+    var investPc = Math.round(investimentoPo * 100);
+    var ganhoPo = Math.max(0, num(ganhoBrutoPo, 0));
+    var ganhoPc = Math.round(ganhoPo * 100);
+    var atualPc = carteiraParaPc(carteiraAtual);
+    if (atualPc < investPc) {
+      return {
+        ok: false,
+        motivo: 'investimento',
+        dados: prog.trabalhoBracalDados,
+        investimentoPo: investimentoPo,
+        faltamPc: investPc - atualPc,
+        msg: 'Você precisa de ' + fmtMoeda(investimentoPo) + ' na Carteira para iniciar Trabalho Braçal (faltam ' + fmtMoeda((investPc - atualPc) / 100) + ').'
+      };
+    }
+    var deltaPc = ganhoPc - investPc;
+    var res = aplicarDeltaCarteira(carteiraAtual, deltaPc);
+    if (!res.ok) {
+      return {
+        ok: false,
+        motivo: 'saldo',
+        dados: prog.trabalhoBracalDados,
+        investimentoPo: investimentoPo,
+        faltamPc: res.faltamPc,
+        msg: 'Saldo insuficiente na Carteira.'
+      };
+    }
+    return {
+      ok: true,
+      dados: prog.trabalhoBracalDados,
+      investimentoPo: investimentoPo,
+      ganhoPo: ganhoPo,
+      liquidoPo: deltaPc / 100,
+      deltaPc: deltaPc,
+      novoSaldo: res.novoSaldo
+    };
+  }
+
+  function avancarDiaOleoDurabilidade(itensDur) {
+    var listaCopia = (Array.isArray(itensDur) ? itensDur : []).map(function (it) { return Object.assign({}, it); });
+    var ativosAntes = 0;
+    var expirados = [];
+    listaCopia.forEach(function (it) {
+      var dias = Math.max(0, Math.min(7, Math.floor(num(it.oleoDias, 0))));
+      if (dias > 0) {
+        ativosAntes++;
+        var prox = dias - 1;
+        it.oleoDias = prox;
+        if (prox === 0) expirados.push(it.nome || 'Item');
+      } else {
+        it.oleoDias = 0;
+      }
+    });
+    return {
+      itens: listaCopia,
+      ativosAntes: ativosAntes,
+      expirados: expirados
+    };
   }
   // Regras puras de validação, sanitização e mesclagem de Backup (.json) e Lista compartilhada
   var BACKUP_SCHEMA_V = 2;
@@ -7225,6 +7427,8 @@
     { key: 'usosDescanso', label: 'Usos por Descanso Longo', escalar: true },
     { key: 'homebrewMateriais', label: 'Materiais Homebrew', escalar: false },
     { key: 'homebrewEquips', label: 'Equipamentos Homebrew', escalar: false },
+    { key: 'itensSintonizados', label: 'Itens Mágicos Sintonizados', escalar: false },
+    { key: 'notasOficina', label: 'Caderno da Oficina e Lembretes', escalar: false },
     { key: 'preferenciasCartao', label: 'Preferências do Cartão PNG', escalar: true }
   ];
 
@@ -7295,7 +7499,8 @@
         nome: nome,
         maxDado: maxDado,
         atualDado: atualDado,
-        snap: typeof it.snap === 'string' ? it.snap : ''
+        snap: typeof it.snap === 'string' ? it.snap : '',
+        oleoDias: Math.max(0, Math.min(7, Math.floor(num(it.oleoDias, 0))))
       });
     });
     return out;
@@ -7451,6 +7656,44 @@
     return out;
   }
 
+  function sanitizarSintonizados(arr) {
+    if (!Array.isArray(arr)) return [];
+    var out = [];
+    arr.forEach(function (it) {
+      if (!it || typeof it !== 'object' || typeof it.nome !== 'string') return;
+      var nome = it.nome.trim();
+      if (!nome) return;
+      out.push({
+        id: (typeof it.id === 'string' && it.id) ? it.id : ('sint_' + out.length + '_' + Math.random().toString(36).slice(2, 6)),
+        nome: nome.slice(0, 80),
+        raridade: typeof it.raridade === 'string' && it.raridade ? it.raridade : 'Raro',
+        nota: typeof it.nota === 'string' ? it.nota.trim().slice(0, 140) : ''
+      });
+    });
+    return out;
+  }
+
+  function sanitizarNotasOficina(obj) {
+    var texto = '';
+    var lembretes = [];
+    if (obj && typeof obj === 'object') {
+      if (typeof obj.texto === 'string') texto = obj.texto.slice(0, 8000);
+      if (Array.isArray(obj.lembretes)) {
+        obj.lembretes.forEach(function (l) {
+          if (!l || typeof l !== 'object' || typeof l.texto !== 'string') return;
+          var t = l.texto.trim();
+          if (!t) return;
+          lembretes.push({
+            id: (typeof l.id === 'string' && l.id) ? l.id : ('lem_' + lembretes.length + '_' + Math.random().toString(36).slice(2, 6)),
+            texto: t.slice(0, 160),
+            feito: !!l.feito
+          });
+        });
+      }
+    }
+    return { texto: texto, lembretes: lembretes };
+  }
+
   function sanitizarPrefsCartao(p) {
     if (!p || typeof p !== 'object') return null;
     var estilos = ['oficina', 'forja', 'arcano', 'bombas', 'herbalismo', 'pergaminho', 'mitica'];
@@ -7481,6 +7724,8 @@
     }
     if (Array.isArray(data.homebrewMateriais)) out.homebrewMateriais = sanitizarHomebrewMateriais(data.homebrewMateriais);
     if (Array.isArray(data.homebrewEquips)) out.homebrewEquips = sanitizarHomebrewEquips(data.homebrewEquips);
+    if (Array.isArray(data.itensSintonizados)) out.itensSintonizados = sanitizarSintonizados(data.itensSintonizados);
+    if (data.notasOficina && typeof data.notasOficina === 'object') out.notasOficina = sanitizarNotasOficina(data.notasOficina);
     if (data.preferenciasCartao && typeof data.preferenciasCartao === 'object') {
       out.preferenciasCartao = sanitizarPrefsCartao(data.preferenciasCartao);
     }
@@ -7522,6 +7767,12 @@
     }
     if (key === 'homebrewMateriais') return limpo.homebrewMateriais.length + (limpo.homebrewMateriais.length === 1 ? ' material' : ' materiais');
     if (key === 'homebrewEquips') return limpo.homebrewEquips.length + (limpo.homebrewEquips.length === 1 ? ' equipamento' : ' equipamentos');
+    if (key === 'itensSintonizados') return limpo.itensSintonizados.length + (limpo.itensSintonizados.length === 1 ? ' item' : ' itens');
+    if (key === 'notasOficina') {
+      var nL = limpo.notasOficina.lembretes.length;
+      var temTxt = !!limpo.notasOficina.texto.trim();
+      return (temTxt ? 'notas' : 'sem texto') + (nL ? ' · ' + nL + (nL === 1 ? ' lembrete' : ' lembretes') : '');
+    }
     if (key === 'preferenciasCartao') {
       var p = limpo.preferenciasCartao;
       return p.autor ? 'Autor: ' + p.autor : ('Tema: ' + p.estilo);
@@ -7653,6 +7904,23 @@
       res.homebrewEquips = _mesclarPorChave(atual.homebrewEquips, limpo.homebrewEquips, function (x) {
         return x.id ? ('id:' + x.id) : ('n:' + normalizeSearch(x.nome));
       });
+    }
+    if (sel.itensSintonizados && Array.isArray(limpo.itensSintonizados)) {
+      res.itensSintonizados = _mesclarPorChave(atual.itensSintonizados, limpo.itensSintonizados, function (x) {
+        return x.id ? ('id:' + x.id) : ('n:' + normalizeSearch(x.nome));
+      });
+    }
+    if (sel.notasOficina && limpo.notasOficina) {
+      var curN = sanitizarNotasOficina(atual.notasOficina);
+      var incN = limpo.notasOficina;
+      var txtMerged = curN.texto;
+      if (incN.texto && incN.texto.trim() && curN.texto.indexOf(incN.texto.trim()) === -1) {
+        txtMerged = curN.texto.trim() ? (curN.texto.trim() + '\n\n' + incN.texto.trim()) : incN.texto.trim();
+      }
+      var lemMerged = _mesclarPorChave(curN.lembretes, incN.lembretes, function (x) {
+        return 't:' + normalizeSearch(x.texto);
+      });
+      res.notasOficina = { texto: txtMerged.slice(0, 8000), lembretes: lemMerged };
     }
     return res;
   }
@@ -14966,6 +15234,7 @@
     descansoLongoBtn.addEventListener('click', function () {
       var prevManut = JSON.stringify(manutGrupo);
       var prevUsos = JSON.stringify(usosDescanso);
+      var prevDur = typeof itensDurabilidade !== 'undefined' ? JSON.stringify(itensDurabilidade) : null;
       var tinhaManut = manutGrupo.length;
       var tinhaUsos = Object.keys(usosDescanso).some(function (k) { return usosDescanso[k] > 0; });
       manutGrupo = [];
@@ -14974,11 +15243,25 @@
       saveUsosDescanso();
       renderManutGrupo();
       renderEconomiaForjador();
+      var resOleo = null;
+      if (typeof itensDurabilidade !== 'undefined' && typeof avancarDiaOleoDurabilidade === 'function') {
+        resOleo = avancarDiaOleoDurabilidade(itensDurabilidade);
+        if (resOleo.ativosAntes > 0) {
+          itensDurabilidade = resOleo.itens;
+          if (typeof saveDurabilidade === 'function') saveDurabilidade();
+          if (typeof renderDurabilidade === 'function') renderDurabilidade();
+        }
+      }
       var partes = [];
       if (tinhaManut) partes.push(tinhaManut + ' item(ns) de manutenção (24h) limpos');
       if (tinhaUsos) partes.push('usos de descanso recuperados');
-      var msg = 'Descanso longo (+1 dia): ' + (partes.length ? partes.join(' · ') + ' · ' : '') + 'lembre de reaplicar Aprimoramento Meticuloso e checar Óleo de Linhaça (7 dias).';
-      var podeDesfazer = !!(tinhaManut || tinhaUsos);
+      if (resOleo && resOleo.ativosAntes > 0) {
+        partes.push(resOleo.expirados.length
+          ? 'Óleo de Linhaça expirou em: ' + resOleo.expirados.join(', ')
+          : 'Óleo de Linhaça: −1 dia em ' + resOleo.ativosAntes + (resOleo.ativosAntes === 1 ? ' item' : ' itens'));
+      }
+      var msg = 'Descanso longo (+1 dia): ' + (partes.length ? partes.join(' · ') + '.' : 'lembre de reaplicar Aprimoramento Meticuloso.');
+      var podeDesfazer = !!(tinhaManut || tinhaUsos || (resOleo && resOleo.ativosAntes > 0));
       showToast(msg, podeDesfazer ? 'Desfazer' : '', podeDesfazer ? function () {
         manutGrupo = JSON.parse(prevManut);
         usosDescanso = JSON.parse(prevUsos);
@@ -14986,6 +15269,11 @@
         saveUsosDescanso();
         renderManutGrupo();
         renderEconomiaForjador();
+        if (prevDur != null && typeof itensDurabilidade !== 'undefined') {
+          itensDurabilidade = JSON.parse(prevDur);
+          if (typeof saveDurabilidade === 'function') saveDurabilidade();
+          if (typeof renderDurabilidade === 'function') renderDurabilidade();
+        }
       } : null, 8000);
     });
   }
@@ -15656,7 +15944,9 @@
         itensDurabilidade: typeof itensDurabilidade !== 'undefined' ? itensDurabilidade : [],
         estoquePolvora: typeof estoquePolvora !== 'undefined' ? estoquePolvora : 0,
         estoqueRamos: typeof estoqueRamos !== 'undefined' ? estoqueRamos : null,
-        receitasDescobertas: typeof receitasDescobertas !== 'undefined' ? receitasDescobertas : null
+        receitasDescobertas: typeof receitasDescobertas !== 'undefined' ? receitasDescobertas : null,
+        itensSintonizados: typeof itensSintonizados !== 'undefined' ? itensSintonizados : [],
+        notasOficina: typeof notasOficina !== 'undefined' ? notasOficina : null
       });
       copiarTexto(txt).then(function () {
         morphBtn(resumoMestreBtn, ICON_CHECK + ' Resumo copiado');
@@ -15679,6 +15969,8 @@
     state.nivelForjador = nv;
     var linAtual = FORJADOR_NIVEIS[nv - 1] || FORJADOR_NIVEIS[0];
     if (refBadgeEl) refBadgeEl.textContent = 'Nv. ' + nv + ' · BP +' + linAtual.bp;
+    if (typeof renderSintonizados === 'function') renderSintonizados();
+    if (typeof renderTrabalhoBracalUI === 'function') renderTrabalhoBracalUI();
     if (!refTbodyEl) return;
     refTbodyEl.innerHTML = '';
     FORJADOR_NIVEIS.forEach(function (lin) {
@@ -16031,6 +16323,272 @@
 
   renderEconomiaForjador();
   renderManutOptions();
+
+  // Rastreador de Sintonização de Itens Mágicos (p. 129 · 3 slots padrão, 4 no nv. 10+)
+  var SINT_KEY = 'forjador-sintonizacao-v1';
+  var itensSintonizados = [];
+  try {
+    var rawSint = localStorage.getItem(SINT_KEY);
+    if (rawSint) itensSintonizados = sanitizarSintonizados(JSON.parse(rawSint));
+  } catch (e) {}
+
+  var sintBadgeEl = document.getElementById('sint-badge');
+  var sintNoteEl = document.getElementById('sint-note');
+  var sintNomeEl = document.getElementById('sint-nome');
+  var sintRarEl = document.getElementById('sint-rar');
+  var sintNotaEl = document.getElementById('sint-nota');
+  var sintAddBtn = document.getElementById('sint-add-btn');
+  var sintListEl = document.getElementById('sint-list');
+
+  function saveSintonizados() {
+    safeStorageSet(SINT_KEY, JSON.stringify(itensSintonizados));
+  }
+
+  function limiteSintonizacao() {
+    var nv = state ? Math.max(1, Math.min(20, Math.floor(num(state.nivelForjador, 1)))) : 1;
+    var progOff = state && state.modoProgressao === false;
+    return (nv >= 10 || progOff) ? 4 : 3;
+  }
+
+  function renderSintonizados() {
+    if (!Array.isArray(itensSintonizados)) return;
+    var lim = limiteSintonizacao();
+    var qtd = itensSintonizados.length;
+    if (sintBadgeEl) {
+      sintBadgeEl.textContent = qtd + '/' + lim + (qtd > lim ? ' (excedido!)' : '');
+    }
+    if (sintNoteEl) {
+      sintNoteEl.textContent = lim >= 4
+        ? 'No 10º nível (Perito em Itens Mágicos, p. 129) você pode sintonizar até 4 itens mágicos ao mesmo tempo.'
+        : 'Limite atual: até 3 itens mágicos sintonizados (sobe para 4 no 10º nível com Perito em Itens Mágicos, p. 129).';
+    }
+    if (!sintListEl) return;
+    sintListEl.innerHTML = '';
+    if (!qtd) {
+      var p = document.createElement('p');
+      p.className = 'mao-obra-note';
+      p.textContent = 'Nenhum item mágico sintonizado ainda.';
+      sintListEl.appendChild(p);
+      return;
+    }
+    itensSintonizados.forEach(function (it, idx) {
+      var card = document.createElement('div');
+      card.className = 'forj-card';
+      var head = document.createElement('div');
+      head.className = 'forj-card-head';
+      var title = document.createElement('span');
+      title.className = 'forj-card-title';
+      title.textContent = it.nome;
+      var meta = document.createElement('span');
+      meta.className = 'forj-card-meta';
+      meta.textContent = it.raridade || 'Raro';
+      title.appendChild(meta);
+      var rmBtn = document.createElement('button');
+      rmBtn.type = 'button';
+      rmBtn.className = 'btn-remove';
+      rmBtn.innerHTML = ICON_X;
+      rmBtn.setAttribute('aria-label', 'Remover sintonização de ' + it.nome);
+      rmBtn.addEventListener('click', function () {
+        var rem = itensSintonizados.splice(idx, 1)[0];
+        saveSintonizados();
+        renderSintonizados();
+        showToast('Sintonização encerrada: ' + rem.nome, 'Desfazer', function () {
+          itensSintonizados.splice(idx, 0, rem);
+          saveSintonizados();
+          renderSintonizados();
+        });
+      });
+      head.appendChild(title);
+      head.appendChild(rmBtn);
+      card.appendChild(head);
+      if (it.nota) {
+        var desc = document.createElement('p');
+        desc.className = 'forj-card-desc';
+        desc.textContent = it.nota;
+        card.appendChild(desc);
+      }
+      sintListEl.appendChild(card);
+    });
+  }
+
+  if (sintAddBtn) {
+    sintAddBtn.addEventListener('click', function () {
+      var nome = (sintNomeEl && sintNomeEl.value ? sintNomeEl.value : '').trim();
+      if (!nome) { showToast('Informe o nome do item mágico para sintonizar.'); return; }
+      var lim = limiteSintonizacao();
+      itensSintonizados.push({
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+        nome: nome.slice(0, 80),
+        raridade: sintRarEl ? sintRarEl.value : 'Raro',
+        nota: (sintNotaEl && sintNotaEl.value ? sintNotaEl.value : '').trim().slice(0, 140)
+      });
+      if (sintNomeEl) sintNomeEl.value = '';
+      if (sintNotaEl) sintNotaEl.value = '';
+      saveSintonizados();
+      renderSintonizados();
+      if (itensSintonizados.length > lim) {
+        showToast('Item adicionado, mas você passou do limite de ' + lim + ' itens sintonizados.');
+      } else {
+        showToast('Sintonizado: ' + nome + ' (' + itensSintonizados.length + '/' + lim + ').');
+      }
+    });
+  }
+  renderSintonizados();
+
+  // Caderno da Oficina e Campanha (anotações livres + checklist rápido)
+  var NOTAS_KEY = 'forjador-notas-v1';
+  var notasOficina = { texto: '', lembretes: [] };
+  try {
+    var rawNotas = localStorage.getItem(NOTAS_KEY);
+    if (rawNotas) notasOficina = sanitizarNotasOficina(JSON.parse(rawNotas));
+  } catch (e) {}
+
+  var notasBadgeEl = document.getElementById('notas-badge');
+  var notasCharsEl = document.getElementById('notas-chars');
+  var notasTextoEl = document.getElementById('notas-texto');
+  var notasCopyBtn = document.getElementById('notas-copy-btn');
+  var lembInputEl = document.getElementById('lembrete-input');
+  var lembAddBtn = document.getElementById('lembrete-add-btn');
+  var lembClearDoneBtn = document.getElementById('lembrete-clear-done-btn');
+  var lembListEl = document.getElementById('lembretes-list');
+
+  function saveNotasOficina() {
+    safeStorageSet(NOTAS_KEY, JSON.stringify(notasOficina));
+  }
+
+  function renderNotasOficina() {
+    if (!notasOficina) return;
+    var txt = notasOficina.texto || '';
+    var lembs = Array.isArray(notasOficina.lembretes) ? notasOficina.lembretes : [];
+    var pend = lembs.filter(function (l) { return !l.feito; }).length;
+    var feitos = lembs.length - pend;
+    if (notasTextoEl && document.activeElement !== notasTextoEl) notasTextoEl.value = txt;
+    if (notasCharsEl) notasCharsEl.textContent = txt.length + (txt.length === 1 ? ' caractere' : ' caracteres');
+    if (notasBadgeEl) {
+      var partesB = [];
+      if (pend > 0) partesB.push(pend + (pend === 1 ? ' lembrete' : ' lembretes'));
+      if (txt.trim()) partesB.push('notas');
+      notasBadgeEl.textContent = partesB.length ? partesB.join(' · ') : 'vazio';
+    }
+    if (lembClearDoneBtn) lembClearDoneBtn.hidden = feitos === 0;
+    if (!lembListEl) return;
+    lembListEl.innerHTML = '';
+    if (!lembs.length) {
+      var p = document.createElement('p');
+      p.className = 'mao-obra-note';
+      p.textContent = 'Nenhum lembrete ainda. Use para registrar encomendas, compras pendentes ou NPCs para visitar.';
+      lembListEl.appendChild(p);
+      return;
+    }
+    lembs.forEach(function (l, idx) {
+      var card = document.createElement('div');
+      card.className = 'forj-card lembrete-row' + (l.feito ? ' is-done' : '');
+      var head = document.createElement('div');
+      head.className = 'forj-card-head';
+      var left = document.createElement('span');
+      left.className = 'backup-import-row-left';
+      var chk = document.createElement('input');
+      chk.type = 'checkbox';
+      chk.checked = !!l.feito;
+      chk.setAttribute('aria-label', (l.feito ? 'Reabrir lembrete: ' : 'Concluir lembrete: ') + l.texto);
+      chk.addEventListener('change', function () {
+        l.feito = chk.checked;
+        saveNotasOficina();
+        renderNotasOficina();
+      });
+      var title = document.createElement('span');
+      title.className = 'forj-card-title';
+      title.textContent = l.texto;
+      left.appendChild(chk);
+      left.appendChild(title);
+      var rmBtn = document.createElement('button');
+      rmBtn.type = 'button';
+      rmBtn.className = 'btn-remove';
+      rmBtn.innerHTML = ICON_X;
+      rmBtn.setAttribute('aria-label', 'Remover lembrete ' + l.texto);
+      rmBtn.addEventListener('click', function () {
+        var rem = notasOficina.lembretes.splice(idx, 1)[0];
+        saveNotasOficina();
+        renderNotasOficina();
+        showToast('Lembrete removido.', 'Desfazer', function () {
+          notasOficina.lembretes.splice(idx, 0, rem);
+          saveNotasOficina();
+          renderNotasOficina();
+        });
+      });
+      head.appendChild(left);
+      head.appendChild(rmBtn);
+      card.appendChild(head);
+      lembListEl.appendChild(card);
+    });
+  }
+
+  if (notasTextoEl) {
+    notasTextoEl.addEventListener('input', function () {
+      notasOficina.texto = notasTextoEl.value.slice(0, 8000);
+      saveNotasOficina();
+      if (notasCharsEl) notasCharsEl.textContent = notasOficina.texto.length + (notasOficina.texto.length === 1 ? ' caractere' : ' caracteres');
+      var pend = (notasOficina.lembretes || []).filter(function (l) { return !l.feito; }).length;
+      if (notasBadgeEl) {
+        var pb = [];
+        if (pend > 0) pb.push(pend + (pend === 1 ? ' lembrete' : ' lembretes'));
+        if (notasOficina.texto.trim()) pb.push('notas');
+        notasBadgeEl.textContent = pb.length ? pb.join(' · ') : 'vazio';
+      }
+    });
+  }
+  if (notasCopyBtn) {
+    notasCopyBtn.addEventListener('click', function () {
+      var partes = [];
+      if (notasOficina.texto && notasOficina.texto.trim()) partes.push(notasOficina.texto.trim());
+      var lembs = notasOficina.lembretes || [];
+      if (lembs.length) {
+        partes.push('Lembretes:\n' + lembs.map(function (l) { return (l.feito ? '[✓] ' : '[ ] ') + l.texto; }).join('\n'));
+      }
+      if (!partes.length) { showToast('O caderno está vazio.'); return; }
+      copiarTexto(partes.join('\n\n')).then(function () {
+        morphBtn(notasCopyBtn, ICON_CHECK + ' Copiado');
+        showToast('Anotações copiadas.');
+      }, function () {
+        showToast('Não consegui copiar automaticamente neste navegador.');
+      });
+    });
+  }
+  function adicionarLembrete() {
+    var t = (lembInputEl && lembInputEl.value ? lembInputEl.value : '').trim();
+    if (!t) { showToast('Digite o texto do lembrete.'); return; }
+    if (!Array.isArray(notasOficina.lembretes)) notasOficina.lembretes = [];
+    notasOficina.lembretes.push({
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+      texto: t.slice(0, 160),
+      feito: false
+    });
+    if (lembInputEl) lembInputEl.value = '';
+    saveNotasOficina();
+    renderNotasOficina();
+  }
+  if (lembAddBtn) lembAddBtn.addEventListener('click', adicionarLembrete);
+  if (lembInputEl) {
+    lembInputEl.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter') { ev.preventDefault(); adicionarLembrete(); }
+    });
+  }
+  if (lembClearDoneBtn) {
+    lembClearDoneBtn.addEventListener('click', function () {
+      var prev = JSON.stringify(notasOficina.lembretes);
+      var remCount = notasOficina.lembretes.filter(function (l) { return l.feito; }).length;
+      if (!remCount) return;
+      notasOficina.lembretes = notasOficina.lembretes.filter(function (l) { return !l.feito; });
+      saveNotasOficina();
+      renderNotasOficina();
+      showToast(remCount + (remCount === 1 ? ' lembrete concluído removido.' : ' lembretes concluídos removidos.'), 'Desfazer', function () {
+        notasOficina.lembretes = JSON.parse(prev);
+        saveNotasOficina();
+        renderNotasOficina();
+      });
+    });
+  }
+  renderNotasOficina();
   // Estoque de Matéria-Prima (Mochila de Forja)
   var EST_MAT_KEY = 'forjador-estoque-mat-v1';
   var estoqueMateriais = [];
@@ -16379,6 +16937,11 @@
   var carteiraListaBtn = document.getElementById('carteira-lista-btn');
   var carteiraHistClearBtn = document.getElementById('carteira-hist-clear');
   var carteiraInfoEl = document.getElementById('carteira-info');
+  var tbBoxEl = document.getElementById('trabalho-bracal-box');
+  var tbDadosBadgeEl = document.getElementById('tb-dados-badge');
+  var tbGanhoInputEl = document.getElementById('tb-ganho-input');
+  var tbRegistrarBtnEl = document.getElementById('tb-registrar-btn');
+  var tbPreviewNoteEl = document.getElementById('tb-preview-note');
   var carteiraHistControlsEl = document.getElementById('carteira-hist-controls');
   var carteiraHistBuscaEl = document.getElementById('carteira-hist-busca');
   var carteiraHistResumoEl = document.getElementById('carteira-hist-resumo');
@@ -16470,6 +17033,76 @@
       }
       carteiraInfoEl.textContent = saldoTxt;
     }
+    renderTrabalhoBracalUI();
+  }
+
+  function renderTrabalhoBracalUI() {
+    if (!tbBoxEl) return;
+    var nv = state ? Math.max(1, Math.min(20, Math.floor(num(state.nivelForjador, 1)))) : 1;
+    var progOn = !state || state.modoProgressao !== false;
+    var liberado = !progOn || nv >= 2;
+    tbBoxEl.hidden = !liberado;
+    if (!liberado) return;
+    var prog = forjadorProgresso(nv, state ? state.arquetipoForjador : 'geral', state);
+    if (tbDadosBadgeEl) tbDadosBadgeEl.textContent = prog.trabalhoBracalDados + ' PO';
+    if (tbPreviewNoteEl) {
+      var rawG = tbGanhoInputEl ? tbGanhoInputEl.value : '';
+      if (rawG !== '' && isFinite(parseFloat(rawG))) {
+        var g = Math.max(0, num(rawG, 0));
+        var liq = g - 25;
+        var sinal = liq > 0 ? '+' : (liq < 0 ? '−' : '');
+        tbPreviewNoteEl.textContent = 'Investe 25 PO, recebe ' + fmtMoeda(g) + ' → líquido: ' + sinal + fmtMoeda(Math.abs(liq)) + '.';
+      } else {
+        tbPreviewNoteEl.textContent = 'Role ' + prog.trabalhoBracalDados + ' na mesa e digite o total ganho para lançar o líquido na Carteira.';
+      }
+    }
+  }
+
+  if (tbGanhoInputEl) tbGanhoInputEl.addEventListener('input', renderTrabalhoBracalUI);
+  if (tbRegistrarBtnEl) {
+    tbRegistrarBtnEl.addEventListener('click', function () {
+      var raw = tbGanhoInputEl ? tbGanhoInputEl.value.trim() : '';
+      if (raw === '' || !isFinite(parseFloat(raw)) || parseFloat(raw) < 0) {
+        showToast('Digite o total em PO rolado na mesa para registrar o Trabalho Braçal.');
+        if (tbGanhoInputEl) tbGanhoInputEl.focus();
+        return;
+      }
+      var nv = state ? state.nivelForjador : 2;
+      var ganho = num(raw, 0);
+      var res = calcularTrabalhoBracal(nv, ganho, carteira, 25);
+      if (!res.ok) {
+        showToast(res.msg);
+        return;
+      }
+      var prevCart = JSON.stringify(carteira);
+      var prevUsos = typeof usosDescanso !== 'undefined' ? JSON.stringify(usosDescanso) : null;
+      carteira.po = res.novoSaldo.po;
+      carteira.pp = res.novoSaldo.pp;
+      carteira.pc = res.novoSaldo.pc;
+      var motivo = 'Trabalho Braçal (8h · ' + res.dados + ' = ' + fmtMoeda(res.ganhoPo) + ' − 25 PO)';
+      if (res.deltaPc !== 0) {
+        carteira.hist = [{ deltaPc: res.deltaPc, motivo: motivo }].concat(carteira.hist || []).slice(0, 20);
+      }
+      saveCarteira();
+      if (typeof usosDescanso !== 'undefined') {
+        usosDescanso.trabalho_bracal = 1;
+        if (typeof saveUsosDescanso === 'function') saveUsosDescanso();
+        if (typeof renderEconomiaForjador === 'function') renderEconomiaForjador();
+      }
+      if (tbGanhoInputEl) tbGanhoInputEl.value = '';
+      renderCarteira();
+      var sinal = res.deltaPc > 0 ? '+' : (res.deltaPc < 0 ? '−' : '');
+      showToast('Trabalho Braçal registrado: ' + sinal + fmtMoeda(Math.abs(res.deltaPc) / 100) + ' líquidos.', 'Desfazer', function () {
+        carteira = JSON.parse(prevCart);
+        saveCarteira();
+        if (prevUsos != null && typeof usosDescanso !== 'undefined') {
+          usosDescanso = JSON.parse(prevUsos);
+          if (typeof saveUsosDescanso === 'function') saveUsosDescanso();
+          if (typeof renderEconomiaForjador === 'function') renderEconomiaForjador();
+        }
+        renderCarteira();
+      }, 8000);
+    });
   }
 
   function renderCarteira() {
@@ -16735,6 +17368,14 @@
       badge.className = 'dur-badge' + (!isInf && curIdx === 0 ? ' is-broken' : (!isInf && curIdx < maxIdx ? ' is-warn' : ''));
       badge.textContent = isInf ? '∞ Indestrutível' : (curIdx === 0 ? 'Quebrado (máx. ' + it.maxDado + ')' : it.atualDado + (curIdx < maxIdx ? ' / ' + it.maxDado : ''));
       title.appendChild(badge);
+      var oleoD = Math.max(0, Math.min(7, Math.floor(num(it.oleoDias, 0))));
+      if (oleoD > 0) {
+        var ob = document.createElement('span');
+        ob.className = 'oleo-badge';
+        ob.textContent = 'Óleo: ' + oleoD + 'd';
+        ob.title = 'Protegido com Óleo de Linhaça (p. 149 · cai 1 dia a cada Descanso longo)';
+        title.appendChild(ob);
+      }
 
       var acts = document.createElement('div');
       acts.className = 'forj-card-actions';
@@ -16805,6 +17446,19 @@
           acts.appendChild(bFix);
         }
       }
+
+      var bOleo = document.createElement('button');
+      bOleo.type = 'button';
+      bOleo.className = 'btn-ghost li-open-btn';
+      bOleo.textContent = oleoD > 0 ? 'Renovar Óleo' : 'Óleo (7d)';
+      bOleo.title = 'Aplica proteção de Óleo de Linhaça por 7 dias (p. 149)';
+      bOleo.addEventListener('click', function () {
+        it.oleoDias = 7;
+        saveDurabilidade();
+        renderDurabilidade();
+        showToast('Óleo de Linhaça aplicado em ' + it.nome + ' (7 dias).');
+      });
+      acts.appendChild(bOleo);
 
       var manutDetEl = document.getElementById('manut-grupo-details');
       if (manutDetEl && !manutDetEl.hidden) {
@@ -17002,6 +17656,8 @@
           materialVivo: !!m.materialVivo, forcaPesado: !!m.forcaPesado, homebrew: true
         };
       }),
+      itensSintonizados: JSON.parse(JSON.stringify(typeof itensSintonizados !== 'undefined' ? itensSintonizados : [])),
+      notasOficina: JSON.parse(JSON.stringify(typeof notasOficina !== 'undefined' ? notasOficina : { texto: '', lembretes: [] })),
       preferenciasCartao: lerPrefsCartaoAtuais()
     };
   }
@@ -17076,6 +17732,16 @@
       });
       saveHomebrewMaterials();
       renderHomebrewMaterials();
+    }
+    if (Array.isArray(dados.itensSintonizados) && typeof itensSintonizados !== 'undefined') {
+      itensSintonizados = sanitizarSintonizados(dados.itensSintonizados);
+      if (typeof saveSintonizados === 'function') saveSintonizados();
+      if (typeof renderSintonizados === 'function') renderSintonizados();
+    }
+    if (dados.notasOficina && typeof dados.notasOficina === 'object' && typeof notasOficina !== 'undefined') {
+      notasOficina = sanitizarNotasOficina(dados.notasOficina);
+      if (typeof saveNotasOficina === 'function') saveNotasOficina();
+      if (typeof renderNotasOficina === 'function') renderNotasOficina();
     }
     if (dados.preferenciasCartao) {
       gravarPrefsCartao(dados.preferenciasCartao);
@@ -17296,6 +17962,12 @@
         } else if (ev.key === POLVORA_ESTOQUE_KEY) {
           estoquePolvora = Math.max(0, Math.floor(num(ev.newValue, 0)));
           renderEstoquePolvora(0);
+        } else if (typeof SINT_KEY !== 'undefined' && ev.key === SINT_KEY && typeof itensSintonizados !== 'undefined') {
+          itensSintonizados = sanitizarSintonizados(JSON.parse(ev.newValue));
+          if (typeof renderSintonizados === 'function') renderSintonizados();
+        } else if (typeof NOTAS_KEY !== 'undefined' && ev.key === NOTAS_KEY && typeof notasOficina !== 'undefined') {
+          notasOficina = sanitizarNotasOficina(JSON.parse(ev.newValue));
+          if (typeof renderNotasOficina === 'function') renderNotasOficina();
         } else if (ev.key === ULTIMO_BACKUP_KEY) {
           renderUltimoBackupMeta();
         }

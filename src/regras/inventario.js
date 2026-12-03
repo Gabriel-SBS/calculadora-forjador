@@ -405,5 +405,85 @@
     }
     if (extras.length) linhas.push('📦 **Oficinas:** ' + extras.join(' · '));
 
+    // Sintonização (p. 129)
+    if (Array.isArray(d.itensSintonizados) && d.itensSintonizados.length) {
+      var limSint = (nv >= 10 || st.modoProgressao === false) ? 4 : 3;
+      var sintNomes = d.itensSintonizados.map(function (s) { return s.nome; }).join(', ');
+      linhas.push('✨ **Sintonizados (' + d.itensSintonizados.length + '/' + limSint + '):** ' + sintNomes);
+    }
+
+    // Lembretes pendentes do Caderno da Oficina
+    if (d.notasOficina && Array.isArray(d.notasOficina.lembretes)) {
+      var pendLemb = d.notasOficina.lembretes.filter(function (l) { return l && !l.feito && l.texto; });
+      if (pendLemb.length) {
+        var lembTxt = pendLemb.slice(0, 4).map(function (l) { return l.texto; }).join(' · ');
+        if (pendLemb.length > 4) lembTxt += ' +' + (pendLemb.length - 4);
+        linhas.push('📝 **Lembretes:** ' + lembTxt);
+      }
+    }
+
     return linhas.join('\n');
+  }
+
+  function calcularTrabalhoBracal(nivel, ganhoBrutoPo, carteiraAtual, custoInvestimentoPo) {
+    var nv = Math.max(1, Math.min(20, Math.floor(num(nivel, 2))));
+    var prog = typeof forjadorProgresso === 'function' ? forjadorProgresso(nv, 'geral', {}) : { trabalhoBracalDados: '1d100' };
+    var investimentoPo = custoInvestimentoPo != null ? Math.max(0, num(custoInvestimentoPo, 25)) : 25;
+    var investPc = Math.round(investimentoPo * 100);
+    var ganhoPo = Math.max(0, num(ganhoBrutoPo, 0));
+    var ganhoPc = Math.round(ganhoPo * 100);
+    var atualPc = carteiraParaPc(carteiraAtual);
+    if (atualPc < investPc) {
+      return {
+        ok: false,
+        motivo: 'investimento',
+        dados: prog.trabalhoBracalDados,
+        investimentoPo: investimentoPo,
+        faltamPc: investPc - atualPc,
+        msg: 'Você precisa de ' + fmtMoeda(investimentoPo) + ' na Carteira para iniciar Trabalho Braçal (faltam ' + fmtMoeda((investPc - atualPc) / 100) + ').'
+      };
+    }
+    var deltaPc = ganhoPc - investPc;
+    var res = aplicarDeltaCarteira(carteiraAtual, deltaPc);
+    if (!res.ok) {
+      return {
+        ok: false,
+        motivo: 'saldo',
+        dados: prog.trabalhoBracalDados,
+        investimentoPo: investimentoPo,
+        faltamPc: res.faltamPc,
+        msg: 'Saldo insuficiente na Carteira.'
+      };
+    }
+    return {
+      ok: true,
+      dados: prog.trabalhoBracalDados,
+      investimentoPo: investimentoPo,
+      ganhoPo: ganhoPo,
+      liquidoPo: deltaPc / 100,
+      deltaPc: deltaPc,
+      novoSaldo: res.novoSaldo
+    };
+  }
+
+  function avancarDiaOleoDurabilidade(itensDur) {
+    var listaCopia = (Array.isArray(itensDur) ? itensDur : []).map(function (it) { return Object.assign({}, it); });
+    var ativosAntes = 0;
+    var expirados = [];
+    listaCopia.forEach(function (it) {
+      var dias = Math.max(0, Math.min(7, Math.floor(num(it.oleoDias, 0))));
+      if (dias > 0) {
+        ativosAntes++;
+        var prox = dias - 1;
+        it.oleoDias = prox;
+        if (prox === 0) expirados.push(it.nome || 'Item');
+      } else {
+        it.oleoDias = 0;
+      }
+    });
+    return {
+      itens: listaCopia,
+      ativosAntes: ativosAntes,
+      expirados: expirados
+    };
   }
