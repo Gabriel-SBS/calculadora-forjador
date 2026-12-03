@@ -1390,7 +1390,7 @@
   }
 
   function calcConsumoEstoqueForja() {
-    if (!state) return { ok: false, motivo: 'sem-estado', msg: '' };
+    if (!state || !Array.isArray(estoqueMateriais)) return { ok: false, motivo: 'sem-estado', msg: '' };
     var peso = forjaPeso(state);
     if (!peso || !(peso.finalKg > 0)) {
       return {
@@ -1546,6 +1546,241 @@
   if (estMatFilterEl) estMatFilterEl.addEventListener('input', renderEstoqueMateriais);
   renderEstoqueMateriais();
 
+  // Carteira (Ouro na bolsa · PO, PP e PC)
+  var CARTEIRA_KEY = 'forjador-carteira-v1';
+  var carteira = { po: 0, pp: 0, pc: 0, hist: [] };
+  try {
+    var rawCart = localStorage.getItem(CARTEIRA_KEY);
+    if (rawCart) {
+      var parsedCart = JSON.parse(rawCart);
+      if (parsedCart && typeof parsedCart === 'object') {
+        carteira = {
+          po: Math.max(0, Math.floor(num(parsedCart.po, 0))),
+          pp: Math.max(0, Math.floor(num(parsedCart.pp, 0))),
+          pc: Math.max(0, Math.floor(num(parsedCart.pc, 0))),
+          hist: Array.isArray(parsedCart.hist) ? parsedCart.hist.slice(0, 8) : []
+        };
+      }
+    }
+  } catch (e) {}
+
+  var carteiraPoEl = document.getElementById('carteira-po');
+  var carteiraPpEl = document.getElementById('carteira-pp');
+  var carteiraPcEl = document.getElementById('carteira-pc');
+  var carteiraBadgeEl = document.getElementById('carteira-badge');
+  var carteiraDeltaValEl = document.getElementById('carteira-delta-val');
+  var carteiraDeltaMoedaEl = document.getElementById('carteira-delta-moeda');
+  var carteiraDeltaNotaEl = document.getElementById('carteira-delta-nota');
+  var carteiraAddBtn = document.getElementById('carteira-add-btn');
+  var carteiraSubBtn = document.getElementById('carteira-sub-btn');
+  var carteiraItemBtn = document.getElementById('carteira-item-btn');
+  var carteiraListaBtn = document.getElementById('carteira-lista-btn');
+  var carteiraHistClearBtn = document.getElementById('carteira-hist-clear');
+  var carteiraInfoEl = document.getElementById('carteira-info');
+  var carteiraHistListEl = document.getElementById('carteira-hist-list');
+
+  function saveCarteira() {
+    try { localStorage.setItem(CARTEIRA_KEY, JSON.stringify(carteira)); } catch (e) {}
+  }
+
+  function carteiraTotalPc() {
+    if (!carteira) return 0;
+    return Math.max(0, Math.floor(num(carteira.po, 0))) * 100 +
+      Math.max(0, Math.floor(num(carteira.pp, 0))) * 10 +
+      Math.max(0, Math.floor(num(carteira.pc, 0)));
+  }
+
+  function pcParaMoedas(totalPc) {
+    var t = Math.max(0, Math.round(totalPc));
+    return {
+      po: Math.floor(t / 100),
+      pp: Math.floor((t % 100) / 10),
+      pc: t % 10
+    };
+  }
+
+  function aplicarMovimentoCarteira(deltaPc, motivo) {
+    var d = Math.round(deltaPc);
+    if (!d) return false;
+    var atual = carteiraTotalPc();
+    if (d < 0 && atual + d < 0) {
+      showToast('Saldo insuficiente na carteira: precisa de ' + fmtMoeda(Math.abs(d) / 100) + ', você tem ' + fmtMoeda(atual / 100) + '.');
+      return false;
+    }
+    var prev = JSON.stringify(carteira);
+    var novo = pcParaMoedas(atual + d);
+    carteira.po = novo.po;
+    carteira.pp = novo.pp;
+    carteira.pc = novo.pc;
+    carteira.hist = [{
+      deltaPc: d,
+      motivo: motivo || (d > 0 ? 'Recebido' : 'Gasto')
+    }].concat(carteira.hist || []).slice(0, 8);
+    saveCarteira();
+    renderCarteira();
+    var sinal = d > 0 ? '+' : '−';
+    showToast('Carteira: ' + sinal + fmtMoeda(Math.abs(d) / 100) + (motivo ? ' (' + motivo + ')' : '') + '.', 'Desfazer', function () {
+      carteira = JSON.parse(prev);
+      saveCarteira();
+      renderCarteira();
+    });
+    return true;
+  }
+
+  function calcPendenteListaPc() {
+    if (!Array.isArray(lista) || !lista.length) return { count: 0, netPc: 0 };
+    var count = 0;
+    var netPo = 0;
+    lista.forEach(function (r) {
+      if (r.feito) return;
+      count++;
+      var v = (r.valor || 0) * Math.max(1, r.qtd || 1);
+      netPo += r.venda ? v : -v;
+    });
+    return { count: count, netPc: Math.round(netPo * 100) };
+  }
+
+  function renderCarteiraAcoes() {
+    if (!carteira) return;
+    var totalPc = carteiraTotalPc();
+    var r = typeof resumoAtual === 'function' ? resumoAtual() : null;
+    if (carteiraItemBtn) {
+      if (r && r.valor > 0) {
+        carteiraItemBtn.textContent = (r.venda ? 'Receber venda (+' : 'Pagar item atual (−') + fmtMoeda(r.valor) + ')';
+        carteiraItemBtn.disabled = false;
+      } else {
+        carteiraItemBtn.textContent = 'Pagar item atual';
+        carteiraItemBtn.disabled = true;
+      }
+    }
+    var pend = calcPendenteListaPc();
+    if (carteiraListaBtn) {
+      if (pend.count > 0 && pend.netPc !== 0) {
+        carteiraListaBtn.hidden = false;
+        carteiraListaBtn.textContent = (pend.netPc > 0 ? 'Receber Lista (+' : 'Pagar Lista (−') + fmtMoeda(Math.abs(pend.netPc) / 100) + ')';
+      } else {
+        carteiraListaBtn.hidden = true;
+      }
+    }
+    if (carteiraInfoEl) {
+      var saldoTxt = 'Saldo equivalente: ' + fmtMoeda(totalPc / 100);
+      if (r && r.valor > 0 && !r.venda) {
+        var precisaPc = Math.round(r.valor * 100);
+        if (totalPc >= precisaPc) {
+          saldoTxt += ' · dá para pagar ' + r.nome + ' (sobra ' + fmtMoeda((totalPc - precisaPc) / 100) + ').';
+        } else {
+          saldoTxt += ' · faltam ' + fmtMoeda((precisaPc - totalPc) / 100) + ' para ' + r.nome + '.';
+        }
+      } else if (r && r.valor > 0 && r.venda) {
+        saldoTxt += ' · vender ' + r.nome + ' sobe o saldo para ' + fmtMoeda((totalPc + Math.round(r.valor * 100)) / 100) + '.';
+      }
+      carteiraInfoEl.textContent = saldoTxt;
+    }
+  }
+
+  function renderCarteira() {
+    var totalPc = carteiraTotalPc();
+    if (carteiraBadgeEl) carteiraBadgeEl.textContent = fmtMoeda(totalPc / 100);
+    if (carteiraPoEl && document.activeElement !== carteiraPoEl) carteiraPoEl.value = carteira.po;
+    if (carteiraPpEl && document.activeElement !== carteiraPpEl) carteiraPpEl.value = carteira.pp;
+    if (carteiraPcEl && document.activeElement !== carteiraPcEl) carteiraPcEl.value = carteira.pc;
+    if (carteiraHistClearBtn) carteiraHistClearBtn.hidden = !(carteira.hist && carteira.hist.length);
+    if (carteiraHistListEl) {
+      carteiraHistListEl.innerHTML = '';
+      (carteira.hist || []).forEach(function (h) {
+        var card = document.createElement('div');
+        card.className = 'forj-card';
+        var head = document.createElement('div');
+        head.className = 'forj-card-head';
+        var title = document.createElement('span');
+        title.className = 'forj-card-title';
+        title.textContent = h.motivo || (h.deltaPc > 0 ? 'Recebido' : 'Gasto');
+        var meta = document.createElement('span');
+        meta.className = 'forj-card-meta';
+        meta.textContent = (h.deltaPc > 0 ? '+' : '−') + fmtMoeda(Math.abs(h.deltaPc) / 100);
+        head.appendChild(title);
+        head.appendChild(meta);
+        card.appendChild(head);
+        carteiraHistListEl.appendChild(card);
+      });
+    }
+    renderCarteiraAcoes();
+  }
+
+  [
+    [carteiraPoEl, 'po'],
+    [carteiraPpEl, 'pp'],
+    [carteiraPcEl, 'pc']
+  ].forEach(function (pair) {
+    if (!pair[0]) return;
+    pair[0].addEventListener('input', function () {
+      carteira[pair[1]] = Math.max(0, Math.floor(num(pair[0].value, 0)));
+      saveCarteira();
+      var totalPc = carteiraTotalPc();
+      if (carteiraBadgeEl) carteiraBadgeEl.textContent = fmtMoeda(totalPc / 100);
+      renderCarteiraAcoes();
+    });
+  });
+
+  function lerDeltaCarteiraPc() {
+    var val = Math.max(0, num(carteiraDeltaValEl ? carteiraDeltaValEl.value : 0, 0));
+    var moeda = carteiraDeltaMoedaEl ? carteiraDeltaMoedaEl.value : 'po';
+    var po = paraPo(val, moeda);
+    return Math.round(po * 100);
+  }
+
+  if (carteiraAddBtn) {
+    carteiraAddBtn.addEventListener('click', function () {
+      var pc = lerDeltaCarteiraPc();
+      if (!(pc > 0)) { showToast('Informe um valor maior que zero para receber.'); return; }
+      var nota = (carteiraDeltaNotaEl && carteiraDeltaNotaEl.value ? carteiraDeltaNotaEl.value : '').trim() || 'Recebido';
+      if (aplicarMovimentoCarteira(pc, nota)) {
+        if (carteiraDeltaValEl) carteiraDeltaValEl.value = '';
+        if (carteiraDeltaNotaEl) carteiraDeltaNotaEl.value = '';
+      }
+    });
+  }
+  if (carteiraSubBtn) {
+    carteiraSubBtn.addEventListener('click', function () {
+      var pc = lerDeltaCarteiraPc();
+      if (!(pc > 0)) { showToast('Informe um valor maior que zero para gastar.'); return; }
+      var nota = (carteiraDeltaNotaEl && carteiraDeltaNotaEl.value ? carteiraDeltaNotaEl.value : '').trim() || 'Gasto';
+      if (aplicarMovimentoCarteira(-pc, nota)) {
+        if (carteiraDeltaValEl) carteiraDeltaValEl.value = '';
+        if (carteiraDeltaNotaEl) carteiraDeltaNotaEl.value = '';
+      }
+    });
+  }
+  if (carteiraItemBtn) {
+    carteiraItemBtn.addEventListener('click', function () {
+      var r = typeof resumoAtual === 'function' ? resumoAtual() : null;
+      if (!r || !(r.valor > 0)) { showToast('Calcule um item com valor maior que zero primeiro.'); return; }
+      var pc = Math.round(r.valor * 100);
+      aplicarMovimentoCarteira(r.venda ? pc : -pc, (r.venda ? 'Venda: ' : '') + r.nome);
+    });
+  }
+  if (carteiraListaBtn) {
+    carteiraListaBtn.addEventListener('click', function () {
+      var pend = calcPendenteListaPc();
+      if (!pend.count || !pend.netPc) { showToast('Nenhum item pendente com valor na Lista da sessão.'); return; }
+      aplicarMovimentoCarteira(pend.netPc, 'Lista da sessão (' + pend.count + (pend.count === 1 ? ' item)' : ' itens)'));
+    });
+  }
+  if (carteiraHistClearBtn) {
+    carteiraHistClearBtn.addEventListener('click', function () {
+      var prev = JSON.stringify(carteira.hist);
+      carteira.hist = [];
+      saveCarteira();
+      renderCarteira();
+      showToast('Histórico da carteira limpo.', 'Desfazer', function () {
+        carteira.hist = JSON.parse(prev);
+        saveCarteira();
+        renderCarteira();
+      });
+    });
+  }
+  renderCarteira();
+
   // Economia de Ação e Habilidades Ativas
   var ecoBodyEl = document.getElementById('forj-eco-body');
   function renderEconomiaForjador() {
@@ -1671,6 +1906,7 @@
         favoritos: favoritos,
         manutGrupo: manutGrupo,
         estoqueMateriais: estoqueMateriais,
+        carteira: carteira,
         homebrewEquips: HOMEBREW_EQUIPS,
         homebrewMateriais: HOMEBREW_MATERIALS.map(function (m) {
           return {
@@ -1740,6 +1976,16 @@
             estoqueMateriais = data.estoqueMateriais;
             saveEstoqueMateriais();
             renderEstoqueMateriais();
+          }
+          if (data.carteira && typeof data.carteira === 'object') {
+            carteira = {
+              po: Math.max(0, Math.floor(num(data.carteira.po, 0))),
+              pp: Math.max(0, Math.floor(num(data.carteira.pp, 0))),
+              pc: Math.max(0, Math.floor(num(data.carteira.pc, 0))),
+              hist: Array.isArray(data.carteira.hist) ? data.carteira.hist.slice(0, 8) : []
+            };
+            saveCarteira();
+            renderCarteira();
           }
           if (Array.isArray(data.homebrewEquips)) {
             HOMEBREW_EQUIPS.length = 0;

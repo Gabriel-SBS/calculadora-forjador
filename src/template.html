@@ -1179,6 +1179,44 @@
     </div>
   </details>
 
+  <details class="magicos" id="carteira-details">
+    <summary class="magicos-summary">Carteira <span class="magicos-sub">(ouro na bolsa · PO, PP e PC)</span> <span class="mods-total" id="carteira-badge">0 PO</span></summary>
+    <div class="magicos-body">
+      <div class="forj-est-grid">
+        <div class="field-group">
+          <label for="carteira-po">Ouro (PO)</label>
+          <input id="carteira-po" type="number" min="0" step="1" value="0" inputmode="numeric" />
+        </div>
+        <div class="field-group">
+          <label for="carteira-pp">Prata (PP)</label>
+          <input id="carteira-pp" type="number" min="0" step="1" value="0" inputmode="numeric" />
+        </div>
+        <div class="field-group">
+          <label for="carteira-pc">Cobre (PC)</label>
+          <input id="carteira-pc" type="number" min="0" step="1" value="0" inputmode="numeric" />
+        </div>
+      </div>
+      <div class="forj-inline-form">
+        <input id="carteira-delta-val" type="number" min="0" step="0.01" placeholder="Valor (ex.: 50)" inputmode="decimal" aria-label="Valor para receber ou gastar" />
+        <select id="carteira-delta-moeda" aria-label="Moeda da movimentação">
+          <option value="po" selected>PO</option>
+          <option value="pp">PP</option>
+          <option value="pc">PC</option>
+        </select>
+        <input id="carteira-delta-nota" type="text" placeholder="Motivo (opcional, ex.: Saque)" aria-label="Motivo da movimentação" />
+      </div>
+      <div class="forj-hb-actions">
+        <button type="button" class="btn-ghost btn-strong" id="carteira-add-btn">Receber (+)</button>
+        <button type="button" class="btn-ghost" id="carteira-sub-btn">Gastar (−)</button>
+        <button type="button" class="btn-ghost" id="carteira-item-btn">Pagar item atual</button>
+        <button type="button" class="btn-ghost" id="carteira-lista-btn" hidden>Pagar Lista pendente</button>
+        <button type="button" class="btn-reset" id="carteira-hist-clear" hidden>limpar histórico</button>
+      </div>
+      <p class="mao-obra-note" id="carteira-info" style="margin:0"></p>
+      <div class="forj-card-list" id="carteira-hist-list"></div>
+    </div>
+  </details>
+
   <details class="magicos" id="herbal-estoque-details" data-oficina-panel="herbalismo" hidden>
     <summary class="magicos-summary">Estoque dos 8 Ramos e Lista de Compras <span class="mods-total" id="herbal-estoque-badge">0 ramos</span></summary>
     <div class="magicos-body">

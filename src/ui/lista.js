@@ -433,6 +433,7 @@
       listaTotalEl.appendChild(tp);
     }
     if (typeof renderListaComprasHerbal === 'function') renderListaComprasHerbal();
+    if (typeof renderCarteiraAcoes === 'function') renderCarteiraAcoes();
   }
 
   var dtBarEl = document.getElementById('lista-downtime-bar');

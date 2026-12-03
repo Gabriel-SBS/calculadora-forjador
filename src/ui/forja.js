@@ -1031,6 +1031,7 @@
   }
   function animateResult(target) {
     cbLabel.textContent = modeLabel();
+    if (typeof renderCarteiraAcoes === 'function') renderCarteiraAcoes();
     if (shownValue === null || reduceMotion || !isFinite(target) || performance.now() - lastTypedAt < 400) {
       shownValue = target;
       resultEl.innerHTML = htmlMoeda(target);
