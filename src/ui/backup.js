@@ -1,6 +1,7 @@
   // Backup completo (.json) v2 no rodapé: validação, prévia seletiva, Mesclar/Substituir e Desfazer
   var ULTIMO_BACKUP_KEY = 'forjador-ultimo-backup-v1';
   var backupExportBtn = document.getElementById('backup-export-btn');
+  var fichaMdExportBtn = document.getElementById('ficha-md-export-btn');
   var backupImportBtn = document.getElementById('backup-import-btn');
   var backupFileInput = document.getElementById('backup-file-input');
   var backupLastMetaEl = document.getElementById('backup-last-meta');
@@ -45,14 +46,16 @@
   renderUltimoBackupMeta();
 
   function lerPrefsCartaoAtuais() {
-    var estilo = 'oficina', autor = '', efeitos = true;
+    var estilo = 'oficina', autor = '', efeitos = true, icone = 'auto', cor = 'tier';
     try {
       estilo = localStorage.getItem('forjador-cartao-estilo-v1') || 'oficina';
       autor = localStorage.getItem('forjador-cartao-autor-v1') || '';
       var ef = localStorage.getItem('forjador-cartao-efeitos-v1');
       efeitos = ef !== '0';
+      icone = localStorage.getItem('forjador-cartao-icone-v1') || 'auto';
+      cor = localStorage.getItem('forjador-cartao-cor-v1') || 'tier';
     } catch (e) {}
-    return { estilo: estilo, autor: autor, efeitos: efeitos };
+    return { estilo: estilo, autor: autor, efeitos: efeitos, icone: icone, cor: cor };
   }
 
   function gravarPrefsCartao(p) {
@@ -60,9 +63,13 @@
     safeStorageSet('forjador-cartao-estilo-v1', p.estilo || 'oficina');
     safeStorageSet('forjador-cartao-autor-v1', p.autor || '');
     safeStorageSet('forjador-cartao-efeitos-v1', p.efeitos === false ? '0' : '1');
+    safeStorageSet('forjador-cartao-icone-v1', p.icone || 'auto');
+    safeStorageSet('forjador-cartao-cor-v1', p.cor || 'tier');
     if (typeof cartaoEstilo !== 'undefined') cartaoEstilo = p.estilo || 'oficina';
     if (typeof cartaoAutorSalvo !== 'undefined') cartaoAutorSalvo = p.autor || '';
     if (typeof cartaoEfeitosOn !== 'undefined') cartaoEfeitosOn = p.efeitos !== false;
+    if (typeof cartaoIcone !== 'undefined') cartaoIcone = p.icone || 'auto';
+    if (typeof cartaoCor !== 'undefined') cartaoCor = p.cor || 'tier';
   }
 
   function coletarSnapshotAtual() {
@@ -89,6 +96,7 @@
       }),
       itensSintonizados: JSON.parse(JSON.stringify(typeof itensSintonizados !== 'undefined' ? itensSintonizados : [])),
       notasOficina: JSON.parse(JSON.stringify(typeof notasOficina !== 'undefined' ? notasOficina : { texto: '', lembretes: [] })),
+      regrasCasa: JSON.parse(JSON.stringify(typeof REGRAS_CASA !== 'undefined' ? REGRAS_CASA : REGRAS_CASA_PADRAO)),
       preferenciasCartao: lerPrefsCartaoAtuais()
     };
   }
@@ -173,6 +181,12 @@
       notasOficina = sanitizarNotasOficina(dados.notasOficina);
       if (typeof saveNotasOficina === 'function') saveNotasOficina();
       if (typeof renderNotasOficina === 'function') renderNotasOficina();
+    }
+    if (dados.regrasCasa && typeof dados.regrasCasa === 'object') {
+      REGRAS_CASA = sanitizarRegrasCasa(dados.regrasCasa);
+      if (typeof saveRegrasCasa === 'function') saveRegrasCasa();
+      if (typeof renderRegrasCasa === 'function') renderRegrasCasa();
+      if (typeof aplicarRegrasCasaEmTudo === 'function') aplicarRegrasCasaEmTudo();
     }
     if (dados.preferenciasCartao) {
       gravarPrefsCartao(dados.preferenciasCartao);
@@ -399,6 +413,10 @@
         } else if (typeof NOTAS_KEY !== 'undefined' && ev.key === NOTAS_KEY && typeof notasOficina !== 'undefined') {
           notasOficina = sanitizarNotasOficina(JSON.parse(ev.newValue));
           if (typeof renderNotasOficina === 'function') renderNotasOficina();
+        } else if (typeof REGRAS_CASA_KEY !== 'undefined' && ev.key === REGRAS_CASA_KEY) {
+          REGRAS_CASA = sanitizarRegrasCasa(JSON.parse(ev.newValue));
+          if (typeof renderRegrasCasa === 'function') renderRegrasCasa();
+          if (typeof aplicarRegrasCasaEmTudo === 'function') aplicarRegrasCasaEmTudo();
         } else if (ev.key === ULTIMO_BACKUP_KEY) {
           renderUltimoBackupMeta();
         }
@@ -414,4 +432,23 @@
         showToast('Conexão restabelecida.');
       });
     }
+  }
+
+  if (fichaMdExportBtn) {
+    fichaMdExportBtn.addEventListener('click', function () {
+      var snap = coletarSnapshotAtual();
+      var dataIso = new Date().toISOString().slice(0, 10);
+      snap.dataIso = dataIso;
+      var md = gerarFichaOficinaMarkdown(snap);
+      var blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'oficina-forjador-' + dataIso + '.md';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      showToast('Ficha da Oficina (.md) exportada para Obsidian / Notion.');
+    });
   }

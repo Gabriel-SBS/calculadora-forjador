@@ -603,20 +603,21 @@
 
     var horasEfetivas = t.horasEfetivas;
     lastForjadorHoras = horasEfetivas;
-    var diasForjador = Math.ceil(horasEfetivas / FORJADOR_HORAS_DIA);
+    var hDia = getHorasDiaTrabalho();
+    var diasForjador = Math.ceil(horasEfetivas / hDia);
     resultTimeEl.textContent = fmt(horasEfetivas) + 'h';
     resultTimeSubEl.textContent = '· ' + diasForjador + (diasForjador === 1 ? ' dia' : ' dias') + (state.ajudante ? ' (ajudante)' : '');
 
     productionRowsEl.appendChild(pRow(
       'Forjador (sozinho)' + (usaAuto ? ' + Criações Automáticas' : ''),
-      'Trabalhador Itinerante: 2/3 do tempo' + (usaAuto ? ' · ÷2 ferramenta automatizada' : '') + ' · ' + FORJADOR_HORAS_DIA + 'h de trabalho/dia',
-      fmtTempo(forjadorHoras, FORJADOR_HORAS_DIA),
+      'Trabalhador Itinerante: 2/3 do tempo' + (usaAuto ? ' · ÷2 ferramenta automatizada' : '') + ' · ' + hDia + 'h de trabalho/dia',
+      fmtTempo(forjadorHoras, hDia),
       !state.ajudante
     ));
     productionRowsEl.appendChild(pRow(
       'Forjador (com ajudante)' + (usaAuto ? ' + Criações Automáticas' : ''),
-      'metade do tempo do Forjador · ' + FORJADOR_HORAS_DIA + 'h/dia',
-      fmtTempo(forjadorAjudanteHoras, FORJADOR_HORAS_DIA),
+      'metade do tempo do Forjador · ' + hDia + 'h/dia',
+      fmtTempo(forjadorAjudanteHoras, hDia),
       !!state.ajudante
     ));
     productionRowsEl.appendChild(pRow(
@@ -889,7 +890,8 @@
   }
 
   function fmtHorasDias(h) {
-    return fmt(h) + 'h (' + Math.ceil(h / COMUM_HORAS_DIA) + ' dias de 8h · ' + Math.ceil(h / FORJADOR_HORAS_DIA) + ' dias de 12h)';
+    var hDia = getHorasDiaTrabalho();
+    return fmt(h) + 'h (' + Math.ceil(h / COMUM_HORAS_DIA) + ' dias de 8h · ' + Math.ceil(h / hDia) + ' dias de ' + hDia + 'h)';
   }
 
   function updateMagicos() {
@@ -926,7 +928,8 @@
       var hForja = ftCheck && !ftCheck.semTempo ? ftCheck.horasEfetivas : lastForjadorHoras;
       if (hForja != null) {
         var totalMagHoras = hForja + horas;
-        magicoResultEl.appendChild(mgLine('Tempo total (fabricação + encantamento)', fmt(totalMagHoras) + 'h (' + Math.ceil(totalMagHoras / FORJADOR_HORAS_DIA) + ' dias de ' + FORJADOR_HORAS_DIA + 'h do Forjador)'));
+        var hDiaM = getHorasDiaTrabalho();
+        magicoResultEl.appendChild(mgLine('Tempo total (fabricação + encantamento)', fmt(totalMagHoras) + 'h (' + Math.ceil(totalMagHoras / hDiaM) + ' dias de ' + hDiaM + 'h do Forjador)'));
       } else {
         magicoResultEl.appendChild(mgLine('Tempo de fabricação do item', 'veja Tempo de Produção, somado ao do encantamento'));
       }
@@ -1167,8 +1170,9 @@
     cbLabel.textContent = labelEnc;
     if (kpiTimeLabelEl) kpiTimeLabelEl.textContent = state.encantarExistente ? 'Tempo do encantamento' : 'Tempo total';
     resultTimeEl.textContent = fmt(enc.horasTotal) + 'h';
-    var diasEnc = Math.ceil(enc.horasTotal / FORJADOR_HORAS_DIA);
-    resultTimeSubEl.textContent = enc.horasTotal > 0 ? ('· ' + diasEnc + (diasEnc === 1 ? ' dia' : ' dias') + ' de 12h') : '· instantâneo (Excalibur)';
+    var hDiaEnc = getHorasDiaTrabalho();
+    var diasEnc = Math.ceil(enc.horasTotal / hDiaEnc);
+    resultTimeSubEl.textContent = enc.horasTotal > 0 ? ('· ' + diasEnc + (diasEnc === 1 ? ' dia' : ' dias') + ' de ' + hDiaEnc + 'h') : '· instantâneo (Excalibur)';
     cbTime.textContent = resultTimeEl.textContent + ' ' + resultTimeSubEl.textContent;
 
     var rarTxt = magicoRaridadeSelect && magicoRaridadeSelect.selectedIndex >= 0

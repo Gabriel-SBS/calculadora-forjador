@@ -45,7 +45,8 @@
         totais[rm.id] = (totais[rm.id] || 0) + rm.qtd * q;
       });
     });
-    var disc = artesao ? (1 - ARTESAO_DESCONTO / 100) : 1;
+    var disc = artesao ? (1 - getArtesaoDesconto() / 100) : 1;
+    var ecoMultH = getEconomiaMult();
     var ramosTotais = [];
     var faltando = [];
     var custoTotal = 0;
@@ -66,8 +67,8 @@
       qtdItens: qtdItens,
       ramosTotais: ramosTotais,
       faltando: faltando,
-      custoTotal: minimoPc(custoTotal),
-      custoFaltando: minimoPc(custoFaltando)
+      custoTotal: minimoPc(custoTotal * ecoMultH),
+      custoFaltando: minimoPc(custoFaltando * ecoMultH)
     };
   }
 
@@ -85,7 +86,7 @@
     var extraUnit = h.extraCusto || 0;
     var custoRamosCheio = (ramosUnit + extraUnit) * qtd;
     var precoLojaTotal = h.preco * qtd;
-    var disc = s.herbalArtesao ? (1 - ARTESAO_DESCONTO / 100) : 1;
+    var disc = s.herbalArtesao ? (1 - getArtesaoDesconto() / 100) : 1;
 
     var proprio = 0;
     if (s.herbalOrigem === 'comprar-ramos') {
@@ -99,12 +100,14 @@
     var baseVenda = proprio > 0 ? proprio : custoRamosCheio * disc;
     var lucroValor = s.herbalModo === 'vendido' ? baseVenda * (lucroPct / 100) : 0;
     var final = s.herbalModo === 'vendido' ? baseVenda + lucroValor : proprio;
+    var ecoH = getEconomiaMult();
+    if (ecoH !== 1) final *= ecoH;
     var horas = s.herbalOrigem === 'comprar-pronto' ? 0 : qtd * (s.herbalAjudante ? 0.5 : 1);
     return {
       h: h, qtd: qtd, ramosUnit: ramosUnit, extraUnit: extraUnit,
       ramosNecessarios: ramosNecessarios,
       custoRamosCheio: custoRamosCheio, precoLojaTotal: precoLojaTotal,
       disc: disc, proprio: proprio, baseVenda: baseVenda, lucroPct: lucroPct, lucroValor: lucroValor,
-      final: minimoPc(final), subiuPara1pc: minimoPc(final) !== final, horas: horas
+      final: minimoPc(final), subiuPara1pc: minimoPc(final) !== final, horas: horas, economiaMult: ecoH
     };
   }

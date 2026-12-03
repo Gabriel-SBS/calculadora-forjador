@@ -965,3 +965,116 @@ test('Resumo p/ Mestre: inclui itens sintonizados (3/4) e lembretes pendentes', 
   assert.ok(txt.includes('Lembretes:** Comprar Prata'));
   assert.ok(!txt.includes('Já feito'));
 });
+
+test('Cartão PNG v8.8: detectarIconeCartao cobre todos os 10 ícones vetoriais', () => {
+  assert.equal(app.detectarIconeCartao({ nome: 'Espada Longa de Prata', oficina: 'forja' }, {}), 'espada');
+  assert.equal(app.detectarIconeCartao({ nome: 'Machado Grande de Aço', oficina: 'forja' }, {}), 'machado');
+  assert.equal(app.detectarIconeCartao({ nome: 'Arco Longo Élfico', oficina: 'forja' }, {}), 'arco');
+  assert.equal(app.detectarIconeCartao({ nome: 'Armadura de Placas', oficina: 'forja' }, { tipoItem: 'armadura' }), 'armadura');
+  assert.equal(app.detectarIconeCartao({ nome: 'Escudo Pesado', oficina: 'forja' }, {}), 'escudo');
+  assert.equal(app.detectarIconeCartao({ nome: 'Cajado Arcano de StarWood', oficina: 'arcano' }, {}), 'cajado');
+  assert.equal(app.detectarIconeCartao({ nome: 'Anel de Proteção', oficina: 'arcano' }, {}), 'anel');
+  assert.equal(app.detectarIconeCartao({ nome: 'Bomba de Estilhaços', oficina: 'bombas' }, {}), 'bomba');
+  assert.equal(app.detectarIconeCartao({ nome: 'Poção de Cura Menor', oficina: 'herbalismo' }, {}), 'pocao');
+  assert.equal(app.detectarIconeCartao({ nome: 'Lira de Mithral', oficina: 'forja' }, {}), 'instrumento');
+});
+
+test('Cartão PNG v8.8: gerarJsonVttCartao produz JSON estruturado para VTT', () => {
+  const raw = app.gerarJsonVttCartao({
+    nome: 'Espada Longa de Prata',
+    sub: 'Arma Marcial · Obra-Prima',
+    tier: 'C',
+    mod: '+1',
+    dur: 'd6',
+    peso: '2 kg',
+    valor: '992 PO',
+    mats: 'Prata (C)',
+    vant: ['+1 dano de fogo'],
+    desv: ['Mais frágil'],
+    nota: 'Forjada em campanha.',
+    autor: 'Jordan'
+  }, { tipo: 'forja', icone: 'espada', cor: 'ouro' });
+  const parsed = JSON.parse(raw);
+  assert.equal(parsed.schema, 'calculadora-forjador-vtt-v1');
+  assert.equal(parsed.name, 'Espada Longa de Prata');
+  assert.equal(parsed.icon, 'espada');
+  assert.equal(parsed.accentColor, 'ouro');
+  assert.equal(parsed.stats.bonus, '+1');
+  assert.deepEqual(parsed.advantages, ['+1 dano de fogo']);
+  assert.deepEqual(parsed.disadvantages, ['Mais frágil']);
+});
+
+test('Exportações v8.8: gerarCsvLista escapa vírgulas/aspas com BOM UTF-8 e gerarFichaOficinaMarkdown consolida seções', () => {
+  const csv = app.gerarCsvLista([
+    { nome: 'Espada "Solar", +1', oficina: 'forja', qtd: 2, valor: 150, horas: 16, pesoKg: 2, feito: false, mats: ['Prata (C)'] },
+    { nome: 'Poção de Cura', oficina: 'herbalismo', qtd: 1, valor: 16, horas: 1, pesoKg: 0.25, feito: true }
+  ]);
+  assert.equal(csv[0], '\uFEFF');
+  assert.ok(csv.includes('"Espada ""Solar"", +1"'));
+  assert.ok(csv.includes('300.00'));
+  assert.ok(csv.includes('Concluído'));
+
+  const md = app.gerarFichaOficinaMarkdown({
+    dataIso: '2026-12-03',
+    state: { nivelForjador: 10, arquetipoForjador: 'arcano', oficina: 'forja' },
+    carteira: { po: 120, pp: 5, pc: 0, hist: [{ deltaPc: 5000, motivo: 'Saque' }] },
+    lista: [{ nome: 'Espada Longa', oficina: 'forja', qtd: 1, valor: 100, horas: 16, feito: false }],
+    estoqueMateriais: [{ nome: 'Prata', kg: 3, notas: 'Mina' }],
+    itensDurabilidade: [{ nome: 'Espada', atualDado: 'd8', maxDado: 'd8', oleoDias: 5 }],
+    itensSintonizados: [{ nome: 'Anel de Proteção', raridade: 'Raro', nota: '+1 CA' }],
+    notasOficina: { texto: 'Falar com o ferreiro', lembretes: [{ texto: 'Comprar óleo', feito: false }] }
+  });
+  assert.ok(md.includes('# Ficha da Oficina — Forjador Nv. 10'));
+  assert.ok(md.includes('## Carteira'));
+  assert.ok(md.includes('## Lista da Sessão'));
+  assert.ok(md.includes('Óleo (5d)'));
+  assert.ok(md.includes('## Itens Mágicos Sintonizados (1/4)'));
+  assert.ok(md.includes('- [ ] Comprar óleo'));
+});
+
+test('Regras da Casa v8.8: sanitização, impacto nos cálculos e Backup v2', () => {
+  const padrao = app.sanitizarRegrasCasa({});
+  assert.equal(app.regrasCasaAtivas(padrao), false);
+
+  const custom = app.sanitizarRegrasCasa({
+    horasDia: 8,
+    artesaoDesconto: 30,
+    trabalhoBracalCusto: 10,
+    economiaMult: 2,
+    sintonizacaoLimite: '5'
+  });
+  assert.equal(app.regrasCasaAtivas(custom), true);
+  assert.equal(app.getHorasDiaTrabalho(custom), 8);
+  assert.equal(app.getArtesaoDesconto(custom), 30);
+  assert.equal(app.getTrabalhoBracalCusto(custom), 10);
+  assert.equal(app.getEconomiaMult(custom), 2);
+  assert.equal(app.getLimiteSintonizacao(3, true, custom), 5);
+
+  const prevRc = Object.assign({}, app.REGRAS_CASA);
+  try {
+    const baseSt = estado({ pde: 15, materials: [ACO], artesao: true, artesaoModo: 'simples' });
+    const semRc = app.forjaCalc(baseSt);
+    app.REGRAS_CASA = custom;
+    const comRc = app.forjaCalc(baseSt);
+    // Com Artesão 30% (fator 0.7), Aço (×30) e economia 2x: (15*0.7*30/2)*2 = 315 PO
+    approx(comRc.final, 315);
+    assert.notEqual(comRc.final, semRc.final);
+
+    const tb = app.calcularTrabalhoBracal(2, 40, { po: 15, pp: 0, pc: 0 });
+    assert.equal(tb.ok, true);
+    assert.equal(tb.investimentoPo, 10);
+    assert.equal(tb.liquidoPo, 30);
+  } finally {
+    app.REGRAS_CASA = prevRc;
+  }
+
+  const limpo = app.sanitizarBackup({
+    regrasCasa: { horasDia: 6, artesaoDesconto: 99, economiaMult: 1.5, sintonizacaoLimite: '4' },
+    preferenciasCartao: { estilo: 'forja', autor: 'Jordan', efeitos: true, icone: 'machado', cor: 'rubi' }
+  });
+  assert.equal(limpo.regrasCasa.horasDia, 6);
+  assert.equal(limpo.regrasCasa.artesaoDesconto, 50);
+  assert.equal(limpo.regrasCasa.economiaMult, 1.5);
+  assert.equal(limpo.preferenciasCartao.icone, 'machado');
+  assert.equal(limpo.preferenciasCartao.cor, 'rubi');
+});

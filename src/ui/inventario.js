@@ -453,16 +453,17 @@
     tbBoxEl.hidden = !liberado;
     if (!liberado) return;
     var prog = forjadorProgresso(nv, state ? state.arquetipoForjador : 'geral', state);
+    var custoInv = getTrabalhoBracalCusto();
     if (tbDadosBadgeEl) tbDadosBadgeEl.textContent = prog.trabalhoBracalDados + ' PO';
     if (tbPreviewNoteEl) {
       var rawG = tbGanhoInputEl ? tbGanhoInputEl.value : '';
       if (rawG !== '' && isFinite(parseFloat(rawG))) {
         var g = Math.max(0, num(rawG, 0));
-        var liq = g - 25;
+        var liq = g - custoInv;
         var sinal = liq > 0 ? '+' : (liq < 0 ? '−' : '');
-        tbPreviewNoteEl.textContent = 'Investe 25 PO, recebe ' + fmtMoeda(g) + ' → líquido: ' + sinal + fmtMoeda(Math.abs(liq)) + '.';
+        tbPreviewNoteEl.textContent = 'Investe ' + fmtMoeda(custoInv) + ', recebe ' + fmtMoeda(g) + ' → líquido: ' + sinal + fmtMoeda(Math.abs(liq)) + '.';
       } else {
-        tbPreviewNoteEl.textContent = 'Role ' + prog.trabalhoBracalDados + ' na mesa e digite o total ganho para lançar o líquido na Carteira.';
+        tbPreviewNoteEl.textContent = 'Role ' + prog.trabalhoBracalDados + ' na mesa (investe ' + fmtMoeda(custoInv) + ') e digite o total ganho para lançar o líquido na Carteira.';
       }
     }
   }
@@ -478,7 +479,8 @@
       }
       var nv = state ? state.nivelForjador : 2;
       var ganho = num(raw, 0);
-      var res = calcularTrabalhoBracal(nv, ganho, carteira, 25);
+      var custoInv = getTrabalhoBracalCusto();
+      var res = calcularTrabalhoBracal(nv, ganho, carteira, custoInv);
       if (!res.ok) {
         showToast(res.msg);
         return;
@@ -488,7 +490,7 @@
       carteira.po = res.novoSaldo.po;
       carteira.pp = res.novoSaldo.pp;
       carteira.pc = res.novoSaldo.pc;
-      var motivo = 'Trabalho Braçal (8h · ' + res.dados + ' = ' + fmtMoeda(res.ganhoPo) + ' − 25 PO)';
+      var motivo = 'Trabalho Braçal (8h · ' + res.dados + ' = ' + fmtMoeda(res.ganhoPo) + ' − ' + fmtMoeda(custoInv) + ')';
       if (res.deltaPc !== 0) {
         carteira.hist = [{ deltaPc: res.deltaPc, motivo: motivo }].concat(carteira.hist || []).slice(0, 20);
       }

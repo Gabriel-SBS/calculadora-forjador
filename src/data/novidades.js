@@ -1,9 +1,23 @@
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v8.7';
+  var NOVIDADES_VERSAO = 'v8.8';
 
   var NOVIDADES = [
+    {
+      versao: 'v8.8',
+      titulo: 'Cartão PNG 2× HD personalizado, Regras da Casa, CSV, Ficha .md e melhorias de Homebrew',
+      novo: [
+        'Cartão PNG 2× HD com 10 ícones vetoriais desenhados à mão (Espada, Machado, Arco, Armadura, Escudo, Cajado, Anel, Bomba, Poção e Lira) com detecção automática, 6 cores de destaque personalizadas (Ouro, Rubi, Esmeralda, Safira, Ametista e Obsidiana), botão "Copiar imagem" direto para colar no Discord/WhatsApp e botão "JSON (VTT)" para Foundry/Roll20.',
+        'Bloco de Regras da Casa (100% igual ao Guia por padrão): ajuste horas de trabalho por dia (4h–12h), desconto do talento Artesão (0–50%), investimento de Trabalho Braçal, multiplicador de economia da campanha (0,5× a 2×) e limite de Sintonização, com selo discreto no topo quando ativo e botão para voltar ao padrão com Desfazer.',
+        'Novas exportações: botão "CSV" na Lista da sessão (com acentos prontos para Excel e Google Sheets) e botão "exportar ficha (.md)" no rodapé consolidando toda a oficina para arquivar no Obsidian ou Notion.',
+        'Materiais Homebrew agora têm campo de Desvantagens, botão "Duplicar" (também em Equipamentos Homebrew) e busca rápida a partir de 3 materiais salvos.'
+      ],
+      alterado: [
+        'Subtítulos longos no Cartão PNG agora quebram linha automaticamente sem estourar a borda (testado com combinações Excalibur de 6 materiais), e as notas extras aparecem em itálico separadas das desvantagens.',
+        'Regras da Casa e novas preferências do Cartão entram no Backup .json v2 e sincronizam entre abas; cache offline atualizado para forjador-v8-8.'
+      ]
+    },
     {
       versao: 'v8.7',
       titulo: 'Trabalho Braçal na Carteira, Óleo 7d automático, Sintonização e Caderno da Oficina',

@@ -137,10 +137,10 @@
     bonus.push('Tomar poção ou aplicar veneno herbáceo (recomendação D&D 2024, p. 148)');
 
     var descanso = [
-      'Trabalhador Itinerante: paga só matéria-prima (÷2), trabalha em 2/3 do tempo e até 12h/dia sem exaustão (p. 125)',
+      'Trabalhador Itinerante: paga só matéria-prima (÷2), trabalha em 2/3 do tempo e até ' + getHorasDiaTrabalho() + 'h/dia sem exaustão (p. 125)',
       'Desencantar item mágico: 8h → próximo item mágico da mesma raridade leva metade do tempo (p. 125)'
     ];
-    if (prog.nivel >= 2) descanso.push('Trabalho Braçal: 8h + 25 PO em cidade → ' + prog.trabalhoBracalDados + ' PO (p. 126)');
+    if (prog.nivel >= 2) descanso.push('Trabalho Braçal: 8h + ' + fmt(getTrabalhoBracalCusto()) + ' PO em cidade → ' + prog.trabalhoBracalDados + ' PO (p. 126)');
     if (prog.itensPorHoraManut > 0) descanso.push('Aprimoramento Meticuloso: ' + prog.itensPorHoraManut + (prog.itensPorHoraManut === 1 ? ' item/hora' : ' itens/hora') + ', até 2 aprimoramentos/item por 24h (p. 126–127)');
     if (prog.temTransmutacao) descanso.push('Transmutação (Alquimista nv. ' + prog.transmutNivelMax + '): 1h–8h para mudar material até 30 cm³ (p. 130–131)');
 
@@ -168,6 +168,8 @@
 
     var custoEnc = Math.max(0, custoBase);
     if (s.peritoItensMagicos) custoEnc /= 2;
+    var ecoMult = getEconomiaMult();
+    if (ecoMult !== 1) custoEnc *= ecoMult;
     custoEnc = minimoPc(custoEnc);
 
     var horasEnc = Math.max(0, tempoBase);
@@ -243,6 +245,8 @@
     var pdeCustom = Math.max(0, num(s.transmutPdeCustom, 0));
     var pde = pdeCustom > 0 ? pdeCustom : pdeForja;
     var custo = 0.5 * pde * destino.mult;
+    var ecoMultT = getEconomiaMult();
+    if (ecoMultT !== 1) custo *= ecoMultT;
     var complexa = rOrigem >= 2 || rDestino >= 2;
     var tempo = complexa ? 8 : 1 + (rDestino - rOrigem);
     var notaCusto = 'metade do valor do equipamento no material de destino';
@@ -351,7 +355,7 @@
     var pde = base.valor;
     var sumMat = s.materials.reduce(function (t, m) { return t + Math.max(0, num(m.mult, 0)); }, 0);
     if (s.melhorDosMelhores) sumMat *= 2;
-    var desconto = s.artesao ? ARTESAO_DESCONTO : 0;
+    var desconto = s.artesao ? getArtesaoDesconto() : 0;
     var divisor = FORJADOR_DIVISOR;
     var lucro = Math.max(0, num(s.lucro, 0));
     var discFactor = 1 - (desconto / 100);
@@ -408,6 +412,10 @@
       lucroValor = baseVenda * (lucro / 100);
       final = baseVenda + lucroValor;
     }
+    var ecoMult = getEconomiaMult();
+    if (ecoMult !== 1) {
+      final *= ecoMult;
+    }
     var subiuPara1pc = minimoPc(final) !== final;
     final = minimoPc(final);
 
@@ -417,7 +425,8 @@
       baseVenda: baseVenda, cheio: cheio, cheioPadrao: cheioPadrao, usaFracaoFixa: usaFracaoFixa,
       lucroValor: lucroValor, final: final, possuidos: possuidos, baseNota: base.nota,
       duplo: duplo, modMun: modMun, proprioItem: proprioItem, conserto: conserto,
-      consertoCheio: consertoCheio, consertoVivo: consertoVivo, subiuPara1pc: subiuPara1pc
+      consertoCheio: consertoCheio, consertoVivo: consertoVivo, subiuPara1pc: subiuPara1pc,
+      economiaMult: ecoMult
     };
   }
 
@@ -541,7 +550,7 @@
     s = estadoEfetivoProgressao(s);
     var pde = forjaBase(s).valor;
     var sumMat = mat.mult * (s.melhorDosMelhores ? 2 : 1);
-    var disc = s.artesao ? (1 - ARTESAO_DESCONTO / 100) : 1;
+    var disc = s.artesao ? (1 - getArtesaoDesconto() / 100) : 1;
     var duplo = !!s.artesao && s.artesaoModo !== 'simples';
     var usaFracao = s.tipoItem === 'armadura' && !!s.fracaoFixa;
     var cheio = usaFracao ? pde * ((1 - ARMADURA_FRACAO) + ARMADURA_FRACAO * sumMat) : pde * sumMat;
@@ -551,7 +560,10 @@
     if (conserto && !s.materiaisPossuidos) proprio /= 2;
     var lucroPct = Math.max(0, num(s.lucro, 0));
     var baseVenda = s.materiaisPossuidos ? proprioRef : proprio;
-    var final = minimoPc(s.modo === 'vendido' ? baseVenda * (1 + lucroPct / 100) : proprio);
+    var finalRaw = s.modo === 'vendido' ? baseVenda * (1 + lucroPct / 100) : proprio;
+    var ecoMultU = getEconomiaMult();
+    if (ecoMultU !== 1) finalRaw *= ecoMultU;
+    var final = minimoPc(finalRaw);
 
     var baseHoras = TIER_HOURS[mat.tier] || 24;
     var pesoEfetivo = mat.forcaPesado ? 'pesado' : s.peso;

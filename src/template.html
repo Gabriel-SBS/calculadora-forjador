@@ -153,6 +153,7 @@
         </div>
       </div>
     </details>
+    <button type="button" class="btn-chip active" id="regras-casa-badge" hidden title="Há regras da casa ativas — clique para abrir">Regras da casa</button>
   </section>
 
   <main class="conteudo" id="conteudo">
@@ -1182,6 +1183,7 @@
         <button type="button" class="btn-ghost btn-strong" id="lista-concluir-todos-btn" hidden title="Conclui todos os itens pendentes aplicando Carteira, Estoques e Durabilidade">Concluir pendentes</button>
         <button type="button" class="btn-ghost" id="lista-copy-btn">Copiar lista</button>
         <button type="button" class="btn-ghost" id="lista-copy-discord-btn" title="Copiar formatada com negrito e marcadores para Discord">Discord</button>
+        <button type="button" class="btn-ghost" id="lista-csv-btn" title="Baixar lista em CSV para Excel ou Google Sheets">CSV</button>
         <button type="button" class="btn-ghost" id="lista-share-btn">Copiar link</button>
         <button type="button" class="btn-reset" id="lista-clear-done-btn" hidden>limpar concluídos</button>
         <button type="button" class="btn-reset" id="lista-clear-btn">limpar</button>
@@ -1549,6 +1551,54 @@
     </div>
   </details>
 
+  <details class="magicos" id="regras-casa-details">
+    <summary class="magicos-summary">Regras da Casa <span class="magicos-sub">(ajustes opcionais da mesa — padrão 100% igual ao Guia)</span> <span class="mods-total" id="regras-casa-count">Padrão do Guia</span></summary>
+    <div class="magicos-body">
+      <p class="magicos-note">Se você não alterar nada aqui, todas as contas seguem exatamente o <em>Guia de Xyleff Sualky</em>. Ao ajustar qualquer regra, um selo aparece na barra do topo.</p>
+      <div class="forj-hb-grid">
+        <div class="field-group">
+          <label for="rc-horas-dia">Horas de trabalho/dia</label>
+          <select id="rc-horas-dia">
+            <option value="12" selected>12h (padrão do Guia)</option>
+            <option value="8">8h (padrão D&amp;D 5e)</option>
+            <option value="6">6h</option>
+            <option value="4">4h</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label for="rc-artesao-desc">Desconto Artesão (%)</label>
+          <input id="rc-artesao-desc" type="number" min="0" max="50" step="5" value="20" inputmode="numeric" />
+        </div>
+        <div class="field-group">
+          <label for="rc-tb-custo">Invest. Trabalho Braçal (PO)</label>
+          <input id="rc-tb-custo" type="number" min="0" max="500" step="5" value="25" inputmode="numeric" />
+        </div>
+        <div class="field-group">
+          <label for="rc-eco-mult">Economia da campanha</label>
+          <select id="rc-eco-mult">
+            <option value="0.5">0,5× (barato)</option>
+            <option value="1" selected>1× (padrão)</option>
+            <option value="1.5">1,5× (escasso)</option>
+            <option value="2">2× (caro)</option>
+          </select>
+        </div>
+      </div>
+      <div class="forj-inline-form" style="margin-top:8px">
+        <div class="field-group" style="flex:1;margin:0">
+          <label for="rc-sint-lim">Limite de Sintonização</label>
+          <select id="rc-sint-lim">
+            <option value="padrao" selected>Padrão do Guia (3 · sobe para 4 no nv. 10+)</option>
+            <option value="3">Fixo: 3 itens</option>
+            <option value="4">Fixo: 4 itens</option>
+            <option value="5">Fixo: 5 itens</option>
+            <option value="6">Fixo: 6 itens</option>
+          </select>
+        </div>
+        <button type="button" class="btn-ghost" id="rc-reset-btn" style="align-self:flex-end">Voltar ao padrão do Guia</button>
+      </div>
+    </div>
+  </details>
+
   <details class="magicos" id="hb-mat-details" data-oficina-panel="forja">
     <summary class="magicos-summary">Materiais Homebrew <span class="magicos-sub">(cadastre, edite e exporte materiais da sua mesa)</span> <span class="mods-total" id="hb-mat-count">0 salvos</span></summary>
     <div class="magicos-body">
@@ -1628,11 +1678,19 @@
           <input id="hb-mat-vant" type="text" placeholder="Ex.: +1d4 radiante" />
         </div>
       </div>
+      <div class="field-group">
+        <label for="hb-mat-desv">Desvantagens (opcional)</label>
+        <input id="hb-mat-desv" type="text" placeholder="Ex.: Mais frágil contra fogo; exige manutenção diária" />
+      </div>
       <div class="forj-hb-actions">
         <button type="button" class="btn-ghost btn-strong" id="hb-mat-save-btn">Salvar material</button>
         <button type="button" class="btn-ghost" id="hb-mat-export-btn">Exportar JSON</button>
         <button type="button" class="btn-ghost" id="hb-mat-import-btn">Importar JSON</button>
         <input id="hb-mat-file-input" type="file" accept=".json,application/json" hidden />
+      </div>
+      <div class="field-group" id="hb-mat-search-wrap" hidden style="margin-top:8px">
+        <label for="hb-mat-search">Filtrar materiais homebrew</label>
+        <input id="hb-mat-search" type="search" placeholder="Buscar por nome, tier, vantagem ou desvantagem..." />
       </div>
       <div class="forj-card-list" id="hb-mat-list"></div>
     </div>
@@ -1679,6 +1737,7 @@
     <div class="foot-actions">
       <button type="button" class="btn-reset" id="novidades-foot-btn">o que tem de novo</button>
       <button type="button" class="btn-reset" id="backup-export-btn">exportar backup (.json)</button>
+      <button type="button" class="btn-reset" id="ficha-md-export-btn" title="Exporta ficha completa da oficina em Markdown para Obsidian ou Notion">exportar ficha (.md)</button>
       <button type="button" class="btn-reset" id="backup-import-btn">importar backup</button>
       <input id="backup-file-input" type="file" accept=".json,application/json" hidden />
       <button type="button" class="btn-reset" id="reset-btn">restaurar padrão</button>
@@ -1741,6 +1800,37 @@
             </div>
             <button type="button" class="btn-chip active" id="cartao-efeitos-btn" aria-pressed="true" style="margin-top:6px;width:fit-content">Efeitos do modo: Ligado</button>
           </div>
+          <div class="mg-grid">
+            <div class="field-group">
+              <label for="cartao-icone-sel">Ícone do item</label>
+              <select id="cartao-icone-sel">
+                <option value="auto" selected>Automático</option>
+                <option value="espada">Espada</option>
+                <option value="machado">Machado / Martelo</option>
+                <option value="arco">Arco / Munição</option>
+                <option value="armadura">Armadura</option>
+                <option value="escudo">Escudo</option>
+                <option value="cajado">Cajado / Foco</option>
+                <option value="anel">Anel / Amuleto</option>
+                <option value="bomba">Bomba / Pólvora</option>
+                <option value="pocao">Poção / Frasco</option>
+                <option value="instrumento">Instrumento (Lira)</option>
+                <option value="nenhum">Sem ícone</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="cartao-cor-sel">Cor de destaque</label>
+              <select id="cartao-cor-sel">
+                <option value="tier" selected>Automática (Tier)</option>
+                <option value="ouro">Ouro</option>
+                <option value="rubi">Rubi</option>
+                <option value="esmeralda">Esmeralda</option>
+                <option value="safira">Safira</option>
+                <option value="ametista">Ametista</option>
+                <option value="obsidiana">Obsidiana</option>
+              </select>
+            </div>
+          </div>
           <div class="field-group">
             <label for="cartao-nome-input">Nome na carta</label>
             <input id="cartao-nome-input" type="text" placeholder="Nome do item" />
@@ -1755,8 +1845,10 @@
           </div>
           <div class="forj-hb-actions">
             <button type="button" class="btn-ghost btn-strong" id="cartao-dl-btn">Baixar PNG (2× HD)</button>
-            <button type="button" class="btn-ghost" id="cartao-md-discord-btn">Markdown Discord</button>
-            <button type="button" class="btn-ghost" id="cartao-md-vtt-btn">Markdown VTT</button>
+            <button type="button" class="btn-ghost" id="cartao-copy-img-btn" title="Copia a imagem PNG para colar com Ctrl+V no Discord ou WhatsApp">Copiar imagem</button>
+            <button type="button" class="btn-ghost" id="cartao-md-discord-btn">Discord</button>
+            <button type="button" class="btn-ghost" id="cartao-md-vtt-btn">Obsidian / VTT</button>
+            <button type="button" class="btn-ghost" id="cartao-json-vtt-btn" title="Copia JSON estruturado para Foundry VTT, Roll20 ou macros">JSON (VTT)</button>
           </div>
         </div>
         <div class="cartao-preview-wrap">

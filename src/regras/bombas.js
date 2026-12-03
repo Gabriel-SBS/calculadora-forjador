@@ -11,7 +11,7 @@
 
   function bmDescontos(s) {
     return {
-      discFactor: s.bombaArtesao ? (1 - ARTESAO_DESCONTO / 100) : 1,
+      discFactor: s.bombaArtesao ? (1 - getArtesaoDesconto() / 100) : 1,
       duplo: !!s.bombaArtesao && s.artesaoModo !== 'simples',
       divisor: s.bombaForjador ? FORJADOR_DIVISOR : 1
     };
@@ -21,7 +21,9 @@
     var baseVenda = (s.bombaPossuidos && proprioRef != null) ? proprioRef : proprio;
     var lucroValor = s.bombaModo === 'vendido' ? baseVenda * (lucroPct / 100) : 0;
     var final = s.bombaModo === 'vendido' ? baseVenda + lucroValor : proprio;
-    return { baseVenda: baseVenda, lucroPct: lucroPct, lucroValor: lucroValor, final: minimoPc(final), subiuPara1pc: minimoPc(final) !== final };
+    var eco = getEconomiaMult();
+    if (eco !== 1) final *= eco;
+    return { baseVenda: baseVenda, lucroPct: lucroPct, lucroValor: lucroValor, final: minimoPc(final), subiuPara1pc: minimoPc(final) !== final, economiaMult: eco };
   }
 
   function bombaCalc(s) {

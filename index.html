@@ -3310,6 +3310,7 @@
         </div>
       </div>
     </details>
+    <button type="button" class="btn-chip active" id="regras-casa-badge" hidden title="Há regras da casa ativas — clique para abrir">Regras da casa</button>
   </section>
 
   <main class="conteudo" id="conteudo">
@@ -4339,6 +4340,7 @@
         <button type="button" class="btn-ghost btn-strong" id="lista-concluir-todos-btn" hidden title="Conclui todos os itens pendentes aplicando Carteira, Estoques e Durabilidade">Concluir pendentes</button>
         <button type="button" class="btn-ghost" id="lista-copy-btn">Copiar lista</button>
         <button type="button" class="btn-ghost" id="lista-copy-discord-btn" title="Copiar formatada com negrito e marcadores para Discord">Discord</button>
+        <button type="button" class="btn-ghost" id="lista-csv-btn" title="Baixar lista em CSV para Excel ou Google Sheets">CSV</button>
         <button type="button" class="btn-ghost" id="lista-share-btn">Copiar link</button>
         <button type="button" class="btn-reset" id="lista-clear-done-btn" hidden>limpar concluídos</button>
         <button type="button" class="btn-reset" id="lista-clear-btn">limpar</button>
@@ -4706,6 +4708,54 @@
     </div>
   </details>
 
+  <details class="magicos" id="regras-casa-details">
+    <summary class="magicos-summary">Regras da Casa <span class="magicos-sub">(ajustes opcionais da mesa — padrão 100% igual ao Guia)</span> <span class="mods-total" id="regras-casa-count">Padrão do Guia</span></summary>
+    <div class="magicos-body">
+      <p class="magicos-note">Se você não alterar nada aqui, todas as contas seguem exatamente o <em>Guia de Xyleff Sualky</em>. Ao ajustar qualquer regra, um selo aparece na barra do topo.</p>
+      <div class="forj-hb-grid">
+        <div class="field-group">
+          <label for="rc-horas-dia">Horas de trabalho/dia</label>
+          <select id="rc-horas-dia">
+            <option value="12" selected>12h (padrão do Guia)</option>
+            <option value="8">8h (padrão D&amp;D 5e)</option>
+            <option value="6">6h</option>
+            <option value="4">4h</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label for="rc-artesao-desc">Desconto Artesão (%)</label>
+          <input id="rc-artesao-desc" type="number" min="0" max="50" step="5" value="20" inputmode="numeric" />
+        </div>
+        <div class="field-group">
+          <label for="rc-tb-custo">Invest. Trabalho Braçal (PO)</label>
+          <input id="rc-tb-custo" type="number" min="0" max="500" step="5" value="25" inputmode="numeric" />
+        </div>
+        <div class="field-group">
+          <label for="rc-eco-mult">Economia da campanha</label>
+          <select id="rc-eco-mult">
+            <option value="0.5">0,5× (barato)</option>
+            <option value="1" selected>1× (padrão)</option>
+            <option value="1.5">1,5× (escasso)</option>
+            <option value="2">2× (caro)</option>
+          </select>
+        </div>
+      </div>
+      <div class="forj-inline-form" style="margin-top:8px">
+        <div class="field-group" style="flex:1;margin:0">
+          <label for="rc-sint-lim">Limite de Sintonização</label>
+          <select id="rc-sint-lim">
+            <option value="padrao" selected>Padrão do Guia (3 · sobe para 4 no nv. 10+)</option>
+            <option value="3">Fixo: 3 itens</option>
+            <option value="4">Fixo: 4 itens</option>
+            <option value="5">Fixo: 5 itens</option>
+            <option value="6">Fixo: 6 itens</option>
+          </select>
+        </div>
+        <button type="button" class="btn-ghost" id="rc-reset-btn" style="align-self:flex-end">Voltar ao padrão do Guia</button>
+      </div>
+    </div>
+  </details>
+
   <details class="magicos" id="hb-mat-details" data-oficina-panel="forja">
     <summary class="magicos-summary">Materiais Homebrew <span class="magicos-sub">(cadastre, edite e exporte materiais da sua mesa)</span> <span class="mods-total" id="hb-mat-count">0 salvos</span></summary>
     <div class="magicos-body">
@@ -4785,11 +4835,19 @@
           <input id="hb-mat-vant" type="text" placeholder="Ex.: +1d4 radiante" />
         </div>
       </div>
+      <div class="field-group">
+        <label for="hb-mat-desv">Desvantagens (opcional)</label>
+        <input id="hb-mat-desv" type="text" placeholder="Ex.: Mais frágil contra fogo; exige manutenção diária" />
+      </div>
       <div class="forj-hb-actions">
         <button type="button" class="btn-ghost btn-strong" id="hb-mat-save-btn">Salvar material</button>
         <button type="button" class="btn-ghost" id="hb-mat-export-btn">Exportar JSON</button>
         <button type="button" class="btn-ghost" id="hb-mat-import-btn">Importar JSON</button>
         <input id="hb-mat-file-input" type="file" accept=".json,application/json" hidden />
+      </div>
+      <div class="field-group" id="hb-mat-search-wrap" hidden style="margin-top:8px">
+        <label for="hb-mat-search">Filtrar materiais homebrew</label>
+        <input id="hb-mat-search" type="search" placeholder="Buscar por nome, tier, vantagem ou desvantagem..." />
       </div>
       <div class="forj-card-list" id="hb-mat-list"></div>
     </div>
@@ -4836,6 +4894,7 @@
     <div class="foot-actions">
       <button type="button" class="btn-reset" id="novidades-foot-btn">o que tem de novo</button>
       <button type="button" class="btn-reset" id="backup-export-btn">exportar backup (.json)</button>
+      <button type="button" class="btn-reset" id="ficha-md-export-btn" title="Exporta ficha completa da oficina em Markdown para Obsidian ou Notion">exportar ficha (.md)</button>
       <button type="button" class="btn-reset" id="backup-import-btn">importar backup</button>
       <input id="backup-file-input" type="file" accept=".json,application/json" hidden />
       <button type="button" class="btn-reset" id="reset-btn">restaurar padrão</button>
@@ -4898,6 +4957,37 @@
             </div>
             <button type="button" class="btn-chip active" id="cartao-efeitos-btn" aria-pressed="true" style="margin-top:6px;width:fit-content">Efeitos do modo: Ligado</button>
           </div>
+          <div class="mg-grid">
+            <div class="field-group">
+              <label for="cartao-icone-sel">Ícone do item</label>
+              <select id="cartao-icone-sel">
+                <option value="auto" selected>Automático</option>
+                <option value="espada">Espada</option>
+                <option value="machado">Machado / Martelo</option>
+                <option value="arco">Arco / Munição</option>
+                <option value="armadura">Armadura</option>
+                <option value="escudo">Escudo</option>
+                <option value="cajado">Cajado / Foco</option>
+                <option value="anel">Anel / Amuleto</option>
+                <option value="bomba">Bomba / Pólvora</option>
+                <option value="pocao">Poção / Frasco</option>
+                <option value="instrumento">Instrumento (Lira)</option>
+                <option value="nenhum">Sem ícone</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="cartao-cor-sel">Cor de destaque</label>
+              <select id="cartao-cor-sel">
+                <option value="tier" selected>Automática (Tier)</option>
+                <option value="ouro">Ouro</option>
+                <option value="rubi">Rubi</option>
+                <option value="esmeralda">Esmeralda</option>
+                <option value="safira">Safira</option>
+                <option value="ametista">Ametista</option>
+                <option value="obsidiana">Obsidiana</option>
+              </select>
+            </div>
+          </div>
           <div class="field-group">
             <label for="cartao-nome-input">Nome na carta</label>
             <input id="cartao-nome-input" type="text" placeholder="Nome do item" />
@@ -4912,8 +5002,10 @@
           </div>
           <div class="forj-hb-actions">
             <button type="button" class="btn-ghost btn-strong" id="cartao-dl-btn">Baixar PNG (2× HD)</button>
-            <button type="button" class="btn-ghost" id="cartao-md-discord-btn">Markdown Discord</button>
-            <button type="button" class="btn-ghost" id="cartao-md-vtt-btn">Markdown VTT</button>
+            <button type="button" class="btn-ghost" id="cartao-copy-img-btn" title="Copia a imagem PNG para colar com Ctrl+V no Discord ou WhatsApp">Copiar imagem</button>
+            <button type="button" class="btn-ghost" id="cartao-md-discord-btn">Discord</button>
+            <button type="button" class="btn-ghost" id="cartao-md-vtt-btn">Obsidian / VTT</button>
+            <button type="button" class="btn-ghost" id="cartao-json-vtt-btn" title="Copia JSON estruturado para Foundry VTT, Roll20 ou macros">JSON (VTT)</button>
           </div>
         </div>
         <div class="cartao-preview-wrap">
@@ -5580,9 +5672,23 @@
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v8.7';
+  var NOVIDADES_VERSAO = 'v8.8';
 
   var NOVIDADES = [
+    {
+      versao: 'v8.8',
+      titulo: 'Cartão PNG 2× HD personalizado, Regras da Casa, CSV, Ficha .md e melhorias de Homebrew',
+      novo: [
+        'Cartão PNG 2× HD com 10 ícones vetoriais desenhados à mão (Espada, Machado, Arco, Armadura, Escudo, Cajado, Anel, Bomba, Poção e Lira) com detecção automática, 6 cores de destaque personalizadas (Ouro, Rubi, Esmeralda, Safira, Ametista e Obsidiana), botão "Copiar imagem" direto para colar no Discord/WhatsApp e botão "JSON (VTT)" para Foundry/Roll20.',
+        'Bloco de Regras da Casa (100% igual ao Guia por padrão): ajuste horas de trabalho por dia (4h–12h), desconto do talento Artesão (0–50%), investimento de Trabalho Braçal, multiplicador de economia da campanha (0,5× a 2×) e limite de Sintonização, com selo discreto no topo quando ativo e botão para voltar ao padrão com Desfazer.',
+        'Novas exportações: botão "CSV" na Lista da sessão (com acentos prontos para Excel e Google Sheets) e botão "exportar ficha (.md)" no rodapé consolidando toda a oficina para arquivar no Obsidian ou Notion.',
+        'Materiais Homebrew agora têm campo de Desvantagens, botão "Duplicar" (também em Equipamentos Homebrew) e busca rápida a partir de 3 materiais salvos.'
+      ],
+      alterado: [
+        'Subtítulos longos no Cartão PNG agora quebram linha automaticamente sem estourar a borda (testado com combinações Excalibur de 6 materiais), e as notas extras aparecem em itálico separadas das desvantagens.',
+        'Regras da Casa e novas preferências do Cartão entram no Backup .json v2 e sincronizam entre abas; cache offline atualizado para forjador-v8-8.'
+      ]
+    },
     {
       versao: 'v8.7',
       titulo: 'Trabalho Braçal na Carteira, Óleo 7d automático, Sintonização e Caderno da Oficina',
@@ -6119,6 +6225,72 @@
   // Regras que valem para mais de uma classe. Talento Artesão: 20% de desconto
   // na compra de itens não mágicos (a Forja aplica uma ou duas vezes, p. 124).
   var ARTESAO_DESCONTO = 20;
+
+  // Regras da Casa opcionais (100% iguais ao Guia de Xyleff Sualky por padrão)
+  var REGRAS_CASA_PADRAO = {
+    horasDia: 12,
+    artesaoDesconto: 20,
+    trabalhoBracalCusto: 25,
+    economiaMult: 1,
+    sintonizacaoLimite: 'padrao'
+  };
+
+  var REGRAS_CASA = Object.assign({}, REGRAS_CASA_PADRAO);
+
+  function sanitizarRegrasCasa(obj) {
+    var base = Object.assign({}, REGRAS_CASA_PADRAO);
+    if (!obj || typeof obj !== 'object') return base;
+    var h = Math.floor(num(obj.horasDia, 12));
+    if ([4, 6, 8, 12].indexOf(h) !== -1) base.horasDia = h;
+    var desc = Math.round(num(obj.artesaoDesconto, 20));
+    base.artesaoDesconto = Math.max(0, Math.min(50, desc));
+    var tb = Math.round(num(obj.trabalhoBracalCusto, 25));
+    base.trabalhoBracalCusto = Math.max(0, Math.min(500, tb));
+    var em = num(obj.economiaMult, 1);
+    if ([0.5, 1, 1.5, 2].indexOf(em) !== -1) base.economiaMult = em;
+    var sint = String(obj.sintonizacaoLimite != null ? obj.sintonizacaoLimite : 'padrao');
+    if (['padrao', '3', '4', '5', '6'].indexOf(sint) !== -1) base.sintonizacaoLimite = sint;
+    return base;
+  }
+
+  function regrasCasaAtivas(rc) {
+    var r = rc || REGRAS_CASA;
+    return r.horasDia !== REGRAS_CASA_PADRAO.horasDia ||
+      r.artesaoDesconto !== REGRAS_CASA_PADRAO.artesaoDesconto ||
+      r.trabalhoBracalCusto !== REGRAS_CASA_PADRAO.trabalhoBracalCusto ||
+      r.economiaMult !== REGRAS_CASA_PADRAO.economiaMult ||
+      r.sintonizacaoLimite !== REGRAS_CASA_PADRAO.sintonizacaoLimite;
+  }
+
+  function getHorasDiaTrabalho(rc) {
+    var r = rc || REGRAS_CASA;
+    return r && [4, 6, 8, 12].indexOf(r.horasDia) !== -1 ? r.horasDia : 12;
+  }
+
+  function getArtesaoDesconto(rc) {
+    var r = rc || REGRAS_CASA;
+    return r && typeof r.artesaoDesconto === 'number' ? Math.max(0, Math.min(50, r.artesaoDesconto)) : ARTESAO_DESCONTO;
+  }
+
+  function getTrabalhoBracalCusto(rc) {
+    var r = rc || REGRAS_CASA;
+    return r && typeof r.trabalhoBracalCusto === 'number' ? Math.max(0, Math.min(500, r.trabalhoBracalCusto)) : 25;
+  }
+
+  function getEconomiaMult(rc) {
+    var r = rc || REGRAS_CASA;
+    return r && [0.5, 1, 1.5, 2].indexOf(r.economiaMult) !== -1 ? r.economiaMult : 1;
+  }
+
+  function getLimiteSintonizacao(nivel, modoProgressao, rc) {
+    var r = rc || REGRAS_CASA;
+    if (r && r.sintonizacaoLimite && r.sintonizacaoLimite !== 'padrao') {
+      var fixo = parseInt(r.sintonizacaoLimite, 10);
+      if (fixo >= 3 && fixo <= 6) return fixo;
+    }
+    var nv = Math.max(1, Math.min(20, Math.floor(num(nivel, 1))));
+    return (nv >= 10 || modoProgressao === false) ? 4 : 3;
+  }
   var CATEGORIA_ORDER = ['Metais', 'Vegetais', 'Geológicos', 'Orgânicos'];
   var TIER_ORDER = ['D', 'C', 'B', 'A', 'S'];
   var CATEGORIA_ALIASES = {
@@ -6258,10 +6430,10 @@
     bonus.push('Tomar poção ou aplicar veneno herbáceo (recomendação D&D 2024, p. 148)');
 
     var descanso = [
-      'Trabalhador Itinerante: paga só matéria-prima (÷2), trabalha em 2/3 do tempo e até 12h/dia sem exaustão (p. 125)',
+      'Trabalhador Itinerante: paga só matéria-prima (÷2), trabalha em 2/3 do tempo e até ' + getHorasDiaTrabalho() + 'h/dia sem exaustão (p. 125)',
       'Desencantar item mágico: 8h → próximo item mágico da mesma raridade leva metade do tempo (p. 125)'
     ];
-    if (prog.nivel >= 2) descanso.push('Trabalho Braçal: 8h + 25 PO em cidade → ' + prog.trabalhoBracalDados + ' PO (p. 126)');
+    if (prog.nivel >= 2) descanso.push('Trabalho Braçal: 8h + ' + fmt(getTrabalhoBracalCusto()) + ' PO em cidade → ' + prog.trabalhoBracalDados + ' PO (p. 126)');
     if (prog.itensPorHoraManut > 0) descanso.push('Aprimoramento Meticuloso: ' + prog.itensPorHoraManut + (prog.itensPorHoraManut === 1 ? ' item/hora' : ' itens/hora') + ', até 2 aprimoramentos/item por 24h (p. 126–127)');
     if (prog.temTransmutacao) descanso.push('Transmutação (Alquimista nv. ' + prog.transmutNivelMax + '): 1h–8h para mudar material até 30 cm³ (p. 130–131)');
 
@@ -6289,6 +6461,8 @@
 
     var custoEnc = Math.max(0, custoBase);
     if (s.peritoItensMagicos) custoEnc /= 2;
+    var ecoMult = getEconomiaMult();
+    if (ecoMult !== 1) custoEnc *= ecoMult;
     custoEnc = minimoPc(custoEnc);
 
     var horasEnc = Math.max(0, tempoBase);
@@ -6364,6 +6538,8 @@
     var pdeCustom = Math.max(0, num(s.transmutPdeCustom, 0));
     var pde = pdeCustom > 0 ? pdeCustom : pdeForja;
     var custo = 0.5 * pde * destino.mult;
+    var ecoMultT = getEconomiaMult();
+    if (ecoMultT !== 1) custo *= ecoMultT;
     var complexa = rOrigem >= 2 || rDestino >= 2;
     var tempo = complexa ? 8 : 1 + (rDestino - rOrigem);
     var notaCusto = 'metade do valor do equipamento no material de destino';
@@ -6472,7 +6648,7 @@
     var pde = base.valor;
     var sumMat = s.materials.reduce(function (t, m) { return t + Math.max(0, num(m.mult, 0)); }, 0);
     if (s.melhorDosMelhores) sumMat *= 2;
-    var desconto = s.artesao ? ARTESAO_DESCONTO : 0;
+    var desconto = s.artesao ? getArtesaoDesconto() : 0;
     var divisor = FORJADOR_DIVISOR;
     var lucro = Math.max(0, num(s.lucro, 0));
     var discFactor = 1 - (desconto / 100);
@@ -6529,6 +6705,10 @@
       lucroValor = baseVenda * (lucro / 100);
       final = baseVenda + lucroValor;
     }
+    var ecoMult = getEconomiaMult();
+    if (ecoMult !== 1) {
+      final *= ecoMult;
+    }
     var subiuPara1pc = minimoPc(final) !== final;
     final = minimoPc(final);
 
@@ -6538,7 +6718,8 @@
       baseVenda: baseVenda, cheio: cheio, cheioPadrao: cheioPadrao, usaFracaoFixa: usaFracaoFixa,
       lucroValor: lucroValor, final: final, possuidos: possuidos, baseNota: base.nota,
       duplo: duplo, modMun: modMun, proprioItem: proprioItem, conserto: conserto,
-      consertoCheio: consertoCheio, consertoVivo: consertoVivo, subiuPara1pc: subiuPara1pc
+      consertoCheio: consertoCheio, consertoVivo: consertoVivo, subiuPara1pc: subiuPara1pc,
+      economiaMult: ecoMult
     };
   }
 
@@ -6662,7 +6843,7 @@
     s = estadoEfetivoProgressao(s);
     var pde = forjaBase(s).valor;
     var sumMat = mat.mult * (s.melhorDosMelhores ? 2 : 1);
-    var disc = s.artesao ? (1 - ARTESAO_DESCONTO / 100) : 1;
+    var disc = s.artesao ? (1 - getArtesaoDesconto() / 100) : 1;
     var duplo = !!s.artesao && s.artesaoModo !== 'simples';
     var usaFracao = s.tipoItem === 'armadura' && !!s.fracaoFixa;
     var cheio = usaFracao ? pde * ((1 - ARMADURA_FRACAO) + ARMADURA_FRACAO * sumMat) : pde * sumMat;
@@ -6672,7 +6853,10 @@
     if (conserto && !s.materiaisPossuidos) proprio /= 2;
     var lucroPct = Math.max(0, num(s.lucro, 0));
     var baseVenda = s.materiaisPossuidos ? proprioRef : proprio;
-    var final = minimoPc(s.modo === 'vendido' ? baseVenda * (1 + lucroPct / 100) : proprio);
+    var finalRaw = s.modo === 'vendido' ? baseVenda * (1 + lucroPct / 100) : proprio;
+    var ecoMultU = getEconomiaMult();
+    if (ecoMultU !== 1) finalRaw *= ecoMultU;
+    var final = minimoPc(finalRaw);
 
     var baseHoras = TIER_HOURS[mat.tier] || 24;
     var pesoEfetivo = mat.forcaPesado ? 'pesado' : s.peso;
@@ -6701,7 +6885,7 @@
 
   function bmDescontos(s) {
     return {
-      discFactor: s.bombaArtesao ? (1 - ARTESAO_DESCONTO / 100) : 1,
+      discFactor: s.bombaArtesao ? (1 - getArtesaoDesconto() / 100) : 1,
       duplo: !!s.bombaArtesao && s.artesaoModo !== 'simples',
       divisor: s.bombaForjador ? FORJADOR_DIVISOR : 1
     };
@@ -6711,7 +6895,9 @@
     var baseVenda = (s.bombaPossuidos && proprioRef != null) ? proprioRef : proprio;
     var lucroValor = s.bombaModo === 'vendido' ? baseVenda * (lucroPct / 100) : 0;
     var final = s.bombaModo === 'vendido' ? baseVenda + lucroValor : proprio;
-    return { baseVenda: baseVenda, lucroPct: lucroPct, lucroValor: lucroValor, final: minimoPc(final), subiuPara1pc: minimoPc(final) !== final };
+    var eco = getEconomiaMult();
+    if (eco !== 1) final *= eco;
+    return { baseVenda: baseVenda, lucroPct: lucroPct, lucroValor: lucroValor, final: minimoPc(final), subiuPara1pc: minimoPc(final) !== final, economiaMult: eco };
   }
 
   function bombaCalc(s) {
@@ -6858,7 +7044,8 @@
         totais[rm.id] = (totais[rm.id] || 0) + rm.qtd * q;
       });
     });
-    var disc = artesao ? (1 - ARTESAO_DESCONTO / 100) : 1;
+    var disc = artesao ? (1 - getArtesaoDesconto() / 100) : 1;
+    var ecoMultH = getEconomiaMult();
     var ramosTotais = [];
     var faltando = [];
     var custoTotal = 0;
@@ -6879,8 +7066,8 @@
       qtdItens: qtdItens,
       ramosTotais: ramosTotais,
       faltando: faltando,
-      custoTotal: minimoPc(custoTotal),
-      custoFaltando: minimoPc(custoFaltando)
+      custoTotal: minimoPc(custoTotal * ecoMultH),
+      custoFaltando: minimoPc(custoFaltando * ecoMultH)
     };
   }
 
@@ -6898,7 +7085,7 @@
     var extraUnit = h.extraCusto || 0;
     var custoRamosCheio = (ramosUnit + extraUnit) * qtd;
     var precoLojaTotal = h.preco * qtd;
-    var disc = s.herbalArtesao ? (1 - ARTESAO_DESCONTO / 100) : 1;
+    var disc = s.herbalArtesao ? (1 - getArtesaoDesconto() / 100) : 1;
 
     var proprio = 0;
     if (s.herbalOrigem === 'comprar-ramos') {
@@ -6912,13 +7099,15 @@
     var baseVenda = proprio > 0 ? proprio : custoRamosCheio * disc;
     var lucroValor = s.herbalModo === 'vendido' ? baseVenda * (lucroPct / 100) : 0;
     var final = s.herbalModo === 'vendido' ? baseVenda + lucroValor : proprio;
+    var ecoH = getEconomiaMult();
+    if (ecoH !== 1) final *= ecoH;
     var horas = s.herbalOrigem === 'comprar-pronto' ? 0 : qtd * (s.herbalAjudante ? 0.5 : 1);
     return {
       h: h, qtd: qtd, ramosUnit: ramosUnit, extraUnit: extraUnit,
       ramosNecessarios: ramosNecessarios,
       custoRamosCheio: custoRamosCheio, precoLojaTotal: precoLojaTotal,
       disc: disc, proprio: proprio, baseVenda: baseVenda, lucroPct: lucroPct, lucroValor: lucroValor,
-      final: minimoPc(final), subiuPara1pc: minimoPc(final) !== final, horas: horas
+      final: minimoPc(final), subiuPara1pc: minimoPc(final) !== final, horas: horas, economiaMult: ecoH
     };
   }
   // Regras puras de Carteira (PO/PP/PC), Durabilidade (p. 172–173) e Estoque de Matéria-Prima
@@ -7330,7 +7519,9 @@
 
     // Sintonização (p. 129)
     if (Array.isArray(d.itensSintonizados) && d.itensSintonizados.length) {
-      var limSint = (nv >= 10 || st.modoProgressao === false) ? 4 : 3;
+      var limSint = typeof getLimiteSintonizacao === 'function'
+        ? getLimiteSintonizacao(nv, st.modoProgressao)
+        : ((nv >= 10 || st.modoProgressao === false) ? 4 : 3);
       var sintNomes = d.itensSintonizados.map(function (s) { return s.nome; }).join(', ');
       linhas.push('✨ **Sintonizados (' + d.itensSintonizados.length + '/' + limSint + '):** ' + sintNomes);
     }
@@ -7351,7 +7542,8 @@
   function calcularTrabalhoBracal(nivel, ganhoBrutoPo, carteiraAtual, custoInvestimentoPo) {
     var nv = Math.max(1, Math.min(20, Math.floor(num(nivel, 2))));
     var prog = typeof forjadorProgresso === 'function' ? forjadorProgresso(nv, 'geral', {}) : { trabalhoBracalDados: '1d100' };
-    var investimentoPo = custoInvestimentoPo != null ? Math.max(0, num(custoInvestimentoPo, 25)) : 25;
+    var padraoInv = typeof getTrabalhoBracalCusto === 'function' ? getTrabalhoBracalCusto() : 25;
+    var investimentoPo = custoInvestimentoPo != null ? Math.max(0, num(custoInvestimentoPo, padraoInv)) : padraoInv;
     var investPc = Math.round(investimentoPo * 100);
     var ganhoPo = Math.max(0, num(ganhoBrutoPo, 0));
     var ganhoPc = Math.round(ganhoPo * 100);
@@ -7410,6 +7602,216 @@
       expirados: expirados
     };
   }
+
+  // Exportação da Lista da sessão em CSV (com BOM UTF-8 para Excel e Google Sheets)
+  function _csvCell(val) {
+    var s = val == null ? '' : String(val);
+    if (/[",\r\n;]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+
+  function gerarCsvLista(listaArr) {
+    var rows = Array.isArray(listaArr) ? listaArr : [];
+    var header = ['Item', 'Oficina', 'Qtd', 'Custo Unitário (PO)', 'Total (PO)', 'Horas Totais', 'Peso Total (kg)', 'Status', 'Detalhes'];
+    var linhas = [header.map(_csvCell).join(',')];
+    rows.forEach(function (r) {
+      if (!r || typeof r !== 'object') return;
+      var q = Math.max(1, Math.floor(num(r.qtd, 1)));
+      var unit = num(r.valor != null ? r.valor : r.po, 0);
+      var tot = unit * q;
+      var horas = r.horas != null ? (num(r.horas, 0) * q) : '';
+      var peso = r.pesoKg != null ? (num(r.pesoKg, 0) * q) : '';
+      var status = r.feito ? 'Concluído' : 'Pendente';
+      var det = [];
+      if (Array.isArray(r.mats) && r.mats.length) det.push(r.mats.join(' + '));
+      if (Array.isArray(r.mods) && r.mods.length) det.push(r.mods.join(', '));
+      if (r.detalhes) det.push(r.detalhes);
+      linhas.push([
+        r.nome || 'Item',
+        r.oficina || 'forja',
+        q,
+        unit.toFixed(2),
+        tot.toFixed(2),
+        horas === '' ? '' : (Math.round(horas * 100) / 100),
+        peso === '' ? '' : (Math.round(peso * 100) / 100),
+        status,
+        det.join(' · ')
+      ].map(_csvCell).join(','));
+    });
+    return '\uFEFF' + linhas.join('\r\n');
+  }
+
+  // Exportação consolidada da Ficha da Oficina em Markdown (.md) para Obsidian / Notion
+  function gerarFichaOficinaMarkdown(dados) {
+    var d = dados || {};
+    var st = d.state || {};
+    var nv = Math.max(1, Math.min(20, Math.floor(num(st.nivelForjador, 1))));
+    var arq = ARQ_NOMES_RESUMO[st.arquetipoForjador] || 'Geral';
+    var bp = typeof forjadorBp === 'function' ? forjadorBp(nv) : (2 + Math.floor((nv - 1) / 4));
+    var dataIso = d.dataIso || new Date().toISOString().slice(0, 10);
+    var out = [
+      '# Ficha da Oficina — Forjador Nv. ' + nv + ' (' + arq + ')',
+      '',
+      '- **Data:** ' + dataIso,
+      '- **Bônus de Proficiência:** +' + bp,
+      '- **Oficina ativa:** ' + (st.oficina || 'forja')
+    ];
+
+    if (d.regrasCasa && typeof regrasCasaAtivas === 'function' && regrasCasaAtivas(d.regrasCasa)) {
+      var rc = d.regrasCasa;
+      var rcPartes = [];
+      if (rc.horasDia !== 12) rcPartes.push(rc.horasDia + 'h/dia');
+      if (rc.artesaoDesconto !== 20) rcPartes.push('Artesão ' + rc.artesaoDesconto + '%');
+      if (rc.trabalhoBracalCusto !== 25) rcPartes.push('Trabalho Braçal ' + fmtMoeda(rc.trabalhoBracalCusto));
+      if (rc.economiaMult !== 1) rcPartes.push('Economia ' + rc.economiaMult + '×');
+      if (rc.sintonizacaoLimite !== 'padrao') rcPartes.push('Sintonização máx. ' + rc.sintonizacaoLimite);
+      out.push('- **Regras da Casa ativas:** ' + rcPartes.join(' · '));
+    }
+
+    // Carteira
+    out.push('', '## Carteira');
+    if (d.carteira) {
+      var saldoPc = carteiraParaPc(d.carteira);
+      out.push('**Saldo atual:** ' + fmtMoeda(saldoPc / 100) + ' (' + (d.carteira.po || 0) + ' PO · ' + (d.carteira.pp || 0) + ' PP · ' + (d.carteira.pc || 0) + ' PC)');
+      if (Array.isArray(d.carteira.hist) && d.carteira.hist.length) {
+        out.push('', '### Últimas movimentações');
+        d.carteira.hist.slice(0, 10).forEach(function (h) {
+          var sinal = h.deltaPc >= 0 ? '+' : '−';
+          out.push('- ' + sinal + fmtMoeda(Math.abs(h.deltaPc) / 100) + ' — ' + (h.motivo || 'Movimentação'));
+        });
+      }
+    } else {
+      out.push('_Sem saldo registrado._');
+    }
+
+    // Lista da sessão
+    out.push('', '## Lista da Sessão');
+    if (Array.isArray(d.lista) && d.lista.length) {
+      out.push('| Status | Item | Oficina | Qtd | Total | Horas |', '| --- | --- | --- | ---: | ---: | ---: |');
+      d.lista.forEach(function (r) {
+        var q = Math.max(1, Math.floor(num(r.qtd, 1)));
+        var tot = num(r.valor != null ? r.valor : r.po, 0) * q;
+        var hTxt = r.horas != null ? (fmt(num(r.horas, 0) * q) + 'h') : '—';
+        out.push('| ' + (r.feito ? '[x]' : '[ ]') + ' | ' + String(r.nome || 'Item').replace(/\|/g, '/') + ' | ' + (r.oficina || 'forja') + ' | ' + q + ' | ' + fmtMoeda(tot) + ' | ' + hTxt + ' |');
+      });
+    } else {
+      out.push('_Lista vazia._');
+    }
+
+    // Estoque de Matéria-Prima
+    if (Array.isArray(d.estoqueMateriais) && d.estoqueMateriais.length) {
+      out.push('', '## Estoque de Matéria-Prima');
+      d.estoqueMateriais.forEach(function (x) {
+        out.push('- **' + x.nome + ':** ' + fmtKg(x.kg) + (x.notas ? ' — ' + x.notas : ''));
+      });
+    }
+
+    // Durabilidade
+    if (Array.isArray(d.itensDurabilidade) && d.itensDurabilidade.length) {
+      out.push('', '## Durabilidade dos Itens');
+      d.itensDurabilidade.forEach(function (it) {
+        var oleo = it.oleoDias > 0 ? ' · Óleo (' + it.oleoDias + 'd)' : '';
+        out.push('- **' + it.nome + ':** ' + it.atualDado + ' / ' + it.maxDado + oleo);
+      });
+    }
+
+    // Manutenção Diária
+    if (Array.isArray(d.manutGrupo) && d.manutGrupo.length) {
+      out.push('', '## Manutenção Diária (24h)');
+      d.manutGrupo.forEach(function (m) {
+        var mels = Array.isArray(m.melhorias) && m.melhorias.length ? ' — ' + m.melhorias.join(', ') : '';
+        out.push('- **' + m.nome + '**' + mels);
+      });
+    }
+
+    // Itens Sintonizados
+    if (Array.isArray(d.itensSintonizados) && d.itensSintonizados.length) {
+      var limS = typeof getLimiteSintonizacao === 'function' ? getLimiteSintonizacao(nv, st.modoProgressao, d.regrasCasa) : 3;
+      out.push('', '## Itens Mágicos Sintonizados (' + d.itensSintonizados.length + '/' + limS + ')');
+      d.itensSintonizados.forEach(function (it) {
+        out.push('- **' + it.nome + '** (' + (it.raridade || 'Raro') + ')' + (it.nota ? ' — ' + it.nota : ''));
+      });
+    }
+
+    // Receitas Descobertas
+    if (d.receitasDescobertas && typeof d.receitasDescobertas === 'object') {
+      var rarosKeys = d.receitasDescobertas.raros ? Object.keys(d.receitasDescobertas.raros) : [];
+      var magList = Array.isArray(d.receitasDescobertas.magicos) ? d.receitasDescobertas.magicos : [];
+      if (rarosKeys.length || magList.length) {
+        out.push('', '## Receitas Descobertas');
+        rarosKeys.forEach(function (id) {
+          var mat = typeof materialById === 'function' ? materialById(id) : null;
+          var nm = mat ? (mat.nome + ' (Tier ' + mat.tier + ')') : id;
+          var nota = d.receitasDescobertas.raros[id] && d.receitasDescobertas.raros[id].nota ? ' — ' + d.receitasDescobertas.raros[id].nota : '';
+          out.push('- **Material raro:** ' + nm + nota);
+        });
+        magList.forEach(function (m) {
+          out.push('- **Item mágico:** ' + m.nome + ' (' + (m.raridade || 'Raro') + ')' + (m.nota ? ' — ' + m.nota : ''));
+        });
+      }
+    }
+
+    // Caderno da Oficina
+    if (d.notasOficina && (d.notasOficina.texto || (Array.isArray(d.notasOficina.lembretes) && d.notasOficina.lembretes.length))) {
+      out.push('', '## Caderno da Oficina e Campanha');
+      if (d.notasOficina.texto && d.notasOficina.texto.trim()) {
+        out.push('', d.notasOficina.texto.trim());
+      }
+      if (Array.isArray(d.notasOficina.lembretes) && d.notasOficina.lembretes.length) {
+        out.push('', '### Lembretes');
+        d.notasOficina.lembretes.forEach(function (l) {
+          out.push('- [' + (l.feito ? 'x' : ' ') + '] ' + l.texto);
+        });
+      }
+    }
+
+    return out.join('\n') + '\n';
+  }
+
+  // Detecção automática de ícone vetorial para o Cartão PNG (10 silhuetas)
+  function detectarIconeCartao(dados, st) {
+    var d = dados || {};
+    var s = st || {};
+    var ofi = d.oficina || s.oficina || 'forja';
+    var texto = normalizeSearch((d.nome || '') + ' ' + (d.sub || '') + ' ' + (s.equipNome || ''));
+    if (ofi === 'herbalismo' || /\b(pocao|elixir|veneno|oleo|pomada|antidoto|balsamo|tonico|frasco)\b/.test(texto)) return 'pocao';
+    if (ofi === 'bombas' || /\b(bomba|polvora|granada|explosivo|foguete|mina|fumaca|estilhaco)\b/.test(texto)) return 'bomba';
+    if (/\b(lira|alaude|flauta|harpa|tambor|corneta|gaita|violino|instrumento|bandolim)\b/.test(texto)) return 'instrumento';
+    if (/\b(escudo|broquel|paves)\b/.test(texto)) return 'escudo';
+    if (/\b(anel|amuleto|colar|pingente|broche|bracelete|tiara|coroa|talisma|joia)\b/.test(texto)) return 'anel';
+    if (/\b(arco|besta|flecha|virote|municao|funda|zarabatana|dardo)\b/.test(texto) || s.tipoItem === 'municao') return 'arco';
+    if (/\b(machado|martelo|maca|malho|mangual|marreta|alabarda|picareta|clava|bordao)\b/.test(texto)) return 'machado';
+    if (/\b(armadura|peitoral|cota|gibao|couro|placa|brunea|elmo|capacete|greva|manopla|manto)\b/.test(texto) || s.tipoItem === 'armadura') return 'armadura';
+    if (ofi === 'arcano' || /\b(cajado|varinha|bastao|orbe|grimorio|foco|cetro|pergaminho|runa)\b/.test(texto)) return 'cajado';
+    return 'espada';
+  }
+
+  // JSON estruturado do Cartão para Foundry VTT / Roll20 / macros
+  function gerarJsonVttCartao(item, opts) {
+    var it = item || {};
+    var o = opts || {};
+    return JSON.stringify({
+      schema: 'calculadora-forjador-vtt-v1',
+      name: it.nome || 'Item',
+      type: o.tipo || 'equipment',
+      subtitle: it.sub || '',
+      tier: it.tier || 'C',
+      icon: o.icone || 'espada',
+      accentColor: o.cor || 'tier',
+      stats: {
+        bonus: it.mod || '—',
+        durability: it.dur || '—',
+        weight: it.peso || '—',
+        price: it.valor || '—'
+      },
+      materials: it.mats || '',
+      advantages: Array.isArray(it.vant) ? it.vant.slice() : [],
+      disadvantages: Array.isArray(it.desv) ? it.desv.slice() : [],
+      notes: it.nota || '',
+      craftedBy: it.autor || '',
+      source: 'Guia de Xyleff Sualky'
+    }, null, 2);
+  }
   // Regras puras de validação, sanitização e mesclagem de Backup (.json) e Lista compartilhada
   var BACKUP_SCHEMA_V = 2;
 
@@ -7429,6 +7831,7 @@
     { key: 'homebrewEquips', label: 'Equipamentos Homebrew', escalar: false },
     { key: 'itensSintonizados', label: 'Itens Mágicos Sintonizados', escalar: false },
     { key: 'notasOficina', label: 'Caderno da Oficina e Lembretes', escalar: false },
+    { key: 'regrasCasa', label: 'Regras da Casa da mesa', escalar: true },
     { key: 'preferenciasCartao', label: 'Preferências do Cartão PNG', escalar: true }
   ];
 
@@ -7696,11 +8099,15 @@
 
   function sanitizarPrefsCartao(p) {
     if (!p || typeof p !== 'object') return null;
-    var estilos = ['oficina', 'forja', 'arcano', 'bombas', 'herbalismo', 'pergaminho', 'mitica'];
+    var estilos = ['oficina', 'forja', 'arcano', 'bombas', 'herbalismo', 'pergaminho', 'carta', 'mitica'];
+    var icones = ['auto', 'espada', 'machado', 'arco', 'armadura', 'escudo', 'cajado', 'anel', 'bomba', 'pocao', 'instrumento', 'nenhum'];
+    var cores = ['tier', 'ouro', 'rubi', 'esmeralda', 'safira', 'ametista', 'obsidiana'];
     return {
       estilo: estilos.indexOf(p.estilo) !== -1 ? p.estilo : 'oficina',
       autor: typeof p.autor === 'string' ? p.autor.slice(0, 60) : '',
-      efeitos: p.efeitos !== false
+      efeitos: p.efeitos !== false,
+      icone: icones.indexOf(p.icone) !== -1 ? p.icone : 'auto',
+      cor: cores.indexOf(p.cor) !== -1 ? p.cor : 'tier'
     };
   }
 
@@ -7726,6 +8133,9 @@
     if (Array.isArray(data.homebrewEquips)) out.homebrewEquips = sanitizarHomebrewEquips(data.homebrewEquips);
     if (Array.isArray(data.itensSintonizados)) out.itensSintonizados = sanitizarSintonizados(data.itensSintonizados);
     if (data.notasOficina && typeof data.notasOficina === 'object') out.notasOficina = sanitizarNotasOficina(data.notasOficina);
+    if (data.regrasCasa && typeof data.regrasCasa === 'object') {
+      out.regrasCasa = sanitizarRegrasCasa(data.regrasCasa);
+    }
     if (data.preferenciasCartao && typeof data.preferenciasCartao === 'object') {
       out.preferenciasCartao = sanitizarPrefsCartao(data.preferenciasCartao);
     }
@@ -7772,6 +8182,12 @@
       var nL = limpo.notasOficina.lembretes.length;
       var temTxt = !!limpo.notasOficina.texto.trim();
       return (temTxt ? 'notas' : 'sem texto') + (nL ? ' · ' + nL + (nL === 1 ? ' lembrete' : ' lembretes') : '');
+    }
+    if (key === 'regrasCasa') {
+      var rc = limpo.regrasCasa;
+      return regrasCasaAtivas(rc)
+        ? (rc.horasDia + 'h/dia · Artesão ' + rc.artesaoDesconto + '% · Eco ' + rc.economiaMult + '×')
+        : 'Padrão do Guia';
     }
     if (key === 'preferenciasCartao') {
       var p = limpo.preferenciasCartao;
@@ -7840,6 +8256,7 @@
     if (sel.estoqueRamos && limpo.estoqueRamos) res.estoqueRamos = limpo.estoqueRamos;
     if (sel.estoquePolvora && typeof limpo.estoquePolvora === 'number') res.estoquePolvora = limpo.estoquePolvora;
     if (sel.usosDescanso && limpo.usosDescanso) res.usosDescanso = limpo.usosDescanso;
+    if (sel.regrasCasa && limpo.regrasCasa) res.regrasCasa = limpo.regrasCasa;
     if (sel.preferenciasCartao && limpo.preferenciasCartao) res.preferenciasCartao = limpo.preferenciasCartao;
 
     if (sel.lista && Array.isArray(limpo.lista)) {
@@ -8766,20 +9183,21 @@
 
     var horasEfetivas = t.horasEfetivas;
     lastForjadorHoras = horasEfetivas;
-    var diasForjador = Math.ceil(horasEfetivas / FORJADOR_HORAS_DIA);
+    var hDia = getHorasDiaTrabalho();
+    var diasForjador = Math.ceil(horasEfetivas / hDia);
     resultTimeEl.textContent = fmt(horasEfetivas) + 'h';
     resultTimeSubEl.textContent = '· ' + diasForjador + (diasForjador === 1 ? ' dia' : ' dias') + (state.ajudante ? ' (ajudante)' : '');
 
     productionRowsEl.appendChild(pRow(
       'Forjador (sozinho)' + (usaAuto ? ' + Criações Automáticas' : ''),
-      'Trabalhador Itinerante: 2/3 do tempo' + (usaAuto ? ' · ÷2 ferramenta automatizada' : '') + ' · ' + FORJADOR_HORAS_DIA + 'h de trabalho/dia',
-      fmtTempo(forjadorHoras, FORJADOR_HORAS_DIA),
+      'Trabalhador Itinerante: 2/3 do tempo' + (usaAuto ? ' · ÷2 ferramenta automatizada' : '') + ' · ' + hDia + 'h de trabalho/dia',
+      fmtTempo(forjadorHoras, hDia),
       !state.ajudante
     ));
     productionRowsEl.appendChild(pRow(
       'Forjador (com ajudante)' + (usaAuto ? ' + Criações Automáticas' : ''),
-      'metade do tempo do Forjador · ' + FORJADOR_HORAS_DIA + 'h/dia',
-      fmtTempo(forjadorAjudanteHoras, FORJADOR_HORAS_DIA),
+      'metade do tempo do Forjador · ' + hDia + 'h/dia',
+      fmtTempo(forjadorAjudanteHoras, hDia),
       !!state.ajudante
     ));
     productionRowsEl.appendChild(pRow(
@@ -9052,7 +9470,8 @@
   }
 
   function fmtHorasDias(h) {
-    return fmt(h) + 'h (' + Math.ceil(h / COMUM_HORAS_DIA) + ' dias de 8h · ' + Math.ceil(h / FORJADOR_HORAS_DIA) + ' dias de 12h)';
+    var hDia = getHorasDiaTrabalho();
+    return fmt(h) + 'h (' + Math.ceil(h / COMUM_HORAS_DIA) + ' dias de 8h · ' + Math.ceil(h / hDia) + ' dias de ' + hDia + 'h)';
   }
 
   function updateMagicos() {
@@ -9089,7 +9508,8 @@
       var hForja = ftCheck && !ftCheck.semTempo ? ftCheck.horasEfetivas : lastForjadorHoras;
       if (hForja != null) {
         var totalMagHoras = hForja + horas;
-        magicoResultEl.appendChild(mgLine('Tempo total (fabricação + encantamento)', fmt(totalMagHoras) + 'h (' + Math.ceil(totalMagHoras / FORJADOR_HORAS_DIA) + ' dias de ' + FORJADOR_HORAS_DIA + 'h do Forjador)'));
+        var hDiaM = getHorasDiaTrabalho();
+        magicoResultEl.appendChild(mgLine('Tempo total (fabricação + encantamento)', fmt(totalMagHoras) + 'h (' + Math.ceil(totalMagHoras / hDiaM) + ' dias de ' + hDiaM + 'h do Forjador)'));
       } else {
         magicoResultEl.appendChild(mgLine('Tempo de fabricação do item', 'veja Tempo de Produção, somado ao do encantamento'));
       }
@@ -9330,8 +9750,9 @@
     cbLabel.textContent = labelEnc;
     if (kpiTimeLabelEl) kpiTimeLabelEl.textContent = state.encantarExistente ? 'Tempo do encantamento' : 'Tempo total';
     resultTimeEl.textContent = fmt(enc.horasTotal) + 'h';
-    var diasEnc = Math.ceil(enc.horasTotal / FORJADOR_HORAS_DIA);
-    resultTimeSubEl.textContent = enc.horasTotal > 0 ? ('· ' + diasEnc + (diasEnc === 1 ? ' dia' : ' dias') + ' de 12h') : '· instantâneo (Excalibur)';
+    var hDiaEnc = getHorasDiaTrabalho();
+    var diasEnc = Math.ceil(enc.horasTotal / hDiaEnc);
+    resultTimeSubEl.textContent = enc.horasTotal > 0 ? ('· ' + diasEnc + (diasEnc === 1 ? ' dia' : ' dias') + ' de ' + hDiaEnc + 'h') : '· instantâneo (Excalibur)';
     cbTime.textContent = resultTimeEl.textContent + ' ' + resultTimeSubEl.textContent;
 
     var rarTxt = magicoRaridadeSelect && magicoRaridadeSelect.selectedIndex >= 0
@@ -10339,8 +10760,9 @@
 
   function fmtHorasForjador(h) {
     if (h == null || !isFinite(h)) return '';
-    var dias = Math.ceil(h / FORJADOR_HORAS_DIA);
-    return fmt(h) + 'h (' + dias + (dias === 1 ? ' dia' : ' dias') + ' de ' + FORJADOR_HORAS_DIA + 'h)';
+    var hDia = getHorasDiaTrabalho();
+    var dias = Math.ceil(h / hDia);
+    return fmt(h) + 'h (' + dias + (dias === 1 ? ' dia' : ' dias') + ' de ' + hDia + 'h)';
   }
   function fmtMod(m) { return (m >= 0 ? '+' : '−') + Math.abs(m); }
 
@@ -11138,6 +11560,27 @@
       renderLista();
     });
   });
+
+  var listaCsvBtn = document.getElementById('lista-csv-btn');
+  if (listaCsvBtn) {
+    listaCsvBtn.addEventListener('click', function () {
+      if (!lista.length) {
+        showToast('A lista da sessão está vazia.');
+        return;
+      }
+      var csv = gerarCsvLista(lista);
+      var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'lista-sessao-forjador.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      showToast('Lista exportada em CSV (Excel / Google Sheets).');
+    });
+  }
 
   (function loadSharedLista() {
     var q = window.location.search || '';
@@ -13199,13 +13642,27 @@
     Artefato: { main: '#a86be8', soft: 'rgba(168,107,232,0.25)', text: '#e5cffc' }
   };
 
+  var CARTAO_CORES_CUSTOM = {
+    ouro:      { main: '#d9a441', soft: 'rgba(217,164,65,0.22)', text: '#fce3a4' },
+    rubi:      { main: '#d94f57', soft: 'rgba(217,79,87,0.22)',  text: '#ffc7cb' },
+    esmeralda: { main: '#3fb37f', soft: 'rgba(63,179,127,0.22)', text: '#b8f5d6' },
+    safira:    { main: '#4d8ee6', soft: 'rgba(77,142,230,0.22)', text: '#c2dcff' },
+    ametista:  { main: '#a569e8', soft: 'rgba(165,105,232,0.24)', text: '#e4ccff' },
+    obsidiana: { main: '#9aa0a8', soft: 'rgba(154,160,168,0.22)', text: '#e2e5ea' }
+  };
+
   var CARTAO_ESTILOS_VALIDOS = { forja: 1, arcano: 1, bombas: 1, herbalismo: 1, pergaminho: 1, carta: 1 };
+  var CARTAO_ICONES_VALIDOS = { auto: 1, espada: 1, machado: 1, arco: 1, armadura: 1, escudo: 1, cajado: 1, anel: 1, bomba: 1, pocao: 1, instrumento: 1, nenhum: 1 };
   var CARTAO_ESTILO_KEY = 'forjador-cartao-estilo-v1';
   var CARTAO_AUTOR_KEY = 'forjador-cartao-autor-v1';
   var CARTAO_EFEITOS_KEY = 'forjador-cartao-efeitos-v1';
+  var CARTAO_ICONE_KEY = 'forjador-cartao-icone-v1';
+  var CARTAO_COR_KEY = 'forjador-cartao-cor-v1';
   var cartaoEstilo = 'forja';
   var cartaoEstiloManual = false;
   var cartaoEfeitosOn = true;
+  var cartaoIcone = 'auto';
+  var cartaoCor = 'tier';
   var cartaoAutorSalvo = '';
   try {
     var stC = localStorage.getItem(CARTAO_ESTILO_KEY);
@@ -13215,6 +13672,10 @@
     }
     var efC = localStorage.getItem(CARTAO_EFEITOS_KEY);
     if (efC === '0') cartaoEfeitosOn = false;
+    var icC = localStorage.getItem(CARTAO_ICONE_KEY);
+    if (icC && CARTAO_ICONES_VALIDOS[icC]) cartaoIcone = icC;
+    var crC = localStorage.getItem(CARTAO_COR_KEY);
+    if (crC && (crC === 'tier' || CARTAO_CORES_CUSTOM[crC])) cartaoCor = crC;
     cartaoAutorSalvo = localStorage.getItem(CARTAO_AUTOR_KEY) || '';
   } catch (e) {}
 
@@ -13226,9 +13687,13 @@
   var cartaoAutorEl = document.getElementById('cartao-autor-input');
   var cartaoNotaEl = document.getElementById('cartao-nota-input');
   var cartaoEfeitosBtn = document.getElementById('cartao-efeitos-btn');
+  var cartaoIconeSel = document.getElementById('cartao-icone-sel');
+  var cartaoCorSel = document.getElementById('cartao-cor-sel');
   var cartaoDlBtn = document.getElementById('cartao-dl-btn');
+  var cartaoCopyImgBtn = document.getElementById('cartao-copy-img-btn');
   var cartaoMdDiscordBtn = document.getElementById('cartao-md-discord-btn');
   var cartaoMdVttBtn = document.getElementById('cartao-md-vtt-btn');
+  var cartaoJsonVttBtn = document.getElementById('cartao-json-vtt-btn');
   var cartaoBaseAtual = null;
   var cartaoReturnFocusEl = null;
 
@@ -13330,7 +13795,13 @@
     var nomeAuto = r.nome + (r.oficina === 'forja' && r.mats && r.mats.length ? ' de ' + r.mats.map(function (x) { return x.replace(/\s*\([A-Z]\)$/, ''); }).join(' + ') : '');
     var autorPadrao = cartaoAutorSalvo || ('Forjador Nv. ' + (state.nivelForjador || 1));
 
+    var iconeAuto = typeof detectarIconeCartao === 'function'
+      ? detectarIconeCartao({ nome: nomeAuto, sub: sub, oficina: r.oficina }, state)
+      : 'espada';
+
     return {
+      oficina: r.oficina || 'forja',
+      iconeAuto: iconeAuto,
       nome: nomeAuto,
       sub: sub,
       tier: tier,
@@ -13341,7 +13812,8 @@
       autor: autorPadrao,
       mats: matsTxt,
       vant: vant.slice(0, 6),
-      desv: desv.slice(0, 4)
+      desv: desv.slice(0, 4),
+      nota: ''
     };
   }
 
@@ -13350,9 +13822,8 @@
     var copy = Object.assign({}, cartaoBaseAtual);
     copy.nome = (cartaoNomeEl && cartaoNomeEl.value.trim()) || cartaoBaseAtual.nome;
     copy.autor = (cartaoAutorEl && cartaoAutorEl.value.trim()) || '';
-    var notaExtra = cartaoNotaEl && cartaoNotaEl.value.trim();
+    copy.nota = (cartaoNotaEl && cartaoNotaEl.value.trim()) || '';
     copy.desv = cartaoBaseAtual.desv.slice();
-    if (notaExtra) copy.desv.push(notaExtra);
     return copy;
   }
 
@@ -13750,6 +14221,299 @@
     ctx.restore();
   }
 
+  function desenharEmblemaIconeCartao(ctx, tipo, x, y, boxSize, tc, estilo) {
+    if (!tipo || tipo === 'nenhum') return;
+    ctx.save();
+    var r = Math.round(boxSize * 0.26);
+    var g = ctx.createRadialGradient(x + boxSize * 0.35, y + boxSize * 0.25, 2, x + boxSize * 0.5, y + boxSize * 0.5, boxSize * 0.78);
+    if (estilo === 'pergaminho') {
+      g.addColorStop(0, 'rgba(156,108,45,0.22)');
+      g.addColorStop(1, 'rgba(110,76,32,0.08)');
+    } else {
+      g.addColorStop(0, tc.soft);
+      g.addColorStop(1, 'rgba(0,0,0,0.26)');
+    }
+    cartaoRoundRect(ctx, x, y, boxSize, boxSize, r);
+    ctx.fillStyle = g;
+    ctx.fill();
+    ctx.strokeStyle = tc.main;
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+
+    cartaoRoundRect(ctx, x + 2.5, y + 2.5, boxSize - 5, boxSize - 5, Math.max(4, r - 2));
+    ctx.strokeStyle = estilo === 'pergaminho' ? 'rgba(110,76,32,0.22)' : 'rgba(255,255,255,0.12)';
+    ctx.lineWidth = 0.8;
+    ctx.stroke();
+
+    var strokeCol = estilo === 'pergaminho' ? '#3a2a18' : tc.text;
+    desenharIconeCartao(ctx, tipo, x + boxSize / 2, y + boxSize / 2, Math.round(boxSize * 0.64), strokeCol, tc.main, tc.soft);
+    ctx.restore();
+  }
+
+  function desenharIconeCartao(ctx, tipo, cx, cy, size, strokeColor, accentColor, softColor) {
+    if (!tipo || tipo === 'nenhum') return;
+    ctx.save();
+    ctx.translate(cx - size / 2, cy - size / 2);
+    var s = size / 24;
+    ctx.scale(s, s);
+    ctx.strokeStyle = strokeColor;
+    ctx.lineWidth = 1.5;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    var hi = 'rgba(255,255,255,0.38)';
+    var sh = 'rgba(0,0,0,0.28)';
+
+    if (tipo === 'espada') {
+      var gLam = ctx.createLinearGradient(6, 17, 21, 2);
+      gLam.addColorStop(0, softColor);
+      gLam.addColorStop(0.55, hi);
+      gLam.addColorStop(1, 'rgba(255,255,255,0.72)');
+      ctx.beginPath();
+      ctx.moveTo(21.6, 2.4); ctx.lineTo(16.2, 3.3); ctx.lineTo(6.1, 13.4); ctx.lineTo(8.3, 15.6); ctx.closePath();
+      ctx.fillStyle = gLam; ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(21.6, 2.4); ctx.lineTo(20.7, 7.8); ctx.lineTo(10.6, 17.9); ctx.lineTo(8.3, 15.6); ctx.closePath();
+      ctx.fillStyle = softColor; ctx.fill();
+      ctx.lineWidth = 1.35;
+      ctx.beginPath();
+      ctx.moveTo(21.6, 2.4); ctx.lineTo(16.2, 3.3); ctx.lineTo(6.1, 13.4); ctx.lineTo(10.6, 17.9); ctx.lineTo(20.7, 7.8); ctx.closePath();
+      ctx.stroke();
+      ctx.lineWidth = 0.95; ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+      ctx.beginPath(); ctx.moveTo(19.6, 4.4); ctx.lineTo(8.4, 15.6); ctx.stroke();
+      ctx.strokeStyle = strokeColor;
+      ctx.beginPath();
+      ctx.moveTo(4.0, 12.6);
+      ctx.quadraticCurveTo(6.6, 14.5, 8.2, 16.1);
+      ctx.quadraticCurveTo(9.8, 17.7, 11.4, 20.0);
+      ctx.lineTo(9.8, 20.4);
+      ctx.quadraticCurveTo(8.3, 18.4, 7.0, 17.1);
+      ctx.quadraticCurveTo(5.7, 15.8, 3.6, 14.2); ctx.closePath();
+      ctx.fillStyle = accentColor; ctx.fill();
+      ctx.lineWidth = 1.1; ctx.stroke();
+      ctx.lineWidth = 2.1;
+      ctx.beginPath(); ctx.moveTo(6.7, 17.3); ctx.lineTo(4.6, 19.4); ctx.stroke();
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(3.6, 18.8); ctx.lineTo(5.2, 20.4); ctx.lineTo(3.6, 22.0); ctx.lineTo(2.0, 20.4); ctx.closePath();
+      ctx.fillStyle = accentColor; ctx.fill(); ctx.stroke();
+    } else if (tipo === 'machado') {
+      ctx.beginPath();
+      ctx.moveTo(10.9, 4.6); ctx.lineTo(13.1, 4.6); ctx.lineTo(12.8, 21.0); ctx.lineTo(11.2, 21.0); ctx.closePath();
+      ctx.fillStyle = softColor; ctx.fill(); ctx.lineWidth = 1.15; ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(12.0, 1.8); ctx.lineTo(13.6, 5.0); ctx.lineTo(10.4, 5.0); ctx.closePath();
+      ctx.fillStyle = hi; ctx.fill(); ctx.lineWidth = 1.1; ctx.stroke();
+      ctx.fillStyle = accentColor;
+      ctx.fillRect(10.8, 16.4, 2.4, 3.4); ctx.strokeRect(10.8, 16.4, 2.4, 3.4);
+      ctx.beginPath(); ctx.moveTo(10.4, 20.6); ctx.lineTo(13.6, 20.6); ctx.lineTo(12.0, 22.4); ctx.closePath();
+      ctx.fillStyle = accentColor; ctx.fill(); ctx.stroke();
+      var gAxR = ctx.createLinearGradient(12, 6, 21.5, 13);
+      gAxR.addColorStop(0, softColor); gAxR.addColorStop(0.65, hi); gAxR.addColorStop(1, 'rgba(255,255,255,0.72)');
+      ctx.beginPath();
+      ctx.moveTo(13.0, 7.2); ctx.quadraticCurveTo(16.6, 6.2, 20.0, 3.6);
+      ctx.bezierCurveTo(22.2, 7.8, 22.0, 12.8, 19.6, 16.4); ctx.quadraticCurveTo(16.4, 13.6, 13.0, 12.6); ctx.closePath();
+      ctx.fillStyle = gAxR; ctx.fill(); ctx.lineWidth = 1.25; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(19.3, 4.8); ctx.bezierCurveTo(20.9, 8.2, 20.7, 12.2, 18.9, 15.2);
+      ctx.lineWidth = 1.15; ctx.strokeStyle = 'rgba(255,255,255,0.78)'; ctx.stroke(); ctx.strokeStyle = strokeColor;
+      var gAxL = ctx.createLinearGradient(12, 6, 2.5, 13);
+      gAxL.addColorStop(0, softColor); gAxL.addColorStop(0.75, softColor); gAxL.addColorStop(1, hi);
+      ctx.beginPath();
+      ctx.moveTo(11.0, 7.2); ctx.quadraticCurveTo(7.4, 6.2, 4.0, 3.6);
+      ctx.bezierCurveTo(1.8, 7.8, 2.0, 12.8, 4.4, 16.4); ctx.quadraticCurveTo(7.6, 13.6, 11.0, 12.6); ctx.closePath();
+      ctx.fillStyle = gAxL; ctx.fill(); ctx.lineWidth = 1.25; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(4.7, 4.8); ctx.bezierCurveTo(3.1, 8.2, 3.3, 12.2, 5.1, 15.2);
+      ctx.lineWidth = 1.05; ctx.strokeStyle = 'rgba(255,255,255,0.58)'; ctx.stroke(); ctx.strokeStyle = strokeColor;
+      ctx.beginPath(); ctx.moveTo(12.0, 6.2); ctx.lineTo(14.3, 9.9); ctx.lineTo(12.0, 13.6); ctx.lineTo(9.7, 9.9); ctx.closePath();
+      ctx.fillStyle = accentColor; ctx.fill(); ctx.lineWidth = 1.15; ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,0.72)'; ctx.beginPath(); ctx.arc(12.0, 9.9, 0.85, 0, Math.PI * 2); ctx.fill();
+    } else if (tipo === 'arco') {
+      ctx.save(); ctx.translate(12, 12); ctx.rotate(-Math.PI / 4); ctx.translate(-12, -12);
+      ctx.lineWidth = 1.0; ctx.strokeStyle = 'rgba(255,255,255,0.68)';
+      ctx.beginPath(); ctx.moveTo(6.6, 2.8); ctx.lineTo(3.8, 12.0); ctx.lineTo(6.6, 21.2); ctx.stroke();
+      ctx.strokeStyle = strokeColor;
+      ctx.beginPath();
+      ctx.moveTo(6.2, 2.6); ctx.bezierCurveTo(10.8, 3.0, 14.4, 6.2, 15.6, 12.0);
+      ctx.bezierCurveTo(14.4, 17.8, 10.8, 21.0, 6.2, 21.4); ctx.lineTo(7.4, 19.6);
+      ctx.bezierCurveTo(10.8, 18.8, 12.8, 15.8, 13.4, 12.0); ctx.bezierCurveTo(12.8, 8.2, 10.8, 5.2, 7.4, 4.4); ctx.closePath();
+      var gBow = ctx.createLinearGradient(7, 3, 15, 21);
+      gBow.addColorStop(0, hi); gBow.addColorStop(0.5, softColor); gBow.addColorStop(1, hi);
+      ctx.fillStyle = gBow; ctx.fill(); ctx.lineWidth = 1.25; ctx.stroke();
+      ctx.fillStyle = accentColor;
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(13.1, 9.6, 2.7, 4.8, 1.1); else ctx.rect(13.1, 9.6, 2.7, 4.8);
+      ctx.fill(); ctx.lineWidth = 1.05; ctx.stroke();
+      ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(3.6, 12.0); ctx.lineTo(19.6, 12.0); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(3.2, 12.0); ctx.lineTo(5.6, 9.4); ctx.lineTo(8.0, 9.6); ctx.lineTo(6.2, 12.0);
+      ctx.lineTo(8.0, 14.4); ctx.lineTo(5.6, 14.6); ctx.closePath();
+      ctx.fillStyle = softColor; ctx.fill(); ctx.lineWidth = 1.05; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(22.2, 12.0); ctx.lineTo(16.8, 9.0); ctx.lineTo(18.0, 12.0); ctx.closePath();
+      ctx.fillStyle = 'rgba(255,255,255,0.68)'; ctx.fill();
+      ctx.beginPath(); ctx.moveTo(22.2, 12.0); ctx.lineTo(18.0, 12.0); ctx.lineTo(16.8, 15.0); ctx.closePath();
+      ctx.fillStyle = accentColor; ctx.fill();
+      ctx.beginPath(); ctx.moveTo(22.2, 12.0); ctx.lineTo(16.8, 9.0); ctx.lineTo(18.0, 12.0); ctx.lineTo(16.8, 15.0); ctx.closePath();
+      ctx.lineWidth = 1.15; ctx.stroke();
+      ctx.restore();
+    } else if (tipo === 'armadura') {
+      ctx.beginPath();
+      ctx.moveTo(7.4, 15.2); ctx.lineTo(16.6, 15.2); ctx.lineTo(17.4, 19.6); ctx.lineTo(12.0, 21.6); ctx.lineTo(6.6, 19.6); ctx.closePath();
+      ctx.fillStyle = softColor; ctx.fill(); ctx.lineWidth = 1.2; ctx.stroke();
+      ctx.lineWidth = 0.95; ctx.beginPath(); ctx.moveTo(12.0, 15.4); ctx.lineTo(12.0, 21.4); ctx.moveTo(7.0, 17.6); ctx.lineTo(17.0, 17.6); ctx.stroke();
+      var gArm = ctx.createLinearGradient(6, 5, 13, 15);
+      gArm.addColorStop(0, 'rgba(255,255,255,0.62)'); gArm.addColorStop(0.65, hi); gArm.addColorStop(1, softColor);
+      ctx.beginPath(); ctx.moveTo(8.4, 4.4); ctx.lineTo(12.0, 6.2); ctx.lineTo(12.0, 15.2); ctx.lineTo(7.6, 15.2); ctx.lineTo(6.8, 9.6); ctx.closePath();
+      ctx.fillStyle = gArm; ctx.fill();
+      ctx.beginPath(); ctx.moveTo(15.6, 4.4); ctx.lineTo(12.0, 6.2); ctx.lineTo(12.0, 15.2); ctx.lineTo(16.4, 15.2); ctx.lineTo(17.2, 9.6); ctx.closePath();
+      ctx.fillStyle = softColor; ctx.fill();
+      ctx.beginPath(); ctx.moveTo(8.4, 4.4); ctx.lineTo(12.0, 6.2); ctx.lineTo(15.6, 4.4); ctx.lineTo(17.2, 9.6); ctx.lineTo(16.4, 15.2); ctx.lineTo(7.6, 15.2); ctx.lineTo(6.8, 9.6); ctx.closePath();
+      ctx.lineWidth = 1.25; ctx.stroke();
+      ctx.lineWidth = 0.95; ctx.strokeStyle = 'rgba(255,255,255,0.72)'; ctx.beginPath(); ctx.moveTo(12.0, 6.4); ctx.lineTo(12.0, 14.2); ctx.stroke(); ctx.strokeStyle = strokeColor;
+      ctx.beginPath(); ctx.moveTo(8.6, 4.4); ctx.quadraticCurveTo(4.0, 4.8, 2.6, 8.6); ctx.quadraticCurveTo(3.8, 11.4, 6.8, 11.2); ctx.quadraticCurveTo(7.6, 8.2, 8.6, 4.4); ctx.closePath();
+      ctx.fillStyle = hi; ctx.fill(); ctx.lineWidth = 1.2; ctx.stroke();
+      ctx.lineWidth = 0.85; ctx.beginPath(); ctx.moveTo(3.6, 8.2); ctx.quadraticCurveTo(5.6, 8.6, 7.4, 7.4); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(15.4, 4.4); ctx.quadraticCurveTo(20.0, 4.8, 21.4, 8.6); ctx.quadraticCurveTo(20.2, 11.4, 17.2, 11.2); ctx.quadraticCurveTo(16.4, 8.2, 15.4, 4.4); ctx.closePath();
+      ctx.fillStyle = softColor; ctx.fill(); ctx.lineWidth = 1.2; ctx.stroke();
+      ctx.lineWidth = 0.85; ctx.beginPath(); ctx.moveTo(20.4, 8.2); ctx.quadraticCurveTo(18.4, 8.6, 16.6, 7.4); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(8.6, 4.4); ctx.quadraticCurveTo(12.0, 3.0, 15.4, 4.4); ctx.lineTo(12.0, 6.2); ctx.closePath();
+      ctx.fillStyle = accentColor; ctx.fill(); ctx.lineWidth = 1.05; ctx.stroke();
+      ctx.fillStyle = accentColor; ctx.fillRect(7.4, 13.9, 9.2, 1.8); ctx.lineWidth = 1.0; ctx.strokeRect(7.4, 13.9, 9.2, 1.8);
+      ctx.fillStyle = 'rgba(255,255,255,0.78)'; ctx.fillRect(11.0, 14.1, 2.0, 1.4);
+    } else if (tipo === 'escudo') {
+      ctx.beginPath(); ctx.moveTo(12.0, 2.4); ctx.lineTo(19.8, 5.2); ctx.lineTo(19.2, 12.6); ctx.quadraticCurveTo(18.4, 18.4, 12.0, 21.6); ctx.quadraticCurveTo(5.6, 18.4, 4.8, 12.6); ctx.lineTo(4.2, 5.2); ctx.closePath();
+      ctx.fillStyle = softColor; ctx.fill();
+      var gSh = ctx.createLinearGradient(4.5, 4, 12.5, 19);
+      gSh.addColorStop(0, 'rgba(255,255,255,0.62)'); gSh.addColorStop(0.6, hi); gSh.addColorStop(1, softColor);
+      ctx.beginPath(); ctx.moveTo(12.0, 2.4); ctx.lineTo(4.2, 5.2); ctx.lineTo(4.8, 12.6); ctx.quadraticCurveTo(5.6, 18.4, 12.0, 21.6); ctx.closePath();
+      ctx.fillStyle = gSh; ctx.fill();
+      ctx.beginPath(); ctx.moveTo(12.0, 2.4); ctx.lineTo(19.8, 5.2); ctx.lineTo(19.2, 12.6); ctx.quadraticCurveTo(18.4, 18.4, 12.0, 21.6); ctx.quadraticCurveTo(5.6, 18.4, 4.8, 12.6); ctx.lineTo(4.2, 5.2); ctx.closePath();
+      ctx.lineWidth = 1.3; ctx.stroke();
+      ctx.lineWidth = 0.95; ctx.beginPath(); ctx.moveTo(12.0, 4.6); ctx.lineTo(17.6, 6.7); ctx.lineTo(17.1, 12.3); ctx.quadraticCurveTo(16.4, 16.7, 12.0, 19.2); ctx.quadraticCurveTo(7.6, 16.7, 6.9, 12.3); ctx.lineTo(6.4, 6.7); ctx.closePath(); ctx.stroke();
+      ctx.lineWidth = 0.85; ctx.strokeStyle = 'rgba(255,255,255,0.65)'; ctx.beginPath(); ctx.moveTo(12.0, 4.8); ctx.lineTo(12.0, 19.0); ctx.stroke(); ctx.strokeStyle = strokeColor;
+      ctx.beginPath(); ctx.moveTo(12.0, 7.6); ctx.lineTo(15.2, 11.4); ctx.lineTo(12.0, 15.4); ctx.lineTo(8.8, 11.4); ctx.closePath();
+      ctx.fillStyle = accentColor; ctx.fill();
+      ctx.beginPath(); ctx.moveTo(12.0, 7.6); ctx.lineTo(12.0, 15.4); ctx.lineTo(8.8, 11.4); ctx.closePath();
+      ctx.fillStyle = 'rgba(255,255,255,0.42)'; ctx.fill();
+      ctx.beginPath(); ctx.moveTo(12.0, 7.6); ctx.lineTo(15.2, 11.4); ctx.lineTo(12.0, 15.4); ctx.lineTo(8.8, 11.4); ctx.closePath();
+      ctx.lineWidth = 1.1; ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,0.75)';
+      [[6.8, 6.8], [17.2, 6.8], [12.0, 19.0]].forEach(function (rv) { ctx.beginPath(); ctx.arc(rv[0], rv[1], 0.65, 0, Math.PI * 2); ctx.fill(); });
+    } else if (tipo === 'cajado') {
+      ctx.save(); ctx.translate(12, 12); ctx.rotate(-Math.PI / 4); ctx.translate(-12, -12);
+      var gOrb = ctx.createRadialGradient(17.8, 12.0, 0.6, 17.8, 12.0, 6.2);
+      gOrb.addColorStop(0, accentColor); gOrb.addColorStop(0.55, softColor); gOrb.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = gOrb; ctx.beginPath(); ctx.arc(17.8, 12.0, 6.2, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(2.0, 11.2); ctx.lineTo(13.2, 10.6); ctx.lineTo(13.2, 13.4); ctx.lineTo(2.0, 12.8); ctx.closePath();
+      ctx.fillStyle = softColor; ctx.fill(); ctx.lineWidth = 1.2; ctx.stroke();
+      ctx.lineWidth = 0.75; ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.beginPath(); ctx.moveTo(3.2, 11.5); ctx.lineTo(12.2, 11.2); ctx.stroke(); ctx.strokeStyle = strokeColor;
+      ctx.fillStyle = accentColor; ctx.beginPath(); ctx.moveTo(1.2, 12.0); ctx.lineTo(3.0, 10.8); ctx.lineTo(3.0, 13.2); ctx.closePath(); ctx.fill(); ctx.lineWidth = 1.0; ctx.stroke();
+      ctx.fillStyle = accentColor; ctx.fillRect(10.8, 10.1, 1.8, 3.8); ctx.strokeRect(10.8, 10.1, 1.8, 3.8);
+      ctx.beginPath(); ctx.moveTo(12.8, 10.4); ctx.bezierCurveTo(14.0, 6.4, 18.2, 5.8, 20.6, 8.2); ctx.bezierCurveTo(18.0, 7.6, 15.2, 8.6, 14.4, 11.1); ctx.closePath();
+      ctx.fillStyle = hi; ctx.fill(); ctx.lineWidth = 1.15; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(12.8, 13.6); ctx.bezierCurveTo(14.0, 17.6, 18.2, 18.2, 20.6, 15.8); ctx.bezierCurveTo(18.0, 16.4, 15.2, 15.4, 14.4, 12.9); ctx.closePath();
+      ctx.fillStyle = softColor; ctx.fill(); ctx.lineWidth = 1.15; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(22.4, 12.0); ctx.lineTo(18.2, 9.2); ctx.lineTo(14.8, 12.0); ctx.lineTo(18.2, 14.8); ctx.closePath();
+      ctx.fillStyle = accentColor; ctx.fill();
+      ctx.beginPath(); ctx.moveTo(22.4, 12.0); ctx.lineTo(18.2, 9.2); ctx.lineTo(14.8, 12.0); ctx.closePath();
+      ctx.fillStyle = 'rgba(255,255,255,0.52)'; ctx.fill();
+      ctx.beginPath(); ctx.moveTo(22.4, 12.0); ctx.lineTo(18.2, 9.2); ctx.lineTo(14.8, 12.0); ctx.lineTo(18.2, 14.8); ctx.closePath();
+      ctx.lineWidth = 1.15; ctx.stroke();
+      ctx.lineWidth = 0.8; ctx.strokeStyle = 'rgba(255,255,255,0.78)'; ctx.beginPath(); ctx.moveTo(16.0, 12.0); ctx.lineTo(21.2, 12.0); ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,0.88)';
+      [[15.8, 5.2, 1.3], [21.6, 17.6, 1.1]].forEach(function (st) {
+        var sx = st[0], sy = st[1], sr = st[2];
+        ctx.beginPath();
+        ctx.moveTo(sx, sy - sr); ctx.lineTo(sx + sr * 0.3, sy - sr * 0.3); ctx.lineTo(sx + sr, sy); ctx.lineTo(sx + sr * 0.3, sy + sr * 0.3);
+        ctx.lineTo(sx, sy + sr); ctx.lineTo(sx - sr * 0.3, sy + sr * 0.3); ctx.lineTo(sx - sr, sy); ctx.lineTo(sx - sr * 0.3, sy - sr * 0.3);
+        ctx.closePath(); ctx.fill();
+      });
+      ctx.restore();
+    } else if (tipo === 'anel') {
+      var gGem = ctx.createRadialGradient(12.0, 6.6, 0.5, 12.0, 6.6, 5.6);
+      gGem.addColorStop(0, accentColor); gGem.addColorStop(0.55, softColor); gGem.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = gGem; ctx.beginPath(); ctx.arc(12.0, 6.6, 5.6, 0, Math.PI * 2); ctx.fill();
+      var gRing = ctx.createLinearGradient(5, 9, 19, 21);
+      gRing.addColorStop(0, 'rgba(255,255,255,0.68)'); gRing.addColorStop(0.45, hi); gRing.addColorStop(1, softColor);
+      ctx.beginPath(); ctx.arc(12.0, 14.8, 6.8, 0, Math.PI * 2, false); ctx.arc(12.0, 14.8, 4.3, 0, Math.PI * 2, true);
+      ctx.fillStyle = gRing; ctx.fill('evenodd');
+      ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(12.0, 14.8, 6.8, 0, Math.PI * 2); ctx.stroke();
+      ctx.lineWidth = 1.05; ctx.beginPath(); ctx.arc(12.0, 14.8, 4.3, 0, Math.PI * 2); ctx.stroke();
+      ctx.lineWidth = 0.9; ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.beginPath(); ctx.arc(12.0, 14.8, 5.5, Math.PI * 0.95, Math.PI * 1.42); ctx.stroke(); ctx.strokeStyle = strokeColor;
+      ctx.beginPath(); ctx.moveTo(8.6, 9.2); ctx.lineTo(10.0, 7.6); ctx.lineTo(14.0, 7.6); ctx.lineTo(15.4, 9.2); ctx.lineTo(13.8, 10.6); ctx.lineTo(10.2, 10.6); ctx.closePath();
+      ctx.fillStyle = hi; ctx.fill(); ctx.lineWidth = 1.05; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(7.8, 6.4); ctx.lineTo(9.8, 3.2); ctx.lineTo(14.2, 3.2); ctx.lineTo(16.2, 6.4); ctx.lineTo(12.0, 10.0); ctx.closePath();
+      ctx.fillStyle = accentColor; ctx.fill();
+      ctx.beginPath(); ctx.moveTo(7.8, 6.4); ctx.lineTo(9.8, 3.2); ctx.lineTo(14.2, 3.2); ctx.lineTo(12.0, 6.4); ctx.closePath();
+      ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.fill();
+      ctx.beginPath(); ctx.moveTo(7.8, 6.4); ctx.lineTo(9.8, 3.2); ctx.lineTo(14.2, 3.2); ctx.lineTo(16.2, 6.4); ctx.lineTo(12.0, 10.0); ctx.closePath();
+      ctx.lineWidth = 1.2; ctx.stroke();
+      ctx.lineWidth = 0.85; ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+      ctx.beginPath(); ctx.moveTo(8.2, 6.4); ctx.lineTo(15.8, 6.4); ctx.moveTo(10.2, 3.4); ctx.lineTo(12.0, 9.6); ctx.moveTo(13.8, 3.4); ctx.lineTo(12.0, 9.6); ctx.stroke();
+    } else if (tipo === 'bomba') {
+      var gSpk = ctx.createRadialGradient(19.6, 4.6, 0.4, 19.6, 4.6, 4.8);
+      gSpk.addColorStop(0, 'rgba(255,245,200,0.95)'); gSpk.addColorStop(0.45, accentColor); gSpk.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = gSpk; ctx.beginPath(); ctx.arc(19.6, 4.6, 4.8, 0, Math.PI * 2); ctx.fill();
+      var gBom = ctx.createRadialGradient(7.6, 12.0, 0.8, 10.2, 14.8, 7.2);
+      gBom.addColorStop(0, 'rgba(255,255,255,0.58)'); gBom.addColorStop(0.35, hi); gBom.addColorStop(0.8, softColor); gBom.addColorStop(1, sh);
+      ctx.beginPath(); ctx.arc(10.2, 14.8, 6.6, 0, Math.PI * 2); ctx.fillStyle = gBom; ctx.fill(); ctx.lineWidth = 1.3; ctx.stroke();
+      ctx.save(); ctx.beginPath(); ctx.arc(10.2, 14.8, 6.3, 0, Math.PI * 2); ctx.clip();
+      ctx.lineWidth = 2.0; ctx.strokeStyle = accentColor; ctx.beginPath(); ctx.moveTo(4.0, 12.6); ctx.quadraticCurveTo(10.2, 16.0, 16.8, 16.8); ctx.stroke();
+      ctx.lineWidth = 0.8; ctx.strokeStyle = strokeColor; ctx.beginPath(); ctx.moveTo(4.0, 11.7); ctx.quadraticCurveTo(10.2, 15.1, 16.8, 15.9); ctx.stroke();
+      ctx.restore();
+      ctx.lineWidth = 1.4; ctx.strokeStyle = 'rgba(255,255,255,0.78)'; ctx.beginPath(); ctx.arc(10.2, 14.8, 4.5, Math.PI * 1.12, Math.PI * 1.50); ctx.stroke(); ctx.strokeStyle = strokeColor;
+      ctx.beginPath(); ctx.moveTo(13.0, 8.6); ctx.lineTo(15.8, 11.4); ctx.lineTo(17.4, 9.8); ctx.lineTo(14.6, 7.0); ctx.closePath();
+      ctx.fillStyle = accentColor; ctx.fill(); ctx.lineWidth = 1.15; ctx.stroke();
+      ctx.lineWidth = 1.45; ctx.beginPath(); ctx.moveTo(16.0, 8.4); ctx.bezierCurveTo(17.2, 6.2, 18.8, 7.0, 19.6, 4.6); ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,0.95)';
+      var fx = 19.6, fy = 4.6;
+      ctx.beginPath();
+      ctx.moveTo(fx, fy - 2.9); ctx.lineTo(fx + 0.7, fy - 0.7); ctx.lineTo(fx + 2.9, fy); ctx.lineTo(fx + 0.7, fy + 0.7);
+      ctx.lineTo(fx, fy + 2.9); ctx.lineTo(fx - 0.7, fy + 0.7); ctx.lineTo(fx - 2.9, fy); ctx.lineTo(fx - 0.7, fy - 0.7);
+      ctx.closePath(); ctx.fill();
+    } else if (tipo === 'pocao') {
+      ctx.beginPath(); ctx.moveTo(9.8, 2.2); ctx.lineTo(14.2, 2.2); ctx.lineTo(13.6, 5.2); ctx.lineTo(10.4, 5.2); ctx.closePath();
+      ctx.fillStyle = accentColor; ctx.fill(); ctx.lineWidth = 1.1; ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(10.2, 5.2); ctx.lineTo(10.2, 8.6); ctx.bezierCurveTo(5.6, 10.6, 4.4, 14.8, 5.8, 18.2);
+      ctx.quadraticCurveTo(7.4, 21.0, 12.0, 21.0); ctx.quadraticCurveTo(16.6, 21.0, 18.2, 18.2);
+      ctx.bezierCurveTo(19.6, 14.8, 18.4, 10.6, 13.8, 8.6); ctx.lineTo(13.8, 5.2); ctx.closePath();
+      ctx.fillStyle = softColor; ctx.fill();
+      var gLiq = ctx.createRadialGradient(11.0, 16.2, 0.8, 12.0, 16.5, 6.8);
+      gLiq.addColorStop(0, 'rgba(255,255,255,0.65)'); gLiq.addColorStop(0.45, accentColor); gLiq.addColorStop(1, softColor);
+      ctx.beginPath();
+      ctx.moveTo(5.9, 13.8); ctx.quadraticCurveTo(12.0, 12.4, 18.1, 13.8);
+      ctx.bezierCurveTo(19.0, 15.8, 18.4, 18.4, 16.8, 19.6); ctx.quadraticCurveTo(14.8, 20.6, 12.0, 20.6);
+      ctx.quadraticCurveTo(9.2, 20.6, 7.2, 19.6); ctx.bezierCurveTo(5.6, 18.4, 5.0, 15.8, 5.9, 13.8); ctx.closePath();
+      ctx.fillStyle = gLiq; ctx.fill();
+      ctx.lineWidth = 1.0; ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.beginPath(); ctx.moveTo(6.2, 13.8); ctx.quadraticCurveTo(12.0, 12.5, 17.8, 13.8); ctx.stroke(); ctx.strokeStyle = strokeColor;
+      ctx.lineWidth = 1.25; ctx.beginPath();
+      ctx.moveTo(10.2, 5.2); ctx.lineTo(10.2, 8.6); ctx.bezierCurveTo(5.6, 10.6, 4.4, 14.8, 5.8, 18.2);
+      ctx.quadraticCurveTo(7.4, 21.0, 12.0, 21.0); ctx.quadraticCurveTo(16.6, 21.0, 18.2, 18.2);
+      ctx.bezierCurveTo(19.6, 14.8, 18.4, 10.6, 13.8, 8.6); ctx.lineTo(13.8, 5.2); ctx.stroke();
+      ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(8.8, 5.2); ctx.lineTo(15.2, 5.2); ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,0.82)';
+      ctx.beginPath(); ctx.arc(10.4, 16.6, 1.05, 0, Math.PI * 2); ctx.arc(13.6, 17.8, 0.8, 0, Math.PI * 2); ctx.arc(12.4, 14.8, 0.55, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.72)'; ctx.lineWidth = 1.15; ctx.beginPath(); ctx.moveTo(7.2, 12.2); ctx.quadraticCurveTo(6.2, 15.2, 7.6, 17.8); ctx.stroke();
+    } else if (tipo === 'instrumento') {
+      ctx.lineWidth = 0.85; ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+      [8.8, 10.4, 12.0, 13.6, 15.2].forEach(function (cx2) { ctx.beginPath(); ctx.moveTo(cx2, 5.8); ctx.lineTo(cx2, 16.4); ctx.stroke(); });
+      ctx.strokeStyle = strokeColor;
+      ctx.beginPath(); ctx.moveTo(6.6, 15.8); ctx.bezierCurveTo(3.2, 12.4, 3.6, 6.2, 7.4, 3.4); ctx.lineTo(8.8, 4.8); ctx.bezierCurveTo(6.2, 7.2, 6.0, 11.4, 8.2, 14.6); ctx.closePath();
+      ctx.fillStyle = hi; ctx.fill(); ctx.lineWidth = 1.15; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(17.4, 15.8); ctx.bezierCurveTo(20.8, 12.4, 20.4, 6.2, 16.6, 3.4); ctx.lineTo(15.2, 4.8); ctx.bezierCurveTo(17.8, 7.2, 18.0, 11.4, 15.8, 14.6); ctx.closePath();
+      ctx.fillStyle = softColor; ctx.fill(); ctx.lineWidth = 1.15; ctx.stroke();
+      ctx.fillStyle = accentColor; ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(6.2, 4.8, 11.6, 1.9, 0.8); else ctx.rect(6.2, 4.8, 11.6, 1.9);
+      ctx.fill(); ctx.lineWidth = 1.05; ctx.stroke();
+      var gLyr = ctx.createLinearGradient(6, 14, 18, 21);
+      gLyr.addColorStop(0, hi); gLyr.addColorStop(0.5, accentColor); gLyr.addColorStop(1, softColor);
+      ctx.beginPath(); ctx.moveTo(6.2, 15.0); ctx.quadraticCurveTo(12.0, 13.4, 17.8, 15.0); ctx.quadraticCurveTo(17.0, 20.0, 12.0, 21.0); ctx.quadraticCurveTo(7.0, 20.0, 6.2, 15.0); ctx.closePath();
+      ctx.fillStyle = gLyr; ctx.fill(); ctx.lineWidth = 1.25; ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,0.78)'; ctx.fillRect(9.2, 16.0, 5.6, 1.1);
+      ctx.beginPath(); ctx.arc(12.0, 18.8, 1.0, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  }
+
   function desenharCartaoCanvas(item, estilo) {
     if (!cartaoCanvasEl || !item) return;
     var ctx = cartaoCanvasEl.getContext('2d');
@@ -13757,7 +14521,12 @@
     var W = 520;
     var pad = 28;
     var innerW = W - pad * 2;
-    var tc = CARTAO_TIER_COLORS[item.tier] || CARTAO_TIER_COLORS.B;
+    var tc = (cartaoCor !== 'tier' && CARTAO_CORES_CUSTOM[cartaoCor])
+      ? CARTAO_CORES_CUSTOM[cartaoCor]
+      : (CARTAO_TIER_COLORS[item.tier] || CARTAO_TIER_COLORS.B);
+    var iconeAtivo = cartaoIcone === 'auto' ? (item.iconeAuto || 'espada') : cartaoIcone;
+    var hasIcon = iconeAtivo && iconeAtivo !== 'nenhum';
+    var iconOffset = hasIcon ? 60 : 0;
 
     var palettes = {
       forja: {
@@ -13794,14 +14563,20 @@
     var pal = palettes[estilo] || palettes.forja;
 
     ctx.font = 'bold 25px ' + pal.serif;
-    var titleLines = cartaoWrapText(ctx, item.nome, innerW - 96);
+    var titleLines = cartaoWrapText(ctx, item.nome, innerW - 96 - iconOffset);
+    ctx.font = '13.5px system-ui, sans-serif';
+    var subLines = item.sub ? cartaoWrapText(ctx, item.sub, innerW - iconOffset) : [];
     ctx.font = '600 13px system-ui, sans-serif';
     var matLines = item.mats ? cartaoWrapText(ctx, item.mats, innerW - 24) : [];
     ctx.font = '14px system-ui, sans-serif';
     var vantWrapped = (item.vant || []).map(function (v) { return cartaoWrapText(ctx, v, innerW - 42); });
     var desvWrapped = (item.desv || []).map(function (d) { return cartaoWrapText(ctx, d, innerW - 42); });
+    ctx.font = 'italic 13px ' + pal.serif;
+    var notaLines = item.nota ? cartaoWrapText(ctx, item.nota, innerW) : [];
 
-    var H = 36 + titleLines.length * 31 + (item.sub ? 24 : 0) + 14;
+    var headerH = titleLines.length * 31 + (subLines.length ? subLines.length * 19 + 5 : 0);
+    if (hasIcon && headerH < 52) headerH = 52;
+    var H = 36 + headerH + 14;
     H += 66;
     if (matLines.length) H += matLines.length * 19 + 32;
     if (vantWrapped.length) {
@@ -13813,6 +14588,9 @@
       H += 22;
       desvWrapped.forEach(function (ls) { H += ls.length * 20 + 6; });
       H += 8;
+    }
+    if (notaLines.length) {
+      H += notaLines.length * 19 + 14;
     }
     H += 46;
 
@@ -13853,6 +14631,9 @@
     ctx.fill();
 
     var y = 36;
+    if (hasIcon) {
+      desenharEmblemaIconeCartao(ctx, iconeAtivo, pad, y, 48, tc, estilo);
+    }
     var tierTxt = item.tier === 'Artefato' ? 'ARTEFATO' : 'TIER ' + item.tier;
     ctx.font = 'bold 11.5px system-ui, sans-serif';
     var tw = ctx.measureText(tierTxt).width + 20;
@@ -13863,20 +14644,24 @@
     ctx.textBaseline = 'middle';
     ctx.fillText(tierTxt, W - pad - tw + 10, y + 12.5);
 
+    var titleX = pad + iconOffset;
     ctx.fillStyle = pal.text;
     ctx.font = 'bold 25px ' + pal.serif;
     ctx.textBaseline = 'top';
     titleLines.forEach(function (line) {
-      ctx.fillText(line, pad, y);
+      ctx.fillText(line, titleX, y);
       y += 31;
     });
 
-    if (item.sub) {
+    if (subLines.length) {
       ctx.fillStyle = pal.dim;
       ctx.font = '13.5px system-ui, sans-serif';
-      ctx.fillText(item.sub, pad, y + 2);
-      y += 24;
+      subLines.forEach(function (sln, idx) {
+        ctx.fillText(sln, titleX, y + 2 + idx * 19);
+      });
+      y += subLines.length * 19 + 5;
     }
+    if (hasIcon && y < 36 + 52) y = 36 + 52;
     y += 14;
 
     var kpis = [
@@ -13964,6 +14749,16 @@
       y += 6;
     }
 
+    if (notaLines.length) {
+      ctx.fillStyle = pal.dim;
+      ctx.font = 'italic 13px ' + pal.serif;
+      notaLines.forEach(function (nl) {
+        ctx.fillText(nl, pad, y);
+        y += 19;
+      });
+      y += 14;
+    }
+
     ctx.strokeStyle = pal.border;
     ctx.beginPath();
     ctx.moveTo(pad, H - 36);
@@ -14036,6 +14831,24 @@
       cartaoEfeitosBtn.setAttribute('aria-pressed', cartaoEfeitosOn ? 'true' : 'false');
       cartaoEfeitosBtn.textContent = (nomesEf[cartaoEstilo] || 'Efeitos do modo') + ': ' + (cartaoEfeitosOn ? 'Ligado' : 'Desligado');
     }
+    if (cartaoIconeSel) cartaoIconeSel.value = cartaoIcone;
+    if (cartaoCorSel) cartaoCorSel.value = cartaoCor;
+  }
+
+  if (cartaoIconeSel) {
+    cartaoIconeSel.addEventListener('change', function () {
+      cartaoIcone = CARTAO_ICONES_VALIDOS[cartaoIconeSel.value] ? cartaoIconeSel.value : 'auto';
+      safeStorageSet(CARTAO_ICONE_KEY, cartaoIcone);
+      atualizarPreviewCartao();
+    });
+  }
+  if (cartaoCorSel) {
+    cartaoCorSel.addEventListener('change', function () {
+      var v = cartaoCorSel.value;
+      cartaoCor = (v === 'tier' || CARTAO_CORES_CUSTOM[v]) ? v : 'tier';
+      safeStorageSet(CARTAO_COR_KEY, cartaoCor);
+      atualizarPreviewCartao();
+    });
   }
 
   if (cartaoEfeitosBtn) {
@@ -14176,6 +14989,46 @@
       copiarTexto(cartaoMarkdownVtt(it)).then(function () {
         morphBtn(cartaoMdVttBtn, ICON_CHECK + ' Copiado');
         showToast('Cartão copiado em Markdown para Obsidian / VTT.');
+      });
+    });
+  }
+
+  if (cartaoCopyImgBtn) {
+    cartaoCopyImgBtn.addEventListener('click', function () {
+      if (!cartaoCanvasEl) return;
+      atualizarPreviewCartao();
+      if (typeof navigator === 'undefined' || !navigator.clipboard || typeof navigator.clipboard.write !== 'function' || typeof ClipboardItem === 'undefined') {
+        showToast('Seu navegador não permite copiar imagem direto (use Baixar PNG).');
+        return;
+      }
+      cartaoCanvasEl.toBlob(function (blob) {
+        if (!blob) {
+          showToast('Não foi possível gerar a imagem para copiar.');
+          return;
+        }
+        navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]).then(function () {
+          morphBtn(cartaoCopyImgBtn, ICON_CHECK + ' Copiada');
+          showToast('Imagem PNG 2× HD copiada! Use Ctrl+V no Discord ou WhatsApp.');
+        }).catch(function () {
+          showToast('Permissão negada para copiar imagem (use Baixar PNG).');
+        });
+      }, 'image/png');
+    });
+  }
+
+  if (cartaoJsonVttBtn) {
+    cartaoJsonVttBtn.addEventListener('click', function () {
+      var it = itemCartaoComEdicao();
+      if (!it) return;
+      var icAtivo = cartaoIcone === 'auto' ? (it.iconeAuto || 'espada') : cartaoIcone;
+      var json = gerarJsonVttCartao(it, {
+        tipo: it.oficina || 'equipment',
+        icone: icAtivo,
+        cor: cartaoCor
+      });
+      copiarTexto(json).then(function () {
+        morphBtn(cartaoJsonVttBtn, ICON_CHECK + ' Copiado');
+        showToast('JSON (VTT) copiado para a área de transferência.');
       });
     });
   }
@@ -15303,6 +16156,9 @@
   var hbVivoEl = document.getElementById('hb-mat-vivo');
   var hbPesadoEl = document.getElementById('hb-mat-pesado');
   var hbVantEl = document.getElementById('hb-mat-vant');
+  var hbDesvEl = document.getElementById('hb-mat-desv');
+  var hbSearchWrapEl = document.getElementById('hb-mat-search-wrap');
+  var hbSearchEl = document.getElementById('hb-mat-search');
   var hbSaveBtn = document.getElementById('hb-mat-save-btn');
   var hbExportBtn = document.getElementById('hb-mat-export-btn');
   var hbImportBtn = document.getElementById('hb-mat-import-btn');
@@ -15342,6 +16198,7 @@
 
   function renderHomebrewMaterials() {
     if (hbCountEl) hbCountEl.textContent = HOMEBREW_MATERIALS.length + (HOMEBREW_MATERIALS.length === 1 ? ' salvo' : ' salvos');
+    if (hbSearchWrapEl) hbSearchWrapEl.hidden = HOMEBREW_MATERIALS.length < 3;
     if (!hbListEl) return;
     hbListEl.innerHTML = '';
     if (!HOMEBREW_MATERIALS.length) {
@@ -15351,7 +16208,14 @@
       hbListEl.appendChild(p);
       return;
     }
+    var qHb = hbSearchEl && HOMEBREW_MATERIALS.length >= 3 ? normalizeSearch(hbSearchEl.value || '') : '';
+    var exibidos = 0;
     HOMEBREW_MATERIALS.forEach(function (m, idx) {
+      if (qHb) {
+        var alvo = normalizeSearch((m.nome || '') + ' ' + (m.categoria || '') + ' tier ' + (m.tier || '') + ' ' + (m.vantagens || '') + ' ' + (m.desvantagens || ''));
+        if (alvo.indexOf(qHb) === -1) return;
+      }
+      exibidos++;
       var card = document.createElement('div');
       card.className = 'forj-card';
       var head = document.createElement('div');
@@ -15381,8 +16245,24 @@
         if (hbVivoEl) hbVivoEl.value = m.materialVivo ? '1' : '0';
         if (hbPesadoEl) hbPesadoEl.value = m.forcaPesado ? '1' : '0';
         if (hbVantEl) hbVantEl.value = m.vantagens || '';
+        if (hbDesvEl) hbDesvEl.value = m.desvantagens || '';
         if (hbSaveBtn) hbSaveBtn.textContent = 'Atualizar material';
         if (hbNomeEl) hbNomeEl.focus();
+      });
+      var dupBtn = document.createElement('button');
+      dupBtn.type = 'button';
+      dupBtn.className = 'btn-ghost li-open-btn';
+      dupBtn.textContent = 'Duplicar';
+      dupBtn.addEventListener('click', function () {
+        var copia = Object.assign({}, m, {
+          id: 'hb_mat_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+          nome: m.nome + ' (cópia)'
+        });
+        prepareMaterialBlob(copia);
+        HOMEBREW_MATERIALS.splice(idx + 1, 0, copia);
+        saveHomebrewMaterials();
+        renderHomebrewMaterials();
+        showToast('Material duplicado: ' + copia.nome);
       });
       var useBtn = document.createElement('button');
       useBtn.type = 'button';
@@ -15411,6 +16291,7 @@
         });
       });
       acts.appendChild(editBtn);
+      acts.appendChild(dupBtn);
       acts.appendChild(useBtn);
       acts.appendChild(rmBtn);
       head.appendChild(title);
@@ -15419,12 +16300,25 @@
       if (m.vantagens) {
         var desc = document.createElement('p');
         desc.className = 'forj-card-desc';
-        desc.textContent = m.vantagens;
+        desc.textContent = '+ ' + m.vantagens;
         card.appendChild(desc);
+      }
+      if (m.desvantagens) {
+        var descD = document.createElement('p');
+        descD.className = 'forj-card-desc';
+        descD.textContent = '− ' + m.desvantagens;
+        card.appendChild(descD);
       }
       hbListEl.appendChild(card);
     });
+    if (!exibidos && qHb) {
+      var pEmpty = document.createElement('p');
+      pEmpty.className = 'mao-obra-note';
+      pEmpty.textContent = 'Nenhum material homebrew corresponde à busca.';
+      hbListEl.appendChild(pEmpty);
+    }
   }
+  if (hbSearchEl) hbSearchEl.addEventListener('input', renderHomebrewMaterials);
 
   if (hbSaveBtn) {
     hbSaveBtn.addEventListener('click', function () {
@@ -15445,7 +16339,7 @@
         materialVivo: hbVivoEl ? hbVivoEl.value === '1' : false,
         forcaPesado: hbPesadoEl ? hbPesadoEl.value === '1' : false,
         vantagens: (hbVantEl && hbVantEl.value ? hbVantEl.value : '').trim(),
-        desvantagens: '',
+        desvantagens: (hbDesvEl && hbDesvEl.value ? hbDesvEl.value : '').trim(),
         homebrew: true
       };
       prepareMaterialBlob(reg);
@@ -15458,6 +16352,7 @@
       }
       if (hbNomeEl) hbNomeEl.value = '';
       if (hbVantEl) hbVantEl.value = '';
+      if (hbDesvEl) hbDesvEl.value = '';
       saveHomebrewMaterials();
       renderHomebrewMaterials();
       showToast((editando ? 'Material homebrew atualizado: ' : 'Material homebrew salvo e disponível na busca: ') + nome);
@@ -15606,6 +16501,17 @@
         if (hbEqSaveBtn) hbEqSaveBtn.textContent = 'Atualizar equipamento';
         if (hbEqNomeEl) hbEqNomeEl.focus();
       });
+      var dupEqBtn = document.createElement('button');
+      dupEqBtn.type = 'button';
+      dupEqBtn.className = 'btn-ghost li-open-btn';
+      dupEqBtn.textContent = 'Duplicar';
+      dupEqBtn.addEventListener('click', function () {
+        var copia = Object.assign({}, eq, { nome: eq.nome + ' (cópia)' });
+        HOMEBREW_EQUIPS.splice(idx + 1, 0, copia);
+        saveHomebrewEquips();
+        renderHomebrewEquips();
+        showToast('Equipamento duplicado: ' + copia.nome);
+      });
       var useBtn = document.createElement('button');
       useBtn.type = 'button';
       useBtn.className = 'btn-ghost li-open-btn';
@@ -15637,6 +16543,7 @@
         });
       });
       acts.appendChild(editBtn);
+      acts.appendChild(dupEqBtn);
       acts.appendChild(useBtn);
       acts.appendChild(rmBtn);
       head.appendChild(title);
@@ -16346,8 +17253,7 @@
 
   function limiteSintonizacao() {
     var nv = state ? Math.max(1, Math.min(20, Math.floor(num(state.nivelForjador, 1)))) : 1;
-    var progOff = state && state.modoProgressao === false;
-    return (nv >= 10 || progOff) ? 4 : 3;
+    return getLimiteSintonizacao(nv, state ? state.modoProgressao : true);
   }
 
   function renderSintonizados() {
@@ -16358,9 +17264,13 @@
       sintBadgeEl.textContent = qtd + '/' + lim + (qtd > lim ? ' (excedido!)' : '');
     }
     if (sintNoteEl) {
-      sintNoteEl.textContent = lim >= 4
-        ? 'No 10º nível (Perito em Itens Mágicos, p. 129) você pode sintonizar até 4 itens mágicos ao mesmo tempo.'
-        : 'Limite atual: até 3 itens mágicos sintonizados (sobe para 4 no 10º nível com Perito em Itens Mágicos, p. 129).';
+      if (REGRAS_CASA && REGRAS_CASA.sintonizacaoLimite !== 'padrao') {
+        sintNoteEl.textContent = 'Limite ajustado por Regras da Casa: até ' + lim + ' itens mágicos sintonizados ao mesmo tempo.';
+      } else {
+        sintNoteEl.textContent = lim >= 4
+          ? 'No 10º nível (Perito em Itens Mágicos, p. 129) você pode sintonizar até 4 itens mágicos ao mesmo tempo.'
+          : 'Limite atual: até 3 itens mágicos sintonizados (sobe para 4 no 10º nível com Perito em Itens Mágicos, p. 129).';
+      }
     }
     if (!sintListEl) return;
     sintListEl.innerHTML = '';
@@ -16589,6 +17499,112 @@
     });
   }
   renderNotasOficina();
+
+  // Regras da Casa opcionais (100% padrão do Guia quando não alterado)
+  var REGRAS_CASA_KEY = 'forjador-regras-casa-v1';
+  try {
+    var rawRc = localStorage.getItem(REGRAS_CASA_KEY);
+    if (rawRc) REGRAS_CASA = sanitizarRegrasCasa(JSON.parse(rawRc));
+  } catch (e) {}
+
+  var rcDetailsEl = document.getElementById('regras-casa-details');
+  var rcBadgeTopEl = document.getElementById('regras-casa-badge');
+  var rcCountEl = document.getElementById('regras-casa-count');
+  var rcHorasEl = document.getElementById('rc-horas-dia');
+  var rcArtesaoEl = document.getElementById('rc-artesao-desc');
+  var rcTbCustoEl = document.getElementById('rc-tb-custo');
+  var rcEcoMultEl = document.getElementById('rc-eco-mult');
+  var rcSintLimEl = document.getElementById('rc-sint-lim');
+  var rcResetBtn = document.getElementById('rc-reset-btn');
+
+  function saveRegrasCasa() {
+    safeStorageSet(REGRAS_CASA_KEY, JSON.stringify(REGRAS_CASA));
+  }
+
+  function aplicarRegrasCasaEmTudo() {
+    if (typeof update === 'function') update();
+    if (typeof updateMagicos === 'function') updateMagicos();
+    if (typeof updateBombas === 'function') updateBombas();
+    if (typeof updateHerbal === 'function') updateHerbal();
+    if (typeof renderLista === 'function') renderLista();
+    if (typeof renderForjadorRef === 'function') renderForjadorRef();
+    if (typeof renderSintonizados === 'function') renderSintonizados();
+    if (typeof renderTrabalhoBracalUI === 'function') renderTrabalhoBracalUI();
+    if (typeof renderEconomiaForjador === 'function') renderEconomiaForjador();
+  }
+
+  function renderRegrasCasa() {
+    var rc = sanitizarRegrasCasa(REGRAS_CASA);
+    REGRAS_CASA = rc;
+    var ativo = regrasCasaAtivas(rc);
+    if (rcHorasEl) rcHorasEl.value = String(rc.horasDia);
+    if (rcArtesaoEl) rcArtesaoEl.value = String(rc.artesaoDesconto);
+    if (rcTbCustoEl) rcTbCustoEl.value = String(rc.trabalhoBracalCusto);
+    if (rcEcoMultEl) rcEcoMultEl.value = String(rc.economiaMult);
+    if (rcSintLimEl) rcSintLimEl.value = String(rc.sintonizacaoLimite);
+    if (rcBadgeTopEl) rcBadgeTopEl.hidden = !ativo;
+    if (rcCountEl) {
+      if (!ativo) {
+        rcCountEl.textContent = 'Padrão do Guia';
+      } else {
+        var diffs = [];
+        if (rc.horasDia !== 12) diffs.push(rc.horasDia + 'h/dia');
+        if (rc.artesaoDesconto !== 20) diffs.push('Artesão ' + rc.artesaoDesconto + '%');
+        if (rc.trabalhoBracalCusto !== 25) diffs.push('TB ' + rc.trabalhoBracalCusto + ' PO');
+        if (rc.economiaMult !== 1) diffs.push('Eco ' + rc.economiaMult + '×');
+        if (rc.sintonizacaoLimite !== 'padrao') diffs.push('Sint. ' + rc.sintonizacaoLimite);
+        rcCountEl.textContent = diffs.join(' · ');
+      }
+    }
+  }
+
+  function onChangeRegraCasa() {
+    REGRAS_CASA = sanitizarRegrasCasa({
+      horasDia: rcHorasEl ? rcHorasEl.value : 12,
+      artesaoDesconto: rcArtesaoEl ? rcArtesaoEl.value : 20,
+      trabalhoBracalCusto: rcTbCustoEl ? rcTbCustoEl.value : 25,
+      economiaMult: rcEcoMultEl ? rcEcoMultEl.value : 1,
+      sintonizacaoLimite: rcSintLimEl ? rcSintLimEl.value : 'padrao'
+    });
+    saveRegrasCasa();
+    renderRegrasCasa();
+    aplicarRegrasCasaEmTudo();
+  }
+
+  [rcHorasEl, rcArtesaoEl, rcTbCustoEl, rcEcoMultEl, rcSintLimEl].forEach(function (el) {
+    if (!el) return;
+    el.addEventListener('change', onChangeRegraCasa);
+  });
+
+  if (rcBadgeTopEl && rcDetailsEl) {
+    rcBadgeTopEl.addEventListener('click', function () {
+      rcDetailsEl.open = true;
+      rcDetailsEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+  }
+
+  if (rcResetBtn) {
+    rcResetBtn.addEventListener('click', function () {
+      if (!regrasCasaAtivas(REGRAS_CASA)) {
+        showToast('As regras já estão no padrão do Guia.');
+        return;
+      }
+      var prev = JSON.stringify(REGRAS_CASA);
+      REGRAS_CASA = Object.assign({}, REGRAS_CASA_PADRAO);
+      saveRegrasCasa();
+      renderRegrasCasa();
+      aplicarRegrasCasaEmTudo();
+      showToast('Regras restauradas para o padrão do Guia.', 'Desfazer', function () {
+        REGRAS_CASA = sanitizarRegrasCasa(JSON.parse(prev));
+        saveRegrasCasa();
+        renderRegrasCasa();
+        aplicarRegrasCasaEmTudo();
+      });
+    });
+  }
+
+  renderRegrasCasa();
+  if (regrasCasaAtivas(REGRAS_CASA)) aplicarRegrasCasaEmTudo();
   // Estoque de Matéria-Prima (Mochila de Forja)
   var EST_MAT_KEY = 'forjador-estoque-mat-v1';
   var estoqueMateriais = [];
@@ -17044,16 +18060,17 @@
     tbBoxEl.hidden = !liberado;
     if (!liberado) return;
     var prog = forjadorProgresso(nv, state ? state.arquetipoForjador : 'geral', state);
+    var custoInv = getTrabalhoBracalCusto();
     if (tbDadosBadgeEl) tbDadosBadgeEl.textContent = prog.trabalhoBracalDados + ' PO';
     if (tbPreviewNoteEl) {
       var rawG = tbGanhoInputEl ? tbGanhoInputEl.value : '';
       if (rawG !== '' && isFinite(parseFloat(rawG))) {
         var g = Math.max(0, num(rawG, 0));
-        var liq = g - 25;
+        var liq = g - custoInv;
         var sinal = liq > 0 ? '+' : (liq < 0 ? '−' : '');
-        tbPreviewNoteEl.textContent = 'Investe 25 PO, recebe ' + fmtMoeda(g) + ' → líquido: ' + sinal + fmtMoeda(Math.abs(liq)) + '.';
+        tbPreviewNoteEl.textContent = 'Investe ' + fmtMoeda(custoInv) + ', recebe ' + fmtMoeda(g) + ' → líquido: ' + sinal + fmtMoeda(Math.abs(liq)) + '.';
       } else {
-        tbPreviewNoteEl.textContent = 'Role ' + prog.trabalhoBracalDados + ' na mesa e digite o total ganho para lançar o líquido na Carteira.';
+        tbPreviewNoteEl.textContent = 'Role ' + prog.trabalhoBracalDados + ' na mesa (investe ' + fmtMoeda(custoInv) + ') e digite o total ganho para lançar o líquido na Carteira.';
       }
     }
   }
@@ -17069,7 +18086,8 @@
       }
       var nv = state ? state.nivelForjador : 2;
       var ganho = num(raw, 0);
-      var res = calcularTrabalhoBracal(nv, ganho, carteira, 25);
+      var custoInv = getTrabalhoBracalCusto();
+      var res = calcularTrabalhoBracal(nv, ganho, carteira, custoInv);
       if (!res.ok) {
         showToast(res.msg);
         return;
@@ -17079,7 +18097,7 @@
       carteira.po = res.novoSaldo.po;
       carteira.pp = res.novoSaldo.pp;
       carteira.pc = res.novoSaldo.pc;
-      var motivo = 'Trabalho Braçal (8h · ' + res.dados + ' = ' + fmtMoeda(res.ganhoPo) + ' − 25 PO)';
+      var motivo = 'Trabalho Braçal (8h · ' + res.dados + ' = ' + fmtMoeda(res.ganhoPo) + ' − ' + fmtMoeda(custoInv) + ')';
       if (res.deltaPc !== 0) {
         carteira.hist = [{ deltaPc: res.deltaPc, motivo: motivo }].concat(carteira.hist || []).slice(0, 20);
       }
@@ -17570,6 +18588,7 @@
   // Backup completo (.json) v2 no rodapé: validação, prévia seletiva, Mesclar/Substituir e Desfazer
   var ULTIMO_BACKUP_KEY = 'forjador-ultimo-backup-v1';
   var backupExportBtn = document.getElementById('backup-export-btn');
+  var fichaMdExportBtn = document.getElementById('ficha-md-export-btn');
   var backupImportBtn = document.getElementById('backup-import-btn');
   var backupFileInput = document.getElementById('backup-file-input');
   var backupLastMetaEl = document.getElementById('backup-last-meta');
@@ -17614,14 +18633,16 @@
   renderUltimoBackupMeta();
 
   function lerPrefsCartaoAtuais() {
-    var estilo = 'oficina', autor = '', efeitos = true;
+    var estilo = 'oficina', autor = '', efeitos = true, icone = 'auto', cor = 'tier';
     try {
       estilo = localStorage.getItem('forjador-cartao-estilo-v1') || 'oficina';
       autor = localStorage.getItem('forjador-cartao-autor-v1') || '';
       var ef = localStorage.getItem('forjador-cartao-efeitos-v1');
       efeitos = ef !== '0';
+      icone = localStorage.getItem('forjador-cartao-icone-v1') || 'auto';
+      cor = localStorage.getItem('forjador-cartao-cor-v1') || 'tier';
     } catch (e) {}
-    return { estilo: estilo, autor: autor, efeitos: efeitos };
+    return { estilo: estilo, autor: autor, efeitos: efeitos, icone: icone, cor: cor };
   }
 
   function gravarPrefsCartao(p) {
@@ -17629,9 +18650,13 @@
     safeStorageSet('forjador-cartao-estilo-v1', p.estilo || 'oficina');
     safeStorageSet('forjador-cartao-autor-v1', p.autor || '');
     safeStorageSet('forjador-cartao-efeitos-v1', p.efeitos === false ? '0' : '1');
+    safeStorageSet('forjador-cartao-icone-v1', p.icone || 'auto');
+    safeStorageSet('forjador-cartao-cor-v1', p.cor || 'tier');
     if (typeof cartaoEstilo !== 'undefined') cartaoEstilo = p.estilo || 'oficina';
     if (typeof cartaoAutorSalvo !== 'undefined') cartaoAutorSalvo = p.autor || '';
     if (typeof cartaoEfeitosOn !== 'undefined') cartaoEfeitosOn = p.efeitos !== false;
+    if (typeof cartaoIcone !== 'undefined') cartaoIcone = p.icone || 'auto';
+    if (typeof cartaoCor !== 'undefined') cartaoCor = p.cor || 'tier';
   }
 
   function coletarSnapshotAtual() {
@@ -17658,6 +18683,7 @@
       }),
       itensSintonizados: JSON.parse(JSON.stringify(typeof itensSintonizados !== 'undefined' ? itensSintonizados : [])),
       notasOficina: JSON.parse(JSON.stringify(typeof notasOficina !== 'undefined' ? notasOficina : { texto: '', lembretes: [] })),
+      regrasCasa: JSON.parse(JSON.stringify(typeof REGRAS_CASA !== 'undefined' ? REGRAS_CASA : REGRAS_CASA_PADRAO)),
       preferenciasCartao: lerPrefsCartaoAtuais()
     };
   }
@@ -17742,6 +18768,12 @@
       notasOficina = sanitizarNotasOficina(dados.notasOficina);
       if (typeof saveNotasOficina === 'function') saveNotasOficina();
       if (typeof renderNotasOficina === 'function') renderNotasOficina();
+    }
+    if (dados.regrasCasa && typeof dados.regrasCasa === 'object') {
+      REGRAS_CASA = sanitizarRegrasCasa(dados.regrasCasa);
+      if (typeof saveRegrasCasa === 'function') saveRegrasCasa();
+      if (typeof renderRegrasCasa === 'function') renderRegrasCasa();
+      if (typeof aplicarRegrasCasaEmTudo === 'function') aplicarRegrasCasaEmTudo();
     }
     if (dados.preferenciasCartao) {
       gravarPrefsCartao(dados.preferenciasCartao);
@@ -17968,6 +19000,10 @@
         } else if (typeof NOTAS_KEY !== 'undefined' && ev.key === NOTAS_KEY && typeof notasOficina !== 'undefined') {
           notasOficina = sanitizarNotasOficina(JSON.parse(ev.newValue));
           if (typeof renderNotasOficina === 'function') renderNotasOficina();
+        } else if (typeof REGRAS_CASA_KEY !== 'undefined' && ev.key === REGRAS_CASA_KEY) {
+          REGRAS_CASA = sanitizarRegrasCasa(JSON.parse(ev.newValue));
+          if (typeof renderRegrasCasa === 'function') renderRegrasCasa();
+          if (typeof aplicarRegrasCasaEmTudo === 'function') aplicarRegrasCasaEmTudo();
         } else if (ev.key === ULTIMO_BACKUP_KEY) {
           renderUltimoBackupMeta();
         }
@@ -17983,6 +19019,25 @@
         showToast('Conexão restabelecida.');
       });
     }
+  }
+
+  if (fichaMdExportBtn) {
+    fichaMdExportBtn.addEventListener('click', function () {
+      var snap = coletarSnapshotAtual();
+      var dataIso = new Date().toISOString().slice(0, 10);
+      snap.dataIso = dataIso;
+      var md = gerarFichaOficinaMarkdown(snap);
+      var blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'oficina-forjador-' + dataIso + '.md';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      showToast('Ficha da Oficina (.md) exportada para Obsidian / Notion.');
+    });
   }
 })();
 

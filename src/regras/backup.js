@@ -17,6 +17,7 @@
     { key: 'homebrewEquips', label: 'Equipamentos Homebrew', escalar: false },
     { key: 'itensSintonizados', label: 'Itens Mágicos Sintonizados', escalar: false },
     { key: 'notasOficina', label: 'Caderno da Oficina e Lembretes', escalar: false },
+    { key: 'regrasCasa', label: 'Regras da Casa da mesa', escalar: true },
     { key: 'preferenciasCartao', label: 'Preferências do Cartão PNG', escalar: true }
   ];
 
@@ -284,11 +285,15 @@
 
   function sanitizarPrefsCartao(p) {
     if (!p || typeof p !== 'object') return null;
-    var estilos = ['oficina', 'forja', 'arcano', 'bombas', 'herbalismo', 'pergaminho', 'mitica'];
+    var estilos = ['oficina', 'forja', 'arcano', 'bombas', 'herbalismo', 'pergaminho', 'carta', 'mitica'];
+    var icones = ['auto', 'espada', 'machado', 'arco', 'armadura', 'escudo', 'cajado', 'anel', 'bomba', 'pocao', 'instrumento', 'nenhum'];
+    var cores = ['tier', 'ouro', 'rubi', 'esmeralda', 'safira', 'ametista', 'obsidiana'];
     return {
       estilo: estilos.indexOf(p.estilo) !== -1 ? p.estilo : 'oficina',
       autor: typeof p.autor === 'string' ? p.autor.slice(0, 60) : '',
-      efeitos: p.efeitos !== false
+      efeitos: p.efeitos !== false,
+      icone: icones.indexOf(p.icone) !== -1 ? p.icone : 'auto',
+      cor: cores.indexOf(p.cor) !== -1 ? p.cor : 'tier'
     };
   }
 
@@ -314,6 +319,9 @@
     if (Array.isArray(data.homebrewEquips)) out.homebrewEquips = sanitizarHomebrewEquips(data.homebrewEquips);
     if (Array.isArray(data.itensSintonizados)) out.itensSintonizados = sanitizarSintonizados(data.itensSintonizados);
     if (data.notasOficina && typeof data.notasOficina === 'object') out.notasOficina = sanitizarNotasOficina(data.notasOficina);
+    if (data.regrasCasa && typeof data.regrasCasa === 'object') {
+      out.regrasCasa = sanitizarRegrasCasa(data.regrasCasa);
+    }
     if (data.preferenciasCartao && typeof data.preferenciasCartao === 'object') {
       out.preferenciasCartao = sanitizarPrefsCartao(data.preferenciasCartao);
     }
@@ -360,6 +368,12 @@
       var nL = limpo.notasOficina.lembretes.length;
       var temTxt = !!limpo.notasOficina.texto.trim();
       return (temTxt ? 'notas' : 'sem texto') + (nL ? ' · ' + nL + (nL === 1 ? ' lembrete' : ' lembretes') : '');
+    }
+    if (key === 'regrasCasa') {
+      var rc = limpo.regrasCasa;
+      return regrasCasaAtivas(rc)
+        ? (rc.horasDia + 'h/dia · Artesão ' + rc.artesaoDesconto + '% · Eco ' + rc.economiaMult + '×')
+        : 'Padrão do Guia';
     }
     if (key === 'preferenciasCartao') {
       var p = limpo.preferenciasCartao;
@@ -428,6 +442,7 @@
     if (sel.estoqueRamos && limpo.estoqueRamos) res.estoqueRamos = limpo.estoqueRamos;
     if (sel.estoquePolvora && typeof limpo.estoquePolvora === 'number') res.estoquePolvora = limpo.estoquePolvora;
     if (sel.usosDescanso && limpo.usosDescanso) res.usosDescanso = limpo.usosDescanso;
+    if (sel.regrasCasa && limpo.regrasCasa) res.regrasCasa = limpo.regrasCasa;
     if (sel.preferenciasCartao && limpo.preferenciasCartao) res.preferenciasCartao = limpo.preferenciasCartao;
 
     if (sel.lista && Array.isArray(limpo.lista)) {

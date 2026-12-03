@@ -24,6 +24,9 @@
   var hbVivoEl = document.getElementById('hb-mat-vivo');
   var hbPesadoEl = document.getElementById('hb-mat-pesado');
   var hbVantEl = document.getElementById('hb-mat-vant');
+  var hbDesvEl = document.getElementById('hb-mat-desv');
+  var hbSearchWrapEl = document.getElementById('hb-mat-search-wrap');
+  var hbSearchEl = document.getElementById('hb-mat-search');
   var hbSaveBtn = document.getElementById('hb-mat-save-btn');
   var hbExportBtn = document.getElementById('hb-mat-export-btn');
   var hbImportBtn = document.getElementById('hb-mat-import-btn');
@@ -63,6 +66,7 @@
 
   function renderHomebrewMaterials() {
     if (hbCountEl) hbCountEl.textContent = HOMEBREW_MATERIALS.length + (HOMEBREW_MATERIALS.length === 1 ? ' salvo' : ' salvos');
+    if (hbSearchWrapEl) hbSearchWrapEl.hidden = HOMEBREW_MATERIALS.length < 3;
     if (!hbListEl) return;
     hbListEl.innerHTML = '';
     if (!HOMEBREW_MATERIALS.length) {
@@ -72,7 +76,14 @@
       hbListEl.appendChild(p);
       return;
     }
+    var qHb = hbSearchEl && HOMEBREW_MATERIALS.length >= 3 ? normalizeSearch(hbSearchEl.value || '') : '';
+    var exibidos = 0;
     HOMEBREW_MATERIALS.forEach(function (m, idx) {
+      if (qHb) {
+        var alvo = normalizeSearch((m.nome || '') + ' ' + (m.categoria || '') + ' tier ' + (m.tier || '') + ' ' + (m.vantagens || '') + ' ' + (m.desvantagens || ''));
+        if (alvo.indexOf(qHb) === -1) return;
+      }
+      exibidos++;
       var card = document.createElement('div');
       card.className = 'forj-card';
       var head = document.createElement('div');
@@ -102,8 +113,24 @@
         if (hbVivoEl) hbVivoEl.value = m.materialVivo ? '1' : '0';
         if (hbPesadoEl) hbPesadoEl.value = m.forcaPesado ? '1' : '0';
         if (hbVantEl) hbVantEl.value = m.vantagens || '';
+        if (hbDesvEl) hbDesvEl.value = m.desvantagens || '';
         if (hbSaveBtn) hbSaveBtn.textContent = 'Atualizar material';
         if (hbNomeEl) hbNomeEl.focus();
+      });
+      var dupBtn = document.createElement('button');
+      dupBtn.type = 'button';
+      dupBtn.className = 'btn-ghost li-open-btn';
+      dupBtn.textContent = 'Duplicar';
+      dupBtn.addEventListener('click', function () {
+        var copia = Object.assign({}, m, {
+          id: 'hb_mat_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+          nome: m.nome + ' (cópia)'
+        });
+        prepareMaterialBlob(copia);
+        HOMEBREW_MATERIALS.splice(idx + 1, 0, copia);
+        saveHomebrewMaterials();
+        renderHomebrewMaterials();
+        showToast('Material duplicado: ' + copia.nome);
       });
       var useBtn = document.createElement('button');
       useBtn.type = 'button';
@@ -132,6 +159,7 @@
         });
       });
       acts.appendChild(editBtn);
+      acts.appendChild(dupBtn);
       acts.appendChild(useBtn);
       acts.appendChild(rmBtn);
       head.appendChild(title);
@@ -140,12 +168,25 @@
       if (m.vantagens) {
         var desc = document.createElement('p');
         desc.className = 'forj-card-desc';
-        desc.textContent = m.vantagens;
+        desc.textContent = '+ ' + m.vantagens;
         card.appendChild(desc);
+      }
+      if (m.desvantagens) {
+        var descD = document.createElement('p');
+        descD.className = 'forj-card-desc';
+        descD.textContent = '− ' + m.desvantagens;
+        card.appendChild(descD);
       }
       hbListEl.appendChild(card);
     });
+    if (!exibidos && qHb) {
+      var pEmpty = document.createElement('p');
+      pEmpty.className = 'mao-obra-note';
+      pEmpty.textContent = 'Nenhum material homebrew corresponde à busca.';
+      hbListEl.appendChild(pEmpty);
+    }
   }
+  if (hbSearchEl) hbSearchEl.addEventListener('input', renderHomebrewMaterials);
 
   if (hbSaveBtn) {
     hbSaveBtn.addEventListener('click', function () {
@@ -166,7 +207,7 @@
         materialVivo: hbVivoEl ? hbVivoEl.value === '1' : false,
         forcaPesado: hbPesadoEl ? hbPesadoEl.value === '1' : false,
         vantagens: (hbVantEl && hbVantEl.value ? hbVantEl.value : '').trim(),
-        desvantagens: '',
+        desvantagens: (hbDesvEl && hbDesvEl.value ? hbDesvEl.value : '').trim(),
         homebrew: true
       };
       prepareMaterialBlob(reg);
@@ -179,6 +220,7 @@
       }
       if (hbNomeEl) hbNomeEl.value = '';
       if (hbVantEl) hbVantEl.value = '';
+      if (hbDesvEl) hbDesvEl.value = '';
       saveHomebrewMaterials();
       renderHomebrewMaterials();
       showToast((editando ? 'Material homebrew atualizado: ' : 'Material homebrew salvo e disponível na busca: ') + nome);
@@ -327,6 +369,17 @@
         if (hbEqSaveBtn) hbEqSaveBtn.textContent = 'Atualizar equipamento';
         if (hbEqNomeEl) hbEqNomeEl.focus();
       });
+      var dupEqBtn = document.createElement('button');
+      dupEqBtn.type = 'button';
+      dupEqBtn.className = 'btn-ghost li-open-btn';
+      dupEqBtn.textContent = 'Duplicar';
+      dupEqBtn.addEventListener('click', function () {
+        var copia = Object.assign({}, eq, { nome: eq.nome + ' (cópia)' });
+        HOMEBREW_EQUIPS.splice(idx + 1, 0, copia);
+        saveHomebrewEquips();
+        renderHomebrewEquips();
+        showToast('Equipamento duplicado: ' + copia.nome);
+      });
       var useBtn = document.createElement('button');
       useBtn.type = 'button';
       useBtn.className = 'btn-ghost li-open-btn';
@@ -358,6 +411,7 @@
         });
       });
       acts.appendChild(editBtn);
+      acts.appendChild(dupEqBtn);
       acts.appendChild(useBtn);
       acts.appendChild(rmBtn);
       head.appendChild(title);

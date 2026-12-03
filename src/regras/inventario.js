@@ -407,7 +407,9 @@
 
     // Sintonização (p. 129)
     if (Array.isArray(d.itensSintonizados) && d.itensSintonizados.length) {
-      var limSint = (nv >= 10 || st.modoProgressao === false) ? 4 : 3;
+      var limSint = typeof getLimiteSintonizacao === 'function'
+        ? getLimiteSintonizacao(nv, st.modoProgressao)
+        : ((nv >= 10 || st.modoProgressao === false) ? 4 : 3);
       var sintNomes = d.itensSintonizados.map(function (s) { return s.nome; }).join(', ');
       linhas.push('✨ **Sintonizados (' + d.itensSintonizados.length + '/' + limSint + '):** ' + sintNomes);
     }
@@ -428,7 +430,8 @@
   function calcularTrabalhoBracal(nivel, ganhoBrutoPo, carteiraAtual, custoInvestimentoPo) {
     var nv = Math.max(1, Math.min(20, Math.floor(num(nivel, 2))));
     var prog = typeof forjadorProgresso === 'function' ? forjadorProgresso(nv, 'geral', {}) : { trabalhoBracalDados: '1d100' };
-    var investimentoPo = custoInvestimentoPo != null ? Math.max(0, num(custoInvestimentoPo, 25)) : 25;
+    var padraoInv = typeof getTrabalhoBracalCusto === 'function' ? getTrabalhoBracalCusto() : 25;
+    var investimentoPo = custoInvestimentoPo != null ? Math.max(0, num(custoInvestimentoPo, padraoInv)) : padraoInv;
     var investPc = Math.round(investimentoPo * 100);
     var ganhoPo = Math.max(0, num(ganhoBrutoPo, 0));
     var ganhoPc = Math.round(ganhoPo * 100);
@@ -486,4 +489,214 @@
       ativosAntes: ativosAntes,
       expirados: expirados
     };
+  }
+
+  // Exportação da Lista da sessão em CSV (com BOM UTF-8 para Excel e Google Sheets)
+  function _csvCell(val) {
+    var s = val == null ? '' : String(val);
+    if (/[",\r\n;]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+
+  function gerarCsvLista(listaArr) {
+    var rows = Array.isArray(listaArr) ? listaArr : [];
+    var header = ['Item', 'Oficina', 'Qtd', 'Custo Unitário (PO)', 'Total (PO)', 'Horas Totais', 'Peso Total (kg)', 'Status', 'Detalhes'];
+    var linhas = [header.map(_csvCell).join(',')];
+    rows.forEach(function (r) {
+      if (!r || typeof r !== 'object') return;
+      var q = Math.max(1, Math.floor(num(r.qtd, 1)));
+      var unit = num(r.valor != null ? r.valor : r.po, 0);
+      var tot = unit * q;
+      var horas = r.horas != null ? (num(r.horas, 0) * q) : '';
+      var peso = r.pesoKg != null ? (num(r.pesoKg, 0) * q) : '';
+      var status = r.feito ? 'Concluído' : 'Pendente';
+      var det = [];
+      if (Array.isArray(r.mats) && r.mats.length) det.push(r.mats.join(' + '));
+      if (Array.isArray(r.mods) && r.mods.length) det.push(r.mods.join(', '));
+      if (r.detalhes) det.push(r.detalhes);
+      linhas.push([
+        r.nome || 'Item',
+        r.oficina || 'forja',
+        q,
+        unit.toFixed(2),
+        tot.toFixed(2),
+        horas === '' ? '' : (Math.round(horas * 100) / 100),
+        peso === '' ? '' : (Math.round(peso * 100) / 100),
+        status,
+        det.join(' · ')
+      ].map(_csvCell).join(','));
+    });
+    return '\uFEFF' + linhas.join('\r\n');
+  }
+
+  // Exportação consolidada da Ficha da Oficina em Markdown (.md) para Obsidian / Notion
+  function gerarFichaOficinaMarkdown(dados) {
+    var d = dados || {};
+    var st = d.state || {};
+    var nv = Math.max(1, Math.min(20, Math.floor(num(st.nivelForjador, 1))));
+    var arq = ARQ_NOMES_RESUMO[st.arquetipoForjador] || 'Geral';
+    var bp = typeof forjadorBp === 'function' ? forjadorBp(nv) : (2 + Math.floor((nv - 1) / 4));
+    var dataIso = d.dataIso || new Date().toISOString().slice(0, 10);
+    var out = [
+      '# Ficha da Oficina — Forjador Nv. ' + nv + ' (' + arq + ')',
+      '',
+      '- **Data:** ' + dataIso,
+      '- **Bônus de Proficiência:** +' + bp,
+      '- **Oficina ativa:** ' + (st.oficina || 'forja')
+    ];
+
+    if (d.regrasCasa && typeof regrasCasaAtivas === 'function' && regrasCasaAtivas(d.regrasCasa)) {
+      var rc = d.regrasCasa;
+      var rcPartes = [];
+      if (rc.horasDia !== 12) rcPartes.push(rc.horasDia + 'h/dia');
+      if (rc.artesaoDesconto !== 20) rcPartes.push('Artesão ' + rc.artesaoDesconto + '%');
+      if (rc.trabalhoBracalCusto !== 25) rcPartes.push('Trabalho Braçal ' + fmtMoeda(rc.trabalhoBracalCusto));
+      if (rc.economiaMult !== 1) rcPartes.push('Economia ' + rc.economiaMult + '×');
+      if (rc.sintonizacaoLimite !== 'padrao') rcPartes.push('Sintonização máx. ' + rc.sintonizacaoLimite);
+      out.push('- **Regras da Casa ativas:** ' + rcPartes.join(' · '));
+    }
+
+    // Carteira
+    out.push('', '## Carteira');
+    if (d.carteira) {
+      var saldoPc = carteiraParaPc(d.carteira);
+      out.push('**Saldo atual:** ' + fmtMoeda(saldoPc / 100) + ' (' + (d.carteira.po || 0) + ' PO · ' + (d.carteira.pp || 0) + ' PP · ' + (d.carteira.pc || 0) + ' PC)');
+      if (Array.isArray(d.carteira.hist) && d.carteira.hist.length) {
+        out.push('', '### Últimas movimentações');
+        d.carteira.hist.slice(0, 10).forEach(function (h) {
+          var sinal = h.deltaPc >= 0 ? '+' : '−';
+          out.push('- ' + sinal + fmtMoeda(Math.abs(h.deltaPc) / 100) + ' — ' + (h.motivo || 'Movimentação'));
+        });
+      }
+    } else {
+      out.push('_Sem saldo registrado._');
+    }
+
+    // Lista da sessão
+    out.push('', '## Lista da Sessão');
+    if (Array.isArray(d.lista) && d.lista.length) {
+      out.push('| Status | Item | Oficina | Qtd | Total | Horas |', '| --- | --- | --- | ---: | ---: | ---: |');
+      d.lista.forEach(function (r) {
+        var q = Math.max(1, Math.floor(num(r.qtd, 1)));
+        var tot = num(r.valor != null ? r.valor : r.po, 0) * q;
+        var hTxt = r.horas != null ? (fmt(num(r.horas, 0) * q) + 'h') : '—';
+        out.push('| ' + (r.feito ? '[x]' : '[ ]') + ' | ' + String(r.nome || 'Item').replace(/\|/g, '/') + ' | ' + (r.oficina || 'forja') + ' | ' + q + ' | ' + fmtMoeda(tot) + ' | ' + hTxt + ' |');
+      });
+    } else {
+      out.push('_Lista vazia._');
+    }
+
+    // Estoque de Matéria-Prima
+    if (Array.isArray(d.estoqueMateriais) && d.estoqueMateriais.length) {
+      out.push('', '## Estoque de Matéria-Prima');
+      d.estoqueMateriais.forEach(function (x) {
+        out.push('- **' + x.nome + ':** ' + fmtKg(x.kg) + (x.notas ? ' — ' + x.notas : ''));
+      });
+    }
+
+    // Durabilidade
+    if (Array.isArray(d.itensDurabilidade) && d.itensDurabilidade.length) {
+      out.push('', '## Durabilidade dos Itens');
+      d.itensDurabilidade.forEach(function (it) {
+        var oleo = it.oleoDias > 0 ? ' · Óleo (' + it.oleoDias + 'd)' : '';
+        out.push('- **' + it.nome + ':** ' + it.atualDado + ' / ' + it.maxDado + oleo);
+      });
+    }
+
+    // Manutenção Diária
+    if (Array.isArray(d.manutGrupo) && d.manutGrupo.length) {
+      out.push('', '## Manutenção Diária (24h)');
+      d.manutGrupo.forEach(function (m) {
+        var mels = Array.isArray(m.melhorias) && m.melhorias.length ? ' — ' + m.melhorias.join(', ') : '';
+        out.push('- **' + m.nome + '**' + mels);
+      });
+    }
+
+    // Itens Sintonizados
+    if (Array.isArray(d.itensSintonizados) && d.itensSintonizados.length) {
+      var limS = typeof getLimiteSintonizacao === 'function' ? getLimiteSintonizacao(nv, st.modoProgressao, d.regrasCasa) : 3;
+      out.push('', '## Itens Mágicos Sintonizados (' + d.itensSintonizados.length + '/' + limS + ')');
+      d.itensSintonizados.forEach(function (it) {
+        out.push('- **' + it.nome + '** (' + (it.raridade || 'Raro') + ')' + (it.nota ? ' — ' + it.nota : ''));
+      });
+    }
+
+    // Receitas Descobertas
+    if (d.receitasDescobertas && typeof d.receitasDescobertas === 'object') {
+      var rarosKeys = d.receitasDescobertas.raros ? Object.keys(d.receitasDescobertas.raros) : [];
+      var magList = Array.isArray(d.receitasDescobertas.magicos) ? d.receitasDescobertas.magicos : [];
+      if (rarosKeys.length || magList.length) {
+        out.push('', '## Receitas Descobertas');
+        rarosKeys.forEach(function (id) {
+          var mat = typeof materialById === 'function' ? materialById(id) : null;
+          var nm = mat ? (mat.nome + ' (Tier ' + mat.tier + ')') : id;
+          var nota = d.receitasDescobertas.raros[id] && d.receitasDescobertas.raros[id].nota ? ' — ' + d.receitasDescobertas.raros[id].nota : '';
+          out.push('- **Material raro:** ' + nm + nota);
+        });
+        magList.forEach(function (m) {
+          out.push('- **Item mágico:** ' + m.nome + ' (' + (m.raridade || 'Raro') + ')' + (m.nota ? ' — ' + m.nota : ''));
+        });
+      }
+    }
+
+    // Caderno da Oficina
+    if (d.notasOficina && (d.notasOficina.texto || (Array.isArray(d.notasOficina.lembretes) && d.notasOficina.lembretes.length))) {
+      out.push('', '## Caderno da Oficina e Campanha');
+      if (d.notasOficina.texto && d.notasOficina.texto.trim()) {
+        out.push('', d.notasOficina.texto.trim());
+      }
+      if (Array.isArray(d.notasOficina.lembretes) && d.notasOficina.lembretes.length) {
+        out.push('', '### Lembretes');
+        d.notasOficina.lembretes.forEach(function (l) {
+          out.push('- [' + (l.feito ? 'x' : ' ') + '] ' + l.texto);
+        });
+      }
+    }
+
+    return out.join('\n') + '\n';
+  }
+
+  // Detecção automática de ícone vetorial para o Cartão PNG (10 silhuetas)
+  function detectarIconeCartao(dados, st) {
+    var d = dados || {};
+    var s = st || {};
+    var ofi = d.oficina || s.oficina || 'forja';
+    var texto = normalizeSearch((d.nome || '') + ' ' + (d.sub || '') + ' ' + (s.equipNome || ''));
+    if (ofi === 'herbalismo' || /\b(pocao|elixir|veneno|oleo|pomada|antidoto|balsamo|tonico|frasco)\b/.test(texto)) return 'pocao';
+    if (ofi === 'bombas' || /\b(bomba|polvora|granada|explosivo|foguete|mina|fumaca|estilhaco)\b/.test(texto)) return 'bomba';
+    if (/\b(lira|alaude|flauta|harpa|tambor|corneta|gaita|violino|instrumento|bandolim)\b/.test(texto)) return 'instrumento';
+    if (/\b(escudo|broquel|paves)\b/.test(texto)) return 'escudo';
+    if (/\b(anel|amuleto|colar|pingente|broche|bracelete|tiara|coroa|talisma|joia)\b/.test(texto)) return 'anel';
+    if (/\b(arco|besta|flecha|virote|municao|funda|zarabatana|dardo)\b/.test(texto) || s.tipoItem === 'municao') return 'arco';
+    if (/\b(machado|martelo|maca|malho|mangual|marreta|alabarda|picareta|clava|bordao)\b/.test(texto)) return 'machado';
+    if (/\b(armadura|peitoral|cota|gibao|couro|placa|brunea|elmo|capacete|greva|manopla|manto)\b/.test(texto) || s.tipoItem === 'armadura') return 'armadura';
+    if (ofi === 'arcano' || /\b(cajado|varinha|bastao|orbe|grimorio|foco|cetro|pergaminho|runa)\b/.test(texto)) return 'cajado';
+    return 'espada';
+  }
+
+  // JSON estruturado do Cartão para Foundry VTT / Roll20 / macros
+  function gerarJsonVttCartao(item, opts) {
+    var it = item || {};
+    var o = opts || {};
+    return JSON.stringify({
+      schema: 'calculadora-forjador-vtt-v1',
+      name: it.nome || 'Item',
+      type: o.tipo || 'equipment',
+      subtitle: it.sub || '',
+      tier: it.tier || 'C',
+      icon: o.icone || 'espada',
+      accentColor: o.cor || 'tier',
+      stats: {
+        bonus: it.mod || '—',
+        durability: it.dur || '—',
+        weight: it.peso || '—',
+        price: it.valor || '—'
+      },
+      materials: it.mats || '',
+      advantages: Array.isArray(it.vant) ? it.vant.slice() : [],
+      disadvantages: Array.isArray(it.desv) ? it.desv.slice() : [],
+      notes: it.nota || '',
+      craftedBy: it.autor || '',
+      source: 'Guia de Xyleff Sualky'
+    }, null, 2);
   }

@@ -294,10 +294,39 @@ const path = require('path');
     server.close();
   }
 
+  // 9) v8.8: Cartão PNG (ícone + cor + JSON VTT), Regras da Casa (+ selo no topo + reset) e Homebrew (Desvantagens + Duplicar)
+  await page.click('#tab-forja');
+  await page.fill('#pde', '15');
+  await page.click('#cartao-item-btn');
+  await page.selectOption('#cartao-icone-sel', 'machado');
+  await page.selectOption('#cartao-cor-sel', 'ouro');
+  const jsonVttVis = await page.locator('#cartao-json-vtt-btn').isVisible();
+  if (!jsonVttVis) throw new Error('Botão JSON (VTT) não apareceu no Cartão PNG');
+  await page.click('#cartao-close');
+
+  await page.locator('#regras-casa-details > summary').click();
+  await page.selectOption('#rc-horas-dia', '8');
+  const badgeAtivo = await page.locator('#regras-casa-badge').isVisible();
+  if (!badgeAtivo) throw new Error('Selo Regras da casa não apareceu no topo ao mudar horas/dia');
+  await page.click('#rc-reset-btn');
+  const badgeOculto = await page.locator('#regras-casa-badge').isHidden();
+  if (!badgeOculto) throw new Error('Selo Regras da casa não sumiu após restaurar padrão');
+
+  await page.locator('#hb-mat-details > summary').click();
+  await page.fill('#hb-mat-nome', 'Aço Lunar');
+  await page.fill('#hb-mat-vant', '+1d4 radiante');
+  await page.fill('#hb-mat-desv', 'Brilha no escuro');
+  await page.click('#hb-mat-save-btn');
+  const hbTxt = await page.locator('#hb-mat-list').innerText();
+  if (!hbTxt.includes('Brilha no escuro')) throw new Error('Desvantagem do Material Homebrew não foi salva/renderizada: ' + hbTxt);
+  await page.locator('#hb-mat-list button:has-text("Duplicar")').first().click();
+  const hbCount = await page.locator('#hb-mat-list .forj-card').count();
+  if (hbCount < 2) throw new Error('Botão Duplicar não duplicou Material Homebrew: ' + hbCount);
+
   if (errors.length) {
     throw new Error('Erros no console/página: ' + errors.join(' | '));
   }
-  console.log('E2E v8.7 OK — 8 fluxos (incluindo v8.7, atalhos, integrações, backup, links e PWA offline) verificados com 0 erros.');
+  console.log('E2E v8.8 OK — 9 fluxos (incluindo v8.8, v8.7, atalhos, integrações, backup, links e PWA offline) verificados com 0 erros.');
   await browser.close();
 })().catch((err) => {
   console.error(err);

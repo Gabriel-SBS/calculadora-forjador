@@ -611,8 +611,7 @@
 
   function limiteSintonizacao() {
     var nv = state ? Math.max(1, Math.min(20, Math.floor(num(state.nivelForjador, 1)))) : 1;
-    var progOff = state && state.modoProgressao === false;
-    return (nv >= 10 || progOff) ? 4 : 3;
+    return getLimiteSintonizacao(nv, state ? state.modoProgressao : true);
   }
 
   function renderSintonizados() {
@@ -623,9 +622,13 @@
       sintBadgeEl.textContent = qtd + '/' + lim + (qtd > lim ? ' (excedido!)' : '');
     }
     if (sintNoteEl) {
-      sintNoteEl.textContent = lim >= 4
-        ? 'No 10º nível (Perito em Itens Mágicos, p. 129) você pode sintonizar até 4 itens mágicos ao mesmo tempo.'
-        : 'Limite atual: até 3 itens mágicos sintonizados (sobe para 4 no 10º nível com Perito em Itens Mágicos, p. 129).';
+      if (REGRAS_CASA && REGRAS_CASA.sintonizacaoLimite !== 'padrao') {
+        sintNoteEl.textContent = 'Limite ajustado por Regras da Casa: até ' + lim + ' itens mágicos sintonizados ao mesmo tempo.';
+      } else {
+        sintNoteEl.textContent = lim >= 4
+          ? 'No 10º nível (Perito em Itens Mágicos, p. 129) você pode sintonizar até 4 itens mágicos ao mesmo tempo.'
+          : 'Limite atual: até 3 itens mágicos sintonizados (sobe para 4 no 10º nível com Perito em Itens Mágicos, p. 129).';
+      }
     }
     if (!sintListEl) return;
     sintListEl.innerHTML = '';
@@ -854,3 +857,109 @@
     });
   }
   renderNotasOficina();
+
+  // Regras da Casa opcionais (100% padrão do Guia quando não alterado)
+  var REGRAS_CASA_KEY = 'forjador-regras-casa-v1';
+  try {
+    var rawRc = localStorage.getItem(REGRAS_CASA_KEY);
+    if (rawRc) REGRAS_CASA = sanitizarRegrasCasa(JSON.parse(rawRc));
+  } catch (e) {}
+
+  var rcDetailsEl = document.getElementById('regras-casa-details');
+  var rcBadgeTopEl = document.getElementById('regras-casa-badge');
+  var rcCountEl = document.getElementById('regras-casa-count');
+  var rcHorasEl = document.getElementById('rc-horas-dia');
+  var rcArtesaoEl = document.getElementById('rc-artesao-desc');
+  var rcTbCustoEl = document.getElementById('rc-tb-custo');
+  var rcEcoMultEl = document.getElementById('rc-eco-mult');
+  var rcSintLimEl = document.getElementById('rc-sint-lim');
+  var rcResetBtn = document.getElementById('rc-reset-btn');
+
+  function saveRegrasCasa() {
+    safeStorageSet(REGRAS_CASA_KEY, JSON.stringify(REGRAS_CASA));
+  }
+
+  function aplicarRegrasCasaEmTudo() {
+    if (typeof update === 'function') update();
+    if (typeof updateMagicos === 'function') updateMagicos();
+    if (typeof updateBombas === 'function') updateBombas();
+    if (typeof updateHerbal === 'function') updateHerbal();
+    if (typeof renderLista === 'function') renderLista();
+    if (typeof renderForjadorRef === 'function') renderForjadorRef();
+    if (typeof renderSintonizados === 'function') renderSintonizados();
+    if (typeof renderTrabalhoBracalUI === 'function') renderTrabalhoBracalUI();
+    if (typeof renderEconomiaForjador === 'function') renderEconomiaForjador();
+  }
+
+  function renderRegrasCasa() {
+    var rc = sanitizarRegrasCasa(REGRAS_CASA);
+    REGRAS_CASA = rc;
+    var ativo = regrasCasaAtivas(rc);
+    if (rcHorasEl) rcHorasEl.value = String(rc.horasDia);
+    if (rcArtesaoEl) rcArtesaoEl.value = String(rc.artesaoDesconto);
+    if (rcTbCustoEl) rcTbCustoEl.value = String(rc.trabalhoBracalCusto);
+    if (rcEcoMultEl) rcEcoMultEl.value = String(rc.economiaMult);
+    if (rcSintLimEl) rcSintLimEl.value = String(rc.sintonizacaoLimite);
+    if (rcBadgeTopEl) rcBadgeTopEl.hidden = !ativo;
+    if (rcCountEl) {
+      if (!ativo) {
+        rcCountEl.textContent = 'Padrão do Guia';
+      } else {
+        var diffs = [];
+        if (rc.horasDia !== 12) diffs.push(rc.horasDia + 'h/dia');
+        if (rc.artesaoDesconto !== 20) diffs.push('Artesão ' + rc.artesaoDesconto + '%');
+        if (rc.trabalhoBracalCusto !== 25) diffs.push('TB ' + rc.trabalhoBracalCusto + ' PO');
+        if (rc.economiaMult !== 1) diffs.push('Eco ' + rc.economiaMult + '×');
+        if (rc.sintonizacaoLimite !== 'padrao') diffs.push('Sint. ' + rc.sintonizacaoLimite);
+        rcCountEl.textContent = diffs.join(' · ');
+      }
+    }
+  }
+
+  function onChangeRegraCasa() {
+    REGRAS_CASA = sanitizarRegrasCasa({
+      horasDia: rcHorasEl ? rcHorasEl.value : 12,
+      artesaoDesconto: rcArtesaoEl ? rcArtesaoEl.value : 20,
+      trabalhoBracalCusto: rcTbCustoEl ? rcTbCustoEl.value : 25,
+      economiaMult: rcEcoMultEl ? rcEcoMultEl.value : 1,
+      sintonizacaoLimite: rcSintLimEl ? rcSintLimEl.value : 'padrao'
+    });
+    saveRegrasCasa();
+    renderRegrasCasa();
+    aplicarRegrasCasaEmTudo();
+  }
+
+  [rcHorasEl, rcArtesaoEl, rcTbCustoEl, rcEcoMultEl, rcSintLimEl].forEach(function (el) {
+    if (!el) return;
+    el.addEventListener('change', onChangeRegraCasa);
+  });
+
+  if (rcBadgeTopEl && rcDetailsEl) {
+    rcBadgeTopEl.addEventListener('click', function () {
+      rcDetailsEl.open = true;
+      rcDetailsEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+  }
+
+  if (rcResetBtn) {
+    rcResetBtn.addEventListener('click', function () {
+      if (!regrasCasaAtivas(REGRAS_CASA)) {
+        showToast('As regras já estão no padrão do Guia.');
+        return;
+      }
+      var prev = JSON.stringify(REGRAS_CASA);
+      REGRAS_CASA = Object.assign({}, REGRAS_CASA_PADRAO);
+      saveRegrasCasa();
+      renderRegrasCasa();
+      aplicarRegrasCasaEmTudo();
+      showToast('Regras restauradas para o padrão do Guia.', 'Desfazer', function () {
+        REGRAS_CASA = sanitizarRegrasCasa(JSON.parse(prev));
+        saveRegrasCasa();
+        renderRegrasCasa();
+        aplicarRegrasCasaEmTudo();
+      });
+    });
+  }
+
+  renderRegrasCasa();
+  if (regrasCasaAtivas(REGRAS_CASA)) aplicarRegrasCasaEmTudo();

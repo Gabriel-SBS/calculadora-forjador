@@ -8,13 +8,27 @@
     Artefato: { main: '#a86be8', soft: 'rgba(168,107,232,0.25)', text: '#e5cffc' }
   };
 
+  var CARTAO_CORES_CUSTOM = {
+    ouro:      { main: '#d9a441', soft: 'rgba(217,164,65,0.22)', text: '#fce3a4' },
+    rubi:      { main: '#d94f57', soft: 'rgba(217,79,87,0.22)',  text: '#ffc7cb' },
+    esmeralda: { main: '#3fb37f', soft: 'rgba(63,179,127,0.22)', text: '#b8f5d6' },
+    safira:    { main: '#4d8ee6', soft: 'rgba(77,142,230,0.22)', text: '#c2dcff' },
+    ametista:  { main: '#a569e8', soft: 'rgba(165,105,232,0.24)', text: '#e4ccff' },
+    obsidiana: { main: '#9aa0a8', soft: 'rgba(154,160,168,0.22)', text: '#e2e5ea' }
+  };
+
   var CARTAO_ESTILOS_VALIDOS = { forja: 1, arcano: 1, bombas: 1, herbalismo: 1, pergaminho: 1, carta: 1 };
+  var CARTAO_ICONES_VALIDOS = { auto: 1, espada: 1, machado: 1, arco: 1, armadura: 1, escudo: 1, cajado: 1, anel: 1, bomba: 1, pocao: 1, instrumento: 1, nenhum: 1 };
   var CARTAO_ESTILO_KEY = 'forjador-cartao-estilo-v1';
   var CARTAO_AUTOR_KEY = 'forjador-cartao-autor-v1';
   var CARTAO_EFEITOS_KEY = 'forjador-cartao-efeitos-v1';
+  var CARTAO_ICONE_KEY = 'forjador-cartao-icone-v1';
+  var CARTAO_COR_KEY = 'forjador-cartao-cor-v1';
   var cartaoEstilo = 'forja';
   var cartaoEstiloManual = false;
   var cartaoEfeitosOn = true;
+  var cartaoIcone = 'auto';
+  var cartaoCor = 'tier';
   var cartaoAutorSalvo = '';
   try {
     var stC = localStorage.getItem(CARTAO_ESTILO_KEY);
@@ -24,6 +38,10 @@
     }
     var efC = localStorage.getItem(CARTAO_EFEITOS_KEY);
     if (efC === '0') cartaoEfeitosOn = false;
+    var icC = localStorage.getItem(CARTAO_ICONE_KEY);
+    if (icC && CARTAO_ICONES_VALIDOS[icC]) cartaoIcone = icC;
+    var crC = localStorage.getItem(CARTAO_COR_KEY);
+    if (crC && (crC === 'tier' || CARTAO_CORES_CUSTOM[crC])) cartaoCor = crC;
     cartaoAutorSalvo = localStorage.getItem(CARTAO_AUTOR_KEY) || '';
   } catch (e) {}
 
@@ -35,9 +53,13 @@
   var cartaoAutorEl = document.getElementById('cartao-autor-input');
   var cartaoNotaEl = document.getElementById('cartao-nota-input');
   var cartaoEfeitosBtn = document.getElementById('cartao-efeitos-btn');
+  var cartaoIconeSel = document.getElementById('cartao-icone-sel');
+  var cartaoCorSel = document.getElementById('cartao-cor-sel');
   var cartaoDlBtn = document.getElementById('cartao-dl-btn');
+  var cartaoCopyImgBtn = document.getElementById('cartao-copy-img-btn');
   var cartaoMdDiscordBtn = document.getElementById('cartao-md-discord-btn');
   var cartaoMdVttBtn = document.getElementById('cartao-md-vtt-btn');
+  var cartaoJsonVttBtn = document.getElementById('cartao-json-vtt-btn');
   var cartaoBaseAtual = null;
   var cartaoReturnFocusEl = null;
 
@@ -139,7 +161,13 @@
     var nomeAuto = r.nome + (r.oficina === 'forja' && r.mats && r.mats.length ? ' de ' + r.mats.map(function (x) { return x.replace(/\s*\([A-Z]\)$/, ''); }).join(' + ') : '');
     var autorPadrao = cartaoAutorSalvo || ('Forjador Nv. ' + (state.nivelForjador || 1));
 
+    var iconeAuto = typeof detectarIconeCartao === 'function'
+      ? detectarIconeCartao({ nome: nomeAuto, sub: sub, oficina: r.oficina }, state)
+      : 'espada';
+
     return {
+      oficina: r.oficina || 'forja',
+      iconeAuto: iconeAuto,
       nome: nomeAuto,
       sub: sub,
       tier: tier,
@@ -150,7 +178,8 @@
       autor: autorPadrao,
       mats: matsTxt,
       vant: vant.slice(0, 6),
-      desv: desv.slice(0, 4)
+      desv: desv.slice(0, 4),
+      nota: ''
     };
   }
 
@@ -159,9 +188,8 @@
     var copy = Object.assign({}, cartaoBaseAtual);
     copy.nome = (cartaoNomeEl && cartaoNomeEl.value.trim()) || cartaoBaseAtual.nome;
     copy.autor = (cartaoAutorEl && cartaoAutorEl.value.trim()) || '';
-    var notaExtra = cartaoNotaEl && cartaoNotaEl.value.trim();
+    copy.nota = (cartaoNotaEl && cartaoNotaEl.value.trim()) || '';
     copy.desv = cartaoBaseAtual.desv.slice();
-    if (notaExtra) copy.desv.push(notaExtra);
     return copy;
   }
 
@@ -559,6 +587,299 @@
     ctx.restore();
   }
 
+  function desenharEmblemaIconeCartao(ctx, tipo, x, y, boxSize, tc, estilo) {
+    if (!tipo || tipo === 'nenhum') return;
+    ctx.save();
+    var r = Math.round(boxSize * 0.26);
+    var g = ctx.createRadialGradient(x + boxSize * 0.35, y + boxSize * 0.25, 2, x + boxSize * 0.5, y + boxSize * 0.5, boxSize * 0.78);
+    if (estilo === 'pergaminho') {
+      g.addColorStop(0, 'rgba(156,108,45,0.22)');
+      g.addColorStop(1, 'rgba(110,76,32,0.08)');
+    } else {
+      g.addColorStop(0, tc.soft);
+      g.addColorStop(1, 'rgba(0,0,0,0.26)');
+    }
+    cartaoRoundRect(ctx, x, y, boxSize, boxSize, r);
+    ctx.fillStyle = g;
+    ctx.fill();
+    ctx.strokeStyle = tc.main;
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+
+    cartaoRoundRect(ctx, x + 2.5, y + 2.5, boxSize - 5, boxSize - 5, Math.max(4, r - 2));
+    ctx.strokeStyle = estilo === 'pergaminho' ? 'rgba(110,76,32,0.22)' : 'rgba(255,255,255,0.12)';
+    ctx.lineWidth = 0.8;
+    ctx.stroke();
+
+    var strokeCol = estilo === 'pergaminho' ? '#3a2a18' : tc.text;
+    desenharIconeCartao(ctx, tipo, x + boxSize / 2, y + boxSize / 2, Math.round(boxSize * 0.64), strokeCol, tc.main, tc.soft);
+    ctx.restore();
+  }
+
+  function desenharIconeCartao(ctx, tipo, cx, cy, size, strokeColor, accentColor, softColor) {
+    if (!tipo || tipo === 'nenhum') return;
+    ctx.save();
+    ctx.translate(cx - size / 2, cy - size / 2);
+    var s = size / 24;
+    ctx.scale(s, s);
+    ctx.strokeStyle = strokeColor;
+    ctx.lineWidth = 1.5;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    var hi = 'rgba(255,255,255,0.38)';
+    var sh = 'rgba(0,0,0,0.28)';
+
+    if (tipo === 'espada') {
+      var gLam = ctx.createLinearGradient(6, 17, 21, 2);
+      gLam.addColorStop(0, softColor);
+      gLam.addColorStop(0.55, hi);
+      gLam.addColorStop(1, 'rgba(255,255,255,0.72)');
+      ctx.beginPath();
+      ctx.moveTo(21.6, 2.4); ctx.lineTo(16.2, 3.3); ctx.lineTo(6.1, 13.4); ctx.lineTo(8.3, 15.6); ctx.closePath();
+      ctx.fillStyle = gLam; ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(21.6, 2.4); ctx.lineTo(20.7, 7.8); ctx.lineTo(10.6, 17.9); ctx.lineTo(8.3, 15.6); ctx.closePath();
+      ctx.fillStyle = softColor; ctx.fill();
+      ctx.lineWidth = 1.35;
+      ctx.beginPath();
+      ctx.moveTo(21.6, 2.4); ctx.lineTo(16.2, 3.3); ctx.lineTo(6.1, 13.4); ctx.lineTo(10.6, 17.9); ctx.lineTo(20.7, 7.8); ctx.closePath();
+      ctx.stroke();
+      ctx.lineWidth = 0.95; ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+      ctx.beginPath(); ctx.moveTo(19.6, 4.4); ctx.lineTo(8.4, 15.6); ctx.stroke();
+      ctx.strokeStyle = strokeColor;
+      ctx.beginPath();
+      ctx.moveTo(4.0, 12.6);
+      ctx.quadraticCurveTo(6.6, 14.5, 8.2, 16.1);
+      ctx.quadraticCurveTo(9.8, 17.7, 11.4, 20.0);
+      ctx.lineTo(9.8, 20.4);
+      ctx.quadraticCurveTo(8.3, 18.4, 7.0, 17.1);
+      ctx.quadraticCurveTo(5.7, 15.8, 3.6, 14.2); ctx.closePath();
+      ctx.fillStyle = accentColor; ctx.fill();
+      ctx.lineWidth = 1.1; ctx.stroke();
+      ctx.lineWidth = 2.1;
+      ctx.beginPath(); ctx.moveTo(6.7, 17.3); ctx.lineTo(4.6, 19.4); ctx.stroke();
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(3.6, 18.8); ctx.lineTo(5.2, 20.4); ctx.lineTo(3.6, 22.0); ctx.lineTo(2.0, 20.4); ctx.closePath();
+      ctx.fillStyle = accentColor; ctx.fill(); ctx.stroke();
+    } else if (tipo === 'machado') {
+      ctx.beginPath();
+      ctx.moveTo(10.9, 4.6); ctx.lineTo(13.1, 4.6); ctx.lineTo(12.8, 21.0); ctx.lineTo(11.2, 21.0); ctx.closePath();
+      ctx.fillStyle = softColor; ctx.fill(); ctx.lineWidth = 1.15; ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(12.0, 1.8); ctx.lineTo(13.6, 5.0); ctx.lineTo(10.4, 5.0); ctx.closePath();
+      ctx.fillStyle = hi; ctx.fill(); ctx.lineWidth = 1.1; ctx.stroke();
+      ctx.fillStyle = accentColor;
+      ctx.fillRect(10.8, 16.4, 2.4, 3.4); ctx.strokeRect(10.8, 16.4, 2.4, 3.4);
+      ctx.beginPath(); ctx.moveTo(10.4, 20.6); ctx.lineTo(13.6, 20.6); ctx.lineTo(12.0, 22.4); ctx.closePath();
+      ctx.fillStyle = accentColor; ctx.fill(); ctx.stroke();
+      var gAxR = ctx.createLinearGradient(12, 6, 21.5, 13);
+      gAxR.addColorStop(0, softColor); gAxR.addColorStop(0.65, hi); gAxR.addColorStop(1, 'rgba(255,255,255,0.72)');
+      ctx.beginPath();
+      ctx.moveTo(13.0, 7.2); ctx.quadraticCurveTo(16.6, 6.2, 20.0, 3.6);
+      ctx.bezierCurveTo(22.2, 7.8, 22.0, 12.8, 19.6, 16.4); ctx.quadraticCurveTo(16.4, 13.6, 13.0, 12.6); ctx.closePath();
+      ctx.fillStyle = gAxR; ctx.fill(); ctx.lineWidth = 1.25; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(19.3, 4.8); ctx.bezierCurveTo(20.9, 8.2, 20.7, 12.2, 18.9, 15.2);
+      ctx.lineWidth = 1.15; ctx.strokeStyle = 'rgba(255,255,255,0.78)'; ctx.stroke(); ctx.strokeStyle = strokeColor;
+      var gAxL = ctx.createLinearGradient(12, 6, 2.5, 13);
+      gAxL.addColorStop(0, softColor); gAxL.addColorStop(0.75, softColor); gAxL.addColorStop(1, hi);
+      ctx.beginPath();
+      ctx.moveTo(11.0, 7.2); ctx.quadraticCurveTo(7.4, 6.2, 4.0, 3.6);
+      ctx.bezierCurveTo(1.8, 7.8, 2.0, 12.8, 4.4, 16.4); ctx.quadraticCurveTo(7.6, 13.6, 11.0, 12.6); ctx.closePath();
+      ctx.fillStyle = gAxL; ctx.fill(); ctx.lineWidth = 1.25; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(4.7, 4.8); ctx.bezierCurveTo(3.1, 8.2, 3.3, 12.2, 5.1, 15.2);
+      ctx.lineWidth = 1.05; ctx.strokeStyle = 'rgba(255,255,255,0.58)'; ctx.stroke(); ctx.strokeStyle = strokeColor;
+      ctx.beginPath(); ctx.moveTo(12.0, 6.2); ctx.lineTo(14.3, 9.9); ctx.lineTo(12.0, 13.6); ctx.lineTo(9.7, 9.9); ctx.closePath();
+      ctx.fillStyle = accentColor; ctx.fill(); ctx.lineWidth = 1.15; ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,0.72)'; ctx.beginPath(); ctx.arc(12.0, 9.9, 0.85, 0, Math.PI * 2); ctx.fill();
+    } else if (tipo === 'arco') {
+      ctx.save(); ctx.translate(12, 12); ctx.rotate(-Math.PI / 4); ctx.translate(-12, -12);
+      ctx.lineWidth = 1.0; ctx.strokeStyle = 'rgba(255,255,255,0.68)';
+      ctx.beginPath(); ctx.moveTo(6.6, 2.8); ctx.lineTo(3.8, 12.0); ctx.lineTo(6.6, 21.2); ctx.stroke();
+      ctx.strokeStyle = strokeColor;
+      ctx.beginPath();
+      ctx.moveTo(6.2, 2.6); ctx.bezierCurveTo(10.8, 3.0, 14.4, 6.2, 15.6, 12.0);
+      ctx.bezierCurveTo(14.4, 17.8, 10.8, 21.0, 6.2, 21.4); ctx.lineTo(7.4, 19.6);
+      ctx.bezierCurveTo(10.8, 18.8, 12.8, 15.8, 13.4, 12.0); ctx.bezierCurveTo(12.8, 8.2, 10.8, 5.2, 7.4, 4.4); ctx.closePath();
+      var gBow = ctx.createLinearGradient(7, 3, 15, 21);
+      gBow.addColorStop(0, hi); gBow.addColorStop(0.5, softColor); gBow.addColorStop(1, hi);
+      ctx.fillStyle = gBow; ctx.fill(); ctx.lineWidth = 1.25; ctx.stroke();
+      ctx.fillStyle = accentColor;
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(13.1, 9.6, 2.7, 4.8, 1.1); else ctx.rect(13.1, 9.6, 2.7, 4.8);
+      ctx.fill(); ctx.lineWidth = 1.05; ctx.stroke();
+      ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(3.6, 12.0); ctx.lineTo(19.6, 12.0); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(3.2, 12.0); ctx.lineTo(5.6, 9.4); ctx.lineTo(8.0, 9.6); ctx.lineTo(6.2, 12.0);
+      ctx.lineTo(8.0, 14.4); ctx.lineTo(5.6, 14.6); ctx.closePath();
+      ctx.fillStyle = softColor; ctx.fill(); ctx.lineWidth = 1.05; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(22.2, 12.0); ctx.lineTo(16.8, 9.0); ctx.lineTo(18.0, 12.0); ctx.closePath();
+      ctx.fillStyle = 'rgba(255,255,255,0.68)'; ctx.fill();
+      ctx.beginPath(); ctx.moveTo(22.2, 12.0); ctx.lineTo(18.0, 12.0); ctx.lineTo(16.8, 15.0); ctx.closePath();
+      ctx.fillStyle = accentColor; ctx.fill();
+      ctx.beginPath(); ctx.moveTo(22.2, 12.0); ctx.lineTo(16.8, 9.0); ctx.lineTo(18.0, 12.0); ctx.lineTo(16.8, 15.0); ctx.closePath();
+      ctx.lineWidth = 1.15; ctx.stroke();
+      ctx.restore();
+    } else if (tipo === 'armadura') {
+      ctx.beginPath();
+      ctx.moveTo(7.4, 15.2); ctx.lineTo(16.6, 15.2); ctx.lineTo(17.4, 19.6); ctx.lineTo(12.0, 21.6); ctx.lineTo(6.6, 19.6); ctx.closePath();
+      ctx.fillStyle = softColor; ctx.fill(); ctx.lineWidth = 1.2; ctx.stroke();
+      ctx.lineWidth = 0.95; ctx.beginPath(); ctx.moveTo(12.0, 15.4); ctx.lineTo(12.0, 21.4); ctx.moveTo(7.0, 17.6); ctx.lineTo(17.0, 17.6); ctx.stroke();
+      var gArm = ctx.createLinearGradient(6, 5, 13, 15);
+      gArm.addColorStop(0, 'rgba(255,255,255,0.62)'); gArm.addColorStop(0.65, hi); gArm.addColorStop(1, softColor);
+      ctx.beginPath(); ctx.moveTo(8.4, 4.4); ctx.lineTo(12.0, 6.2); ctx.lineTo(12.0, 15.2); ctx.lineTo(7.6, 15.2); ctx.lineTo(6.8, 9.6); ctx.closePath();
+      ctx.fillStyle = gArm; ctx.fill();
+      ctx.beginPath(); ctx.moveTo(15.6, 4.4); ctx.lineTo(12.0, 6.2); ctx.lineTo(12.0, 15.2); ctx.lineTo(16.4, 15.2); ctx.lineTo(17.2, 9.6); ctx.closePath();
+      ctx.fillStyle = softColor; ctx.fill();
+      ctx.beginPath(); ctx.moveTo(8.4, 4.4); ctx.lineTo(12.0, 6.2); ctx.lineTo(15.6, 4.4); ctx.lineTo(17.2, 9.6); ctx.lineTo(16.4, 15.2); ctx.lineTo(7.6, 15.2); ctx.lineTo(6.8, 9.6); ctx.closePath();
+      ctx.lineWidth = 1.25; ctx.stroke();
+      ctx.lineWidth = 0.95; ctx.strokeStyle = 'rgba(255,255,255,0.72)'; ctx.beginPath(); ctx.moveTo(12.0, 6.4); ctx.lineTo(12.0, 14.2); ctx.stroke(); ctx.strokeStyle = strokeColor;
+      ctx.beginPath(); ctx.moveTo(8.6, 4.4); ctx.quadraticCurveTo(4.0, 4.8, 2.6, 8.6); ctx.quadraticCurveTo(3.8, 11.4, 6.8, 11.2); ctx.quadraticCurveTo(7.6, 8.2, 8.6, 4.4); ctx.closePath();
+      ctx.fillStyle = hi; ctx.fill(); ctx.lineWidth = 1.2; ctx.stroke();
+      ctx.lineWidth = 0.85; ctx.beginPath(); ctx.moveTo(3.6, 8.2); ctx.quadraticCurveTo(5.6, 8.6, 7.4, 7.4); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(15.4, 4.4); ctx.quadraticCurveTo(20.0, 4.8, 21.4, 8.6); ctx.quadraticCurveTo(20.2, 11.4, 17.2, 11.2); ctx.quadraticCurveTo(16.4, 8.2, 15.4, 4.4); ctx.closePath();
+      ctx.fillStyle = softColor; ctx.fill(); ctx.lineWidth = 1.2; ctx.stroke();
+      ctx.lineWidth = 0.85; ctx.beginPath(); ctx.moveTo(20.4, 8.2); ctx.quadraticCurveTo(18.4, 8.6, 16.6, 7.4); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(8.6, 4.4); ctx.quadraticCurveTo(12.0, 3.0, 15.4, 4.4); ctx.lineTo(12.0, 6.2); ctx.closePath();
+      ctx.fillStyle = accentColor; ctx.fill(); ctx.lineWidth = 1.05; ctx.stroke();
+      ctx.fillStyle = accentColor; ctx.fillRect(7.4, 13.9, 9.2, 1.8); ctx.lineWidth = 1.0; ctx.strokeRect(7.4, 13.9, 9.2, 1.8);
+      ctx.fillStyle = 'rgba(255,255,255,0.78)'; ctx.fillRect(11.0, 14.1, 2.0, 1.4);
+    } else if (tipo === 'escudo') {
+      ctx.beginPath(); ctx.moveTo(12.0, 2.4); ctx.lineTo(19.8, 5.2); ctx.lineTo(19.2, 12.6); ctx.quadraticCurveTo(18.4, 18.4, 12.0, 21.6); ctx.quadraticCurveTo(5.6, 18.4, 4.8, 12.6); ctx.lineTo(4.2, 5.2); ctx.closePath();
+      ctx.fillStyle = softColor; ctx.fill();
+      var gSh = ctx.createLinearGradient(4.5, 4, 12.5, 19);
+      gSh.addColorStop(0, 'rgba(255,255,255,0.62)'); gSh.addColorStop(0.6, hi); gSh.addColorStop(1, softColor);
+      ctx.beginPath(); ctx.moveTo(12.0, 2.4); ctx.lineTo(4.2, 5.2); ctx.lineTo(4.8, 12.6); ctx.quadraticCurveTo(5.6, 18.4, 12.0, 21.6); ctx.closePath();
+      ctx.fillStyle = gSh; ctx.fill();
+      ctx.beginPath(); ctx.moveTo(12.0, 2.4); ctx.lineTo(19.8, 5.2); ctx.lineTo(19.2, 12.6); ctx.quadraticCurveTo(18.4, 18.4, 12.0, 21.6); ctx.quadraticCurveTo(5.6, 18.4, 4.8, 12.6); ctx.lineTo(4.2, 5.2); ctx.closePath();
+      ctx.lineWidth = 1.3; ctx.stroke();
+      ctx.lineWidth = 0.95; ctx.beginPath(); ctx.moveTo(12.0, 4.6); ctx.lineTo(17.6, 6.7); ctx.lineTo(17.1, 12.3); ctx.quadraticCurveTo(16.4, 16.7, 12.0, 19.2); ctx.quadraticCurveTo(7.6, 16.7, 6.9, 12.3); ctx.lineTo(6.4, 6.7); ctx.closePath(); ctx.stroke();
+      ctx.lineWidth = 0.85; ctx.strokeStyle = 'rgba(255,255,255,0.65)'; ctx.beginPath(); ctx.moveTo(12.0, 4.8); ctx.lineTo(12.0, 19.0); ctx.stroke(); ctx.strokeStyle = strokeColor;
+      ctx.beginPath(); ctx.moveTo(12.0, 7.6); ctx.lineTo(15.2, 11.4); ctx.lineTo(12.0, 15.4); ctx.lineTo(8.8, 11.4); ctx.closePath();
+      ctx.fillStyle = accentColor; ctx.fill();
+      ctx.beginPath(); ctx.moveTo(12.0, 7.6); ctx.lineTo(12.0, 15.4); ctx.lineTo(8.8, 11.4); ctx.closePath();
+      ctx.fillStyle = 'rgba(255,255,255,0.42)'; ctx.fill();
+      ctx.beginPath(); ctx.moveTo(12.0, 7.6); ctx.lineTo(15.2, 11.4); ctx.lineTo(12.0, 15.4); ctx.lineTo(8.8, 11.4); ctx.closePath();
+      ctx.lineWidth = 1.1; ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,0.75)';
+      [[6.8, 6.8], [17.2, 6.8], [12.0, 19.0]].forEach(function (rv) { ctx.beginPath(); ctx.arc(rv[0], rv[1], 0.65, 0, Math.PI * 2); ctx.fill(); });
+    } else if (tipo === 'cajado') {
+      ctx.save(); ctx.translate(12, 12); ctx.rotate(-Math.PI / 4); ctx.translate(-12, -12);
+      var gOrb = ctx.createRadialGradient(17.8, 12.0, 0.6, 17.8, 12.0, 6.2);
+      gOrb.addColorStop(0, accentColor); gOrb.addColorStop(0.55, softColor); gOrb.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = gOrb; ctx.beginPath(); ctx.arc(17.8, 12.0, 6.2, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(2.0, 11.2); ctx.lineTo(13.2, 10.6); ctx.lineTo(13.2, 13.4); ctx.lineTo(2.0, 12.8); ctx.closePath();
+      ctx.fillStyle = softColor; ctx.fill(); ctx.lineWidth = 1.2; ctx.stroke();
+      ctx.lineWidth = 0.75; ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.beginPath(); ctx.moveTo(3.2, 11.5); ctx.lineTo(12.2, 11.2); ctx.stroke(); ctx.strokeStyle = strokeColor;
+      ctx.fillStyle = accentColor; ctx.beginPath(); ctx.moveTo(1.2, 12.0); ctx.lineTo(3.0, 10.8); ctx.lineTo(3.0, 13.2); ctx.closePath(); ctx.fill(); ctx.lineWidth = 1.0; ctx.stroke();
+      ctx.fillStyle = accentColor; ctx.fillRect(10.8, 10.1, 1.8, 3.8); ctx.strokeRect(10.8, 10.1, 1.8, 3.8);
+      ctx.beginPath(); ctx.moveTo(12.8, 10.4); ctx.bezierCurveTo(14.0, 6.4, 18.2, 5.8, 20.6, 8.2); ctx.bezierCurveTo(18.0, 7.6, 15.2, 8.6, 14.4, 11.1); ctx.closePath();
+      ctx.fillStyle = hi; ctx.fill(); ctx.lineWidth = 1.15; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(12.8, 13.6); ctx.bezierCurveTo(14.0, 17.6, 18.2, 18.2, 20.6, 15.8); ctx.bezierCurveTo(18.0, 16.4, 15.2, 15.4, 14.4, 12.9); ctx.closePath();
+      ctx.fillStyle = softColor; ctx.fill(); ctx.lineWidth = 1.15; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(22.4, 12.0); ctx.lineTo(18.2, 9.2); ctx.lineTo(14.8, 12.0); ctx.lineTo(18.2, 14.8); ctx.closePath();
+      ctx.fillStyle = accentColor; ctx.fill();
+      ctx.beginPath(); ctx.moveTo(22.4, 12.0); ctx.lineTo(18.2, 9.2); ctx.lineTo(14.8, 12.0); ctx.closePath();
+      ctx.fillStyle = 'rgba(255,255,255,0.52)'; ctx.fill();
+      ctx.beginPath(); ctx.moveTo(22.4, 12.0); ctx.lineTo(18.2, 9.2); ctx.lineTo(14.8, 12.0); ctx.lineTo(18.2, 14.8); ctx.closePath();
+      ctx.lineWidth = 1.15; ctx.stroke();
+      ctx.lineWidth = 0.8; ctx.strokeStyle = 'rgba(255,255,255,0.78)'; ctx.beginPath(); ctx.moveTo(16.0, 12.0); ctx.lineTo(21.2, 12.0); ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,0.88)';
+      [[15.8, 5.2, 1.3], [21.6, 17.6, 1.1]].forEach(function (st) {
+        var sx = st[0], sy = st[1], sr = st[2];
+        ctx.beginPath();
+        ctx.moveTo(sx, sy - sr); ctx.lineTo(sx + sr * 0.3, sy - sr * 0.3); ctx.lineTo(sx + sr, sy); ctx.lineTo(sx + sr * 0.3, sy + sr * 0.3);
+        ctx.lineTo(sx, sy + sr); ctx.lineTo(sx - sr * 0.3, sy + sr * 0.3); ctx.lineTo(sx - sr, sy); ctx.lineTo(sx - sr * 0.3, sy - sr * 0.3);
+        ctx.closePath(); ctx.fill();
+      });
+      ctx.restore();
+    } else if (tipo === 'anel') {
+      var gGem = ctx.createRadialGradient(12.0, 6.6, 0.5, 12.0, 6.6, 5.6);
+      gGem.addColorStop(0, accentColor); gGem.addColorStop(0.55, softColor); gGem.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = gGem; ctx.beginPath(); ctx.arc(12.0, 6.6, 5.6, 0, Math.PI * 2); ctx.fill();
+      var gRing = ctx.createLinearGradient(5, 9, 19, 21);
+      gRing.addColorStop(0, 'rgba(255,255,255,0.68)'); gRing.addColorStop(0.45, hi); gRing.addColorStop(1, softColor);
+      ctx.beginPath(); ctx.arc(12.0, 14.8, 6.8, 0, Math.PI * 2, false); ctx.arc(12.0, 14.8, 4.3, 0, Math.PI * 2, true);
+      ctx.fillStyle = gRing; ctx.fill('evenodd');
+      ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(12.0, 14.8, 6.8, 0, Math.PI * 2); ctx.stroke();
+      ctx.lineWidth = 1.05; ctx.beginPath(); ctx.arc(12.0, 14.8, 4.3, 0, Math.PI * 2); ctx.stroke();
+      ctx.lineWidth = 0.9; ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.beginPath(); ctx.arc(12.0, 14.8, 5.5, Math.PI * 0.95, Math.PI * 1.42); ctx.stroke(); ctx.strokeStyle = strokeColor;
+      ctx.beginPath(); ctx.moveTo(8.6, 9.2); ctx.lineTo(10.0, 7.6); ctx.lineTo(14.0, 7.6); ctx.lineTo(15.4, 9.2); ctx.lineTo(13.8, 10.6); ctx.lineTo(10.2, 10.6); ctx.closePath();
+      ctx.fillStyle = hi; ctx.fill(); ctx.lineWidth = 1.05; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(7.8, 6.4); ctx.lineTo(9.8, 3.2); ctx.lineTo(14.2, 3.2); ctx.lineTo(16.2, 6.4); ctx.lineTo(12.0, 10.0); ctx.closePath();
+      ctx.fillStyle = accentColor; ctx.fill();
+      ctx.beginPath(); ctx.moveTo(7.8, 6.4); ctx.lineTo(9.8, 3.2); ctx.lineTo(14.2, 3.2); ctx.lineTo(12.0, 6.4); ctx.closePath();
+      ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.fill();
+      ctx.beginPath(); ctx.moveTo(7.8, 6.4); ctx.lineTo(9.8, 3.2); ctx.lineTo(14.2, 3.2); ctx.lineTo(16.2, 6.4); ctx.lineTo(12.0, 10.0); ctx.closePath();
+      ctx.lineWidth = 1.2; ctx.stroke();
+      ctx.lineWidth = 0.85; ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+      ctx.beginPath(); ctx.moveTo(8.2, 6.4); ctx.lineTo(15.8, 6.4); ctx.moveTo(10.2, 3.4); ctx.lineTo(12.0, 9.6); ctx.moveTo(13.8, 3.4); ctx.lineTo(12.0, 9.6); ctx.stroke();
+    } else if (tipo === 'bomba') {
+      var gSpk = ctx.createRadialGradient(19.6, 4.6, 0.4, 19.6, 4.6, 4.8);
+      gSpk.addColorStop(0, 'rgba(255,245,200,0.95)'); gSpk.addColorStop(0.45, accentColor); gSpk.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = gSpk; ctx.beginPath(); ctx.arc(19.6, 4.6, 4.8, 0, Math.PI * 2); ctx.fill();
+      var gBom = ctx.createRadialGradient(7.6, 12.0, 0.8, 10.2, 14.8, 7.2);
+      gBom.addColorStop(0, 'rgba(255,255,255,0.58)'); gBom.addColorStop(0.35, hi); gBom.addColorStop(0.8, softColor); gBom.addColorStop(1, sh);
+      ctx.beginPath(); ctx.arc(10.2, 14.8, 6.6, 0, Math.PI * 2); ctx.fillStyle = gBom; ctx.fill(); ctx.lineWidth = 1.3; ctx.stroke();
+      ctx.save(); ctx.beginPath(); ctx.arc(10.2, 14.8, 6.3, 0, Math.PI * 2); ctx.clip();
+      ctx.lineWidth = 2.0; ctx.strokeStyle = accentColor; ctx.beginPath(); ctx.moveTo(4.0, 12.6); ctx.quadraticCurveTo(10.2, 16.0, 16.8, 16.8); ctx.stroke();
+      ctx.lineWidth = 0.8; ctx.strokeStyle = strokeColor; ctx.beginPath(); ctx.moveTo(4.0, 11.7); ctx.quadraticCurveTo(10.2, 15.1, 16.8, 15.9); ctx.stroke();
+      ctx.restore();
+      ctx.lineWidth = 1.4; ctx.strokeStyle = 'rgba(255,255,255,0.78)'; ctx.beginPath(); ctx.arc(10.2, 14.8, 4.5, Math.PI * 1.12, Math.PI * 1.50); ctx.stroke(); ctx.strokeStyle = strokeColor;
+      ctx.beginPath(); ctx.moveTo(13.0, 8.6); ctx.lineTo(15.8, 11.4); ctx.lineTo(17.4, 9.8); ctx.lineTo(14.6, 7.0); ctx.closePath();
+      ctx.fillStyle = accentColor; ctx.fill(); ctx.lineWidth = 1.15; ctx.stroke();
+      ctx.lineWidth = 1.45; ctx.beginPath(); ctx.moveTo(16.0, 8.4); ctx.bezierCurveTo(17.2, 6.2, 18.8, 7.0, 19.6, 4.6); ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,0.95)';
+      var fx = 19.6, fy = 4.6;
+      ctx.beginPath();
+      ctx.moveTo(fx, fy - 2.9); ctx.lineTo(fx + 0.7, fy - 0.7); ctx.lineTo(fx + 2.9, fy); ctx.lineTo(fx + 0.7, fy + 0.7);
+      ctx.lineTo(fx, fy + 2.9); ctx.lineTo(fx - 0.7, fy + 0.7); ctx.lineTo(fx - 2.9, fy); ctx.lineTo(fx - 0.7, fy - 0.7);
+      ctx.closePath(); ctx.fill();
+    } else if (tipo === 'pocao') {
+      ctx.beginPath(); ctx.moveTo(9.8, 2.2); ctx.lineTo(14.2, 2.2); ctx.lineTo(13.6, 5.2); ctx.lineTo(10.4, 5.2); ctx.closePath();
+      ctx.fillStyle = accentColor; ctx.fill(); ctx.lineWidth = 1.1; ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(10.2, 5.2); ctx.lineTo(10.2, 8.6); ctx.bezierCurveTo(5.6, 10.6, 4.4, 14.8, 5.8, 18.2);
+      ctx.quadraticCurveTo(7.4, 21.0, 12.0, 21.0); ctx.quadraticCurveTo(16.6, 21.0, 18.2, 18.2);
+      ctx.bezierCurveTo(19.6, 14.8, 18.4, 10.6, 13.8, 8.6); ctx.lineTo(13.8, 5.2); ctx.closePath();
+      ctx.fillStyle = softColor; ctx.fill();
+      var gLiq = ctx.createRadialGradient(11.0, 16.2, 0.8, 12.0, 16.5, 6.8);
+      gLiq.addColorStop(0, 'rgba(255,255,255,0.65)'); gLiq.addColorStop(0.45, accentColor); gLiq.addColorStop(1, softColor);
+      ctx.beginPath();
+      ctx.moveTo(5.9, 13.8); ctx.quadraticCurveTo(12.0, 12.4, 18.1, 13.8);
+      ctx.bezierCurveTo(19.0, 15.8, 18.4, 18.4, 16.8, 19.6); ctx.quadraticCurveTo(14.8, 20.6, 12.0, 20.6);
+      ctx.quadraticCurveTo(9.2, 20.6, 7.2, 19.6); ctx.bezierCurveTo(5.6, 18.4, 5.0, 15.8, 5.9, 13.8); ctx.closePath();
+      ctx.fillStyle = gLiq; ctx.fill();
+      ctx.lineWidth = 1.0; ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.beginPath(); ctx.moveTo(6.2, 13.8); ctx.quadraticCurveTo(12.0, 12.5, 17.8, 13.8); ctx.stroke(); ctx.strokeStyle = strokeColor;
+      ctx.lineWidth = 1.25; ctx.beginPath();
+      ctx.moveTo(10.2, 5.2); ctx.lineTo(10.2, 8.6); ctx.bezierCurveTo(5.6, 10.6, 4.4, 14.8, 5.8, 18.2);
+      ctx.quadraticCurveTo(7.4, 21.0, 12.0, 21.0); ctx.quadraticCurveTo(16.6, 21.0, 18.2, 18.2);
+      ctx.bezierCurveTo(19.6, 14.8, 18.4, 10.6, 13.8, 8.6); ctx.lineTo(13.8, 5.2); ctx.stroke();
+      ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(8.8, 5.2); ctx.lineTo(15.2, 5.2); ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,0.82)';
+      ctx.beginPath(); ctx.arc(10.4, 16.6, 1.05, 0, Math.PI * 2); ctx.arc(13.6, 17.8, 0.8, 0, Math.PI * 2); ctx.arc(12.4, 14.8, 0.55, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.72)'; ctx.lineWidth = 1.15; ctx.beginPath(); ctx.moveTo(7.2, 12.2); ctx.quadraticCurveTo(6.2, 15.2, 7.6, 17.8); ctx.stroke();
+    } else if (tipo === 'instrumento') {
+      ctx.lineWidth = 0.85; ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+      [8.8, 10.4, 12.0, 13.6, 15.2].forEach(function (cx2) { ctx.beginPath(); ctx.moveTo(cx2, 5.8); ctx.lineTo(cx2, 16.4); ctx.stroke(); });
+      ctx.strokeStyle = strokeColor;
+      ctx.beginPath(); ctx.moveTo(6.6, 15.8); ctx.bezierCurveTo(3.2, 12.4, 3.6, 6.2, 7.4, 3.4); ctx.lineTo(8.8, 4.8); ctx.bezierCurveTo(6.2, 7.2, 6.0, 11.4, 8.2, 14.6); ctx.closePath();
+      ctx.fillStyle = hi; ctx.fill(); ctx.lineWidth = 1.15; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(17.4, 15.8); ctx.bezierCurveTo(20.8, 12.4, 20.4, 6.2, 16.6, 3.4); ctx.lineTo(15.2, 4.8); ctx.bezierCurveTo(17.8, 7.2, 18.0, 11.4, 15.8, 14.6); ctx.closePath();
+      ctx.fillStyle = softColor; ctx.fill(); ctx.lineWidth = 1.15; ctx.stroke();
+      ctx.fillStyle = accentColor; ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(6.2, 4.8, 11.6, 1.9, 0.8); else ctx.rect(6.2, 4.8, 11.6, 1.9);
+      ctx.fill(); ctx.lineWidth = 1.05; ctx.stroke();
+      var gLyr = ctx.createLinearGradient(6, 14, 18, 21);
+      gLyr.addColorStop(0, hi); gLyr.addColorStop(0.5, accentColor); gLyr.addColorStop(1, softColor);
+      ctx.beginPath(); ctx.moveTo(6.2, 15.0); ctx.quadraticCurveTo(12.0, 13.4, 17.8, 15.0); ctx.quadraticCurveTo(17.0, 20.0, 12.0, 21.0); ctx.quadraticCurveTo(7.0, 20.0, 6.2, 15.0); ctx.closePath();
+      ctx.fillStyle = gLyr; ctx.fill(); ctx.lineWidth = 1.25; ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,0.78)'; ctx.fillRect(9.2, 16.0, 5.6, 1.1);
+      ctx.beginPath(); ctx.arc(12.0, 18.8, 1.0, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  }
+
   function desenharCartaoCanvas(item, estilo) {
     if (!cartaoCanvasEl || !item) return;
     var ctx = cartaoCanvasEl.getContext('2d');
@@ -566,7 +887,12 @@
     var W = 520;
     var pad = 28;
     var innerW = W - pad * 2;
-    var tc = CARTAO_TIER_COLORS[item.tier] || CARTAO_TIER_COLORS.B;
+    var tc = (cartaoCor !== 'tier' && CARTAO_CORES_CUSTOM[cartaoCor])
+      ? CARTAO_CORES_CUSTOM[cartaoCor]
+      : (CARTAO_TIER_COLORS[item.tier] || CARTAO_TIER_COLORS.B);
+    var iconeAtivo = cartaoIcone === 'auto' ? (item.iconeAuto || 'espada') : cartaoIcone;
+    var hasIcon = iconeAtivo && iconeAtivo !== 'nenhum';
+    var iconOffset = hasIcon ? 60 : 0;
 
     var palettes = {
       forja: {
@@ -603,14 +929,20 @@
     var pal = palettes[estilo] || palettes.forja;
 
     ctx.font = 'bold 25px ' + pal.serif;
-    var titleLines = cartaoWrapText(ctx, item.nome, innerW - 96);
+    var titleLines = cartaoWrapText(ctx, item.nome, innerW - 96 - iconOffset);
+    ctx.font = '13.5px system-ui, sans-serif';
+    var subLines = item.sub ? cartaoWrapText(ctx, item.sub, innerW - iconOffset) : [];
     ctx.font = '600 13px system-ui, sans-serif';
     var matLines = item.mats ? cartaoWrapText(ctx, item.mats, innerW - 24) : [];
     ctx.font = '14px system-ui, sans-serif';
     var vantWrapped = (item.vant || []).map(function (v) { return cartaoWrapText(ctx, v, innerW - 42); });
     var desvWrapped = (item.desv || []).map(function (d) { return cartaoWrapText(ctx, d, innerW - 42); });
+    ctx.font = 'italic 13px ' + pal.serif;
+    var notaLines = item.nota ? cartaoWrapText(ctx, item.nota, innerW) : [];
 
-    var H = 36 + titleLines.length * 31 + (item.sub ? 24 : 0) + 14;
+    var headerH = titleLines.length * 31 + (subLines.length ? subLines.length * 19 + 5 : 0);
+    if (hasIcon && headerH < 52) headerH = 52;
+    var H = 36 + headerH + 14;
     H += 66;
     if (matLines.length) H += matLines.length * 19 + 32;
     if (vantWrapped.length) {
@@ -622,6 +954,9 @@
       H += 22;
       desvWrapped.forEach(function (ls) { H += ls.length * 20 + 6; });
       H += 8;
+    }
+    if (notaLines.length) {
+      H += notaLines.length * 19 + 14;
     }
     H += 46;
 
@@ -662,6 +997,9 @@
     ctx.fill();
 
     var y = 36;
+    if (hasIcon) {
+      desenharEmblemaIconeCartao(ctx, iconeAtivo, pad, y, 48, tc, estilo);
+    }
     var tierTxt = item.tier === 'Artefato' ? 'ARTEFATO' : 'TIER ' + item.tier;
     ctx.font = 'bold 11.5px system-ui, sans-serif';
     var tw = ctx.measureText(tierTxt).width + 20;
@@ -672,20 +1010,24 @@
     ctx.textBaseline = 'middle';
     ctx.fillText(tierTxt, W - pad - tw + 10, y + 12.5);
 
+    var titleX = pad + iconOffset;
     ctx.fillStyle = pal.text;
     ctx.font = 'bold 25px ' + pal.serif;
     ctx.textBaseline = 'top';
     titleLines.forEach(function (line) {
-      ctx.fillText(line, pad, y);
+      ctx.fillText(line, titleX, y);
       y += 31;
     });
 
-    if (item.sub) {
+    if (subLines.length) {
       ctx.fillStyle = pal.dim;
       ctx.font = '13.5px system-ui, sans-serif';
-      ctx.fillText(item.sub, pad, y + 2);
-      y += 24;
+      subLines.forEach(function (sln, idx) {
+        ctx.fillText(sln, titleX, y + 2 + idx * 19);
+      });
+      y += subLines.length * 19 + 5;
     }
+    if (hasIcon && y < 36 + 52) y = 36 + 52;
     y += 14;
 
     var kpis = [
@@ -773,6 +1115,16 @@
       y += 6;
     }
 
+    if (notaLines.length) {
+      ctx.fillStyle = pal.dim;
+      ctx.font = 'italic 13px ' + pal.serif;
+      notaLines.forEach(function (nl) {
+        ctx.fillText(nl, pad, y);
+        y += 19;
+      });
+      y += 14;
+    }
+
     ctx.strokeStyle = pal.border;
     ctx.beginPath();
     ctx.moveTo(pad, H - 36);
@@ -845,6 +1197,24 @@
       cartaoEfeitosBtn.setAttribute('aria-pressed', cartaoEfeitosOn ? 'true' : 'false');
       cartaoEfeitosBtn.textContent = (nomesEf[cartaoEstilo] || 'Efeitos do modo') + ': ' + (cartaoEfeitosOn ? 'Ligado' : 'Desligado');
     }
+    if (cartaoIconeSel) cartaoIconeSel.value = cartaoIcone;
+    if (cartaoCorSel) cartaoCorSel.value = cartaoCor;
+  }
+
+  if (cartaoIconeSel) {
+    cartaoIconeSel.addEventListener('change', function () {
+      cartaoIcone = CARTAO_ICONES_VALIDOS[cartaoIconeSel.value] ? cartaoIconeSel.value : 'auto';
+      safeStorageSet(CARTAO_ICONE_KEY, cartaoIcone);
+      atualizarPreviewCartao();
+    });
+  }
+  if (cartaoCorSel) {
+    cartaoCorSel.addEventListener('change', function () {
+      var v = cartaoCorSel.value;
+      cartaoCor = (v === 'tier' || CARTAO_CORES_CUSTOM[v]) ? v : 'tier';
+      safeStorageSet(CARTAO_COR_KEY, cartaoCor);
+      atualizarPreviewCartao();
+    });
   }
 
   if (cartaoEfeitosBtn) {
@@ -985,6 +1355,46 @@
       copiarTexto(cartaoMarkdownVtt(it)).then(function () {
         morphBtn(cartaoMdVttBtn, ICON_CHECK + ' Copiado');
         showToast('Cartão copiado em Markdown para Obsidian / VTT.');
+      });
+    });
+  }
+
+  if (cartaoCopyImgBtn) {
+    cartaoCopyImgBtn.addEventListener('click', function () {
+      if (!cartaoCanvasEl) return;
+      atualizarPreviewCartao();
+      if (typeof navigator === 'undefined' || !navigator.clipboard || typeof navigator.clipboard.write !== 'function' || typeof ClipboardItem === 'undefined') {
+        showToast('Seu navegador não permite copiar imagem direto (use Baixar PNG).');
+        return;
+      }
+      cartaoCanvasEl.toBlob(function (blob) {
+        if (!blob) {
+          showToast('Não foi possível gerar a imagem para copiar.');
+          return;
+        }
+        navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]).then(function () {
+          morphBtn(cartaoCopyImgBtn, ICON_CHECK + ' Copiada');
+          showToast('Imagem PNG 2× HD copiada! Use Ctrl+V no Discord ou WhatsApp.');
+        }).catch(function () {
+          showToast('Permissão negada para copiar imagem (use Baixar PNG).');
+        });
+      }, 'image/png');
+    });
+  }
+
+  if (cartaoJsonVttBtn) {
+    cartaoJsonVttBtn.addEventListener('click', function () {
+      var it = itemCartaoComEdicao();
+      if (!it) return;
+      var icAtivo = cartaoIcone === 'auto' ? (it.iconeAuto || 'espada') : cartaoIcone;
+      var json = gerarJsonVttCartao(it, {
+        tipo: it.oficina || 'equipment',
+        icone: icAtivo,
+        cor: cartaoCor
+      });
+      copiarTexto(json).then(function () {
+        morphBtn(cartaoJsonVttBtn, ICON_CHECK + ' Copiado');
+        showToast('JSON (VTT) copiado para a área de transferência.');
       });
     });
   }

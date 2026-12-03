@@ -34,7 +34,6 @@ Bugs urgentes que aparecerem no meio do caminho entram como patch (`8.1.1`, `8.2
 
 ### Bloco 2: Melhorias no que já existe
 
-- [ ] **v8.4 — Refino das ferramentas atuais**
 - [x] **v8.4 — Refino das ferramentas atuais**
   Permitir anotar origem/observação em cada receita rara descoberta, filtrar e resumir entradas/saídas na Carteira e facilitar a busca em Manutenção Diária e Durabilidade.
 
@@ -49,8 +48,8 @@ Bugs urgentes que aparecerem no meio do caminho entram como patch (`8.1.1`, `8.2
 - [x] **v8.7 — Recursos menores novos**
   Registro rápido de *Trabalho Braçal* (8h + 25 PO na cidade, p. 126) ligado à Carteira e bloco de anotações livres da oficina/campanha salvo no backup.
 
-- [ ] **v8.8 — Conteúdo e personalização**
-  Ícone do tipo de item no *Cartão PNG* (espada, arco, armadura, escudo, cajado, bomba ou poção), mais opções de regras da casa/Homebrew e novos formatos de exportação.
+- [x] **v8.8 — Conteúdo e personalização**
+  Ícone do tipo de item no *Cartão PNG* (10 ícones vetoriais 2× HD + 6 cores de destaque + copiar imagem + JSON VTT), bloco de Regras da Casa, melhorias de Homebrew e exportação em CSV e Markdown (`.md`).
 
 - [ ] **v8.9 — Ponte para a v9.0**
   Revisão geral de bugs, performance e preparação do formato de armazenamento e backup para receber vários personagens sem quebrar backups antigos.

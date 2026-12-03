@@ -3,8 +3,9 @@
 
   function fmtHorasForjador(h) {
     if (h == null || !isFinite(h)) return '';
-    var dias = Math.ceil(h / FORJADOR_HORAS_DIA);
-    return fmt(h) + 'h (' + dias + (dias === 1 ? ' dia' : ' dias') + ' de ' + FORJADOR_HORAS_DIA + 'h)';
+    var hDia = getHorasDiaTrabalho();
+    var dias = Math.ceil(h / hDia);
+    return fmt(h) + 'h (' + dias + (dias === 1 ? ' dia' : ' dias') + ' de ' + hDia + 'h)';
   }
   function fmtMod(m) { return (m >= 0 ? '+' : '−') + Math.abs(m); }
 
@@ -802,6 +803,27 @@
       renderLista();
     });
   });
+
+  var listaCsvBtn = document.getElementById('lista-csv-btn');
+  if (listaCsvBtn) {
+    listaCsvBtn.addEventListener('click', function () {
+      if (!lista.length) {
+        showToast('A lista da sessão está vazia.');
+        return;
+      }
+      var csv = gerarCsvLista(lista);
+      var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'lista-sessao-forjador.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      showToast('Lista exportada em CSV (Excel / Google Sheets).');
+    });
+  }
 
   (function loadSharedLista() {
     var q = window.location.search || '';
