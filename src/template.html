@@ -1683,8 +1683,9 @@
 </dialog>
 
 <div class="pwa-update-bar" id="pwa-update-bar" role="status" hidden>
-  <span>Nova versão da Calculadora disponível.</span>
-  <button type="button" class="btn-ghost btn-strong" id="pwa-update-btn">Atualizar agora</button>
+  <span>Saiu atualização nova da calculadora.</span>
+  <button type="button" class="btn-ghost btn-strong" id="pwa-update-btn">Atualizar</button>
+  <button type="button" class="btn-reset" id="pwa-update-close">Depois</button>
 </div>
 
 <script>
@@ -1709,15 +1710,19 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   window.addEventListener('load', function () {
     var bar = document.getElementById('pwa-update-bar');
     var btn = document.getElementById('pwa-update-btn');
+    var closeBtn = document.getElementById('pwa-update-close');
     var reloading = false;
     function avisarAtualizacao(worker) {
       if (!bar || !btn || !worker) return;
       bar.hidden = false;
       btn.onclick = function () {
         btn.disabled = true;
-        btn.textContent = 'Atualizando...';
+        btn.textContent = 'Carregando...';
         worker.postMessage({ type: 'SKIP_WAITING' });
       };
+      if (closeBtn) {
+        closeBtn.onclick = function () { bar.hidden = true; };
+      }
     }
     navigator.serviceWorker.addEventListener('controllerchange', function () {
       if (reloading) return;
