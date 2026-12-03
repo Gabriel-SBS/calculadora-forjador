@@ -169,203 +169,384 @@
     };
   }
 
+  var CARTAO_SMOKE_PUFF = null;
+  function getCartaoSmokePuff() {
+    if (CARTAO_SMOKE_PUFF) return CARTAO_SMOKE_PUFF;
+    var s = document.createElement('canvas');
+    s.width = s.height = 128;
+    var g = s.getContext('2d');
+    var lobes = [
+      [64, 64, 44, 0.55],
+      [44, 58, 34, 0.42],
+      [84, 60, 34, 0.42],
+      [58, 44, 30, 0.38],
+      [70, 82, 32, 0.36]
+    ];
+    for (var i = 0; i < lobes.length; i++) {
+      var lb = lobes[i];
+      var grd = g.createRadialGradient(lb[0], lb[1], 0, lb[0], lb[1], lb[2]);
+      grd.addColorStop(0, 'rgba(164,156,168,' + lb[3] + ')');
+      grd.addColorStop(0.55, 'rgba(164,156,168,' + (lb[3] * 0.42) + ')');
+      grd.addColorStop(1, 'rgba(164,156,168,0)');
+      g.fillStyle = grd;
+      g.beginPath();
+      g.arc(lb[0], lb[1], lb[2], 0, Math.PI * 2);
+      g.fill();
+    }
+    CARTAO_SMOKE_PUFF = s;
+    return s;
+  }
+
+  function cartaoDrawStar4(ctx, x, y, s, alpha, col) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.fillStyle = 'rgba(' + (col[0] | 0) + ',' + (col[1] | 0) + ',' + (col[2] | 0) + ',' + alpha.toFixed(3) + ')';
+    ctx.beginPath();
+    var inner = s * 0.22;
+    for (var i = 0; i < 8; i++) {
+      var r = i % 2 === 0 ? s : inner;
+      var a = (i * Math.PI) / 4;
+      if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+      else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function cartaoRampForja(k) {
+    var r = [
+      [0.00, 70, 14, 6],
+      [0.20, 150, 30, 8],
+      [0.42, 225, 70, 14],
+      [0.62, 255, 128, 30],
+      [0.80, 255, 186, 82],
+      [0.92, 255, 226, 160],
+      [1.00, 255, 248, 228]
+    ];
+    k = Math.max(0, Math.min(1, k));
+    for (var i = 1; i < r.length; i++) {
+      if (k <= r[i][0]) {
+        var a = r[i - 1], b = r[i], f = (k - a[0]) / (b[0] - a[0]);
+        return [a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f, a[3] + (b[3] - a[3]) * f];
+      }
+    }
+    return [255, 248, 228];
+  }
+
   function desenharEfeitosModoCartao(ctx, W, H, estilo, tc) {
     var rng = cartaoSeededRng(estilo === 'forja' ? 7101 : estilo === 'arcano' ? 8209 : estilo === 'bombas' ? 9311 : estilo === 'herbalismo' ? 6421 : 5503);
     ctx.save();
     cartaoRoundRect(ctx, 2, 2, W - 4, H - 4, 15);
     ctx.clip();
 
+    function rgbaC(c, a) {
+      return 'rgba(' + (c[0] | 0) + ',' + (c[1] | 0) + ',' + (c[2] | 0) + ',' + a.toFixed(3) + ')';
+    }
+
     if (estilo === 'forja') {
-      // Brilho de fornalha na base + brasas e faíscas subindo
-      var gBase = ctx.createRadialGradient(W * 0.5, H + 30, 10, W * 0.5, H + 10, W * 0.85);
-      gBase.addColorStop(0, 'rgba(232, 110, 38, 0.28)');
-      gBase.addColorStop(0.55, 'rgba(196, 72, 24, 0.09)');
+      // Brilho de fornalha na base (igual .forge-glow)
+      var gBase = ctx.createRadialGradient(W * 0.5, H + 40, 10, W * 0.5, H + 10, W * 0.92);
+      gBase.addColorStop(0, 'rgba(232, 92, 28, 0.30)');
+      gBase.addColorStop(0.5, 'rgba(182, 54, 16, 0.11)');
       gBase.addColorStop(1, 'transparent');
       ctx.fillStyle = gBase;
       ctx.fillRect(0, 0, W, H);
 
-      for (var i = 0; i < 34; i++) {
-        var x = rng() * W;
-        var y = H * (0.12 + rng() * 0.88);
-        var r = 1.1 + rng() * 2.8;
-        var a = 0.22 + rng() * 0.55;
-        var g = ctx.createRadialGradient(x, y, 0, x, y, r * 3.4);
-        g.addColorStop(0, 'rgba(255, 224, 150, ' + a + ')');
-        g.addColorStop(0.45, 'rgba(235, 115, 42, ' + (a * 0.65) + ')');
-        g.addColorStop(1, 'transparent');
-        ctx.fillStyle = g;
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+
+      // Bokeh desfocado em primeiro/segundo plano (com borda luminosa, igual BOKEH de particulas.js)
+      for (var m = 0; m < 8; m++) {
+        var mx = rng() * W;
+        var my = H * (0.2 + rng() * 0.85);
+        var mr = 14 + rng() * 24;
+        var mc = cartaoRampForja(0.45 + rng() * 0.4);
+        var ma = 0.08 + rng() * 0.11;
+        var bgrd = ctx.createRadialGradient(mx, my, 0, mx, my, mr);
+        bgrd.addColorStop(0, rgbaC(mc, ma * 0.55));
+        bgrd.addColorStop(0.7, rgbaC(mc, ma * 0.45));
+        bgrd.addColorStop(0.86, rgbaC(mc, ma * 0.52));
+        bgrd.addColorStop(1, rgbaC(mc, 0));
+        ctx.fillStyle = bgrd;
         ctx.beginPath();
-        ctx.arc(x, y, r * 3.4, 0, Math.PI * 2);
+        ctx.arc(mx, my, mr, 0, Math.PI * 2);
         ctx.fill();
-        if (i % 4 === 0) {
-          ctx.strokeStyle = 'rgba(255, 178, 92, ' + (a * 0.45) + ')';
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.moveTo(x, y);
-          ctx.lineTo(x + (rng() - 0.5) * 14, y - 10 - rng() * 14);
-          ctx.stroke();
-        }
       }
-    } else if (estilo === 'arcano') {
-      // Nuvens etéreas + cristais facetados + estrelas 4 pontas
-      var gA1 = ctx.createRadialGradient(W * 0.14, H * 0.86, 8, W * 0.14, H * 0.86, 220);
-      gA1.addColorStop(0, 'rgba(124, 92, 245, 0.22)');
-      gA1.addColorStop(1, 'transparent');
-      ctx.fillStyle = gA1;
-      ctx.fillRect(0, 0, W, H);
 
-      var gA2 = ctx.createRadialGradient(W * 0.88, H * 0.22, 8, W * 0.88, H * 0.22, 200);
-      gA2.addColorStop(0, 'rgba(92, 210, 245, 0.16)');
-      gA2.addColorStop(1, 'transparent');
-      ctx.fillStyle = gA2;
-      ctx.fillRect(0, 0, W, H);
+      // Brasas reais com rampa de temperatura, halo suave e núcleo alongado na direção da subida
+      for (var i = 0; i < 40; i++) {
+        var z = 0.35 + rng() * 0.65;
+        var ex = rng() * W;
+        var ey = H * (0.06 + rng() * 0.94);
+        var temp = 0.42 + rng() * 0.58;
+        var col = cartaoRampForja(temp);
+        var er = (rng() < 0.15 ? 1.5 + rng() * 1.1 : 0.65 + rng() * 0.95) * (0.65 + z * 0.55);
+        var haloR = er * (5.5 + temp * 6.5);
+        var ea = (0.35 + z * 0.5) * (0.55 + temp * 0.45);
 
-      for (var c = 0; c < 9; c++) {
-        var cx = 24 + rng() * (W - 48);
-        var cy = 36 + rng() * (H - 72);
-        var sz = 7 + rng() * 11;
-        var ang = rng() * Math.PI;
-        ctx.save();
-        ctx.translate(cx, cy);
-        ctx.rotate(ang);
+        var hgrd = ctx.createRadialGradient(ex, ey, 0, ex, ey, haloR);
+        hgrd.addColorStop(0, rgbaC(col, ea * 0.72));
+        hgrd.addColorStop(0.18, rgbaC(col, ea * 0.42));
+        hgrd.addColorStop(0.45, rgbaC(col, ea * 0.12));
+        hgrd.addColorStop(1, rgbaC(col, 0));
+        ctx.fillStyle = hgrd;
         ctx.beginPath();
-        ctx.moveTo(0, -sz);
-        ctx.lineTo(sz * 0.58, 0);
-        ctx.lineTo(0, sz);
-        ctx.lineTo(-sz * 0.58, 0);
-        ctx.closePath();
-        ctx.fillStyle = 'rgba(165, 134, 255, 0.10)';
+        ctx.arc(ex, ey, haloR, 0, Math.PI * 2);
         ctx.fill();
-        ctx.strokeStyle = 'rgba(196, 174, 255, 0.34)';
-        ctx.lineWidth = 1;
-        ctx.stroke();
+
+        // Núcleo quente esticado no sentido da brisa ascendente
+        var angle = -Math.PI / 2 + (rng() - 0.5) * 0.55;
+        var stretch = 1.6 + rng() * 2.2;
+        ctx.save();
+        ctx.translate(ex, ey);
+        ctx.rotate(angle);
+        ctx.scale(stretch, 0.85);
+        ctx.fillStyle = rgbaC(cartaoRampForja(Math.min(1, temp + 0.18)), Math.min(0.95, ea * 1.05));
+        ctx.beginPath();
+        ctx.arc(0, 0, er, 0, Math.PI * 2);
+        ctx.fill();
         ctx.restore();
       }
-      for (var s = 0; s < 22; s++) {
-        var sx = 18 + rng() * (W - 36);
-        var sy = 24 + rng() * (H - 48);
-        var sr = 2.5 + rng() * 4.5;
-        var sa = 0.25 + rng() * 0.5;
-        ctx.strokeStyle = s % 3 === 0 ? 'rgba(130, 232, 255, ' + sa + ')' : 'rgba(220, 205, 255, ' + sa + ')';
-        ctx.lineWidth = 1.1;
-        ctx.beginPath();
-        ctx.moveTo(sx - sr, sy); ctx.lineTo(sx + sr, sy);
-        ctx.moveTo(sx, sy - sr); ctx.lineTo(sx, sy + sr);
-        ctx.stroke();
-      }
-    } else if (estilo === 'bombas') {
-      // Nuvens de fumaça + ondas de choque duplas + grãos de pólvora acesos
-      for (var f = 0; f < 5; f++) {
-        var fx = rng() * W;
-        var fy = rng() * H;
-        var fr = 70 + rng() * 95;
-        var gf = ctx.createRadialGradient(fx, fy, 4, fx, fy, fr);
-        gf.addColorStop(0, 'rgba(90, 74, 62, 0.18)');
-        gf.addColorStop(1, 'transparent');
-        ctx.fillStyle = gf;
-        ctx.beginPath();
-        ctx.arc(fx, fy, fr, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      var ondas = [
-        { x: W * 0.84, y: H * 0.18, r: 62 },
-        { x: W * 0.16, y: H * 0.82, r: 78 }
+      ctx.restore();
+    } else if (estilo === 'arcano') {
+      // Paleta oficial do Modo Arcano: violeta + dourado
+      var cViolet = [184, 138, 245];
+      var cGold = [242, 200, 108];
+
+      // Névoa suave de éter nas bordas (violeta e dourado)
+      var nuvens = [
+        { x: W * 0.12, y: H * 0.86, r: 170, gold: false },
+        { x: W * 0.88, y: H * 0.18, r: 160, gold: true },
+        { x: W * 0.84, y: H * 0.82, r: 145, gold: false },
+        { x: W * 0.16, y: H * 0.20, r: 130, gold: true }
       ];
-      ondas.forEach(function (o) {
-        var go = ctx.createRadialGradient(o.x, o.y, 2, o.x, o.y, o.r);
-        go.addColorStop(0, 'rgba(255, 168, 72, 0.26)');
-        go.addColorStop(0.65, 'rgba(232, 108, 36, 0.08)');
-        go.addColorStop(1, 'transparent');
-        ctx.fillStyle = go;
+      nuvens.forEach(function (n) {
+        var ncol = n.gold ? cGold : cViolet;
+        var ngrd = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, n.r);
+        ngrd.addColorStop(0, rgbaC(ncol, 0.16));
+        ngrd.addColorStop(1, rgbaC(ncol, 0));
+        ctx.fillStyle = ngrd;
         ctx.beginPath();
-        ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2);
+        ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Micro-cristais lapidados com 4 facetas sombreadas + halo + brilho especular (exato de particulas.js)
+      for (var c = 0; c < 11; c++) {
+        var side = rng() < 0.72;
+        var cx = side ? (rng() < 0.5 ? 16 + rng() * (W * 0.22) : W * 0.78 + rng() * (W * 0.20)) : (W * 0.22 + rng() * (W * 0.56));
+        var cy = 28 + rng() * (H - 56);
+        var sz = 5.5 + rng() * 6.5;
+        var ratio = 0.46 + rng() * 0.16;
+        var cw = sz * ratio, ch = sz;
+        var rot = rng() * Math.PI * 2;
+        var gold = rng() < 0.34;
+        var ccol = gold ? cGold : cViolet;
+        var glint = 0.62 + rng() * 0.38;
+
+        var chalo = ctx.createRadialGradient(cx, cy, 0, cx, cy, sz * 2.4);
+        chalo.addColorStop(0, rgbaC(ccol, 0.24 * glint));
+        chalo.addColorStop(1, rgbaC(ccol, 0));
+        ctx.fillStyle = chalo;
+        ctx.beginPath();
+        ctx.arc(cx, cy, sz * 2.4, 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.strokeStyle = 'rgba(255, 178, 92, 0.26)';
-        ctx.lineWidth = 1.4;
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(rot);
+
+        ctx.fillStyle = rgbaC([255, 255, 255], 0.52 * glint);
+        ctx.beginPath(); ctx.moveTo(0, -ch); ctx.lineTo(0, 0); ctx.lineTo(-cw, 0); ctx.closePath(); ctx.fill();
+
+        ctx.fillStyle = rgbaC(ccol, 0.46 * glint);
+        ctx.beginPath(); ctx.moveTo(0, -ch); ctx.lineTo(cw, 0); ctx.lineTo(0, 0); ctx.closePath(); ctx.fill();
+
+        ctx.fillStyle = rgbaC(ccol, 0.34 * glint);
+        ctx.beginPath(); ctx.moveTo(-cw, 0); ctx.lineTo(0, 0); ctx.lineTo(0, ch); ctx.closePath(); ctx.fill();
+
+        ctx.fillStyle = rgbaC([ccol[0] * 0.6, ccol[1] * 0.6, ccol[2] * 0.7], 0.42 * glint);
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(cw, 0); ctx.lineTo(0, ch); ctx.closePath(); ctx.fill();
+
+        ctx.strokeStyle = rgbaC([255, 255, 255], 0.5 * glint);
+        ctx.lineWidth = 0.75;
         ctx.beginPath();
-        ctx.arc(o.x, o.y, o.r * 0.65, 0, Math.PI * 2);
+        ctx.moveTo(0, -ch); ctx.lineTo(cw, 0); ctx.lineTo(0, ch); ctx.lineTo(-cw, 0); ctx.closePath();
         ctx.stroke();
-        ctx.strokeStyle = 'rgba(255, 146, 64, 0.14)';
-        ctx.lineWidth = 1;
+
+        if (glint > 0.84) {
+          cartaoDrawStar4(ctx, 0, -ch * 0.65, sz * 0.52, 0.85, [255, 255, 255]);
+        }
+        ctx.restore();
+      }
+
+      // Estrelas preenchidas de 4 pontas (violeta e dourado)
+      for (var st = 0; st < 20; st++) {
+        var sx = 18 + rng() * (W - 36);
+        var sy = 22 + rng() * (H - 44);
+        var ss = 3.5 + rng() * 6.5;
+        var spulse = 0.35 + rng() * 0.65;
+        cartaoDrawStar4(ctx, sx, sy, ss, spulse * 0.78, rng() < 0.42 ? cGold : cViolet);
+      }
+    } else if (estilo === 'bombas') {
+      // Clarões âmbar e carmesim atrás da névoa (exato de particulas.js)
+      var claroes = [
+        { x: W * 0.86, y: H * 0.16, r: 125, amber: true },
+        { x: W * 0.14, y: H * 0.84, r: 140, amber: false },
+        { x: W * 0.88, y: H * 0.78, r: 95, amber: true }
+      ];
+      claroes.forEach(function (cw) {
+        var grad = ctx.createRadialGradient(cw.x, cw.y, 0, cw.x, cw.y, cw.r);
+        if (cw.amber) {
+          grad.addColorStop(0, 'rgba(255,184,82,0.32)');
+          grad.addColorStop(0.45, 'rgba(220,76,42,0.16)');
+          grad.addColorStop(1, 'rgba(220,76,42,0)');
+        } else {
+          grad.addColorStop(0, 'rgba(236,72,56,0.30)');
+          grad.addColorStop(0.5, 'rgba(156,32,36,0.14)');
+          grad.addColorStop(1, 'rgba(156,32,36,0)');
+        }
+        ctx.fillStyle = grad;
         ctx.beginPath();
-        ctx.arc(o.x, o.y, o.r * 0.96, 0, Math.PI * 2);
+        ctx.arc(cw.x, cw.y, cw.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Névoa orgânica de 5 lóbulos girando
+      var smokeImg = getCartaoSmokePuff();
+      for (var si = 0; si < 7; si++) {
+        var smx = rng() * W;
+        var smy = rng() * H;
+        var smr = 46 + rng() * 68;
+        ctx.save();
+        ctx.translate(smx, smy);
+        ctx.rotate(rng() * Math.PI * 2);
+        ctx.globalAlpha = 0.09 + rng() * 0.08;
+        ctx.drawImage(smokeImg, -smr * 1.25, -smr * 1.25, smr * 2.5, smr * 2.5);
+        ctx.restore();
+      }
+      ctx.globalAlpha = 1;
+
+      // Ondas de choque dos clarões (anel largo suave)
+      claroes.forEach(function (cw, idx) {
+        var rgbSw = cw.amber ? '255,196,104' : '238,88,72';
+        ctx.strokeStyle = 'rgba(' + rgbSw + ',0.30)';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(cw.x, cw.y, cw.r * (0.58 + idx * 0.08), 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(' + rgbSw + ',0.13)';
+        ctx.lineWidth = 1.0;
+        ctx.beginPath();
+        ctx.arc(cw.x, cw.y, cw.r * (0.86 + idx * 0.06), 0, Math.PI * 2);
         ctx.stroke();
       });
-      for (var gIdx = 0; gIdx < 26; gIdx++) {
+
+      // Grãos de pólvora (escuros, metálicos e alguns acendendo com clarão + micro-onda + micro-faíscas)
+      for (var gi = 0; gi < 32; gi++) {
         var gx = 16 + rng() * (W - 32);
         var gy = 20 + rng() * (H - 40);
-        var gr = 1.2 + rng() * 2;
-        ctx.fillStyle = 'rgba(255, 198, 112, ' + (0.3 + rng() * 0.5) + ')';
-        ctx.beginPath();
-        ctx.arc(gx, gy, gr, 0, Math.PI * 2);
-        ctx.fill();
-        if (gIdx % 5 === 0) {
-          ctx.strokeStyle = 'rgba(255, 160, 74, 0.35)';
-          ctx.lineWidth = 0.9;
+        if (gi < 5) {
+          var fr = 12 + rng() * 10;
+          var fg = ctx.createRadialGradient(gx, gy, 0, gx, gy, fr);
+          fg.addColorStop(0, 'rgba(255,240,186,0.92)');
+          fg.addColorStop(0.38, 'rgba(232,88,46,0.58)');
+          fg.addColorStop(1, 'rgba(232,88,46,0)');
+          ctx.fillStyle = fg;
           ctx.beginPath();
-          ctx.arc(gx, gy, gr * 4.2, 0, Math.PI * 2);
+          ctx.arc(gx, gy, fr, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Micro-onda de choque nítida do grão
+          ctx.strokeStyle = 'rgba(255,196,104,0.45)';
+          ctx.lineWidth = 1.25;
+          ctx.beginPath();
+          ctx.arc(gx, gy, fr * 1.18, 0, Math.PI * 2);
           ctx.stroke();
+
+          // Micro-faíscas radiais
+          for (var ms = 0; ms < 4; ms++) {
+            var ma = rng() * Math.PI * 2;
+            var md = fr * (0.55 + rng() * 0.75);
+            ctx.fillStyle = 'rgba(255,214,120,0.88)';
+            ctx.beginPath();
+            ctx.arc(gx + Math.cos(ma) * md, gy + Math.sin(ma) * md, 1.15, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        } else {
+          var gr = 1.1 + rng() * 1.7;
+          ctx.fillStyle = rng() < 0.3 ? 'rgba(204,192,182,0.50)' : 'rgba(146,138,150,0.48)';
+          ctx.beginPath();
+          ctx.arc(gx, gy, gr, 0, Math.PI * 2);
+          ctx.fill();
         }
       }
     } else if (estilo === 'herbalismo') {
-      // Feixe botânico + folhas estilizadas + pólen dourado
-      var gH = ctx.createRadialGradient(W * 0.15, H * 0.85, 8, W * 0.15, H * 0.85, 230);
-      gH.addColorStop(0, 'rgba(77, 188, 120, 0.20)');
-      gH.addColorStop(1, 'transparent');
-      ctx.fillStyle = gH;
+      // Luz botânica suave nas bordas + folhas com paleta oficial de 5 tons, flip 3D e nervura central
+      var gH1 = ctx.createRadialGradient(W * 0.14, H * 0.86, 8, W * 0.14, H * 0.86, 210);
+      gH1.addColorStop(0, 'rgba(98, 178, 122, 0.20)');
+      gH1.addColorStop(1, 'transparent');
+      ctx.fillStyle = gH1;
       ctx.fillRect(0, 0, W, H);
 
-      for (var lf = 0; lf < 12; lf++) {
-        var lx = 20 + rng() * (W - 40);
-        var ly = 26 + rng() * (H - 52);
-        var lsz = 8 + rng() * 11;
-        var lang = rng() * Math.PI * 2;
+      var gH2 = ctx.createRadialGradient(W * 0.88, H * 0.15, 8, W * 0.88, H * 0.15, 190);
+      gH2.addColorStop(0, 'rgba(152, 206, 118, 0.14)');
+      gH2.addColorStop(1, 'transparent');
+      ctx.fillStyle = gH2;
+      ctx.fillRect(0, 0, W, H);
+
+      var leafCols = [
+        [98, 178, 122],
+        [126, 196, 134],
+        [152, 206, 118],
+        [76, 148, 102],
+        [194, 182, 102]
+      ];
+      for (var lf = 0; lf < 18; lf++) {
+        var lz = 0.45 + rng() * 0.65;
+        var sideL = rng() < 0.68;
+        var lx = sideL ? (rng() < 0.5 ? 14 + rng() * (W * 0.22) : W * 0.78 + rng() * (W * 0.20)) : (W * 0.20 + rng() * (W * 0.60));
+        var ly = 22 + rng() * (H - 44);
+        var ls = (7.5 + rng() * 9.5) * lz;
+        var lcol = leafCols[Math.floor(rng() * leafCols.length)];
+        var lalpha = 0.34 * (0.55 + lz * 0.45);
+        var lflip = rng() * Math.PI * 2;
+
         ctx.save();
         ctx.translate(lx, ly);
-        ctx.rotate(lang);
+        ctx.rotate(rng() * Math.PI * 2);
+        ctx.scale(1, 0.32 + 0.68 * Math.abs(Math.cos(lflip)));
+        ctx.globalAlpha = lalpha;
+        ctx.fillStyle = rgbaC(lcol, 1);
         ctx.beginPath();
-        ctx.moveTo(-lsz, 0);
-        ctx.quadraticCurveTo(0, -lsz * 0.65, lsz, 0);
-        ctx.quadraticCurveTo(0, lsz * 0.65, -lsz, 0);
-        ctx.fillStyle = 'rgba(92, 196, 128, 0.14)';
+        ctx.moveTo(0, -ls);
+        ctx.quadraticCurveTo(ls * 0.72, -ls * 0.15, 0, ls);
+        ctx.quadraticCurveTo(-ls * 0.72, -ls * 0.15, 0, -ls);
         ctx.fill();
-        ctx.strokeStyle = 'rgba(134, 224, 162, 0.32)';
-        ctx.lineWidth = 1;
-        ctx.stroke();
+
+        ctx.globalAlpha = lalpha * 0.6;
+        ctx.strokeStyle = 'rgba(220,245,215,0.75)';
+        ctx.lineWidth = Math.max(0.65, ls * 0.075);
         ctx.beginPath();
-        ctx.moveTo(-lsz * 0.75, 0);
-        ctx.lineTo(lsz * 0.75, 0);
-        ctx.strokeStyle = 'rgba(134, 224, 162, 0.22)';
+        ctx.moveTo(0, -ls * 0.75);
+        ctx.lineTo(0, ls * 1.15);
         ctx.stroke();
         ctx.restore();
       }
-      for (var po = 0; po < 22; po++) {
-        var px = 16 + rng() * (W - 32);
-        var py = 20 + rng() * (H - 40);
-        var pr = 1.2 + rng() * 2.2;
-        ctx.fillStyle = 'rgba(232, 220, 128, ' + (0.22 + rng() * 0.4) + ')';
-        ctx.beginPath();
-        ctx.arc(px, py, pr, 0, Math.PI * 2);
-        ctx.fill();
-      }
+      ctx.globalAlpha = 1;
     } else if (estilo === 'carta') {
-      // Brilhos sutis na cor do Tier para a Carta Mítica
-      for (var m = 0; m < 20; m++) {
-        var mx = 18 + rng() * (W - 36);
-        var my = 22 + rng() * (H - 44);
-        var mr = 2 + rng() * 3.5;
-        ctx.strokeStyle = tc.soft;
-        ctx.lineWidth = 1.2;
-        ctx.beginPath();
-        ctx.moveTo(mx - mr, my); ctx.lineTo(mx + mr, my);
-        ctx.moveTo(mx, my - mr); ctx.lineTo(mx, my + mr);
-        ctx.stroke();
+      // Estrelas de 4 pontas na cor do Tier para a Carta Mítica
+      for (var km = 0; km < 18; km++) {
+        var kmx = 18 + rng() * (W - 36);
+        var kmy = 22 + rng() * (H - 44);
+        var kms = 3 + rng() * 5;
+        cartaoDrawStar4(ctx, kmx, kmy, kms, 0.28 + rng() * 0.4, [255, 255, 255]);
       }
     } else if (estilo === 'pergaminho') {
-      // Textura suave de manchas quentes de papel antigo nos cantos
       var gP = ctx.createRadialGradient(W * 0.1, H * 0.9, 10, W * 0.1, H * 0.9, 220);
-      gP.addColorStop(0, 'rgba(166, 124, 62, 0.13)');
+      gP.addColorStop(0, 'rgba(166, 124, 62, 0.14)');
       gP.addColorStop(1, 'transparent');
       ctx.fillStyle = gP;
       ctx.fillRect(0, 0, W, H);
