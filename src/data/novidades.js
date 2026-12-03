@@ -1,9 +1,22 @@
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v8.6';
+  var NOVIDADES_VERSAO = 'v8.6.1';
 
   var NOVIDADES = [
+    {
+      versao: 'v8.6.1',
+      titulo: 'Varredura de bugs no celular, Arcano e integridade interna',
+      novo: [
+        'Novo teste automático de integridade que barra IDs duplicados e referências órfãs de DOM antes de qualquer atualização.'
+      ],
+      alterado: [
+        'Consertei o estouro horizontal de 25 px no celular quando a Lista da sessão tinha itens com os botões novos (agora os botões quebram linha certinho).',
+        'No celular (até 640 px), a barra das 4 oficinas voltou ao fluxo normal para não comer 120 px de tela ao rolar; no tablet e no PC ela continua fixa no topo.',
+        'Em Arcano & Alquimia, os atalhos de custo mágico agora só aparecem quando a raridade está em Personalizado (não permitem mais alterar um campo travado).',
+        'Removi referências órfãs antigas no código, passei as últimas gravações diretas para safeStorageSet e atualizei o cache offline para forjador-v8-6-1.'
+      ]
+    },
     {
       versao: 'v8.6',
       titulo: 'Qualidade de vida na mesa nas 4 abas, Resumo p/ Mestre e Carteira rápida',

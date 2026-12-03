@@ -511,6 +511,7 @@
   });
   Array.prototype.forEach.call(document.querySelectorAll('#magico-custo-presets [data-mcusto]'), function (btn) {
     btn.addEventListener('click', function () {
+      if (magicoCustoInput && magicoCustoInput.disabled) return;
       var val = btn.getAttribute('data-mcusto') || '';
       state.magicoCustoBase = val;
       state.magicoCustoMoeda = 'po';

@@ -3105,6 +3105,18 @@
     -webkit-backdrop-filter: blur(10px);
     box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
   }
+  @media (max-width: 640px) {
+    .oficina-nav {
+      position: static;
+      padding: 0;
+      background: transparent;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      box-shadow: none;
+    }
+  }
+  .li-info { min-width: 0; }
+  .li-qty { flex-wrap: wrap; }
   .carteira-div-wrap {
     display: inline-flex;
     align-items: center;
@@ -5460,9 +5472,22 @@
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v8.6';
+  var NOVIDADES_VERSAO = 'v8.6.1';
 
   var NOVIDADES = [
+    {
+      versao: 'v8.6.1',
+      titulo: 'Varredura de bugs no celular, Arcano e integridade interna',
+      novo: [
+        'Novo teste automático de integridade que barra IDs duplicados e referências órfãs de DOM antes de qualquer atualização.'
+      ],
+      alterado: [
+        'Consertei o estouro horizontal de 25 px no celular quando a Lista da sessão tinha itens com os botões novos (agora os botões quebram linha certinho).',
+        'No celular (até 640 px), a barra das 4 oficinas voltou ao fluxo normal para não comer 120 px de tela ao rolar; no tablet e no PC ela continua fixa no topo.',
+        'Em Arcano & Alquimia, os atalhos de custo mágico agora só aparecem quando a raridade está em Personalizado (não permitem mais alterar um campo travado).',
+        'Removi referências órfãs antigas no código, passei as últimas gravações diretas para safeStorageSet e atualizei o cache offline para forjador-v8-6-1.'
+      ]
+    },
     {
       versao: 'v8.6',
       titulo: 'Qualidade de vida na mesa nas 4 abas, Resumo p/ Mestre e Carteira rápida',
@@ -8022,7 +8047,6 @@
   var excaliburSetting = document.getElementById('excalibur-setting');
   var consertoNoteEl = document.getElementById('conserto-note');
   var forjHighCountEl = document.getElementById('forj-high-count');
-  var magicosActiveCountEl = document.getElementById('magicos-active-count');
   var lucroPresetBtns = Array.prototype.slice.call(document.querySelectorAll('#lucro-presets .btn-chip'));
 
   function maxMaterials() { return forjaMaxMateriais(state); }
@@ -8749,6 +8773,8 @@
     magicoCustoInput.disabled = !personalizado;
     magicoCustoMoedaSel.disabled = !personalizado;
     magicoTempoInput.disabled = !personalizado;
+    var mcPresets = document.getElementById('magico-custo-presets');
+    if (mcPresets) mcPresets.hidden = !personalizado;
     if (t) {
       state.magicoCustoBase = t.custo;
       state.magicoTempoBase = t.horas;
@@ -8858,23 +8884,7 @@
     }
   };
 
-  function syncMagicosBadge() {
-    if (!magicosActiveCountEl) return;
-    var partes = [];
-    if (state.magicoRaridade && state.magicoRaridade !== 'comum') {
-      var opt = magicoRaridadeSelect && magicoRaridadeSelect.options[magicoRaridadeSelect.selectedIndex];
-      partes.push(opt ? opt.text : state.magicoRaridade);
-    }
-    var optsAtivas = 0;
-    if (state.encantarExistente) optsAtivas++;
-    if (state.desencantado) optsAtivas++;
-    if (state.peritoItensMagicos) optsAtivas++;
-    if (state.especialistaItensMagicos) optsAtivas++;
-    if (state.versadoItensMagicos) optsAtivas++;
-    if (optsAtivas) partes.push(optsAtivas === 1 ? '1 opção' : optsAtivas + ' opções');
-    if (state.transmutOrigemId && state.transmutDestinoId) partes.push('Transmutação');
-    magicosActiveCountEl.textContent = partes.join(' · ');
-  }
+  function syncMagicosBadge() {}
 
   function syncHighLevelBadge() {
     if (!forjHighCountEl) return;
@@ -10959,7 +10969,7 @@
     if (ofi !== 'forja' && ofi !== 'arcano' && ofi !== 'bombas' && ofi !== 'herbalismo') ofi = 'forja';
     state.oficina = ofi;
     document.documentElement.setAttribute('data-oficina', ofi);
-    try { localStorage.setItem(OFICINA_KEY, ofi); } catch (e) {}
+    safeStorageSet(OFICINA_KEY, ofi);
 
     var meta = OFICINA_META[ofi];
     heroTitleEl.textContent = meta.title;
@@ -12780,7 +12790,7 @@
       try { return localStorage.getItem(KEY_VISTO) || ''; } catch (e) { return ''; }
     }
     function marcarVisto() {
-      try { localStorage.setItem(KEY_VISTO, NOVIDADES_VERSAO); } catch (e) {}
+      safeStorageSet(KEY_VISTO, NOVIDADES_VERSAO);
       if (btnTop) btnTop.classList.remove('has-unread');
     }
 
@@ -13763,7 +13773,7 @@
   if (cartaoEfeitosBtn) {
     cartaoEfeitosBtn.addEventListener('click', function () {
       cartaoEfeitosOn = !cartaoEfeitosOn;
-      try { localStorage.setItem(CARTAO_EFEITOS_KEY, cartaoEfeitosOn ? '1' : '0'); } catch (e) {}
+      safeStorageSet(CARTAO_EFEITOS_KEY, cartaoEfeitosOn ? '1' : '0');
       syncCartaoEstiloBtns();
       atualizarPreviewCartao();
     });
@@ -13847,7 +13857,7 @@
     btn.addEventListener('click', function () {
       cartaoEstilo = btn.getAttribute('data-cestilo') || 'forja';
       cartaoEstiloManual = true;
-      try { localStorage.setItem(CARTAO_ESTILO_KEY, cartaoEstilo); } catch (e) {}
+      safeStorageSet(CARTAO_ESTILO_KEY, cartaoEstilo);
       syncCartaoEstiloBtns();
       atualizarPreviewCartao();
     });
@@ -13859,7 +13869,7 @@
   if (cartaoAutorEl) {
     cartaoAutorEl.addEventListener('input', function () {
       cartaoAutorSalvo = cartaoAutorEl.value.trim();
-      try { localStorage.setItem(CARTAO_AUTOR_KEY, cartaoAutorSalvo); } catch (e) {}
+      safeStorageSet(CARTAO_AUTOR_KEY, cartaoAutorSalvo);
       atualizarPreviewCartao();
     });
   }
@@ -14929,6 +14939,7 @@
   });
   Array.prototype.forEach.call(document.querySelectorAll('#magico-custo-presets [data-mcusto]'), function (btn) {
     btn.addEventListener('click', function () {
+      if (magicoCustoInput && magicoCustoInput.disabled) return;
       var val = btn.getAttribute('data-mcusto') || '';
       state.magicoCustoBase = val;
       state.magicoCustoMoeda = 'po';
@@ -15659,7 +15670,6 @@
 
 
   // Referência Rápida do Forjador (níveis 1–20)
-  var refNivelInput = document.getElementById('forj-nivel-input');
   var refAplicarBtn = document.getElementById('forj-aplicar-nivel-btn');
   var refTbodyEl = document.getElementById('forj-ref-tbody');
   var refBadgeEl = document.getElementById('forj-ref-badge');
@@ -15667,7 +15677,6 @@
   function renderForjadorRef() {
     var nv = Math.max(1, Math.min(20, Math.floor(num(state.nivelForjador, 1))));
     state.nivelForjador = nv;
-    if (refNivelInput && document.activeElement !== refNivelInput) refNivelInput.value = nv;
     var linAtual = FORJADOR_NIVEIS[nv - 1] || FORJADOR_NIVEIS[0];
     if (refBadgeEl) refBadgeEl.textContent = 'Nv. ' + nv + ' · BP +' + linAtual.bp;
     if (!refTbodyEl) return;
@@ -15688,14 +15697,6 @@
     });
   }
 
-  if (refNivelInput) {
-    refNivelInput.addEventListener('input', function () {
-      state.nivelForjador = Math.max(1, Math.min(20, Math.floor(num(refNivelInput.value, 1))));
-      saveState();
-      renderForjadorRef();
-      update();
-    });
-  }
   if (refAplicarBtn) {
     refAplicarBtn.addEventListener('click', function () {
       var prev = JSON.stringify(state);

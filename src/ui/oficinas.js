@@ -34,7 +34,7 @@
     if (ofi !== 'forja' && ofi !== 'arcano' && ofi !== 'bombas' && ofi !== 'herbalismo') ofi = 'forja';
     state.oficina = ofi;
     document.documentElement.setAttribute('data-oficina', ofi);
-    try { localStorage.setItem(OFICINA_KEY, ofi); } catch (e) {}
+    safeStorageSet(OFICINA_KEY, ofi);
 
     var meta = OFICINA_META[ofi];
     heroTitleEl.textContent = meta.title;

@@ -875,3 +875,24 @@ test('Resumo p/ Mestre: gerarResumoSessaoDiscord formata blocos preenchidos e om
   assert.ok(completo.includes('Ramos: 3'));
   assert.ok(completo.includes('Receitas: 1 raras · 1 mág.'));
 });
+
+test('Integridade HTML/JS: sem IDs duplicados e sem getElementById órfão em src/', () => {
+  const html = fs.readFileSync(path.join(SRC, 'template.html'), 'utf8');
+  const ids = new Map();
+  for (const m of html.matchAll(/\bid="([^"]+)"/g)) {
+    ids.set(m[1], (ids.get(m[1]) || 0) + 1);
+  }
+  const dups = [...ids.entries()].filter(([, c]) => c > 1);
+  assert.deepEqual(dups, [], `IDs duplicados no template.html: ${JSON.stringify(dups)}`);
+
+  const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]);
+  const jsFiles = walk(SRC).filter((f) => f.endsWith('.js'));
+  const orfaos = [];
+  for (const f of jsFiles) {
+    const txt = fs.readFileSync(f, 'utf8');
+    for (const m of txt.matchAll(/getElementById\(['"]([^'"]+)['"]\)/g)) {
+      if (!ids.has(m[1])) orfaos.push(`${path.relative(SRC, f)}:#${m[1]}`);
+    }
+  }
+  assert.deepEqual(orfaos, [], `getElementById órfãos: ${orfaos.join(', ')}`);
+});

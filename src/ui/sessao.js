@@ -223,7 +223,6 @@
 
 
   // Referência Rápida do Forjador (níveis 1–20)
-  var refNivelInput = document.getElementById('forj-nivel-input');
   var refAplicarBtn = document.getElementById('forj-aplicar-nivel-btn');
   var refTbodyEl = document.getElementById('forj-ref-tbody');
   var refBadgeEl = document.getElementById('forj-ref-badge');
@@ -231,7 +230,6 @@
   function renderForjadorRef() {
     var nv = Math.max(1, Math.min(20, Math.floor(num(state.nivelForjador, 1))));
     state.nivelForjador = nv;
-    if (refNivelInput && document.activeElement !== refNivelInput) refNivelInput.value = nv;
     var linAtual = FORJADOR_NIVEIS[nv - 1] || FORJADOR_NIVEIS[0];
     if (refBadgeEl) refBadgeEl.textContent = 'Nv. ' + nv + ' · BP +' + linAtual.bp;
     if (!refTbodyEl) return;
@@ -252,14 +250,6 @@
     });
   }
 
-  if (refNivelInput) {
-    refNivelInput.addEventListener('input', function () {
-      state.nivelForjador = Math.max(1, Math.min(20, Math.floor(num(refNivelInput.value, 1))));
-      saveState();
-      renderForjadorRef();
-      update();
-    });
-  }
   if (refAplicarBtn) {
     refAplicarBtn.addEventListener('click', function () {
       var prev = JSON.stringify(state);

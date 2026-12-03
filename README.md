@@ -122,6 +122,11 @@ Achou um número diferente do livro? Abra uma issue dizendo o item, os materiais
 
 ## O que mudou em cada versão
 
+### v8.6.1
+- Corrigi o estouro horizontal no celular (390 px) nos itens da Lista da sessão (`.li-qty` agora quebra linha) e mantive a barra das 4 oficinas fixa (`sticky`) apenas acima de 640 px para não ocupar espaço ao rolar no telefone.
+- Em *Arcano & Alquimia*, os atalhos de custo mágico agora ficam ocultos e bloqueados quando a raridade trava o campo de custo (só aparecem em *Personalizado*).
+- Limpei referências órfãs de `getElementById`, unifiquei todas as gravações de estado em `safeStorageSet` e adicionei teste automático de integridade HTML/JS (55 testes unitários).
+
 ### v8.6
 - **Navegação rápida e Resumo p/ Mestre:** barra das 4 oficinas fixa (`sticky`) ao rolar, atalhos de teclado (`1`–`4` para oficinas, `Alt+C` Carteira, `Alt+L` Lista, `Alt+E` Enciclopédia, `Alt+R` Resumo p/ Mestre) e botão **Resumo p/ Mestre** no topo copiando o estado consolidado da sessão para o Discord.
 - **Carteira rápida:** chips `+10`, `+25`, `+50`, `+100`, `−5` e `−10 PO`, botão **Dividir saque** (`÷2` a `÷6`) e botão **Converter troco** quando houver `PP >= 10` ou `PC >= 10`, sempre com *Desfazer*.

@@ -850,7 +850,7 @@
   if (cartaoEfeitosBtn) {
     cartaoEfeitosBtn.addEventListener('click', function () {
       cartaoEfeitosOn = !cartaoEfeitosOn;
-      try { localStorage.setItem(CARTAO_EFEITOS_KEY, cartaoEfeitosOn ? '1' : '0'); } catch (e) {}
+      safeStorageSet(CARTAO_EFEITOS_KEY, cartaoEfeitosOn ? '1' : '0');
       syncCartaoEstiloBtns();
       atualizarPreviewCartao();
     });
@@ -934,7 +934,7 @@
     btn.addEventListener('click', function () {
       cartaoEstilo = btn.getAttribute('data-cestilo') || 'forja';
       cartaoEstiloManual = true;
-      try { localStorage.setItem(CARTAO_ESTILO_KEY, cartaoEstilo); } catch (e) {}
+      safeStorageSet(CARTAO_ESTILO_KEY, cartaoEstilo);
       syncCartaoEstiloBtns();
       atualizarPreviewCartao();
     });
@@ -946,7 +946,7 @@
   if (cartaoAutorEl) {
     cartaoAutorEl.addEventListener('input', function () {
       cartaoAutorSalvo = cartaoAutorEl.value.trim();
-      try { localStorage.setItem(CARTAO_AUTOR_KEY, cartaoAutorSalvo); } catch (e) {}
+      safeStorageSet(CARTAO_AUTOR_KEY, cartaoAutorSalvo);
       atualizarPreviewCartao();
     });
   }

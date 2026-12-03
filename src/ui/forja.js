@@ -152,7 +152,6 @@
   var excaliburSetting = document.getElementById('excalibur-setting');
   var consertoNoteEl = document.getElementById('conserto-note');
   var forjHighCountEl = document.getElementById('forj-high-count');
-  var magicosActiveCountEl = document.getElementById('magicos-active-count');
   var lucroPresetBtns = Array.prototype.slice.call(document.querySelectorAll('#lucro-presets .btn-chip'));
 
   function maxMaterials() { return forjaMaxMateriais(state); }
@@ -879,6 +878,8 @@
     magicoCustoInput.disabled = !personalizado;
     magicoCustoMoedaSel.disabled = !personalizado;
     magicoTempoInput.disabled = !personalizado;
+    var mcPresets = document.getElementById('magico-custo-presets');
+    if (mcPresets) mcPresets.hidden = !personalizado;
     if (t) {
       state.magicoCustoBase = t.custo;
       state.magicoTempoBase = t.horas;
@@ -988,23 +989,7 @@
     }
   };
 
-  function syncMagicosBadge() {
-    if (!magicosActiveCountEl) return;
-    var partes = [];
-    if (state.magicoRaridade && state.magicoRaridade !== 'comum') {
-      var opt = magicoRaridadeSelect && magicoRaridadeSelect.options[magicoRaridadeSelect.selectedIndex];
-      partes.push(opt ? opt.text : state.magicoRaridade);
-    }
-    var optsAtivas = 0;
-    if (state.encantarExistente) optsAtivas++;
-    if (state.desencantado) optsAtivas++;
-    if (state.peritoItensMagicos) optsAtivas++;
-    if (state.especialistaItensMagicos) optsAtivas++;
-    if (state.versadoItensMagicos) optsAtivas++;
-    if (optsAtivas) partes.push(optsAtivas === 1 ? '1 opção' : optsAtivas + ' opções');
-    if (state.transmutOrigemId && state.transmutDestinoId) partes.push('Transmutação');
-    magicosActiveCountEl.textContent = partes.join(' · ');
-  }
+  function syncMagicosBadge() {}
 
   function syncHighLevelBadge() {
     if (!forjHighCountEl) return;
