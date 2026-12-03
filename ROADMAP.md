@@ -56,5 +56,10 @@ Bugs urgentes que aparecerem no meio do caminho entram como patch (`8.1.1`, `8.2
 
 ### Próxima major
 
-- [ ] **v9.0 — Múltiplos Perfis (Personagens e Mesas)**
-  Seletor de personagem no topo para alternar entre fichas diferentes (ex.: *Jordan*, *Tharion* ou um perfil de teste) no mesmo navegador, cada um com sua própria Carteira, Estoques, Durabilidade, Receitas Descobertas, Manutenção, Favoritos e Lista da sessão.
+- [ ] **v9.0 — Personagens, Mesas e Campanha**
+  Múltiplos Perfis e Mesas locais (ex.: *Jordan*, *Tharion*, *Teste de Build*, cada Mesa com seu Homebrew e Regras da Casa), Modo Sessão com resumo automático e Diário de Campanha, Arsenal do Personagem, Planejador de Downtime, Orçamento da Oficina, Enciclopédia inteligente, Comparador A vs B, Cartão PNG do Personagem, Paleta `Ctrl+K`, Backup v4 e Pacote da Mesa.
+
+### Visão futura — Projeto ampliado (todas as classes do Guia)
+
+- [ ] **Hub Multi-Classes e Gestão de Grupo**
+  Quando o projeto se expandir para reunir o *Forjador*, o *Cozinheiro* e as demais classes do *Guia de Xyleff Sualky* numa ferramenta unificada: transferência de ouro e entrega de itens/refeições entre personagens do grupo, perfil de *Cofre do Grupo* e **Visão da Mesa** consolidada (saldo, encomendas pendentes, sintonizações e estado dos equipamentos de todos os membros).

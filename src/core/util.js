@@ -91,6 +91,7 @@
   var _storageWarned = false;
   function safeStorageSet(key, val) {
     try {
+      if (typeof window !== 'undefined' && window._storageFrozen) return false;
       if (typeof localStorage === 'undefined') return false;
       localStorage.setItem(key, val);
       return true;

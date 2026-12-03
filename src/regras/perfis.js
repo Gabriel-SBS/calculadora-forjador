@@ -1,11 +1,25 @@
-  // Camada de preparação para Múltiplos Perfis (v9.0): inventário de chaves,
-  // diagnóstico de armazenamento e simulador dry-run de migração.
+  // Camada de Múltiplos Perfis e Mesas (v9.0): inventário de chaves em 3 níveis,
+  // índice + gavetas, troca segura em duas etapas, diagnóstico e simulador de migração.
+  var INDICE_PERFIS_KEY = 'forjador-indice-v1';
+  var TROCA_LOCK_KEY = 'forjador-troca-lock-v1';
+  var MAX_PERFIS = 12;
+  var MAX_MESAS = 6;
+
+  var PERFIL_CORES = [
+    { id: 'ouro',      label: 'Ouro',      hex: '#d9a441' },
+    { id: 'rubi',      label: 'Rubi',      hex: '#d94f57' },
+    { id: 'esmeralda', label: 'Esmeralda', hex: '#3fb37f' },
+    { id: 'safira',    label: 'Safira',    hex: '#4d8ee6' },
+    { id: 'ametista',  label: 'Ametista',  hex: '#a569e8' },
+    { id: 'obsidiana', label: 'Obsidiana', hex: '#9aa0a8' }
+  ];
+
   var CHAVES_PERFIL = [
     { key: 'forjador-calc-v5', secao: 'state', label: 'Configuração da calculadora' },
     { key: 'forjador-carteira-v1', secao: 'carteira', label: 'Carteira (PO / PP / PC)' },
     { key: 'forjador-lista-v1', secao: 'lista', label: 'Lista da sessão' },
     { key: 'forjador-estoque-mat-v1', secao: 'estoqueMateriais', label: 'Estoque de Matéria-Prima' },
-    { key: 'forjador-durabilidade-v1', secao: 'itensDurabilidade', label: 'Durabilidade dos Itens' },
+    { key: 'forjador-durabilidade-v1', secao: 'itensDurabilidade', label: 'Durabilidade / Arsenal' },
     { key: 'forjador-receitas-v1', secao: 'receitasDescobertas', label: 'Receitas Descobertas' },
     { key: 'forjador-favoritos-v1', secao: 'favoritos', label: 'Projetos Favoritos' },
     { key: 'forjador-manut-v1', secao: 'manutGrupo', label: 'Manutenção Diária' },
@@ -18,10 +32,13 @@
     { key: 'forjador-oficina', secao: 'oficina', label: 'Aba ativa' }
   ];
 
-  var CHAVES_GLOBAIS = [
-    { key: 'forjador-regras-casa-v1', label: 'Regras da Casa da mesa' },
-    { key: 'forjador-homebrew-mats-v1', label: 'Materiais Homebrew' },
-    { key: 'forjador-homebrew-equips-v1', label: 'Equipamentos Homebrew' },
+  var CHAVES_MESA = [
+    { key: 'forjador-regras-casa-v1', secao: 'regrasCasa', label: 'Regras da Casa da mesa' },
+    { key: 'forjador-homebrew-mats-v1', secao: 'homebrewMateriais', label: 'Materiais Homebrew' },
+    { key: 'forjador-homebrew-equips-v1', secao: 'homebrewEquips', label: 'Equipamentos Homebrew' }
+  ];
+
+  var CHAVES_NAVEGADOR = [
     { key: 'forjador-cartao-estilo-v1', label: 'Estilo do Cartão PNG' },
     { key: 'forjador-cartao-efeitos-v1', label: 'Efeitos do Cartão PNG' },
     { key: 'forjador-cartao-icone-v1', label: 'Ícone do Cartão PNG' },
@@ -30,8 +47,372 @@
     { key: 'forjador-ultimo-backup-v1', label: 'Data do último backup' },
     { key: 'forjador-novidades-visto', label: 'Versão vista em Novidades' },
     { key: 'forjador-autosnapshot-v1', label: 'Ponto de Recuperação' },
+    { key: INDICE_PERFIS_KEY, label: 'Índice de Perfis e Mesas' },
+    { key: TROCA_LOCK_KEY, label: 'Marcador de troca segura' },
     { key: 'tema', label: 'Tema (claro / escuro)' }
   ];
+
+  // Mantido para compatibilidade com diagnósticos e testes da v8.9
+  var CHAVES_GLOBAIS = CHAVES_MESA.concat(CHAVES_NAVEGADOR);
+
+  function _stGet(st, key) {
+    if (!st) return null;
+    try {
+      if (typeof st.getItem === 'function') return st.getItem(key);
+      return key in st ? st[key] : null;
+    } catch (e) { return null; }
+  }
+
+  function _stSet(st, key, val) {
+    if (!st) return false;
+    try {
+      if (typeof st.setItem === 'function') st.setItem(key, val);
+      else st[key] = val;
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function _stRemove(st, key) {
+    if (!st) return;
+    try {
+      if (typeof st.removeItem === 'function') st.removeItem(key);
+      else delete st[key];
+    } catch (e) {}
+  }
+
+  function gavetaPerfilKey(id) { return 'forjador-perfil-' + id + '-v1'; }
+  function gavetaMesaKey(id) { return 'forjador-mesa-' + id + '-v1'; }
+
+  function corPerfilHex(corId) {
+    for (var i = 0; i < PERFIL_CORES.length; i++) {
+      if (PERFIL_CORES[i].id === corId) return PERFIL_CORES[i].hex;
+    }
+    return PERFIL_CORES[0].hex;
+  }
+
+  function extrairChavesAtivas(st, listaChaves) {
+    var out = {};
+    (listaChaves || []).forEach(function (def) {
+      var v = _stGet(st, def.key);
+      if (v != null) out[def.key] = v;
+    });
+    return out;
+  }
+
+  function aplicarChavesAtivas(st, mapa, listaChaves) {
+    var dados = mapa && typeof mapa === 'object' ? mapa : {};
+    (listaChaves || []).forEach(function (def) {
+      if (def.key in dados && dados[def.key] != null) {
+        _stSet(st, def.key, String(dados[def.key]));
+      } else {
+        _stRemove(st, def.key);
+      }
+    });
+  }
+
+  function lerIndicePerfis(st) {
+    var raw = _stGet(st, INDICE_PERFIS_KEY);
+    if (!raw) return null;
+    try {
+      var obj = JSON.parse(raw);
+      if (!obj || typeof obj !== 'object' || !Array.isArray(obj.perfis) || !obj.perfis.length) return null;
+      if (!Array.isArray(obj.mesas) || !obj.mesas.length) {
+        obj.mesas = [{ id: 'mesa_principal', nome: 'Mesa Principal', criadaEm: new Date().toISOString() }];
+      }
+      obj.perfis.forEach(function (p) {
+        if (!p.mesaId) p.mesaId = obj.mesas[0].id;
+        if (!p.cor) p.cor = 'ouro';
+      });
+      var temAtivo = obj.perfis.some(function (p) { return p.id === obj.perfilAtivoId; });
+      if (!temAtivo) obj.perfilAtivoId = obj.perfis[0].id;
+      var perfilAtivo = obj.perfis.filter(function (p) { return p.id === obj.perfilAtivoId; })[0];
+      obj.mesaAtivaId = perfilAtivo ? perfilAtivo.mesaId : obj.mesas[0].id;
+      return obj;
+    } catch (e) { return null; }
+  }
+
+  function gravarIndicePerfis(st, indice) {
+    return _stSet(st, INDICE_PERFIS_KEY, JSON.stringify(indice));
+  }
+
+  function criarIndiceInicial(st) {
+    var existente = lerIndicePerfis(st);
+    if (existente) return { indice: existente, migrado: false };
+    var nome = 'Forjador Principal';
+    var nv = 1;
+    var arq = 'geral';
+    var rawState = _stGet(st, 'forjador-calc-v5');
+    if (rawState) {
+      try {
+        var parsed = JSON.parse(rawState);
+        if (parsed && typeof parsed === 'object') {
+          if (typeof parsed.nomePersonagem === 'string' && parsed.nomePersonagem.trim()) {
+            nome = parsed.nomePersonagem.trim().slice(0, 60);
+          }
+          nv = Math.max(1, Math.min(20, Math.floor(num(parsed.nivelForjador, 1))));
+          if (typeof parsed.arquetipoForjador === 'string' && parsed.arquetipoForjador) {
+            arq = parsed.arquetipoForjador;
+          }
+        }
+      } catch (e) {}
+    }
+    var agora = new Date().toISOString();
+    var indice = {
+      v: 1,
+      perfilAtivoId: 'perfil_principal',
+      mesaAtivaId: 'mesa_principal',
+      mesas: [
+        { id: 'mesa_principal', nome: 'Mesa Principal', criadaEm: agora }
+      ],
+      perfis: [
+        {
+          id: 'perfil_principal',
+          mesaId: 'mesa_principal',
+          nome: nome,
+          cor: 'ouro',
+          nivel: nv,
+          arquetipo: arq,
+          criadoEm: agora,
+          atualizadoEm: agora
+        }
+      ]
+    };
+    gravarIndicePerfis(st, indice);
+    return { indice: indice, migrado: true };
+  }
+
+  function recuperarTrocaInterrompida(st) {
+    var rawLock = _stGet(st, TROCA_LOCK_KEY);
+    if (!rawLock) return { recuperado: false };
+    try {
+      var lock = JSON.parse(rawLock);
+      if (lock && lock.destinoPerfilId) {
+        var indice = lerIndicePerfis(st);
+        if (indice) {
+          var destino = indice.perfis.filter(function (p) { return p.id === lock.destinoPerfilId; })[0];
+          if (destino) {
+            var rawDest = _stGet(st, gavetaPerfilKey(destino.id));
+            if (rawDest) {
+              aplicarChavesAtivas(st, JSON.parse(rawDest), CHAVES_PERFIL);
+              indice.perfilAtivoId = destino.id;
+              if (lock.destinoMesaId && lock.destinoMesaId !== lock.origemMesaId) {
+                var rawMesa = _stGet(st, gavetaMesaKey(lock.destinoMesaId));
+                if (rawMesa) aplicarChavesAtivas(st, JSON.parse(rawMesa), CHAVES_MESA);
+                indice.mesaAtivaId = lock.destinoMesaId;
+              }
+              gravarIndicePerfis(st, indice);
+            }
+          }
+        }
+      }
+    } catch (e) {}
+    _stRemove(st, TROCA_LOCK_KEY);
+    return { recuperado: true };
+  }
+
+  function executarTrocaPerfil(st, destinoPerfilId) {
+    var indice = lerIndicePerfis(st);
+    if (!indice) return { ok: false, erro: 'Índice de perfis não encontrado.' };
+    if (indice.perfilAtivoId === destinoPerfilId) return { ok: true, jaAtivo: true, indice: indice };
+    var destino = null;
+    for (var i = 0; i < indice.perfis.length; i++) {
+      if (indice.perfis[i].id === destinoPerfilId) { destino = indice.perfis[i]; break; }
+    }
+    if (!destino) return { ok: false, erro: 'Perfil de destino não encontrado.' };
+
+    var origemId = indice.perfilAtivoId;
+    var origemMesaId = indice.mesaAtivaId;
+    var destinoMesaId = destino.mesaId || indice.mesas[0].id;
+
+    // 1) Marca troca em andamento (proteção contra queda no meio)
+    _stSet(st, TROCA_LOCK_KEY, JSON.stringify({
+      ts: new Date().toISOString(),
+      origemPerfilId: origemId,
+      destinoPerfilId: destinoPerfilId,
+      origemMesaId: origemMesaId,
+      destinoMesaId: destinoMesaId
+    }));
+
+    // 2) Salva o perfil atual na gaveta dele
+    var dadosOrigem = extrairChavesAtivas(st, CHAVES_PERFIL);
+    _stSet(st, gavetaPerfilKey(origemId), JSON.stringify(dadosOrigem));
+
+    // Se trocou de mesa, salva a mesa atual na gaveta dela
+    if (destinoMesaId !== origemMesaId) {
+      var dadosMesaOrigem = extrairChavesAtivas(st, CHAVES_MESA);
+      _stSet(st, gavetaMesaKey(origemMesaId), JSON.stringify(dadosMesaOrigem));
+    }
+
+    // 3) Carrega a gaveta do destino nas chaves ativas
+    var rawDest = _stGet(st, gavetaPerfilKey(destinoPerfilId));
+    var dadosDest = {};
+    if (rawDest) {
+      try { dadosDest = JSON.parse(rawDest) || {}; } catch (e) { dadosDest = {}; }
+    }
+    aplicarChavesAtivas(st, dadosDest, CHAVES_PERFIL);
+
+    // Se trocou de mesa, carrega a gaveta da mesa de destino
+    if (destinoMesaId !== origemMesaId) {
+      var rawMesaDest = _stGet(st, gavetaMesaKey(destinoMesaId));
+      var dadosMesaDest = {};
+      if (rawMesaDest) {
+        try { dadosMesaDest = JSON.parse(rawMesaDest) || {}; } catch (e) { dadosMesaDest = {}; }
+      }
+      aplicarChavesAtivas(st, dadosMesaDest, CHAVES_MESA);
+    }
+
+    // 4) Atualiza o índice e remove o marcador de lock
+    indice.perfilAtivoId = destinoPerfilId;
+    indice.mesaAtivaId = destinoMesaId;
+    destino.atualizadoEm = new Date().toISOString();
+    gravarIndicePerfis(st, indice);
+    _stRemove(st, TROCA_LOCK_KEY);
+
+    return { ok: true, trocouMesa: destinoMesaId !== origemMesaId, destino: destino, indice: indice };
+  }
+
+  function criarNovoPerfilNoStorage(st, opts) {
+    var indice = lerIndicePerfis(st) || criarIndiceInicial(st).indice;
+    if (indice.perfis.length >= MAX_PERFIS) {
+      return { ok: false, erro: 'Limite de ' + MAX_PERFIS + ' personagens atingido. Exclua um antigo antes de criar outro.' };
+    }
+    var o = opts || {};
+    var nome = (typeof o.nome === 'string' && o.nome.trim()) ? o.nome.trim().slice(0, 60) : ('Personagem ' + (indice.perfis.length + 1));
+    var mesaId = o.mesaId || indice.mesaAtivaId || indice.mesas[0].id;
+    var cor = PERFIL_CORES.some(function (c) { return c.id === o.cor; }) ? o.cor : PERFIL_CORES[indice.perfis.length % PERFIL_CORES.length].id;
+    var id = 'perf_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5);
+    var agora = new Date().toISOString();
+
+    var gavetaDados = {};
+    var nv = 1;
+    var arq = 'geral';
+    if (o.duplicarDeId) {
+      var srcDados = o.duplicarDeId === indice.perfilAtivoId
+        ? extrairChavesAtivas(st, CHAVES_PERFIL)
+        : (function () {
+          try { return JSON.parse(_stGet(st, gavetaPerfilKey(o.duplicarDeId)) || '{}'); } catch (e) { return {}; }
+        })();
+      gavetaDados = Object.assign({}, srcDados);
+      if (gavetaDados['forjador-calc-v5']) {
+        try {
+          var stObj = JSON.parse(gavetaDados['forjador-calc-v5']);
+          stObj.nomePersonagem = nome;
+          nv = Math.max(1, Math.min(20, Math.floor(num(stObj.nivelForjador, 1))));
+          arq = stObj.arquetipoForjador || 'geral';
+          gavetaDados['forjador-calc-v5'] = JSON.stringify(stObj);
+        } catch (e) {}
+      }
+    } else if (o.dadosIniciais && typeof o.dadosIniciais === 'object') {
+      gavetaDados = Object.assign({}, o.dadosIniciais);
+    } else {
+      var baseState = typeof estadoPadrao === 'function' ? estadoPadrao() : { nivelForjador: 1, arquetipoForjador: 'geral' };
+      baseState.nomePersonagem = nome;
+      gavetaDados['forjador-calc-v5'] = JSON.stringify(baseState);
+    }
+
+    _stSet(st, gavetaPerfilKey(id), JSON.stringify(gavetaDados));
+    var novo = {
+      id: id,
+      mesaId: mesaId,
+      nome: nome,
+      cor: cor,
+      nivel: nv,
+      arquetipo: arq,
+      criadoEm: agora,
+      atualizadoEm: agora
+    };
+    indice.perfis.push(novo);
+    gravarIndicePerfis(st, indice);
+    return { ok: true, perfil: novo, indice: indice };
+  }
+
+  function criarNovaMesaNoStorage(st, opts) {
+    var indice = lerIndicePerfis(st) || criarIndiceInicial(st).indice;
+    if (indice.mesas.length >= MAX_MESAS) {
+      return { ok: false, erro: 'Limite de ' + MAX_MESAS + ' mesas atingido.' };
+    }
+    var o = opts || {};
+    var nome = (typeof o.nome === 'string' && o.nome.trim()) ? o.nome.trim().slice(0, 60) : ('Mesa ' + (indice.mesas.length + 1));
+    var id = 'mesa_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5);
+    var mesa = { id: id, nome: nome, criadaEm: new Date().toISOString() };
+    var dadosMesa = {};
+    if (o.copiarAtual) {
+      dadosMesa = extrairChavesAtivas(st, CHAVES_MESA);
+    }
+    _stSet(st, gavetaMesaKey(id), JSON.stringify(dadosMesa));
+    indice.mesas.push(mesa);
+    gravarIndicePerfis(st, indice);
+    return { ok: true, mesa: mesa, indice: indice };
+  }
+
+  function excluirPerfilNoStorage(st, id) {
+    var indice = lerIndicePerfis(st);
+    if (!indice) return { ok: false, erro: 'Índice não encontrado.' };
+    if (indice.perfis.length <= 1) return { ok: false, erro: 'Não é possível excluir o único personagem restante.' };
+    var idx = -1;
+    for (var i = 0; i < indice.perfis.length; i++) {
+      if (indice.perfis[i].id === id) { idx = i; break; }
+    }
+    if (idx === -1) return { ok: false, erro: 'Personagem não encontrado.' };
+
+    // Se for o perfil ativo, troca primeiro para o primeiro outro disponível
+    var eraAtivo = indice.perfilAtivoId === id;
+    if (eraAtivo) {
+      var substituto = indice.perfis[idx === 0 ? 1 : 0];
+      var resTroca = executarTrocaPerfil(st, substituto.id);
+      if (!resTroca.ok) return resTroca;
+      indice = resTroca.indice;
+    }
+
+    var removido = indice.perfis.filter(function (p) { return p.id === id; })[0];
+    var gavetaBackup = _stGet(st, gavetaPerfilKey(id));
+    indice.perfis = indice.perfis.filter(function (p) { return p.id !== id; });
+    _stRemove(st, gavetaPerfilKey(id));
+    gravarIndicePerfis(st, indice);
+    return { ok: true, eraAtivo: eraAtivo, removido: removido, gavetaBackup: gavetaBackup, indice: indice };
+  }
+
+  function excluirMesaNoStorage(st, mesaId) {
+    var indice = lerIndicePerfis(st);
+    if (!indice) return { ok: false, erro: 'Índice não encontrado.' };
+    if (indice.mesas.length <= 1) return { ok: false, erro: 'Não é possível excluir a única mesa restante.' };
+    var temPerfis = indice.perfis.some(function (p) { return p.mesaId === mesaId; });
+    if (temPerfis) return { ok: false, erro: 'Mova ou exclua os personagens desta mesa antes de removê-la.' };
+    indice.mesas = indice.mesas.filter(function (m) { return m.id !== mesaId; });
+    _stRemove(st, gavetaMesaKey(mesaId));
+    gravarIndicePerfis(st, indice);
+    return { ok: true, indice: indice };
+  }
+
+  function resumoRapidoPerfil(st, perfil, isAtivo) {
+    var mapa = isAtivo
+      ? extrairChavesAtivas(st, CHAVES_PERFIL)
+      : (function () {
+        try { return JSON.parse(_stGet(st, gavetaPerfilKey(perfil.id)) || '{}'); } catch (e) { return {}; }
+      })();
+    var po = 0, pp = 0, pc = 0, pendentes = 0, nivel = perfil.nivel || 1, arq = perfil.arquetipo || 'geral';
+    try {
+      if (mapa['forjador-calc-v5']) {
+        var cs = JSON.parse(mapa['forjador-calc-v5']);
+        if (cs.nivelForjador) nivel = Math.max(1, Math.min(20, Math.floor(num(cs.nivelForjador, 1))));
+        if (cs.arquetipoForjador) arq = cs.arquetipoForjador;
+      }
+    } catch (e) {}
+    try {
+      if (mapa['forjador-carteira-v1']) {
+        var ct = JSON.parse(mapa['forjador-carteira-v1']);
+        po = num(ct.po, 0); pp = num(ct.pp, 0); pc = num(ct.pc, 0);
+      }
+    } catch (e) {}
+    try {
+      if (mapa['forjador-lista-v1']) {
+        var ls = JSON.parse(mapa['forjador-lista-v1']);
+        if (Array.isArray(ls)) pendentes = ls.filter(function (x) { return x && !x.feito; }).length;
+      }
+    } catch (e) {}
+    var saldoPo = (Math.floor(po) * 100 + Math.floor(pp) * 10 + Math.floor(pc)) / 100;
+    return { nivel: nivel, arquetipo: arq, saldoPo: saldoPo, pendentes: pendentes };
+  }
 
   function perfilMetaAtual(snapshot, metaExtra) {
     var snap = snapshot || {};
@@ -72,11 +453,7 @@
     function medir(key, label, escopo) {
       if (vistos[key]) return;
       vistos[key] = true;
-      var val = null;
-      try {
-        if (st && typeof st.getItem === 'function') val = st.getItem(key);
-        else if (st && typeof st === 'object' && key in st) val = st[key];
-      } catch (e) {}
+      var val = _stGet(st, key);
       if (val == null || val === '') return;
       var str = String(val);
       var bytes = (key.length + str.length) * 2;
@@ -91,9 +468,9 @@
     }
 
     CHAVES_PERFIL.forEach(function (c) { medir(c.key, c.label, 'perfil'); });
-    CHAVES_GLOBAIS.forEach(function (c) { medir(c.key, c.label, 'global'); });
+    CHAVES_MESA.forEach(function (c) { medir(c.key, c.label, 'mesa'); });
+    CHAVES_NAVEGADOR.forEach(function (c) { medir(c.key, c.label, 'global'); });
 
-    // Detecta chaves extras do app que não estejam no catálogo
     try {
       var keys = [];
       if (st && typeof st.length === 'number' && typeof st.key === 'function') {
@@ -103,7 +480,8 @@
       }
       keys.forEach(function (k) {
         if (k && !vistos[k] && k.indexOf('forjador-') === 0) {
-          medir(k, k, 'extra');
+          var esc = k.indexOf('forjador-perfil-') === 0 ? 'gaveta-perfil' : (k.indexOf('forjador-mesa-') === 0 ? 'gaveta-mesa' : 'extra');
+          medir(k, k, esc);
         }
       });
     } catch (e) {}
