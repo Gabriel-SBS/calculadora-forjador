@@ -143,6 +143,20 @@ Achou um número diferente do livro? Abra uma issue dizendo o item, os materiais
 - **Arsenal do Personagem** no lugar da Durabilidade, **Planejar dias** e **Orçamento** na Lista.
 - **Enciclopédia inteligente**, **Comparar Projetos (A vs B)**, **Cartão PNG do personagem**, paleta `Ctrl+K` e janela de atalhos (`?`).
 
+### v8.9
+- **Diagnóstico** no rodapé: mostra quanto do armazenamento cada bloco ocupa, conta os erros da sessão, verifica e repara dados quebrados e limpa só a sessão sem apagar ficha, carteira, estoques, receitas e homebrew.
+- **Ponto de Recuperação:** antes de qualquer ação que apaga dados (Restaurar padrão, importar backup substituindo, Reparar ou Limpar sessão), a calculadora guarda uma cópia interna que volta com um clique, mesmo depois de fechar a aba.
+- **Campo Personagem** na barra do topo: o nome entra no cabeçalho do *Resumo p/ Mestre*, no título da Ficha `.md` e na assinatura do Cartão PNG.
+- **Backup `.json` v3** com verificação de integridade, ainda abrindo backups v1 e v2.
+- Salvamento mais leve no celular (Caderno e prévia do Cartão) e testes ampliados para 67 unitários e 10 fluxos E2E.
+
+### v8.8
+- **Cartão PNG 2× HD personalizado:** 10 ícones de tipo de item (detectados sozinhos ou escolhidos à mão), 6 cores de destaque, **Copiar imagem** para colar no Discord e **JSON (VTT)** para Foundry/Roll20.
+- **Regras da Casa:** horas de trabalho por dia, desconto do Artesão, investimento do Trabalho Braçal, multiplicador de economia e limite de Sintonização, com um selo no topo quando alguma regra foi mudada.
+- **CSV** na Lista da sessão e **exportar ficha (`.md`)** no rodapé, com a oficina inteira para guardar no Obsidian ou no Notion.
+- **Homebrew:** campo de Desvantagens, botão **Duplicar** e busca a partir de 3 materiais salvos.
+- Subtítulos longos no Cartão quebram linha sem estourar a borda.
+
 ### v8.7
 - **Trabalho Braçal (p. 126) na Carteira:** disponível a partir do 2º nível (ou sem Progressão), mostra os dados do nível (`1d100` a `5d100` para rolar na mesa), calcula o líquido sobre os `25 PO` investidos, lança na Carteira e marca automaticamente o uso em *Economia de Ação* com *Desfazer*.
 - **Caderno da Oficina e Campanha (nas 4 abas):** anotações livres + checklist rápido de lembretes, integrados ao Backup `.json` v2 (com *Mesclar*), à sincronia entre abas e ao *Resumo p/ Mestre*.
