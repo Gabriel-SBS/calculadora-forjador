@@ -19,7 +19,48 @@ Bugs urgentes que aparecerem no meio do caminho entram como patch (`8.1.1`, `8.2
 
 ---
 
-## Ciclo atual: `v8.1` até `v9.0`
+## Ciclo atual: `v9.1` até `v10.0`
+
+A v9.0 trouxe muita coisa de uma vez. Este ciclo existe para lapidar esses recursos com o uso real na mesa; os itens abaixo são o ponto de partida e mudam conforme os problemas aparecerem.
+
+### Bloco 1: Base e estrutura
+
+- [ ] **v9.1 — Código e testes**
+  Tirar o Arsenal de dentro de `src/ui/inventario.js` para um arquivo próprio, dividir o `tests/e2e.js` (que já passa de 600 linhas e demora alguns minutos) em fluxos separados e cobrir os cantos que ficaram sem teste nos recursos novos.
+
+- [ ] **v9.2 — Design, celular e acessibilidade**
+  A barra do topo ganhou seletor, sessão e diário e ficou cheia no celular. Revisar essa barra, o foco por teclado na paleta e nos modais novos e o contraste do Arsenal, do Planejador e do Comparador nos dois temas.
+
+- [ ] **v9.3 — Estabilidade, backup e PWA**
+  Medir o espaço do `localStorage` com 12 personagens cheios, sincronizar entre abas o Projeto A e a Força, e testar o Backup v4 e o link `?p=` com fichas grandes.
+
+### Bloco 2: Melhorias no que já existe
+
+- [ ] **v9.4 — Refino das ferramentas da v9.0**
+  Ajustes que a mesa pedir no Modo Sessão, no Arsenal, no Planejador e no Orçamento (por exemplo: guardar o último plano, editar uma sessão já salva no Diário).
+
+- [ ] **v9.5 — Integrações**
+  Ligar o que ainda está solto: sinal do Orçamento entrando na Carteira, vendas do Arsenal aparecendo no resumo da sessão, Diário no Cartão do personagem.
+
+- [ ] **v9.6 — Qualidade de vida na mesa**
+  Mais comandos na paleta `Ctrl+K` e menos cliques nos fluxos que mais se repetem durante a sessão.
+
+### Bloco 3: Conteúdo novo e preparação
+
+- [ ] **v9.7 — Recursos menores novos**
+
+- [ ] **v9.8 — Conteúdo e personalização**
+
+- [ ] **v9.9 — Ponte para a v10.0**
+
+### Próxima major
+
+- [ ] **v10.0 — a definir**
+  O tema da próxima major sai das conversas ao longo deste ciclo.
+
+---
+
+## Ciclo anterior: `v8.1` até `v9.0`
 
 ### Bloco 1: Base e estrutura
 
@@ -54,9 +95,9 @@ Bugs urgentes que aparecerem no meio do caminho entram como patch (`8.1.1`, `8.2
 - [x] **v8.9 — Ponte para a v9.0**
   Revisão geral de bugs, performance e preparação do formato de armazenamento e backup (camada de perfis, Backup v3 com checksum, Ponto de Recuperação automático, modal de Diagnóstico e campo Nome do Personagem) para receber vários personagens na v9.0 sem quebrar backups antigos.
 
-### Próxima major
+### Major do ciclo
 
-- [ ] **v9.0 — Personagens, Mesas e Campanha**
+- [x] **v9.0 — Personagens, Mesas e Campanha**
   Múltiplos Perfis e Mesas locais (ex.: *Jordan*, *Tharion*, *Teste de Build*, cada Mesa com seu Homebrew e Regras da Casa), Modo Sessão com resumo automático e Diário de Campanha, Arsenal do Personagem, Planejador de Downtime, Orçamento da Oficina, Enciclopédia inteligente, Comparador A vs B, Cartão PNG do Personagem, Paleta `Ctrl+K`, Backup v4 e Pacote da Mesa.
 
 ### Visão futura — Projeto ampliado (todas as classes do Guia)

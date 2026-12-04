@@ -29,7 +29,7 @@ Os valores aparecem em moedas do D&D: peças de ouro (PO), prata (PP) e cobre (P
 
 Os campos de preço (PDE, PDE da munição e custo do encantamento) têm um seletor **PO / PP / PC** ao lado. Dá para digitar `5` em PC em vez de `0,05` em PO; a calculadora converte sozinha, e o link compartilhado guarda a moeda escolhida.
 
-Os valores ficam salvos no navegador e dá para exportar ou importar um **backup completo em `.json` (v3 com verificação de integridade)** no rodapé (levando estado, lista, carteira, estoque de ramos, estoque de pólvora, estoque de matéria-prima, manutenção do grupo, favoritos, sintonizados, caderno, regras da casa e itens homebrew entre celular e PC), **exportar ficha (`.md`)** para Obsidian/Notion ou abrir o painel **diagnóstico** (uso do armazenamento por bloco, Ponto de Recuperação automático, verificação/reparo e limpeza só da sessão).
+Os valores ficam salvos no navegador e dá para exportar ou importar um **backup completo em `.json` (v4, com verificação de integridade e escolha entre um personagem, a mesa ou tudo)** no rodapé (levando estado, lista, carteira, estoque de ramos, estoque de pólvora, estoque de matéria-prima, manutenção do grupo, favoritos, sintonizados, caderno, regras da casa e itens homebrew entre celular e PC), **exportar ficha (`.md`)** para Obsidian/Notion ou abrir o painel **diagnóstico** (uso do armazenamento por bloco, Ponto de Recuperação automático, verificação/reparo e limpeza só da sessão).
 
 Se a sua mesa usar ajustes próprios, o bloco **Regras da Casa** (100% igual ao Guia por padrão) permite configurar horas de trabalho por dia (`4h`–`12h`), desconto do talento Artesão (`0%`–`50%`), investimento de Trabalho Braçal, multiplicador de economia da campanha (`0,5×`–`2×`) e limite de Sintonização, exibindo um selo discreto no topo sempre que houver alguma regra alterada.
 
@@ -43,6 +43,18 @@ Se a sua mesa usar ajustes próprios, o bloco **Regras da Casa** (100% igual ao 
 - **Projetos Favoritos** guarda receitas frequentes de qualquer oficina com campo de busca para recarregar em 1 clique sem misturar com as encomendas pendentes da sessão.
 - **Carteira (PO, PP e PC)** acompanha o ouro do personagem em todas as 4 abas, com ajuste rápido (`Receber +` / `Gastar −`), histórico recente, botão para pagar o item atual (ou receber venda) e quitar os itens pendentes da Lista da sessão, sempre com opção de Desfazer.
 - **Novidades** no topo e no rodapé abre o histórico completo de versões direto na página.
+
+### Personagens, mesas e campanha
+
+- **Personagens:** o seletor no começo da barra do Perfil troca de personagem (ou `Alt+P`). Cada um tem Carteira, Lista, Estoques, Arsenal, Caderno e Diário próprios. Em **Gerenciar...** dá para criar, duplicar, renomear, escolher uma cor e excluir (com Desfazer e lixeira).
+- **Mesas:** juntam personagens da mesma campanha. Cada mesa tem as próprias Regras da Casa e o próprio Homebrew. O **Pacote da Mesa** exporta só isso para o resto do grupo, e o botão **Link** de cada personagem gera um endereço (`?p=...`) para abrir a ficha em outro aparelho.
+- **Modo Sessão:** **Iniciar sessão** guarda uma foto do personagem; **Encerrar sessão** compara com o estado de agora e lista ouro, itens concluídos, matéria-prima, ramos, pólvora, durabilidade, Trabalho Braçal e descansos. Dá para pôr título e notas, copiar para o Discord, baixar `.md` ou guardar no **Diário de Campanha**, que tem busca, filtro e exportação. As três últimas sessões também saem na Ficha `.md`.
+- **Arsenal:** cada item diz se está equipado, na mochila ou guardado, com peso e origem. Preenchendo a Força, a calculadora mostra a carga (`Força × 7,5 kg`; o que está guardado não pesa). Pelo card dá para sintonizar, gerar o Cartão PNG, consertar na Forja e vender pelo preço da Forja direto para a Carteira.
+- **Planejar dias e Orçamento (na Lista):** o planejador distribui as horas pendentes pelos dias de folga, na ordem que você escolher, e avisa quando falta ouro, matéria-prima, ramos ou pólvora; **Aplicar dias** conclui o que fecha e lança as horas do resto. O orçamento usa margem sobre o custo, sinal e prazo em dias, em texto para o Discord ou recibo PNG.
+- **Forja inteligente:** com um item montado, a Enciclopédia mostra quanto cada material custaria e filtra por **Cabe na minha Carteira** e **Tenho no Estoque**. **Comparar Projetos (A vs B)** salva o item atual como A e coloca lado a lado com o que você montar depois.
+- **Atalhos:** `Ctrl+K` (ou a lupa no topo) abre a paleta de comandos, que também troca de personagem; `?` mostra todos os atalhos. O **Cartão PNG do personagem** (em Gerenciar personagens ou na paleta) resume nível, ouro, equipamento e a última sessão numa imagem.
+
+Nenhum desses recursos rola dados: o Modo Sessão, o Planejador e o Trabalho Braçal só registram o que você rolou na mesa.
 
 ## Aparência
 
@@ -123,6 +135,13 @@ A calculadora não decide nada que o Guia deixa para o Mestre: o tempo de itens 
 Achou um número diferente do livro? Abra uma issue dizendo o item, os materiais e a página.
 
 ## O que mudou em cada versão
+
+### v9.0
+- **Personagens e Mesas** no mesmo navegador, com troca segura (a aba congela se outra aba trocar de personagem) e o personagem antigo migrado como o primeiro da lista.
+- **Backup v4** com escopo (personagem, mesa ou tudo), importação como cópias, **Pacote da Mesa** e **link de personagem** (`?p=`). Backups v1 a v3 continuam abrindo.
+- **Modo Sessão** com resumo automático e **Diário de Campanha**; o **Descanso longo** passou a dizer o que venceu.
+- **Arsenal do Personagem** no lugar da Durabilidade, **Planejar dias** e **Orçamento** na Lista.
+- **Enciclopédia inteligente**, **Comparar Projetos (A vs B)**, **Cartão PNG do personagem**, paleta `Ctrl+K` e janela de atalhos (`?`).
 
 ### v8.7
 - **Trabalho Braçal (p. 126) na Carteira:** disponível a partir do 2º nível (ou sem Progressão), mostra os dados do nível (`1d100` a `5d100` para rolar na mesa), calcula o líquido sobre os `25 PO` investidos, lança na Carteira e marca automaticamente o uso em *Economia de Ação* com *Desfazer*.

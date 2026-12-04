@@ -1,9 +1,28 @@
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v8.9';
+  var NOVIDADES_VERSAO = 'v9.0';
 
   var NOVIDADES = [
+    {
+      versao: 'v9.0',
+      titulo: 'Personagens, Mesas e Campanha',
+      novo: [
+        'Vários personagens no mesmo navegador. O seletor no começo da barra do topo troca entre eles (ou Alt+P), e cada um guarda a própria Carteira, Lista, Estoques, Arsenal e Diário. Os personagens ficam agrupados em Mesas, e cada Mesa tem as próprias Regras da Casa e o próprio Homebrew.',
+        'Backup v4: escolha exportar só o personagem, a mesa ou tudo. Na importação dá para trazer os personagens do arquivo como cópias, sem apagar os seus. O Pacote da Mesa leva só Regras da Casa e Homebrew para o resto do grupo, e o botão Link de cada personagem gera um endereço para abrir a ficha em outro aparelho.',
+        'Modo Sessão: Iniciar sessão tira uma foto do personagem e Encerrar sessão mostra o que mudou (ouro, itens concluídos, materiais, pólvora, durabilidade, Trabalho Braçal e descansos), pronto para copiar no Discord. As sessões ficam no Diário de Campanha, com busca, filtro e exportação .md.',
+        'A Durabilidade virou o Arsenal: cada item diz se está equipado, na mochila ou guardado, com peso, origem e carga pela Força (Força × 7,5 kg). Também dá para sintonizar, gerar o Cartão PNG e vender pelo preço da Forja direto do card.',
+        'Na Lista: Planejar dias distribui as horas pelos dias de folga e avisa quando falta ouro ou estoque, e Orçamento monta o preço para um cliente com margem, sinal e prazo, em texto ou recibo PNG.',
+        'Forja mais esperta: a Enciclopédia mostra quanto cada material custaria no item montado e filtra pelo que cabe na Carteira ou já está no Estoque. O Comparar Projetos (A vs B) põe dois itens inteiros lado a lado.',
+        'Ctrl+K (ou a lupa no topo) abre a paleta de comandos, ? mostra os atalhos, e o Cartão PNG do personagem resume nível, ouro, equipamento e a última sessão numa imagem para o Discord.'
+      ],
+      alterado: [
+        'Descanso longo agora diz o nome dos itens cujo aprimoramento venceu e, com uma sessão aberta, anota o descanso nela.',
+        'Concluir um item forjado na Lista manda ele para a mochila do Arsenal, já com o peso.',
+        'Com duas abas abertas, se a outra trocar de personagem esta congela e pede para recarregar, sem misturar os dados.',
+        'Seus dados antigos continuam onde estavam: o personagem que você já tinha virou o primeiro da lista, e backups v1 a v3 ainda abrem normalmente.'
+      ]
+    },
     {
       versao: 'v8.9',
       titulo: 'Ponte para a v9.0: Diagnóstico, Ponto de Recuperação, Backup v3 com checksum e Nome do Personagem',

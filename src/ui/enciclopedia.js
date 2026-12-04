@@ -277,7 +277,7 @@
   var encCountEl = document.getElementById('enc-count');
   var encClearBtn = document.getElementById('enc-clear-btn');
   var encGridEl = document.getElementById('enc-grid');
-  var encFlags = { leve: false, vivo: false, inf: false, conhecidas: false };
+  var encFlags = { leve: false, vivo: false, inf: false, conhecidas: false, carteira: false, estoque: false };
 
   function aplicarMaterialNaForja(mat) {
     if (!mat) return;
@@ -304,6 +304,18 @@
     var cat = encCatEl ? encCatEl.value : '';
     var ord = encOrdemEl ? encOrdemEl.value : 'tier-desc';
 
+    // Custo de cada material no item montado agora na Forja (null sem item)
+    var recursosEnc = {
+      carteira: typeof carteira !== 'undefined' ? carteira : null,
+      estoqueMateriais: typeof estoqueMateriais !== 'undefined' ? estoqueMateriais : []
+    };
+    var noItem = {};
+    var temItemForja = false;
+    todosMateriais().forEach(function (m) {
+      var info = materialNoItemAtual(state, m, recursosEnc);
+      noItem[m.id] = info;
+      if (info) temItemForja = true;
+    });
     var list = todosMateriais().filter(function (m) {
       if (tr && m.tier !== tr) return false;
       if (cat && m.categoria !== cat) return false;
@@ -313,6 +325,20 @@
       if (encFlags.inf && m.dureza !== '∞') return false;
       if (encFlags.conhecidas) {
         if ((m.tier === 'A' || m.tier === 'S') && !isReceitaConhecida(m.id)) return false;
+      }
+      if (encFlags.carteira && temItemForja && !(noItem[m.id] && noItem[m.id].cabeCarteira)) return false;
+      if (encFlags.estoque) {
+        // Com item na Forja precisa cobrir o peso dele; sem item, basta ter algum kg
+        var inf = noItem[m.id];
+        if (inf) {
+          if (!inf.temEstoque) return false;
+        } else {
+          var alvoEst = normalizeSearch(m.nome);
+          var kgEst = (recursosEnc.estoqueMateriais || []).reduce(function (a, e) {
+            return normalizeSearch(e.nome || '') === alvoEst ? a + num(e.kg, 0) : a;
+          }, 0);
+          if (!(kgEst > 0)) return false;
+        }
       }
       if (q) {
         var blob = normalizeSearch(m.nome + ' ' + m.categoria + ' tier ' + m.tier + ' ' + (m.vantagens || '') + ' ' + (m.desvantagens || ''));
@@ -330,10 +356,11 @@
     });
 
     if (encCountEl) {
-      encCountEl.textContent = list.length + (list.length === 1 ? ' material encontrado' : ' materiais encontrados');
+      encCountEl.textContent = list.length + (list.length === 1 ? ' material encontrado' : ' materiais encontrados') +
+        (encFlags.carteira && !temItemForja ? ' · monte um item na Forja (equipamento ou PDE) para usar "Cabe na minha Carteira"' : '');
     }
     if (encClearBtn) {
-      var temFiltro = !!(q || (fn && fn !== 'todas') || tr || cat || encFlags.leve || encFlags.vivo || encFlags.inf || encFlags.conhecidas);
+      var temFiltro = !!(q || (fn && fn !== 'todas') || tr || cat || encFlags.leve || encFlags.vivo || encFlags.inf || encFlags.conhecidas || encFlags.carteira || encFlags.estoque);
       encClearBtn.hidden = !temFiltro;
     }
     encGridEl.innerHTML = '';
@@ -411,6 +438,13 @@
       card.appendChild(head);
 
       var tags = [];
+      var infoItem = noItem[m.id];
+      if (infoItem) {
+        tags.push('No item atual: ' + fmtMoeda(infoItem.custoPo) + (infoItem.cabeCarteira ? '' : ' (falta ouro)'));
+        if (infoItem.kgPrecisa != null && infoItem.kgTem > 0) {
+          tags.push(infoItem.temEstoque ? 'Estoque cobre ' + fmtKg(infoItem.kgPrecisa) : 'Estoque: ' + fmtKg(infoItem.kgTem) + ' de ' + fmtKg(infoItem.kgPrecisa));
+        }
+      }
       if (typeof estoqueMateriais !== 'undefined' && Array.isArray(estoqueMateriais)) {
         var normM = normalizeSearch(m.nome);
         var kgMochila = estoqueMateriais.reduce(function (acc, entry) {
@@ -479,7 +513,7 @@
       if (encTierEl) encTierEl.value = '';
       if (encCatEl) encCatEl.value = '';
       if (encOrdemEl) encOrdemEl.value = 'tier-desc';
-      encFlags = { leve: false, vivo: false, inf: false, conhecidas: false };
+      encFlags = { leve: false, vivo: false, inf: false, conhecidas: false, carteira: false, estoque: false };
       Array.prototype.forEach.call(document.querySelectorAll('#enc-flags [data-encflag]'), function (b) {
         b.classList.remove('active');
         b.setAttribute('aria-pressed', 'false');

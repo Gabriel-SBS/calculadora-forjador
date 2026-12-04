@@ -22,6 +22,7 @@ const ARQUIVOS = [
   'regras/arsenal.js',
   'regras/downtime.js',
   'regras/sessao.js',
+  'regras/inteligente.js',
   'regras/perfis.js',
   'regras/backup.js',
 ];
@@ -1734,4 +1735,73 @@ test('Orçamento: margem, sinal e prazo em dias', () => {
   assert.match(txt, /Espada de Aço/);
   assert.match(txt, /Sinal \(50%\)/);
   assert.match(txt, /3 dias de trabalho/);
+});
+
+// Forja inteligente, Comparador A vs B, Paleta e Cartão do Personagem (v9.0)
+
+test('Enciclopédia inteligente: custo no item atual, Carteira e Estoque', () => {
+  const st = estado({ pde: '50', equipNome: 'Espada longa', materials: [ACO] });
+  const aco = app.materialById('metal_aco');
+  const mithral = app.materialById('metal_mithral');
+  const rec = { carteira: { po: 60, pp: 0, pc: 0 }, estoqueMateriais: [{ nome: 'Aço', kg: 50 }] };
+  const iAco = app.materialNoItemAtual(st, aco, rec);
+  const iMit = app.materialNoItemAtual(st, mithral, rec);
+  approx(iAco.custoPo, app.forjaMaterialUnico(st, aco).final, 0.01);
+  assert.ok(iMit.custoPo > iAco.custoPo, 'Mithral custa mais que Aço');
+  assert.equal(iAco.cabeCarteira, iAco.custoPo <= 60);
+  assert.equal(iMit.temEstoque, false);
+  assert.equal(iAco.kgTem, 50);
+  if (iAco.kgPrecisa != null) assert.equal(iAco.temEstoque, iAco.kgPrecisa <= 50);
+  // Modo Vendido não engana o filtro: a conta é sempre do custo próprio
+  approx(app.materialNoItemAtual(Object.assign({}, st, { modo: 'vendido', lucro: 100 }), aco, rec).custoPo, iAco.custoPo, 0.01);
+  assert.equal(app.materialNoItemAtual(estado({ pde: '0', materials: [] }), aco, rec), null, 'sem item na Forja não calcula');
+});
+
+test('Comparador de Projetos A vs B aponta o melhor em cada linha', () => {
+  const a = app.resumoProjeto(estado({ pde: '50', materials: [ACO] }));
+  const b = app.resumoProjeto(estado({ pde: '50', materials: [MITHRAL], obraPrima: true }));
+  assert.deepEqual([...a.materiais], ['Aço']);
+  assert.equal(b.obraPrima, true);
+  const linhas = app.compararProjetos(a, b);
+  const custo = linhas.find((l) => l.rotulo === 'Custo');
+  assert.equal(custo.melhor, a.custo < b.custo ? 'a' : 'b');
+  assert.equal(linhas.find((l) => l.rotulo === 'Obra-Prima').melhor, null);
+  assert.equal(app.compararProjetos(a, a).filter((l) => l.melhor).length, 0, 'projetos iguais não têm vencedor');
+  assert.equal(app.compararProjetos(null, b).length, 0);
+});
+
+test('Paleta de comandos: busca sem acento, por palavra e com prioridade no começo', () => {
+  const cmds = [
+    { id: 'a', rotulo: 'Abrir o Diário de Campanha', grupo: 'Sessão', palavras: 'historico' },
+    { id: 'b', rotulo: 'Fazer orçamento', grupo: 'Lista', palavras: 'recibo cliente' },
+    { id: 'c', rotulo: 'Trocar para Tharion', grupo: 'Trocar', palavras: 'personagem' },
+    { id: 'd', rotulo: 'Diagnóstico e Ponto de Recuperação', grupo: 'Dados', palavras: '' }
+  ];
+  assert.equal(app.filtrarComandos(cmds, '').length, 4);
+  assert.deepEqual([...app.filtrarComandos(cmds, 'orcamento').map((c) => c.id)], ['b']);
+  assert.deepEqual([...app.filtrarComandos(cmds, 'recibo').map((c) => c.id)], ['b']);
+  assert.deepEqual([...app.filtrarComandos(cmds, 'thar').map((c) => c.id)], ['c']);
+  assert.equal(app.filtrarComandos(cmds, 'dia')[0].id, 'd', 'começo do rótulo vale mais');
+  assert.equal(app.filtrarComandos(cmds, 'xyz').length, 0);
+});
+
+test('Cartão do Personagem junta nível, ouro, equipados e a última sessão', () => {
+  const d = app.dadosCartaoPersonagem({
+    state: { nomePersonagem: 'Jordan', nivelForjador: 7, arquetipoForjador: 'batalha' },
+    carteira: { po: 12, pp: 5, pc: 0 },
+    itensDurabilidade: [{ nome: 'Espada', estado: 'equipado' }, { nome: 'Escudo' }],
+    itensSintonizados: [{ nome: 'Anel' }],
+    estoqueMateriais: [{ nome: 'Aço', kg: 2.5 }, { nome: 'Ferro', kg: 1 }],
+    lista: [{ feito: false }, { feito: true }],
+    diario: [{ numero: 1 }, { numero: 3, titulo: 'A ponte' }]
+  }, { mesa: 'Mesa do Caio' });
+  assert.equal(d.nome, 'Jordan');
+  assert.equal(d.nivel, 7);
+  assert.equal(d.arquetipo, 'Forjado na Batalha');
+  assert.deepEqual([...d.equipados], ['Espada']);
+  assert.equal(d.totalArsenal, 2);
+  assert.equal(d.estoqueKg, 3.5);
+  assert.equal(d.pendentes, 1);
+  assert.equal(d.ultimaSessao, 'Sessão 3 — A ponte');
+  assert.equal(app.dadosCartaoPersonagem({}, { nomePerfil: 'Teste' }).nome, 'Teste');
 });

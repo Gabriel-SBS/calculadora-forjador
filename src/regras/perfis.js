@@ -35,7 +35,8 @@
     // poderia trazer a foto que o Jordan salvou por último.
     { key: 'forjador-autosnapshot-v1', secao: 'pontoRecuperacao', label: 'Ponto de Recuperação' },
     { key: 'forjador-sessao-ativa-v1', secao: 'sessaoAtiva', label: 'Sessão em andamento' },
-    { key: 'forjador-diario-v1', secao: 'diario', label: 'Diário de Campanha' }
+    { key: 'forjador-diario-v1', secao: 'diario', label: 'Diário de Campanha' },
+    { key: 'forjador-projeto-a-v1', secao: 'projetoA', label: 'Projeto A do Comparador' }
   ];
   var CHAVES_SO_DO_PROPRIO_PERFIL = ['forjador-autosnapshot-v1', 'forjador-sessao-ativa-v1'];
 

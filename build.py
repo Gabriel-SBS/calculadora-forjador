@@ -34,6 +34,7 @@ APP_PARTS = [
     SRC / "regras" / "arsenal.js",
     SRC / "regras" / "downtime.js",
     SRC / "regras" / "sessao.js",
+    SRC / "regras" / "inteligente.js",
     SRC / "regras" / "perfis.js",
     SRC / "regras" / "backup.js",
     SRC / "core" / "combo.js",
@@ -53,6 +54,7 @@ APP_PARTS = [
     SRC / "ui" / "inventario.js",
     SRC / "ui" / "campanha.js",
     SRC / "ui" / "downtime.js",
+    SRC / "ui" / "inteligente.js",
     SRC / "ui" / "backup.js",
 ]
 

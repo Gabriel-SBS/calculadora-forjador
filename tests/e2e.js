@@ -367,8 +367,8 @@ const path = require('path');
   if (poNaTela === '999') throw new Error('A aba congelada recebeu a Carteira do outro personagem');
   await outraAba.evaluate(() => localStorage.removeItem('forjador-troca-lock-v1'));
   await outraAba.close();
-  await page.click('#perfil-tab-reload');
-  await page.waitForLoadState('load');
+  // Espera a recarga de verdade: sem isso a leitura logo abaixo às vezes pegava a página antiga
+  await Promise.all([page.waitForEvent('load'), page.click('#perfil-tab-reload')]);
   if (await page.locator('#perfil-tab-banner').isVisible()) throw new Error('Banner de outra aba continuou após recarregar');
 
   // v9.0 Etapa 1: criar Tharion, alternar sem misturar Carteira/Lista e criar segunda mesa
@@ -401,7 +401,7 @@ const path = require('path');
 
   await Promise.all([page.waitForEvent('load'), page.selectOption('#perfil-sel', jordanId)]);
   const deVolta = await lerStorage();
-  if (deVolta.carteira !== antes.carteira) throw new Error('A Carteira do Jordan não voltou igual');
+  if (deVolta.carteira !== antes.carteira) throw new Error('A Carteira do Jordan não voltou igual: ' + antes.carteira + ' -> ' + deVolta.carteira);
   if (deVolta.lista !== antes.lista) throw new Error('A Lista do Jordan não voltou igual');
 
   await page.selectOption('#perfil-sel', '__gerenciar');
@@ -581,6 +581,53 @@ const path = require('path');
   await page.click('#downtime-close');
   await page.setViewportSize({ width: 1280, height: 900 });
 
+  // v9.0 Etapa 5: Ctrl+K, atalhos (?), Enciclopédia inteligente, Comparador A vs B e Cartão do Personagem
+  await page.click('body');
+  await page.keyboard.press('Control+k');
+  await page.locator('#paleta-dialog[open]').waitFor();
+  await page.fill('#paleta-input', 'diario');
+  const primeiroCmd = await page.locator('#paleta-lista .paleta-item').first().textContent();
+  if (!/Diário/.test(primeiroCmd)) throw new Error('Paleta não achou o Diário: ' + primeiroCmd);
+  await page.keyboard.press('Enter');
+  await page.locator('#diario-dialog[open]').waitFor();
+  await page.click('#diario-close');
+  await page.click('body');
+  await page.keyboard.press('Shift+?');
+  await page.locator('#atalhos-dialog[open]').waitFor();
+  await page.click('#atalhos-close');
+
+  await page.click('#tab-forja');
+  await page.click('#enciclo-open-btn');
+  await page.locator('#enciclo-dialog[open]').waitFor();
+  await page.click('#enc-flags [data-encflag="estoque"]');
+  const contaEstoque = await page.textContent('#enc-count');
+  if (!/^\d+ materia/.test(contaEstoque)) throw new Error('Filtro Tenho no Estoque quebrou: ' + contaEstoque);
+  await page.click('#enc-flags [data-encflag="carteira"]');
+  await page.click('#enciclo-close');
+
+  await page.evaluate(() => { document.getElementById('comp-proj-details').open = true; });
+  await page.click('#comp-proj-salvar');
+  if (!/^A: /.test(await page.textContent('#comp-proj-badge'))) throw new Error('Projeto A não foi salvo');
+  if ((await page.locator('#comp-proj-corpo tr').count()) !== 9) throw new Error('Tabela A vs B incompleta');
+  const projSalvo = await page.evaluate(() => !!localStorage.getItem('forjador-projeto-a-v1'));
+  if (!projSalvo) throw new Error('Projeto A não foi para o localStorage');
+
+  await page.keyboard.press('Control+k');
+  await page.fill('#paleta-input', 'cartao png do personagem');
+  await page.keyboard.press('Enter');
+  await page.locator('#cartao-perfil-dialog[open]').waitFor();
+  const [cartaoDl] = await Promise.all([page.waitForEvent('download'), page.click('#cartao-perfil-baixar')]);
+  if (!/^personagem-.+\.png$/.test(cartaoDl.suggestedFilename())) throw new Error('Nome do PNG do personagem: ' + cartaoDl.suggestedFilename());
+  await page.setViewportSize({ width: 390, height: 844 });
+  const vazaCartao = await page.evaluate(() => { const c = document.querySelector('#cartao-perfil-dialog .nov-card'); return c.scrollWidth - c.clientWidth; });
+  if (vazaCartao > 2) throw new Error(`Cartão do personagem vaza ${vazaCartao}px em 390px`);
+  await page.click('#cartao-perfil-close');
+  await page.keyboard.press('Control+k');
+  const vazaPaleta = await page.evaluate(() => { const c = document.querySelector('#paleta-dialog .nov-card'); return c.scrollWidth - c.clientWidth; });
+  if (vazaPaleta > 2) throw new Error(`Paleta vaza ${vazaPaleta}px em 390px`);
+  await page.keyboard.press('Escape');
+  await page.setViewportSize({ width: 1280, height: 900 });
+
   // Auditoria mobile 390px sem overflow horizontal nas 4 abas
   await page.setViewportSize({ width: 390, height: 844 });
   for (const tabId of ['#tab-forja', '#tab-arcano', '#tab-bombas', '#tab-herbalismo']) {
@@ -601,7 +648,7 @@ const path = require('path');
   if (errors.length) {
     throw new Error('Erros no console/página: ' + errors.join(' | '));
   }
-  console.log('E2E OK — 15 fluxos (incluindo Diagnóstico, Ponto de Recuperação, Personagens e Mesas, Backup v4, Pacote da Mesa, link de personagem, Modo Sessão e Diário, Arsenal, Planejador e Orçamento, troca de perfil em outra aba, 390px mobile e PWA offline) verificados com 0 erros.');
+  console.log('E2E OK — 16 fluxos (incluindo Diagnóstico, Ponto de Recuperação, Personagens e Mesas, Backup v4, Pacote da Mesa, link de personagem, Modo Sessão e Diário, Arsenal, Planejador e Orçamento, Ctrl+K, Comparador A vs B e Cartão do Personagem, troca de perfil em outra aba, 390px mobile e PWA offline) verificados com 0 erros.');
   await browser.close();
 })().catch((err) => {
   console.error(err);

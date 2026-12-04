@@ -67,6 +67,9 @@
       <p class="sub" id="hero-sub">Custo de criação de um item, combinando o desconto de Artesão com a mão de obra dispensada pelo Forjador.</p>
     </div>
     <div class="view-bar" role="group" aria-label="Exibição">
+      <button type="button" class="theme-btn" id="paleta-btn" aria-label="Buscar comando (Ctrl+K)" title="Buscar comando (Ctrl+K)">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></g></svg>
+      </button>
       <button type="button" class="theme-btn" id="theme-btn" aria-label="Mudar para tema noturno" title="Mudar para tema noturno">
         <svg class="i-moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
         <svg class="i-sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></g></svg>
@@ -1468,6 +1471,22 @@
     </div>
   </details>
 
+  <details class="magicos" id="comp-proj-details" data-oficina-panel="forja">
+    <summary class="magicos-summary">Comparar Projetos (A vs B) <span class="magicos-sub">(item inteiro: materiais, modificações e Obra-Prima)</span> <span class="mods-total" id="comp-proj-badge">sem Projeto A</span></summary>
+    <div class="magicos-body">
+      <p class="mao-obra-note">Salve o item da Forja como Projeto A, mude o que quiser e compare com o B, que é sempre o que está montado agora.</p>
+      <div class="forj-hb-actions">
+        <button type="button" class="btn-ghost btn-strong" id="comp-proj-salvar">Salvar atual como Projeto A</button>
+        <button type="button" class="btn-ghost" id="comp-proj-trocar" hidden title="O A vai para a Forja e o item de agora vira o A">Trocar A e B</button>
+        <button type="button" class="btn-reset" id="comp-proj-limpar" hidden>Apagar Projeto A</button>
+      </div>
+      <div class="comp-proj-tabela-wrap"><table class="comp-proj-tabela" id="comp-proj-tabela" hidden>
+        <thead><tr><th scope="col"></th><th scope="col">Projeto A</th><th scope="col">Projeto B (agora)</th></tr></thead>
+        <tbody id="comp-proj-corpo"></tbody>
+      </table></div>
+    </div>
+  </details>
+
   <details class="magicos" id="receitas-descobertas-details" data-oficina-panel="forja arcano">
     <summary class="magicos-summary">Receitas Descobertas <span class="magicos-sub">(Tier A/S e diagramas mágicos · p. 128)</span> <span class="mods-total" id="receitas-desc-badge">0/33 raros</span></summary>
     <div class="magicos-body">
@@ -1889,7 +1908,7 @@
     <header class="nov-head">
       <div>
         <h2 id="enciclo-title">Enciclopédia de Materiais</h2>
-        <p class="nov-sub">Filtre os 69 materiais do Guia (+ Homebrew) por função, tier e propriedades</p>
+        <p class="nov-sub">Filtre os 69 materiais do Guia (+ Homebrew) por função, tier e propriedades. Com um item montado na Forja, cada material mostra quanto ele custaria.</p>
       </div>
       <button type="button" class="nov-close" id="enciclo-close" aria-label="Fechar enciclopédia" title="Fechar">
         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
@@ -1936,6 +1955,8 @@
           <button type="button" class="btn-chip" data-encflag="vivo" aria-pressed="false">Material Vivo</button>
           <button type="button" class="btn-chip" data-encflag="inf" aria-pressed="false">Indestrutível (∞)</button>
           <button type="button" class="btn-chip" data-encflag="conhecidas" aria-pressed="false">Só receitas conhecidas</button>
+          <button type="button" class="btn-chip" data-encflag="carteira" aria-pressed="false" title="Usa o item montado na Forja: mostra só os materiais que a Carteira paga">Cabe na minha Carteira</button>
+          <button type="button" class="btn-chip" data-encflag="estoque" aria-pressed="false" title="Mostra só os materiais que já estão no Estoque de Matéria-Prima">Tenho no Estoque</button>
         </div>
         <div class="enc-count-row">
           <p class="mao-obra-note" id="enc-count" style="margin:0"></p>
@@ -2045,6 +2066,67 @@
       <div class="backup-import-actions">
         <button type="button" class="btn-ghost btn-strong" id="backup-export-go">Baixar .json</button>
         <button type="button" class="btn-reset" id="backup-export-cancel">Cancelar</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="nov-dialog" id="paleta-dialog" aria-label="Paleta de comandos">
+  <div class="nov-card paleta-card">
+    <div class="paleta-busca">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></g></svg>
+      <input id="paleta-input" type="search" placeholder="O que você quer fazer? (ex.: diário, orçamento, Tharion)" aria-label="Buscar comando" aria-controls="paleta-lista" autocomplete="off" />
+      <kbd>Esc</kbd>
+    </div>
+    <ul class="paleta-lista" id="paleta-lista" role="listbox" aria-label="Comandos"></ul>
+    <p class="paleta-rodape">↑ ↓ para escolher · Enter para executar · <kbd>?</kbd> mostra os atalhos</p>
+  </div>
+</dialog>
+
+<dialog class="nov-dialog" id="atalhos-dialog" aria-labelledby="atalhos-title">
+  <div class="nov-card">
+    <header class="nov-head">
+      <div>
+        <h2 id="atalhos-title">Atalhos de teclado</h2>
+        <p class="nov-sub">Os atalhos de uma tecla não valem enquanto você digita num campo.</p>
+      </div>
+      <button type="button" class="nov-close" id="atalhos-close" aria-label="Fechar atalhos" title="Fechar">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <div class="nov-body">
+      <dl class="atalhos-lista">
+        <dt><kbd>Ctrl</kbd> + <kbd>K</kbd></dt><dd>Paleta de comandos</dd>
+        <dt><kbd>?</kbd></dt><dd>Esta lista</dd>
+        <dt><kbd>1</kbd> a <kbd>4</kbd></dt><dd>Forja, Arcano, Bombas e Herbalismo</dd>
+        <dt><kbd>/</kbd></dt><dd>Busca da oficina aberta</dd>
+        <dt><kbd>Alt</kbd> + <kbd>P</kbd></dt><dd>Trocar de personagem</dd>
+        <dt><kbd>Alt</kbd> + <kbd>C</kbd></dt><dd>Carteira</dd>
+        <dt><kbd>Alt</kbd> + <kbd>L</kbd></dt><dd>Lista da sessão</dd>
+        <dt><kbd>Alt</kbd> + <kbd>E</kbd></dt><dd>Enciclopédia de Materiais</dd>
+        <dt><kbd>Alt</kbd> + <kbd>R</kbd></dt><dd>Resumo p/ Mestre</dd>
+        <dt><kbd>Esc</kbd></dt><dd>Fecha a janela aberta</dd>
+      </dl>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="nov-dialog" id="cartao-perfil-dialog" aria-labelledby="cartao-perfil-title">
+  <div class="nov-card">
+    <header class="nov-head">
+      <div>
+        <h2 id="cartao-perfil-title">Cartão do personagem</h2>
+        <p class="nov-sub">Imagem 2× para postar no Discord: nível, arquétipo, ouro, o que está equipado e a última sessão.</p>
+      </div>
+      <button type="button" class="nov-close" id="cartao-perfil-close" aria-label="Fechar cartão do personagem" title="Fechar">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <div class="nov-body">
+      <canvas class="cartao-perfil-canvas" id="cartao-perfil-canvas" width="1200" height="760" aria-label="Prévia do cartão do personagem"></canvas>
+      <div class="backup-import-actions">
+        <button type="button" class="btn-ghost btn-strong" id="cartao-perfil-baixar">Baixar PNG</button>
+        <button type="button" class="btn-ghost" id="cartao-perfil-copiar">Copiar imagem</button>
       </div>
     </div>
   </div>
@@ -2189,6 +2271,9 @@
       </div>
 
       <div id="perfis-painel-perfis" role="tabpanel" aria-labelledby="perfis-aba-perfis">
+        <div class="forj-hb-actions perfis-topo-acoes">
+          <button type="button" class="btn-ghost" id="perfil-cartao-btn">Cartão PNG do personagem</button>
+        </div>
         <div class="diag-box" id="perfis-recebido" hidden>
           <p class="diag-title">Personagem recebido por link</p>
           <p class="mao-obra-note" id="perfis-recebido-meta" style="margin:0 0 8px"></p>
