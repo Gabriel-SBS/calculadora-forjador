@@ -16,8 +16,10 @@
 
   // Embrulha o select e liga o "sync" a toda mudança dele
   function mselPreparar(sel, wrap, sync) {
-    if (sel.parentNode) sel.parentNode.insertBefore(wrap, sel);
-    wrap.appendChild(sel);
+    if (!wrap.contains(sel)) {
+      if (sel.parentNode) sel.parentNode.insertBefore(wrap, sel);
+      wrap.appendChild(sel);
+    }
     sel.classList.add('msel-nativo');
     sel.tabIndex = -1;
     sel.setAttribute('aria-hidden', 'true');
@@ -69,36 +71,43 @@
     if (devolverFoco) m.btn.focus();
   }
 
+  // opts: classe (do wrap), wrap e botao (já existentes no HTML, que então
+  // cuidam do próprio texto), classeMenu e desenharOp(op, botaoDaOpcao).
   function vestirSelect(sel, opts) {
     var o = opts || {};
-    var wrap = mselEl('div', 'msel' + (o.classe ? ' ' + o.classe : ''));
-    var btn = mselEl('button', 'msel-btn');
-    btn.type = 'button';
+    var wrap = o.wrap || mselEl('div', 'msel' + (o.classe ? ' ' + o.classe : ''));
+    var btn = o.botao;
+    var txt = null;
+    if (!btn) {
+      btn = mselEl('button', 'msel-btn');
+      btn.type = 'button';
+      txt = mselEl('span', 'msel-txt');
+      var seta = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      seta.setAttribute('class', 'msel-seta');
+      seta.setAttribute('viewBox', '0 0 24 24');
+      seta.setAttribute('aria-hidden', 'true');
+      seta.innerHTML = '<path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';
+      btn.appendChild(txt);
+      btn.appendChild(seta);
+      wrap.appendChild(btn);
+    }
     btn.setAttribute('aria-haspopup', 'listbox');
     btn.setAttribute('aria-expanded', 'false');
-    var txt = mselEl('span', 'msel-txt');
-    var seta = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    seta.setAttribute('class', 'msel-seta');
-    seta.setAttribute('viewBox', '0 0 24 24');
-    seta.setAttribute('aria-hidden', 'true');
-    seta.innerHTML = '<path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';
-    btn.appendChild(txt);
-    btn.appendChild(seta);
-    var menu = mselEl('div', 'msel-menu');
+    var menu = mselEl('div', 'msel-menu' + (o.classeMenu ? ' ' + o.classeMenu : ''));
     menu.setAttribute('role', 'listbox');
     menu.hidden = true;
-    wrap.appendChild(btn);
     wrap.appendChild(menu);
 
     function sync() {
+      btn.disabled = sel.disabled;
+      wrap.hidden = sel.hidden;
+      if (mselAberto && mselAberto.sel === sel) renderMenu();
+      if (!txt) return;
       var op = sel.options[MSEL_DESC_INDEX.get.call(sel)];
       txt.textContent = op ? op.textContent : '';
-      btn.disabled = sel.disabled;
       btn.title = sel.title || '';
-      wrap.hidden = sel.hidden;
       var r = mselRotulo(sel);
       btn.setAttribute('aria-label', r ? r + ': ' + txt.textContent : txt.textContent);
-      if (mselAberto && mselAberto.sel === sel) renderMenu();
     }
 
     function itens() {
@@ -126,6 +135,7 @@
       var marcado = op.value === sel.value;
       b.setAttribute('aria-selected', marcado ? 'true' : 'false');
       if (op.disabled) b.disabled = true;
+      if (o.desenharOp) o.desenharOp(op, b);
       b.addEventListener('click', function () {
         fecharMselAberto(true);
         mselEscolher(sel, op.value);
@@ -142,9 +152,13 @@
       btn.setAttribute('aria-expanded', 'true');
       mselAberto = { sel: sel, wrap: wrap, btn: btn, menu: menu };
       // Abre para cima quando não cabe embaixo
-      menu.classList.remove('para-cima');
+      menu.classList.remove('para-cima', 'para-esquerda');
+      // Dentro de um diálogo, o limite é a área que rola, não a janela
+      var area = btn.closest('.nov-body');
+      var lim = area ? area.getBoundingClientRect() : { top: 0, bottom: window.innerHeight, right: document.documentElement.clientWidth };
       var r = menu.getBoundingClientRect();
-      if (r.bottom > window.innerHeight - 8 && btn.getBoundingClientRect().top > r.height + 16) menu.classList.add('para-cima');
+      if (r.bottom > lim.bottom - 8 && btn.getBoundingClientRect().top - lim.top > r.height + 16) menu.classList.add('para-cima');
+      if (r.right > lim.right - 8) menu.classList.add('para-esquerda');
       var alvo = menu.querySelector('[aria-selected="true"]') || itens()[0];
       if (alvo) { alvo.focus(); alvo.scrollIntoView({ block: 'nearest' }); }
     }

@@ -3326,35 +3326,9 @@
   pointer-events: none;
 }
 
-.perfil-menu {
-  position: absolute;
-  top: calc(100% + 8px);
-  left: 0;
-  z-index: 60;
-  width: max(100%, 320px);
-  max-width: calc(100vw - 24px);
-  max-height: min(70vh, 460px);
-  overflow-y: auto;
-  padding: 6px;
-  border: 1px solid var(--border-strong);
-  border-radius: 14px;
-  background: var(--surface);
-  box-shadow: var(--shadow-lift);
-  transform-origin: top left;
-}
-.perfil-menu:not([hidden]) { animation: perfil-menu-in 160ms var(--ease-out) both; }
 @keyframes perfil-menu-in {
   from { opacity: 0; transform: translateY(-4px) scale(0.98); }
 }
-.perfil-menu-grupo {
-  margin: 8px 10px 4px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--text-dim);
-}
-.perfil-menu-grupo:first-child { margin-top: 4px; }
 .perfil-menu-item {
   display: flex;
   align-items: center;
@@ -3376,7 +3350,7 @@
   background: color-mix(in srgb, var(--accent) 9%, transparent);
   border-color: color-mix(in srgb, var(--accent) 30%, transparent);
 }
-.perfil-menu-item[aria-checked="true"] {
+.perfil-menu-item[aria-selected="true"] {
   background: color-mix(in srgb, var(--accent) 13%, transparent);
   border-color: color-mix(in srgb, var(--accent) 45%, transparent);
 }
@@ -3389,7 +3363,6 @@
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
-.perfil-menu-sep { height: 1px; margin: 6px 4px; background: var(--border); }
 .perfil-menu-acao {
   display: flex;
   align-items: center;
@@ -3423,7 +3396,6 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .perfil-sel-btn, .perfil-sel-seta { transition: none; }
-  .perfil-menu:not([hidden]) { animation: none; }
 }
 .perfis-abas { margin-bottom: 14px; }
 .perfis-novo {
@@ -3514,7 +3486,6 @@
 .perfis-confirma .btn-perigo:not(:disabled) { color: var(--danger); border-color: var(--danger); }
 @media (max-width: 560px) {
   .perfil-sel-wrap { flex: 1 1 100%; max-width: none; }
-  .perfil-menu { width: 100%; max-width: none; }
   .perfis-card-acoes select { max-width: 100%; flex: 1 1 140px; }
   .perfis-cor { width: 28px; height: 28px; }
 }
@@ -3893,6 +3864,7 @@
   box-shadow: var(--shadow-lift);
 }
 .msel-menu.para-cima { top: auto; bottom: calc(100% + 6px); }
+.msel-menu.para-esquerda { left: auto; right: 0; }
 .msel-menu:not([hidden]) { animation: perfil-menu-in 140ms var(--ease-out) both; }
 .msel-grupo {
   margin: 8px 10px 4px;
@@ -4001,6 +3973,13 @@
 .msel-tier .msel-op[data-valor="B"] { color: var(--tier-b); }
 .msel-tier .msel-op[data-valor="A"] { color: var(--tier-a); }
 .msel-tier .msel-op[data-valor="S"] { color: var(--tier-s); }
+/* Menu do personagem usa o mesmo componente, com linhas mais ricas */
+.msel-menu.perfil-menu { width: max(100%, 320px); max-width: calc(100vw - 24px); max-height: min(70vh, 460px); padding: 6px; border-radius: 14px; }
+.msel-op.perfil-menu-item, .msel-op.perfil-menu-acao { padding-left: 7px; white-space: normal; font-size: 13.5px; }
+.msel-op.perfil-menu-acao { padding-left: 12px; font-weight: 600; }
+.msel-op.perfil-menu-item::before, .msel-op.perfil-menu-acao::before { display: none; }
+.msel-op.perfil-menu-item[aria-selected="true"] { color: inherit; font-weight: inherit; }
+@media (max-width: 560px) { .msel-menu.perfil-menu { width: 100%; } }
 
 </style>
 </head>
@@ -4094,7 +4073,7 @@
 
   <section class="forj-perfil-bar" id="forj-perfil-bar" aria-label="Perfil do Forjador">
     <div class="forj-perfil-item perfil-sel-wrap" id="perfil-sel-wrap">
-      <button type="button" class="perfil-sel-btn" id="perfil-menu-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="perfil-menu" title="Trocar de personagem (Alt+P)">
+      <button type="button" class="perfil-sel-btn" id="perfil-menu-btn" title="Trocar de personagem (Alt+P)" aria-label="Trocar de personagem">
         <span class="perfil-dot" id="perfil-sel-dot" aria-hidden="true">F</span>
         <span class="perfil-sel-txt">
           <span class="perfil-sel-nome" id="perfil-sel-nome">Forjador Principal</span>
@@ -4102,7 +4081,6 @@
         </span>
         <svg class="perfil-sel-seta" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
-      <div class="perfil-menu" id="perfil-menu" role="menu" aria-label="Personagens" hidden></div>
       <select id="perfil-sel" class="perfil-sel-nativo" tabindex="-1" aria-hidden="true"></select>
     </div>
     <div class="forj-perfil-item forj-perfil-nome">
@@ -11607,8 +11585,10 @@
 
   // Embrulha o select e liga o "sync" a toda mudança dele
   function mselPreparar(sel, wrap, sync) {
-    if (sel.parentNode) sel.parentNode.insertBefore(wrap, sel);
-    wrap.appendChild(sel);
+    if (!wrap.contains(sel)) {
+      if (sel.parentNode) sel.parentNode.insertBefore(wrap, sel);
+      wrap.appendChild(sel);
+    }
     sel.classList.add('msel-nativo');
     sel.tabIndex = -1;
     sel.setAttribute('aria-hidden', 'true');
@@ -11660,36 +11640,43 @@
     if (devolverFoco) m.btn.focus();
   }
 
+  // opts: classe (do wrap), wrap e botao (já existentes no HTML, que então
+  // cuidam do próprio texto), classeMenu e desenharOp(op, botaoDaOpcao).
   function vestirSelect(sel, opts) {
     var o = opts || {};
-    var wrap = mselEl('div', 'msel' + (o.classe ? ' ' + o.classe : ''));
-    var btn = mselEl('button', 'msel-btn');
-    btn.type = 'button';
+    var wrap = o.wrap || mselEl('div', 'msel' + (o.classe ? ' ' + o.classe : ''));
+    var btn = o.botao;
+    var txt = null;
+    if (!btn) {
+      btn = mselEl('button', 'msel-btn');
+      btn.type = 'button';
+      txt = mselEl('span', 'msel-txt');
+      var seta = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      seta.setAttribute('class', 'msel-seta');
+      seta.setAttribute('viewBox', '0 0 24 24');
+      seta.setAttribute('aria-hidden', 'true');
+      seta.innerHTML = '<path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';
+      btn.appendChild(txt);
+      btn.appendChild(seta);
+      wrap.appendChild(btn);
+    }
     btn.setAttribute('aria-haspopup', 'listbox');
     btn.setAttribute('aria-expanded', 'false');
-    var txt = mselEl('span', 'msel-txt');
-    var seta = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    seta.setAttribute('class', 'msel-seta');
-    seta.setAttribute('viewBox', '0 0 24 24');
-    seta.setAttribute('aria-hidden', 'true');
-    seta.innerHTML = '<path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';
-    btn.appendChild(txt);
-    btn.appendChild(seta);
-    var menu = mselEl('div', 'msel-menu');
+    var menu = mselEl('div', 'msel-menu' + (o.classeMenu ? ' ' + o.classeMenu : ''));
     menu.setAttribute('role', 'listbox');
     menu.hidden = true;
-    wrap.appendChild(btn);
     wrap.appendChild(menu);
 
     function sync() {
+      btn.disabled = sel.disabled;
+      wrap.hidden = sel.hidden;
+      if (mselAberto && mselAberto.sel === sel) renderMenu();
+      if (!txt) return;
       var op = sel.options[MSEL_DESC_INDEX.get.call(sel)];
       txt.textContent = op ? op.textContent : '';
-      btn.disabled = sel.disabled;
       btn.title = sel.title || '';
-      wrap.hidden = sel.hidden;
       var r = mselRotulo(sel);
       btn.setAttribute('aria-label', r ? r + ': ' + txt.textContent : txt.textContent);
-      if (mselAberto && mselAberto.sel === sel) renderMenu();
     }
 
     function itens() {
@@ -11717,6 +11704,7 @@
       var marcado = op.value === sel.value;
       b.setAttribute('aria-selected', marcado ? 'true' : 'false');
       if (op.disabled) b.disabled = true;
+      if (o.desenharOp) o.desenharOp(op, b);
       b.addEventListener('click', function () {
         fecharMselAberto(true);
         mselEscolher(sel, op.value);
@@ -11733,9 +11721,13 @@
       btn.setAttribute('aria-expanded', 'true');
       mselAberto = { sel: sel, wrap: wrap, btn: btn, menu: menu };
       // Abre para cima quando não cabe embaixo
-      menu.classList.remove('para-cima');
+      menu.classList.remove('para-cima', 'para-esquerda');
+      // Dentro de um diálogo, o limite é a área que rola, não a janela
+      var area = btn.closest('.nov-body');
+      var lim = area ? area.getBoundingClientRect() : { top: 0, bottom: window.innerHeight, right: document.documentElement.clientWidth };
       var r = menu.getBoundingClientRect();
-      if (r.bottom > window.innerHeight - 8 && btn.getBoundingClientRect().top > r.height + 16) menu.classList.add('para-cima');
+      if (r.bottom > lim.bottom - 8 && btn.getBoundingClientRect().top - lim.top > r.height + 16) menu.classList.add('para-cima');
+      if (r.right > lim.right - 8) menu.classList.add('para-esquerda');
       var alvo = menu.querySelector('[aria-selected="true"]') || itens()[0];
       if (alvo) { alvo.focus(); alvo.scrollIntoView({ block: 'nearest' }); }
     }
@@ -12295,37 +12287,30 @@
     });
   }
 
-  // Menu próprio do seletor (v9.1): mesma troca do <select>, com a cara do site
+  // Menu do seletor (v9.1): o componente de listas desenha cada personagem
+  // com medalhão, nível, arquétipo e ouro; a troca segue pelo <select>.
   var perfilMenuBtn = document.getElementById('perfil-menu-btn');
-  var perfilMenu = document.getElementById('perfil-menu');
-
-  function escolherNoSeletor(valor) {
-    fecharPerfilMenu(true);
-    perfilSel.value = valor;
-    perfilSel.dispatchEvent(new Event('change', { bubbles: true }));
-  }
-
-  function itensDoPerfilMenu() {
-    return Array.prototype.slice.call(perfilMenu.querySelectorAll('[role^="menuitem"]'));
-  }
-
-  function renderPerfilMenu() {
-    var indice = indiceAtual();
-    if (!perfilMenu || !indice) return;
-    perfilMenu.innerHTML = '';
-    var variasMesas = indice.mesas.length > 1;
-    indice.mesas.forEach(function (mesa) {
-      var perfisMesa = indice.perfis.filter(function (p) { return p.mesaId === mesa.id; });
-      if (!perfisMesa.length) return;
-      if (variasMesas) perfilMenu.appendChild(elPerfil('div', 'perfil-menu-grupo', mesa.nome));
-      perfisMesa.forEach(function (p) {
+  if (perfilSel && perfilMenuBtn) {
+    vestirSelect(perfilSel, {
+      wrap: document.getElementById('perfil-sel-wrap'),
+      botao: perfilMenuBtn,
+      classeMenu: 'perfil-menu',
+      desenharOp: function (op, b) {
+        if (op.value === '__novo' || op.value === '__gerenciar') {
+          b.classList.add('perfil-menu-acao');
+          var ico = elPerfil('span', 'ico-acao', op.value === '__novo' ? '+' : '⚙');
+          ico.setAttribute('aria-hidden', 'true');
+          b.textContent = op.value === '__novo' ? 'Novo personagem' : 'Gerenciar personagens e mesas';
+          b.insertBefore(ico, b.firstChild);
+          return;
+        }
+        var indice = indiceAtual();
+        var p = indice && indice.perfis.filter(function (x) { return x.id === op.value; })[0];
+        if (!p) return;
         var ativo = p.id === indice.perfilAtivoId;
         var r = resumoRapidoPerfil(localStorage, p, ativo);
-        var b = elPerfil('button', 'perfil-menu-item');
-        b.type = 'button';
-        b.setAttribute('role', 'menuitemradio');
-        b.setAttribute('aria-checked', ativo ? 'true' : 'false');
-        b.tabIndex = -1;
+        b.classList.add('perfil-menu-item');
+        b.textContent = '';
         var dot = elPerfil('span', 'perfil-dot', (p.nome.trim().charAt(0) || '?').toUpperCase());
         dot.setAttribute('aria-hidden', 'true');
         dot.style.setProperty('--perfil-cor', corPerfilHex(p.cor));
@@ -12336,68 +12321,10 @@
         b.appendChild(dot);
         b.appendChild(txt);
         if (ativo) b.appendChild(elPerfil('span', 'perfil-menu-check', 'Em uso'));
-        b.addEventListener('click', function () {
-          if (ativo) { fecharPerfilMenu(true); return; }
-          escolherNoSeletor(p.id);
-        });
-        perfilMenu.appendChild(b);
-      });
+      }
     });
-    perfilMenu.appendChild(elPerfil('div', 'perfil-menu-sep'));
-    [['__novo', '+', 'Novo personagem'], ['__gerenciar', '⚙', 'Gerenciar personagens e mesas']].forEach(function (a) {
-      var b = elPerfil('button', 'perfil-menu-acao');
-      b.type = 'button';
-      b.setAttribute('role', 'menuitem');
-      b.tabIndex = -1;
-      var ico = elPerfil('span', 'ico-acao', a[1]);
-      ico.setAttribute('aria-hidden', 'true');
-      b.appendChild(ico);
-      b.appendChild(document.createTextNode(a[2]));
-      b.addEventListener('click', function () { escolherNoSeletor(a[0]); });
-      perfilMenu.appendChild(b);
-    });
-  }
-
-  function abrirPerfilMenu() {
-    if (!perfilMenu || !perfilMenuBtn) return;
-    atualizarMetaAtivo();
-    renderPerfilMenu();
-    perfilMenu.hidden = false;
-    perfilMenuBtn.setAttribute('aria-expanded', 'true');
-    var itens = itensDoPerfilMenu();
-    var alvo = perfilMenu.querySelector('[aria-checked="true"]') || itens[0];
-    if (alvo) alvo.focus();
-  }
-
-  function fecharPerfilMenu(devolverFoco) {
-    if (!perfilMenu || perfilMenu.hidden) return;
-    perfilMenu.hidden = true;
-    perfilMenuBtn.setAttribute('aria-expanded', 'false');
-    if (devolverFoco) perfilMenuBtn.focus();
-  }
-
-  if (perfilMenuBtn && perfilMenu) {
-    perfilMenuBtn.addEventListener('click', function () {
-      if (perfilMenu.hidden) abrirPerfilMenu(); else fecharPerfilMenu(true);
-    });
-    perfilMenuBtn.addEventListener('keydown', function (ev) {
-      if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') { ev.preventDefault(); abrirPerfilMenu(); }
-    });
-    perfilMenu.addEventListener('keydown', function (ev) {
-      var itens = itensDoPerfilMenu();
-      var i = itens.indexOf(document.activeElement);
-      var prox = null;
-      if (ev.key === 'ArrowDown') prox = itens[(i + 1) % itens.length];
-      else if (ev.key === 'ArrowUp') prox = itens[(i - 1 + itens.length) % itens.length];
-      else if (ev.key === 'Home') prox = itens[0];
-      else if (ev.key === 'End') prox = itens[itens.length - 1];
-      else if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); fecharPerfilMenu(true); return; }
-      else if (ev.key === 'Tab') { fecharPerfilMenu(false); return; }
-      if (prox) { ev.preventDefault(); prox.focus(); }
-    });
-    document.addEventListener('pointerdown', function (ev) {
-      if (!perfilMenu.hidden && !ev.target.closest('#perfil-sel-wrap')) fecharPerfilMenu(false);
-    });
+    // Nome e nível podem ter mudado desde o último render
+    perfilMenuBtn.addEventListener('pointerdown', atualizarMetaAtivo);
   }
 
   var perfilNomeCampo = document.getElementById('perfil-nome');
@@ -12637,8 +12564,7 @@
     if (String(ev.key || '').toLowerCase() !== 'p') return;
     if (document.querySelector('dialog[open]') || !perfilSel) return;
     ev.preventDefault();
-    if (perfilMenu && !perfilMenu.hidden) { fecharPerfilMenu(true); return; }
-    abrirPerfilMenu();
+    if (perfilMenuBtn) perfilMenuBtn.click();
   });
 
   var state = null;

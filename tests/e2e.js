@@ -63,6 +63,13 @@ async function fecharFicha(page) {
   await page.locator('#carteira-add-btn').click();
   await fecharFicha(page);
 
+  // v9.1: moeda em botões PO / PP / PC muda o select escondido e converte o valor
+  const pdePO = Number(await page.inputValue('#pde'));
+  await page.click('.input-moeda .msel-seg-btn[data-valor="pp"]');
+  const pdePP = await page.evaluate(() => [document.getElementById('pde-moeda-sel').value, Number(document.getElementById('pde').value)]);
+  if (pdePP[0] !== 'pp' || pdePP[1] !== pdePO * 10) throw new Error('Botão PP do PDE falhou: ' + pdePP + ' (era ' + pdePO + ' PO)');
+  await page.click('.input-moeda .msel-seg-btn[data-valor="po"]');
+
   await page.locator('#estoque-mat-details > summary').click();
   await page.locator('#est-mat-kit-btn').click();
   await page.locator('#est-mat-forjar-pagar-btn').click();
@@ -557,7 +564,11 @@ async function fecharFicha(page) {
   await page.fill('#arsenal-forca', '4');
   const cargaTxt = await page.textContent('#arsenal-carga-txt');
   if (!/de 30 kg/.test(cargaTxt) || !/acima da carga/.test(cargaTxt)) throw new Error('Carga do Arsenal errada: ' + cargaTxt);
-  await cardMartelo.locator('.arsenal-estado-sel').selectOption('guardado');
+  // v9.1: escolhe pelo menu do site, não pelo select escondido
+  await cardMartelo.locator('.msel-btn').click();
+  await cardMartelo.locator('.msel-op', { hasText: 'Guardado' }).click();
+  const rotuloEstado = await page.locator('#dur-list .forj-card', { hasText: 'Martelo de Teste' }).locator('.msel-txt').textContent();
+  if (rotuloEstado !== 'Guardado') throw new Error('Menu do Arsenal não atualizou o rótulo: ' + rotuloEstado);
   if (/acima da carga/.test(await page.textContent('#arsenal-carga-txt'))) throw new Error('Item guardado continuou pesando');
   const saldoAntesVenda = await page.evaluate(() => JSON.parse(localStorage.getItem('forjador-carteira-v1')));
   await cardMartelo.getByRole('button', { name: 'Vender' }).click();
