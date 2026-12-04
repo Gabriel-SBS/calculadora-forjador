@@ -657,6 +657,13 @@
       }
     }
 
+    // Diário de Campanha: as 3 sessões mais recentes
+    if (Array.isArray(d.diario) && d.diario.length && typeof markdownSessao === 'function') {
+      var recentes = d.diario.slice().sort(function (a, b) { return num(b.numero, 0) - num(a.numero, 0); }).slice(0, 3);
+      out.push('', '## Diário de Campanha (últimas sessões)');
+      recentes.forEach(function (e) { out.push('', markdownSessao(e).replace(/^## /, '### ')); });
+    }
+
     return out.join('\n') + '\n';
   }
 

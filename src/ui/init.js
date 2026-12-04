@@ -557,7 +557,10 @@
         }
       }
       var partes = [];
-      if (tinhaManut) partes.push(tinhaManut + ' item(ns) de manutenção (24h) limpos');
+      if (tinhaManut) {
+        var nomesManut = JSON.parse(prevManut).map(function (m) { return m && m.nome; }).filter(Boolean);
+        partes.push('venceu o aprimoramento de ' + (nomesManut.length ? nomesManut.join(', ') : tinhaManut + ' item(ns)'));
+      }
       if (tinhaUsos) partes.push('usos de descanso recuperados');
       if (resOleo && resOleo.ativosAntes > 0) {
         partes.push(resOleo.expirados.length
@@ -565,8 +568,13 @@
           : 'Óleo de Linhaça: −1 dia em ' + resOleo.ativosAntes + (resOleo.ativosAntes === 1 ? ' item' : ' itens'));
       }
       var msg = 'Descanso longo (+1 dia): ' + (partes.length ? partes.join(' · ') + '.' : 'lembre de reaplicar Aprimoramento Meticuloso.');
-      var podeDesfazer = !!(tinhaManut || tinhaUsos || (resOleo && resOleo.ativosAntes > 0));
+      var desfazerSessao = typeof registrarNaSessao === 'function'
+        ? registrarNaSessao('descanso', partes.length ? partes.join('; ') : 'sem nada vencendo')
+        : null;
+      if (desfazerSessao) msg += ' Anotado na sessão.';
+      var podeDesfazer = !!(tinhaManut || tinhaUsos || (resOleo && resOleo.ativosAntes > 0) || desfazerSessao);
       showToast(msg, podeDesfazer ? 'Desfazer' : '', podeDesfazer ? function () {
+        if (desfazerSessao) desfazerSessao();
         manutGrupo = JSON.parse(prevManut);
         usosDescanso = JSON.parse(prevUsos);
         saveManutGrupo();

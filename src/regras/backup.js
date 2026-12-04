@@ -38,6 +38,7 @@
     { key: 'homebrewEquips', label: 'Equipamentos Homebrew', escalar: false },
     { key: 'itensSintonizados', label: 'Itens Mágicos Sintonizados', escalar: false },
     { key: 'notasOficina', label: 'Caderno da Oficina e Lembretes', escalar: false },
+    { key: 'diario', label: 'Diário de Campanha', escalar: false },
     { key: 'regrasCasa', label: 'Regras da Casa da mesa', escalar: true },
     { key: 'preferenciasCartao', label: 'Preferências do Cartão PNG', escalar: true }
   ];
@@ -347,6 +348,7 @@
     if (Array.isArray(data.homebrewEquips)) out.homebrewEquips = sanitizarHomebrewEquips(data.homebrewEquips);
     if (Array.isArray(data.itensSintonizados)) out.itensSintonizados = sanitizarSintonizados(data.itensSintonizados);
     if (data.notasOficina && typeof data.notasOficina === 'object') out.notasOficina = sanitizarNotasOficina(data.notasOficina);
+    if (Array.isArray(data.diario)) out.diario = sanitizarDiario(data.diario);
     if (data.regrasCasa && typeof data.regrasCasa === 'object') {
       out.regrasCasa = sanitizarRegrasCasa(data.regrasCasa);
     }
@@ -397,6 +399,7 @@
       var temTxt = !!limpo.notasOficina.texto.trim();
       return (temTxt ? 'notas' : 'sem texto') + (nL ? ' · ' + nL + (nL === 1 ? ' lembrete' : ' lembretes') : '');
     }
+    if (key === 'diario') return limpo.diario.length + (limpo.diario.length === 1 ? ' sessão' : ' sessões');
     if (key === 'regrasCasa') {
       var rc = limpo.regrasCasa;
       return regrasCasaAtivas(rc)
@@ -585,6 +588,9 @@
       res.itensSintonizados = _mesclarPorChave(atual.itensSintonizados, limpo.itensSintonizados, function (x) {
         return x.id ? ('id:' + x.id) : ('n:' + normalizeSearch(x.nome));
       });
+    }
+    if (sel.diario && Array.isArray(limpo.diario)) {
+      res.diario = _mesclarPorChave(atual.diario, limpo.diario, function (x) { return 'id:' + x.id; });
     }
     if (sel.notasOficina && limpo.notasOficina) {
       var curN = sanitizarNotasOficina(atual.notasOficina);
@@ -867,7 +873,7 @@
       tipo: 'perfil',
       nome: typeof m.nome === 'string' ? m.nome.slice(0, 60) : '',
       cor: typeof m.cor === 'string' ? m.cor : 'ouro',
-      dados: soSecoesDoPerfil(sanitizarBackup(dados))
+      dados: (function () { var x = soSecoesDoPerfil(sanitizarBackup(dados)); delete x.diario; return x; })()
     };
   }
 

@@ -134,6 +134,7 @@
       }),
       itensSintonizados: JSON.parse(JSON.stringify(typeof itensSintonizados !== 'undefined' ? itensSintonizados : [])),
       notasOficina: JSON.parse(JSON.stringify(typeof notasOficina !== 'undefined' ? notasOficina : { texto: '', lembretes: [] })),
+      diario: JSON.parse(JSON.stringify(typeof diarioCampanha !== 'undefined' ? diarioCampanha : [])),
       regrasCasa: JSON.parse(JSON.stringify(typeof REGRAS_CASA !== 'undefined' ? REGRAS_CASA : REGRAS_CASA_PADRAO)),
       preferenciasCartao: lerPrefsCartaoAtuais()
     };
@@ -219,6 +220,11 @@
       notasOficina = sanitizarNotasOficina(dados.notasOficina);
       if (typeof saveNotasOficina === 'function') saveNotasOficina();
       if (typeof renderNotasOficina === 'function') renderNotasOficina();
+    }
+    if (Array.isArray(dados.diario) && typeof diarioCampanha !== 'undefined') {
+      diarioCampanha = sanitizarDiario(dados.diario);
+      saveDiarioCampanha();
+      renderDiarioCampanha();
     }
     if (dados.regrasCasa && typeof dados.regrasCasa === 'object') {
       REGRAS_CASA = sanitizarRegrasCasa(dados.regrasCasa);
@@ -618,7 +624,16 @@
         congelarAbaPorTrocaDePerfil();
         return;
       }
+      if (ev.key === SESSAO_ATIVA_KEY) {
+        try { sessaoAtiva = ev.newValue == null ? null : sanitizarSessaoAtiva(JSON.parse(ev.newValue)); } catch (e) { sessaoAtiva = null; }
+        renderSessaoSelo();
+        return;
+      }
       if (ev.newValue == null) return;
+      if (ev.key === DIARIO_KEY) {
+        try { diarioCampanha = sanitizarDiario(JSON.parse(ev.newValue)); renderDiarioCampanha(); } catch (e) {}
+        return;
+      }
       try {
         if (ev.key === STORAGE_KEY) {
           state = mergeEstado(JSON.parse(ev.newValue));

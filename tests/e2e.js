@@ -483,6 +483,42 @@ const path = require('path');
   await abaLink.close();
   await page.reload();
 
+  // v9.0 Etapa 3: Modo Sessão sobrevive ao recarregar, registra descanso e vai para o Diário
+  await page.click('#forj-sessao-btn');
+  const seloTxt = await page.textContent('#forj-sessao-selo');
+  if (!/Sessão \d+ em andamento/.test(seloTxt)) throw new Error('Selo da sessão não apareceu: ' + seloTxt);
+  await page.reload();
+  if (!(await page.isVisible('#forj-sessao-selo'))) throw new Error('Sessão em andamento sumiu ao recarregar');
+  await page.evaluate(() => { document.getElementById('carteira-details').open = true; });
+  await page.fill('#carteira-delta-val', '37');
+  await page.click('#carteira-add-btn');
+  await page.evaluate(() => document.getElementById('forj-descanso-longo-btn').click());
+  await page.click('#forj-sessao-btn');
+  await page.locator('#sessao-dialog[open]').waitFor();
+  await page.fill('#sessao-titulo', 'A ponte');
+  await page.fill('#sessao-notas', 'Pagamos o barqueiro');
+  const previa = await page.textContent('#sessao-previa');
+  if (!/Ouro:\*\* \+37/.test(previa) || !/descanso longo/.test(previa) || !/barqueiro/.test(previa)) {
+    throw new Error('Prévia da sessão incompleta: ' + previa);
+  }
+  await page.click('#sessao-salvar');
+  if (await page.isVisible('#forj-sessao-selo')) throw new Error('Selo continuou depois de salvar no Diário');
+  await page.click('#forj-diario-btn');
+  await page.locator('#diario-dialog[open]').waitFor();
+  if ((await page.locator('#diario-lista .diario-card').count()) !== 1) throw new Error('Diário não mostrou a sessão salva');
+  await page.fill('#diario-busca', 'dragão inexistente');
+  if ((await page.locator('#diario-lista .diario-card').count()) !== 0) throw new Error('Busca do Diário não filtrou');
+  await page.fill('#diario-busca', 'barqueiro');
+  if ((await page.locator('#diario-lista .diario-card').count()) !== 1) throw new Error('Busca do Diário não achou a nota');
+  await page.setViewportSize({ width: 390, height: 844 });
+  const vazaDiario = await page.evaluate(() => {
+    const card = document.querySelector('#diario-dialog .nov-card');
+    return card.scrollWidth - card.clientWidth;
+  });
+  if (vazaDiario > 2) throw new Error(`Diário vaza ${vazaDiario}px em 390px`);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.click('#diario-close');
+
   // Auditoria mobile 390px sem overflow horizontal nas 4 abas
   await page.setViewportSize({ width: 390, height: 844 });
   for (const tabId of ['#tab-forja', '#tab-arcano', '#tab-bombas', '#tab-herbalismo']) {
@@ -503,7 +539,7 @@ const path = require('path');
   if (errors.length) {
     throw new Error('Erros no console/página: ' + errors.join(' | '));
   }
-  console.log('E2E OK — 13 fluxos (incluindo Diagnóstico, Ponto de Recuperação, Personagens e Mesas, Backup v4, Pacote da Mesa, link de personagem, troca de perfil em outra aba, 390px mobile e PWA offline) verificados com 0 erros.');
+  console.log('E2E OK — 14 fluxos (incluindo Diagnóstico, Ponto de Recuperação, Personagens e Mesas, Backup v4, Pacote da Mesa, link de personagem, Modo Sessão e Diário, troca de perfil em outra aba, 390px mobile e PWA offline) verificados com 0 erros.');
   await browser.close();
 })().catch((err) => {
   console.error(err);

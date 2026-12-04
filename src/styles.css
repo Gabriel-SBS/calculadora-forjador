@@ -3341,3 +3341,86 @@
 }
 .backup-destino label[hidden] { display: none; }
 .backup-substituir { margin-top: 8px; }
+
+/* v9.0 — Modo Sessão e Diário de Campanha */
+.forj-sessao-selo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 700;
+}
+.forj-sessao-selo::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.forj-sessao-selo[hidden] { display: none; }
+.sessao-campos {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.sessao-campos label { font-size: var(--fs-sm); color: var(--text-dim); }
+.sessao-campos input,
+.sessao-campos textarea { width: 100%; }
+.sessao-previa {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  max-height: 220px;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-2);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.diario-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 6px;
+}
+.diario-toolbar input[type="search"] { flex: 1 1 200px; min-width: 0; }
+.diario-lista { display: grid; gap: 10px; }
+.diario-card {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+.diario-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+.diario-card-head h3 { margin: 0; font-size: var(--fs-md, 15px); }
+.diario-linhas {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+.diario-notas {
+  margin: 8px 0 0;
+  font-size: var(--fs-sm);
+  white-space: pre-wrap;
+  color: var(--text-dim);
+}
+.diario-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}

@@ -503,7 +503,11 @@
       if (tbGanhoInputEl) tbGanhoInputEl.value = '';
       renderCarteira();
       var sinal = res.deltaPc > 0 ? '+' : (res.deltaPc < 0 ? '−' : '');
+      var desfazerSessao = typeof registrarNaSessao === 'function'
+        ? registrarNaSessao('bracal', res.dados + ' = ' + sinal + fmtMoeda(Math.abs(res.deltaPc) / 100) + ' líquidos')
+        : null;
       showToast('Trabalho Braçal registrado: ' + sinal + fmtMoeda(Math.abs(res.deltaPc) / 100) + ' líquidos.', 'Desfazer', function () {
+        if (desfazerSessao) desfazerSessao();
         carteira = JSON.parse(prevCart);
         saveCarteira();
         if (prevUsos != null && typeof usosDescanso !== 'undefined') {

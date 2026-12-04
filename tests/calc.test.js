@@ -19,6 +19,7 @@ const ARQUIVOS = [
   'regras/bombas.js',
   'regras/herbalismo.js',
   'regras/inventario.js',
+  'regras/sessao.js',
   'regras/perfis.js',
   'regras/backup.js',
 ];
@@ -1532,4 +1533,97 @@ test('Pacote da Mesa e link de personagem: só o que cada um deve levar', () => 
   assert.equal(valLink.nivel, 7);
   assert.equal(valLink.saldoPo, 120.5);
   assert.equal(app.validarPacotePerfilLink({ app: 'cozinheiro', tipo: 'perfil', dados: {} }).ok, false);
+});
+
+// Modo Sessão e Diário de Campanha (v9.0)
+
+function dadosSessao(m = {}) {
+  return Object.assign({
+    carteira: { po: 100, pp: 0, pc: 0 },
+    lista: [{ id: 'a', nome: 'Espada Longa', feito: false, qtd: 1 }, { id: 'b', nome: 'Flecha', feito: false, qtd: 20 }],
+    estoqueMateriais: [{ nome: 'Aço', kg: 5 }],
+    estoqueRamos: { ramo_x: 3 },
+    estoquePolvora: 4,
+    itensDurabilidade: [{ id: 'd1', nome: 'Escudo', atualDado: 'd8', maxDado: 'd8' }]
+  }, m);
+}
+
+test('Modo Sessão: compara a foto do início com o personagem no fim', () => {
+  const sessao = app.iniciarSessao(dadosSessao(), [{ numero: 4 }], '2026-12-01T20:00:00Z');
+  assert.equal(sessao.numero, 5);
+  let s = app.registrarEventoSessao(sessao, 'bracal', '2d6 = +7 po líquidos');
+  s = app.registrarEventoSessao(s, 'descanso', 'venceu o aprimoramento de Espada');
+  assert.equal(sessao.eventos.length, 0, 'registrar não mexe na sessão original');
+
+  const fim = dadosSessao({
+    carteira: { po: 80, pp: 5, pc: 0 },
+    lista: [{ id: 'a', nome: 'Espada Longa', feito: true, qtd: 1 }, { id: 'b', nome: 'Flecha', feito: true, qtd: 20 }],
+    estoqueMateriais: [{ nome: 'Aço', kg: 2.5 }, { nome: 'Mithral', kg: 1 }],
+    estoqueRamos: { ramo_x: 1 },
+    estoquePolvora: 6,
+    itensDurabilidade: [{ id: 'd1', nome: 'Escudo', atualDado: 'd6', maxDado: 'd8' }, { id: 'd2', nome: 'Espada Longa', atualDado: 'd8', maxDado: 'd8' }]
+  });
+  const r = app.compararSessao(s, fim);
+  assert.equal(r.ouroDeltaPc, -1950);
+  assert.deepEqual([...r.concluidos], ['Espada Longa', 'Flecha ×20']);
+  assert.deepEqual([...r.arsenalNovos], ['Espada Longa']);
+  assert.deepEqual([...r.materiais.map((m) => m.nome + ':' + m.deltaKg)], ['Aço:-2.5', 'Mithral:1']);
+  assert.equal(r.ramos[0].delta, -2);
+  assert.equal(r.polvoraDelta, 2);
+  assert.equal(r.durabilidade[0].para, 'd6');
+  assert.equal(r.bracal.length, 1);
+  assert.equal(r.descansos.length, 1);
+
+  const rotulos = app.linhasResumoSessao(r).map((l) => l.rotulo);
+  assert.ok(rotulos.includes('Ouro') && rotulos.includes('Pólvora') && rotulos.includes('1 descanso longo'));
+  assert.equal(app.linhasResumoSessao(app.compararSessao(app.iniciarSessao(dadosSessao(), []), dadosSessao())).length, 0, 'sessão parada não gera linhas');
+});
+
+test('Diário de Campanha: entrada, Discord, Markdown, busca e filtro', () => {
+  const sessao = app.iniciarSessao(dadosSessao(), [], '2026-12-01T20:00:00Z');
+  const r = app.compararSessao(sessao, dadosSessao({ carteira: { po: 110, pp: 0, pc: 0 } }));
+  const e1 = app.criarEntradaDiario(sessao, r, 'A ponte', 'Pagamos o barqueiro', '2026-12-02T01:00:00Z');
+  const e2 = app.criarEntradaDiario(Object.assign({}, sessao, { numero: 2 }), app.compararSessao(sessao, dadosSessao()), '', '', '2026-12-09T01:00:00Z');
+
+  assert.equal(app.tituloEntradaDiario(e1), 'Sessão 1 — A ponte');
+  assert.equal(app.tituloEntradaDiario(e2), 'Sessão 2');
+  const discord = app.textoDiscordSessao(e1, 'Tharion');
+  assert.match(discord, /^\*\*Sessão 1 — A ponte\*\* · Tharion/);
+  assert.match(discord, /\*\*Ouro:\*\* \+/);
+  assert.match(discord, /Pagamos o barqueiro/);
+  assert.match(app.markdownSessao(e2), /Nada mudou na oficina/);
+
+  const diario = [e1, e2];
+  const md = app.markdownDiario(diario, 'Tharion');
+  assert.ok(md.indexOf('Sessão 2') < md.indexOf('Sessão 1'), 'mais recente primeiro');
+  assert.equal(app.filtrarDiario(diario, '', 'todas').length, 2);
+  assert.equal(app.filtrarDiario(diario, '', 'notas')[0].id, e1.id);
+  assert.equal(app.filtrarDiario(diario, '', 'ouro').length, 1);
+  assert.equal(app.filtrarDiario(diario, 'barqueiro', 'todas').length, 1);
+  assert.equal(app.proximoNumeroSessao(diario), 3);
+
+  assert.equal(app.sanitizarSessaoAtiva({ numero: 2 }), null, 'sem foto não vale');
+  assert.equal(app.sanitizarDiario('x').length, 0);
+  assert.equal(app.sanitizarDiario(new Array(250).fill(0).map((_, i) => ({ id: 'x' + i, numero: i + 1 }))).length, app.DIARIO_MAX);
+});
+
+test('Diário de Campanha: backup mescla por id e a Ficha .md traz as 3 últimas', () => {
+  const mk = (n) => ({ id: 's' + n, numero: n, titulo: '', notas: 'nota ' + n, iniciadaEm: '', encerradaEm: '2026-12-0' + n + 'T10:00:00Z', resumo: {} });
+  const limpo = app.sanitizarBackup({ v: 4, diario: [mk(2), mk(3)] });
+  assert.equal(limpo.diario.length, 2);
+  const merged = app.mesclarBackup({ diario: [mk(1), mk(2)] }, limpo, { diario: true });
+  assert.deepEqual([...merged.diario.map((e) => e.id).sort()], ['s1', 's2', 's3']);
+
+  const ficha = app.gerarFichaOficinaMarkdown({ state: estado(), dataIso: '2026-12-05', diario: [mk(1), mk(2), mk(3), mk(4)] });
+  assert.match(ficha, /## Diário de Campanha \(últimas sessões\)/);
+  assert.match(ficha, /### Sessão 4/);
+  assert.match(ficha, /### Sessão 2/);
+  assert.doesNotMatch(ficha, /### Sessão 1/);
+});
+
+test('Diário e sessão em andamento ficam na gaveta do personagem', () => {
+  const chaves = app.CHAVES_PERFIL.map((c) => c.key);
+  assert.ok(chaves.includes('forjador-sessao-ativa-v1'));
+  assert.ok(chaves.includes('forjador-diario-v1'));
+  assert.ok(app.CHAVES_SO_DO_PROPRIO_PERFIL.includes('forjador-sessao-ativa-v1'), 'duplicar não copia sessão em andamento');
 });

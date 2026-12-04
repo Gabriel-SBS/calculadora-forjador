@@ -139,6 +139,9 @@
     <span class="forj-perfil-bp" id="perfil-bp-badge">BP +2</span>
     <button type="button" class="btn-ghost li-open-btn" id="forj-descanso-longo-btn" title="Limpa aprimoramentos expirados (24h) e lembra manutenção diária">Descanso longo (+1d)</button>
     <button type="button" class="btn-ghost li-open-btn" id="forj-resumo-mestre-btn" title="Copia um resumo completo da sessão formatado para Discord (Alt+R)">Resumo p/ Mestre</button>
+    <button type="button" class="btn-ghost li-open-btn" id="forj-sessao-btn">Iniciar sessão</button>
+    <span class="forj-sessao-selo" id="forj-sessao-selo" role="status" hidden></span>
+    <button type="button" class="btn-ghost li-open-btn" id="forj-diario-btn" title="Sessões encerradas deste personagem">Diário</button>
     <span class="forj-perfil-hint" id="perfil-prog-hint">Progressão ativa</span>
     <details class="forj-talentos-inline" id="forj-talentos-arq-details" hidden>
       <summary>Talentos de Arquétipo <span class="forj-card-meta" id="forj-talentos-arq-badge">(p. 211 / 214)</span></summary>
@@ -2031,6 +2034,67 @@
         <button type="button" class="btn-ghost btn-strong" id="backup-export-go">Baixar .json</button>
         <button type="button" class="btn-reset" id="backup-export-cancel">Cancelar</button>
       </div>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="nov-dialog" id="sessao-dialog" aria-labelledby="sessao-dialog-title">
+  <div class="nov-card">
+    <header class="nov-head">
+      <div>
+        <h2 id="sessao-dialog-title">Encerrar a sessão</h2>
+        <p class="nov-sub">O resumo compara o personagem de agora com a foto tirada no início. Dê um título, anote o que quiser e guarde no Diário.</p>
+      </div>
+      <button type="button" class="nov-close" id="sessao-close" aria-label="Fechar sem encerrar" title="Fechar">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <div class="nov-body">
+      <div class="sessao-campos">
+        <label for="sessao-titulo">Título (opcional)</label>
+        <input id="sessao-titulo" type="text" maxlength="80" placeholder="Ex.: A emboscada na ponte" />
+        <label for="sessao-notas">Notas</label>
+        <textarea id="sessao-notas" rows="3" maxlength="4000" placeholder="O que aconteceu, quem pagou o quê, o que ficou pendente..."></textarea>
+      </div>
+      <p class="diag-title">Prévia</p>
+      <pre class="sessao-previa" id="sessao-previa"></pre>
+      <div class="backup-import-actions">
+        <button type="button" class="btn-ghost btn-strong" id="sessao-salvar">Salvar no Diário</button>
+        <button type="button" class="btn-ghost" id="sessao-copiar">Copiar p/ Discord</button>
+        <button type="button" class="btn-ghost" id="sessao-baixar">Baixar .md</button>
+        <button type="button" class="btn-ghost" id="sessao-continuar">Continuar sessão</button>
+        <button type="button" class="btn-reset" id="sessao-descartar">Descartar</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="nov-dialog nov-dialog-wide" id="diario-dialog" aria-labelledby="diario-title">
+  <div class="nov-card">
+    <header class="nov-head">
+      <div>
+        <h2 id="diario-title">Diário de Campanha</h2>
+        <p class="nov-sub">Uma entrada por sessão encerrada. As 3 mais recentes também entram na Ficha .md.</p>
+      </div>
+      <button type="button" class="nov-close" id="diario-close" aria-label="Fechar diário" title="Fechar">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <div class="nov-body">
+      <div class="diario-toolbar">
+        <label for="diario-busca" class="sr-only">Buscar no diário</label>
+        <input id="diario-busca" type="search" placeholder="Buscar (item, material, nota...)" />
+        <label for="diario-filtro" class="sr-only">Filtrar sessões</label>
+        <select id="diario-filtro">
+          <option value="todas">Todas</option>
+          <option value="notas">Com notas</option>
+          <option value="ouro">Mexeu no ouro</option>
+          <option value="concluidos">Concluiu itens</option>
+        </select>
+        <button type="button" class="btn-ghost" id="diario-exportar">Exportar .md</button>
+      </div>
+      <p class="forj-card-meta" id="diario-conta"></p>
+      <div class="diario-lista" id="diario-lista"></div>
     </div>
   </div>
 </dialog>

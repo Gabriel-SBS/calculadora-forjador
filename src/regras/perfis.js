@@ -33,9 +33,11 @@
     { key: 'forjador-oficina', secao: 'oficina', label: 'Aba ativa' },
     // Fica na gaveta do perfil: se fosse do navegador, restaurar no Tharion
     // poderia trazer a foto que o Jordan salvou por último.
-    { key: 'forjador-autosnapshot-v1', secao: 'pontoRecuperacao', label: 'Ponto de Recuperação' }
+    { key: 'forjador-autosnapshot-v1', secao: 'pontoRecuperacao', label: 'Ponto de Recuperação' },
+    { key: 'forjador-sessao-ativa-v1', secao: 'sessaoAtiva', label: 'Sessão em andamento' },
+    { key: 'forjador-diario-v1', secao: 'diario', label: 'Diário de Campanha' }
   ];
-  var CHAVES_SO_DO_PROPRIO_PERFIL = ['forjador-autosnapshot-v1'];
+  var CHAVES_SO_DO_PROPRIO_PERFIL = ['forjador-autosnapshot-v1', 'forjador-sessao-ativa-v1'];
 
   var CHAVES_MESA = [
     { key: 'forjador-regras-casa-v1', secao: 'regrasCasa', label: 'Regras da Casa da mesa' },

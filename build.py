@@ -31,6 +31,7 @@ APP_PARTS = [
     SRC / "regras" / "bombas.js",
     SRC / "regras" / "herbalismo.js",
     SRC / "regras" / "inventario.js",
+    SRC / "regras" / "sessao.js",
     SRC / "regras" / "perfis.js",
     SRC / "regras" / "backup.js",
     SRC / "core" / "combo.js",
@@ -48,6 +49,7 @@ APP_PARTS = [
     SRC / "ui" / "homebrew.js",
     SRC / "ui" / "sessao.js",
     SRC / "ui" / "inventario.js",
+    SRC / "ui" / "campanha.js",
     SRC / "ui" / "backup.js",
 ]
 
