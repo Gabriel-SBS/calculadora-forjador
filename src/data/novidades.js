@@ -1,9 +1,23 @@
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v9.0';
+  var NOVIDADES_VERSAO = 'v9.1';
 
   var NOVIDADES = [
+    {
+      versao: 'v9.1',
+      titulo: 'Abas mais enxutas',
+      novo: [
+        'Botão Ficha na barra do personagem (ou Alt+F), que já mostra o ouro da Carteira. Ele abre a Carteira, o Arsenal, a Manutenção Diária, o Caderno, a Economia de Ação e a Referência do nível, que antes se repetiam no fim das quatro abas.'
+      ],
+      alterado: [
+        'Regras da Casa, Materiais Homebrew e Equipamentos Homebrew foram para a aba Mesas, em Personagens e Mesas, já que cada mesa guarda os seus. O selo "Regras da casa" no topo e a paleta Ctrl+K levam direto para lá.',
+        'Na Forja, Comparar Materiais e Comparar Projetos viraram uma seção só, Comparar. Vantagens e Tempo de Produção só aparecem quando há material escolhido.',
+        'No Herbalismo, o Estoque dos ramos, a Tabela dos 8 ramos e o texto de forrageamento ficaram juntos na seção Ramos.',
+        'O aviso com Desfazer agora aparece por cima de qualquer janela aberta, então dá para desfazer um gasto feito dentro da Ficha.',
+        'A Forja caiu de 13 para 4 seções embaixo do cálculo; Arcano ficou com 3, Bombas com 1 e Herbalismo com 2.'
+      ]
+    },
     {
       versao: 'v9.0',
       titulo: 'Personagens, Mesas e Campanha',

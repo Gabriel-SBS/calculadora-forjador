@@ -136,6 +136,12 @@ Achou um número diferente do livro? Abra uma issue dizendo o item, os materiais
 
 ## O que mudou em cada versão
 
+### v9.1
+- Botão **Ficha** (`Alt+F`) com Carteira, Arsenal, Manutenção, Caderno e referência do nível, que saíram do fim das quatro abas.
+- **Regras da Casa** e **Homebrew** foram para a aba Mesas, junto da mesa a que pertencem.
+- Na Forja, os dois comparadores viraram a seção **Comparar**, e Vantagens e Tempo de Produção só aparecem com material escolhido. No Herbalismo, estoque, tabela e forrageamento ficaram juntos em **Ramos**.
+- O *Desfazer* aparece por cima das janelas abertas.
+
 ### v9.0
 - **Personagens e Mesas** no mesmo navegador, com troca segura (a aba congela se outra aba trocar de personagem) e o personagem antigo migrado como o primeiro da lista.
 - **Backup v4** com escopo (personagem, mesa ou tudo), importação como cópias, **Pacote da Mesa** e **link de personagem** (`?p=`). Backups v1 a v3 continuam abrindo.

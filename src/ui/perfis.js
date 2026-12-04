@@ -351,6 +351,8 @@
     var indice = indiceAtual();
     if (!mesasLista || !indice) return;
     mesasLista.innerHTML = '';
+    var mesaCfgTitle = document.getElementById('mesa-config-title');
+    if (mesaCfgTitle) mesaCfgTitle.textContent = 'Regras da Casa e Homebrew de ' + nomeMesa(indice, indice.mesaAtivaId);
     var cheio = indice.mesas.length >= MAX_MESAS;
     Array.prototype.forEach.call(mesasNovoForm.elements, function (x) { x.disabled = cheio; });
     mesasLimite.hidden = !cheio;

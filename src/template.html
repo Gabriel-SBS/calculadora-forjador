@@ -141,6 +141,7 @@
     </div>
     <span class="forj-perfil-bp" id="perfil-bp-badge">BP +2</span>
     <button type="button" class="btn-ghost li-open-btn" id="forj-descanso-longo-btn" title="Limpa aprimoramentos expirados (24h) e lembra manutenção diária">Descanso longo (+1d)</button>
+    <button type="button" class="btn-ghost btn-strong li-open-btn" id="ficha-btn" title="Carteira, Arsenal, Caderno e referência do nível (Alt+F)">Ficha <span class="ficha-btn-ouro" id="ficha-btn-ouro">0 PO</span></button>
     <button type="button" class="btn-ghost li-open-btn" id="forj-resumo-mestre-btn" title="Copia um resumo completo da sessão formatado para Discord (Alt+R)">Resumo p/ Mestre</button>
     <button type="button" class="btn-ghost li-open-btn" id="forj-sessao-btn">Iniciar sessão</button>
     <span class="forj-sessao-selo" id="forj-sessao-selo" role="status" hidden></span>
@@ -1183,11 +1184,6 @@
     <div id="herbal-info-card"></div>
   </section>
 
-  <section class="production" id="herbal-mesa-section" data-oficina-panel="herbalismo" hidden>
-    <h2 class="production-title">Forrageamento e Herbolário</h2>
-    <p class="production-note">Forragear leva 1 hora (teste de Natureza ou Sobrevivência CD 14 → role 1d20 na tabela abaixo e ganhe 2 ramos). Herbolários renovam o estoque diariamente com 1d20 por cor e 1d4 por quantidade (p. 148).</p>
-  </section>
-
   <section class="lista" id="lista-section" aria-labelledby="lista-title" hidden>
     <div class="lista-head">
       <div class="lista-title-wrap">
@@ -1237,110 +1233,6 @@
     </div>
   </details>
 
-  <details class="magicos" id="carteira-details">
-    <summary class="magicos-summary">Carteira <span class="magicos-sub">(ouro na bolsa · PO, PP e PC)</span> <span class="mods-total" id="carteira-badge">0 PO</span></summary>
-    <div class="magicos-body">
-      <div class="forj-est-grid forj-carteira-grid">
-        <div class="field-group">
-          <label for="carteira-po">Ouro (PO)</label>
-          <input id="carteira-po" type="number" min="0" step="1" value="0" inputmode="numeric" />
-        </div>
-        <div class="field-group">
-          <label for="carteira-pp">Prata (PP)</label>
-          <input id="carteira-pp" type="number" min="0" step="1" value="0" inputmode="numeric" />
-        </div>
-        <div class="field-group">
-          <label for="carteira-pc">Cobre (PC)</label>
-          <input id="carteira-pc" type="number" min="0" step="1" value="0" inputmode="numeric" />
-        </div>
-      </div>
-      <div class="lucro-presets" id="carteira-quick-chips" role="group" aria-label="Atalhos rápidos de saque e gasto">
-        <button type="button" class="btn-chip" data-cquick="1000">+10 PO</button>
-        <button type="button" class="btn-chip" data-cquick="2500">+25 PO</button>
-        <button type="button" class="btn-chip" data-cquick="5000">+50 PO</button>
-        <button type="button" class="btn-chip" data-cquick="10000">+100 PO</button>
-        <button type="button" class="btn-chip" data-cquick="-500">−5 PO</button>
-        <button type="button" class="btn-chip" data-cquick="-1000">−10 PO</button>
-      </div>
-      <div class="forj-inline-form">
-        <input id="carteira-delta-val" type="number" min="0" step="0.01" placeholder="Valor (ex.: 50)" inputmode="decimal" aria-label="Valor para receber ou gastar" />
-        <select id="carteira-delta-moeda" aria-label="Moeda da movimentação">
-          <option value="po" selected>PO</option>
-          <option value="pp">PP</option>
-          <option value="pc">PC</option>
-        </select>
-        <input id="carteira-delta-nota" type="text" placeholder="Motivo (opcional, ex.: Saque)" aria-label="Motivo da movimentação" />
-      </div>
-      <div class="forj-hb-actions">
-        <button type="button" class="btn-ghost btn-strong" id="carteira-add-btn">Receber (+)</button>
-        <button type="button" class="btn-ghost" id="carteira-sub-btn">Gastar (−)</button>
-        <span class="carteira-div-wrap">
-          <select id="carteira-div-n" aria-label="Número de jogadores para dividir saque">
-            <option value="2">÷2</option>
-            <option value="3">÷3</option>
-            <option value="4" selected>÷4</option>
-            <option value="5">÷5</option>
-            <option value="6">÷6</option>
-          </select>
-          <button type="button" class="btn-ghost" id="carteira-div-btn" title="Divide o valor digitado pelo grupo e soma sua parte na Carteira">Dividir saque</button>
-        </span>
-        <button type="button" class="btn-ghost" id="carteira-troco-btn" hidden title="Consolida PP e PC acumulados em PO/PP/PC">Converter troco</button>
-        <button type="button" class="btn-ghost" id="carteira-item-btn">Pagar item atual</button>
-        <button type="button" class="btn-ghost" id="carteira-lista-btn" hidden>Pagar Lista pendente</button>
-        <button type="button" class="btn-reset" id="carteira-hist-clear" hidden>limpar histórico</button>
-      </div>
-      <p class="mao-obra-note" id="carteira-info" style="margin:0"></p>
-      <div class="tb-box" id="trabalho-bracal-box" hidden>
-        <div class="tb-head">
-          <span class="tb-title">Trabalho Braçal <span class="magicos-sub">(8h + 25 PO na cidade · p. 126)</span></span>
-          <span class="forj-card-meta" id="tb-dados-badge">1d100 PO</span>
-        </div>
-        <div class="forj-inline-form">
-          <input id="tb-ganho-input" type="number" min="0" step="1" placeholder="Total rolado na mesa (PO)" inputmode="numeric" aria-label="Total rolado em PO no Trabalho Braçal" />
-          <button type="button" class="btn-ghost btn-strong" id="tb-registrar-btn">Registrar Trabalho Braçal</button>
-        </div>
-        <p class="mao-obra-note" id="tb-preview-note" style="margin:4px 0 0">Role o dado na mesa e digite o total ganho para lançar o líquido na Carteira.</p>
-      </div>
-      <div class="forj-filter-row" id="carteira-hist-controls" hidden>
-        <div class="enc-flags" id="carteira-hist-chips">
-          <button type="button" class="btn-chip active" data-chist="todos" aria-pressed="true">Tudo</button>
-          <button type="button" class="btn-chip" data-chist="entradas" aria-pressed="false">Entradas (+)</button>
-          <button type="button" class="btn-chip" data-chist="saidas" aria-pressed="false">Saídas (−)</button>
-        </div>
-        <input id="carteira-hist-busca" type="search" placeholder="Filtrar histórico por motivo..." aria-label="Filtrar histórico da carteira" />
-      </div>
-      <div class="carteira-resumo-bar" id="carteira-hist-resumo" hidden></div>
-      <div class="forj-card-list" id="carteira-hist-list"></div>
-    </div>
-  </details>
-
-  <details class="magicos" id="herbal-estoque-details" data-oficina-panel="herbalismo" hidden>
-    <summary class="magicos-summary">Estoque dos 8 Ramos e Lista de Compras <span class="mods-total" id="herbal-estoque-badge">0 ramos</span></summary>
-    <div class="magicos-body">
-      <div class="label-row">
-        <span class="label">Ramos na mochila</span>
-        <button type="button" class="btn-reset" id="herbal-estoque-clear">zerar estoque</button>
-      </div>
-      <div class="enc-flags" id="herbal-estoque-chips">
-        <button type="button" class="btn-chip active" data-herbf="todos" aria-pressed="true">Todos (8)</button>
-        <button type="button" class="btn-chip" data-herbf="mochila" aria-pressed="false">Na mochila</button>
-        <button type="button" class="btn-chip" data-herbf="faltam" aria-pressed="false">Faltam p/ Lista</button>
-      </div>
-      <div class="forj-estoque-grid" id="herbal-estoque-grid"></div>
-      <div class="forj-compras-box" id="herbal-compras-box">
-        <div class="label-row">
-          <p class="magicos-block-title" style="margin:0">Lista de compras para a Lista da sessão</p>
-          <div class="forj-card-actions">
-            <button type="button" class="btn-ghost btn-strong li-open-btn" id="herbal-comprar-carteira-btn" hidden>Comprar pela Carteira</button>
-            <button type="button" class="btn-ghost li-open-btn" id="herbal-copiar-compras-btn" hidden>Copiar lista de compras</button>
-          </div>
-        </div>
-        <p class="magicos-note" id="herbal-compras-msg">Adicione receitas herbáceas à Lista da sessão para calcular quantos ramos faltam comprar.</p>
-        <div class="recipe-ing" id="herbal-compras-pills"></div>
-      </div>
-    </div>
-  </details>
-
   <details class="magicos" id="estoque-mat-details" data-oficina-panel="forja">
     <summary class="magicos-summary">Estoque de Matéria-Prima <span class="magicos-sub">(mochila de minérios, ossos e quitina)</span> <span class="mods-total" id="estoque-mat-badge">0 kg</span></summary>
     <div class="magicos-body">
@@ -1372,72 +1264,10 @@
     </div>
   </details>
 
-  <details class="magicos" id="manut-grupo-details">
-    <summary class="magicos-summary">Manutenção Diária no Grupo <span class="magicos-sub">(Aprimoramento Meticuloso · p. 126–127)</span> <span class="mods-total" id="manut-grupo-badge">0 itens</span></summary>
+  <details class="magicos" id="comparar-details" data-oficina-panel="forja">
+    <summary class="magicos-summary">Comparar <span class="magicos-sub">(materiais lado a lado ou o item inteiro, A vs B)</span> <span class="mods-total" id="comp-proj-badge">sem Projeto A</span></summary>
     <div class="magicos-body">
-      <p class="magicos-note" id="manut-grupo-note">Disponível a partir do 3º nível (1 item/h; 2/h no nv. 6; 3/h no nv. 9). Cada item suporta até 2 aprimoramentos por 24h.</p>
-      <div class="forj-inline-form">
-        <input id="manut-item-nome" type="text" placeholder="Item e dono (ex.: Espada Longa do Jordan)" aria-label="Nome do item para manutenção" />
-        <select id="manut-ap1-sel" aria-label="Primeiro aprimoramento"></select>
-        <select id="manut-ap2-sel" aria-label="Segundo aprimoramento (opcional)"></select>
-        <button type="button" class="btn-ghost" id="manut-add-btn">Adicionar</button>
-      </div>
-      <div class="forj-hb-actions">
-        <button type="button" class="btn-ghost" id="manut-import-forja-btn" title="Puxa o nome do item atualmente montado na Forja">Usar item da Forja</button>
-        <button type="button" class="btn-ghost" id="manut-copy-btn">Copiar manutenção</button>
-        <button type="button" class="btn-reset" id="manut-clear-btn" hidden>limpar tudo</button>
-      </div>
-      <input id="manut-filter" type="search" placeholder="Buscar por item, dono ou aprimoramento..." aria-label="Filtrar itens em manutenção" hidden />
-      <div class="forj-card-list" id="manut-grupo-list"></div>
-    </div>
-  </details>
-
-  <details class="magicos" id="durabilidade-details">
-    <summary class="magicos-summary">Arsenal do Personagem <span class="magicos-sub">(onde está cada item, peso e desgaste · p. 172–173)</span> <span class="mods-total" id="dur-count">0 itens</span></summary>
-    <div class="magicos-body">
-      <div class="forj-inline-form">
-        <input id="dur-item-nome" type="text" placeholder="Item (ex.: Espada de Aço)" aria-label="Nome do item do Arsenal" />
-        <select id="dur-item-dado" aria-label="Dado de dureza máximo">
-          <option value="d4">d4</option>
-          <option value="d6">d6</option>
-          <option value="d8" selected>d8</option>
-          <option value="d10">d10</option>
-          <option value="d12">d12</option>
-          <option value="d20">d20</option>
-          <option value="d100">d100</option>
-          <option value="∞">∞ (Indestrutível)</option>
-        </select>
-        <input id="dur-item-peso" type="number" min="0" step="0.1" inputmode="decimal" placeholder="Peso (kg)" aria-label="Peso do item em kg (opcional)" />
-        <input id="dur-item-origem" type="text" maxlength="80" placeholder="Origem (ex.: loot do dragão)" aria-label="Origem do item (opcional)" />
-      </div>
-      <div class="arsenal-carga" id="arsenal-carga">
-        <label for="arsenal-forca">Força</label>
-        <input id="arsenal-forca" type="number" min="0" max="30" step="1" inputmode="numeric" placeholder="—" title="Com a Força preenchida, a calculadora mostra a carga (Força × 7,5 kg). Itens guardados não pesam." />
-        <span id="arsenal-carga-txt" class="forj-card-meta"></span>
-      </div>
-      <div class="forj-hb-actions">
-        <button type="button" class="btn-ghost btn-strong" id="dur-add-btn">Registrar item</button>
-        <button type="button" class="btn-ghost" id="dur-import-forja-btn" title="Importa o nome e a dureza do item atualmente montado na Forja">Importar da Forja atual</button>
-        <button type="button" class="btn-ghost" id="dur-reparar-todos-btn" hidden title="Restaura todos os itens desgastados ou quebrados para o dado máximo">Reparar todos</button>
-      </div>
-      <div class="forj-filter-row" id="dur-filter-controls" hidden>
-        <div class="enc-flags" id="dur-filter-chips">
-          <button type="button" class="btn-chip active" data-durf="todos" aria-pressed="true">Todos</button>
-          <button type="button" class="btn-chip" data-durf="desgastados" aria-pressed="false">Desgastados</button>
-          <button type="button" class="btn-chip" data-durf="quebrados" aria-pressed="false">Quebrados</button>
-          <button type="button" class="btn-chip" data-durf="equipado" aria-pressed="false">Equipados</button>
-          <button type="button" class="btn-chip" data-durf="mochila" aria-pressed="false">Na mochila</button>
-          <button type="button" class="btn-chip" data-durf="guardado" aria-pressed="false">Guardados</button>
-        </div>
-        <input id="dur-filter" type="search" placeholder="Buscar no Arsenal..." aria-label="Filtrar itens do Arsenal" />
-      </div>
-      <div class="forj-card-list" id="dur-list"></div>
-    </div>
-  </details>
-
-  <details class="magicos" id="comp-mat-details" data-oficina-panel="forja">
-    <summary class="magicos-summary">Comparar Materiais Lado a Lado <span class="magicos-sub">(até 3 materiais no item atual)</span></summary>
-    <div class="magicos-body">
+      <p class="magicos-block-title" style="margin:0 0 6px">Materiais lado a lado</p>
       <div class="label-row">
         <span class="label">Escolha até 3 materiais do Guia</span>
         <div class="forj-card-actions">
@@ -1468,12 +1298,8 @@
         </div>
       </div>
       <div class="cm-grid" id="comp-mat-grid"></div>
-    </div>
-  </details>
-
-  <details class="magicos" id="comp-proj-details" data-oficina-panel="forja">
-    <summary class="magicos-summary">Comparar Projetos (A vs B) <span class="magicos-sub">(item inteiro: materiais, modificações e Obra-Prima)</span> <span class="mods-total" id="comp-proj-badge">sem Projeto A</span></summary>
-    <div class="magicos-body">
+    
+      <p class="magicos-block-title" style="margin:16px 0 6px">Projeto A vs B</p>
       <p class="mao-obra-note">Salve o item da Forja como Projeto A, mude o que quiser e compare com o B, que é sempre o que está montado agora.</p>
       <div class="forj-hb-actions">
         <button type="button" class="btn-ghost btn-strong" id="comp-proj-salvar">Salvar atual como Projeto A</button>
@@ -1484,6 +1310,37 @@
         <thead><tr><th scope="col"></th><th scope="col">Projeto A</th><th scope="col">Projeto B (agora)</th></tr></thead>
         <tbody id="comp-proj-corpo"></tbody>
       </table></div>
+    
+    </div>
+  </details>
+
+  <details class="magicos" id="herbal-estoque-details" data-oficina-panel="herbalismo" hidden>
+    <summary class="magicos-summary">Ramos <span class="magicos-sub">(estoque, compras, tabela dos 8 e forrageamento · p. 148)</span> <span class="mods-total" id="herbal-estoque-badge">0 ramos</span></summary>
+    <div class="magicos-body">
+      <div class="label-row">
+        <span class="label">Ramos na mochila</span>
+        <button type="button" class="btn-reset" id="herbal-estoque-clear">zerar estoque</button>
+      </div>
+      <div class="enc-flags" id="herbal-estoque-chips">
+        <button type="button" class="btn-chip active" data-herbf="todos" aria-pressed="true">Todos (8)</button>
+        <button type="button" class="btn-chip" data-herbf="mochila" aria-pressed="false">Na mochila</button>
+        <button type="button" class="btn-chip" data-herbf="faltam" aria-pressed="false">Faltam p/ Lista</button>
+      </div>
+      <div class="forj-estoque-grid" id="herbal-estoque-grid"></div>
+      <div class="forj-compras-box" id="herbal-compras-box">
+        <div class="label-row">
+          <p class="magicos-block-title" style="margin:0">Lista de compras para a Lista da sessão</p>
+          <div class="forj-card-actions">
+            <button type="button" class="btn-ghost btn-strong li-open-btn" id="herbal-comprar-carteira-btn" hidden>Comprar pela Carteira</button>
+            <button type="button" class="btn-ghost li-open-btn" id="herbal-copiar-compras-btn" hidden>Copiar lista de compras</button>
+          </div>
+        </div>
+        <p class="magicos-note" id="herbal-compras-msg">Adicione receitas herbáceas à Lista da sessão para calcular quantos ramos faltam comprar.</p>
+        <div class="recipe-ing" id="herbal-compras-pills"></div>
+      </div>
+      <p class="magicos-block-title" style="margin:16px 0 6px">Tabela dos 8 ramos <span class="forj-card-meta">(venda pela metade do preço)</span></p>
+      <div class="ramos-grid" id="ramos-grid"></div>
+      <p class="magicos-note">Forragear leva 1 hora (teste de Natureza ou Sobrevivência CD 14 → role 1d20 na tabela abaixo e ganhe 2 ramos). Herbolários renovam o estoque diariamente com 1d20 por cor e 1d4 por quantidade (p. 148).</p>
     </div>
   </details>
 
@@ -1538,238 +1395,6 @@
         <button type="button" class="btn-ghost btn-strong" id="sint-add-btn">Sintonizar</button>
       </div>
       <div class="forj-card-list" id="sint-list"></div>
-    </div>
-  </details>
-
-  <details class="magicos" id="notas-oficina-details">
-    <summary class="magicos-summary">Caderno da Oficina e Campanha <span class="magicos-sub">(anotações livres e lembretes)</span> <span class="mods-total" id="notas-badge">vazio</span></summary>
-    <div class="magicos-body">
-      <div class="field-group">
-        <div class="label-row">
-          <label for="notas-texto">Anotações livres</label>
-          <div class="forj-card-actions">
-            <span class="forj-card-meta" id="notas-chars">0 caracteres</span>
-            <button type="button" class="btn-ghost li-open-btn" id="notas-copy-btn">Copiar notas</button>
-          </div>
-        </div>
-        <textarea id="notas-texto" class="notas-textarea" rows="4" maxlength="8000" placeholder="NPCs, ferreiros, preços de cidade, pedidos do grupo, pistas de materiais raros..."></textarea>
-      </div>
-      <p class="magicos-block-title" style="margin:10px 0 6px">Lembretes rápidos da mesa</p>
-      <div class="forj-inline-form">
-        <input id="lembrete-input" type="text" maxlength="160" placeholder="Novo lembrete (ex.: Comprar 5 kg de Prata)" aria-label="Novo lembrete da mesa" />
-        <button type="button" class="btn-ghost btn-strong" id="lembrete-add-btn">Adicionar</button>
-        <button type="button" class="btn-reset" id="lembrete-clear-done-btn" hidden>limpar concluídos</button>
-      </div>
-      <div class="forj-card-list" id="lembretes-list"></div>
-    </div>
-  </details>
-
-  <details class="magicos" id="herbal-ramos-details" data-oficina-panel="herbalismo" hidden>
-    <summary class="magicos-summary">Tabela dos 8 Ramos <span class="magicos-sub">(p. 148 · venda pela metade do preço)</span></summary>
-    <div class="magicos-body">
-      <div class="ramos-grid" id="ramos-grid"></div>
-    </div>
-  </details>
-
-  <details class="magicos" id="forj-eco-details">
-    <summary class="magicos-summary">Economia de Ação e Habilidades Ativas <span class="magicos-sub">(resumo do nível e arquétipo)</span></summary>
-    <div class="magicos-body" id="forj-eco-body"></div>
-  </details>
-
-  <details class="magicos" id="forj-ref-details">
-    <summary class="magicos-summary">Referência Rápida do Forjador <span class="magicos-sub">(progressão 1–20 e marcos do Guia)</span> <span class="mods-total" id="forj-ref-badge">Nv. 1 · BP +2</span></summary>
-    <div class="magicos-body">
-      <div class="forj-inline-form">
-        <span class="magicos-note" style="margin:0;flex:1">Acompanha o nível selecionado na barra do topo.</span>
-        <button type="button" class="btn-ghost" id="forj-aplicar-nivel-btn" title="Liga automaticamente Perito (10+), Melhor dos Melhores (14+), Versado (18+) e sincroniza BP em Bombas">Sincronizar opções do nível</button>
-      </div>
-      <div class="forj-ref-wrap">
-        <table class="forj-ref-table">
-          <thead>
-            <tr><th>Nível</th><th>BP</th><th>Marcos da Classe (p. 124–131)</th></tr>
-          </thead>
-          <tbody id="forj-ref-tbody"></tbody>
-        </table>
-      </div>
-    </div>
-  </details>
-
-  <details class="magicos" id="regras-casa-details">
-    <summary class="magicos-summary">Regras da Casa <span class="magicos-sub">(ajustes opcionais da mesa — padrão 100% igual ao Guia)</span> <span class="mods-total" id="regras-casa-count">Padrão do Guia</span></summary>
-    <div class="magicos-body">
-      <p class="magicos-note">Se você não alterar nada aqui, todas as contas seguem exatamente o <em>Guia de Xyleff Sualky</em>. Ao ajustar qualquer regra, um selo aparece na barra do topo.</p>
-      <div class="forj-hb-grid">
-        <div class="field-group">
-          <label for="rc-horas-dia">Horas de trabalho/dia</label>
-          <select id="rc-horas-dia">
-            <option value="12" selected>12h (padrão do Guia)</option>
-            <option value="8">8h (padrão D&amp;D 5e)</option>
-            <option value="6">6h</option>
-            <option value="4">4h</option>
-          </select>
-        </div>
-        <div class="field-group">
-          <label for="rc-artesao-desc">Desconto Artesão (%)</label>
-          <input id="rc-artesao-desc" type="number" min="0" max="50" step="5" value="20" inputmode="numeric" />
-        </div>
-        <div class="field-group">
-          <label for="rc-tb-custo">Invest. Trabalho Braçal (PO)</label>
-          <input id="rc-tb-custo" type="number" min="0" max="500" step="5" value="25" inputmode="numeric" />
-        </div>
-        <div class="field-group">
-          <label for="rc-eco-mult">Economia da campanha</label>
-          <select id="rc-eco-mult">
-            <option value="0.5">0,5× (barato)</option>
-            <option value="1" selected>1× (padrão)</option>
-            <option value="1.5">1,5× (escasso)</option>
-            <option value="2">2× (caro)</option>
-          </select>
-        </div>
-      </div>
-      <div class="forj-inline-form" style="margin-top:8px">
-        <div class="field-group" style="flex:1;margin:0">
-          <label for="rc-sint-lim">Limite de Sintonização</label>
-          <select id="rc-sint-lim">
-            <option value="padrao" selected>Padrão do Guia (3 · sobe para 4 no nv. 10+)</option>
-            <option value="3">Fixo: 3 itens</option>
-            <option value="4">Fixo: 4 itens</option>
-            <option value="5">Fixo: 5 itens</option>
-            <option value="6">Fixo: 6 itens</option>
-          </select>
-        </div>
-        <button type="button" class="btn-ghost" id="rc-reset-btn" style="align-self:flex-end">Voltar ao padrão do Guia</button>
-      </div>
-    </div>
-  </details>
-
-  <details class="magicos" id="hb-mat-details" data-oficina-panel="forja">
-    <summary class="magicos-summary">Materiais Homebrew <span class="magicos-sub">(cadastre, edite e exporte materiais da sua mesa)</span> <span class="mods-total" id="hb-mat-count">0 salvos</span></summary>
-    <div class="magicos-body">
-      <div class="mg-grid">
-        <div class="field-group">
-          <label for="hb-mat-nome">Nome do material</label>
-          <input id="hb-mat-nome" type="text" placeholder="Ex.: Aço Estelar" />
-        </div>
-        <div class="field-group">
-          <label for="hb-mat-cat">Categoria</label>
-          <select id="hb-mat-cat">
-            <option value="Metais">Metais</option>
-            <option value="Vegetais">Vegetais</option>
-            <option value="Geológicos">Geológicos</option>
-            <option value="Orgânicos">Orgânicos</option>
-          </select>
-        </div>
-      </div>
-      <div class="forj-hb-grid">
-        <div class="field-group">
-          <label for="hb-mat-tier">Tier</label>
-          <select id="hb-mat-tier">
-            <option value="D">Tier D</option>
-            <option value="C" selected>Tier C</option>
-            <option value="B">Tier B</option>
-            <option value="A">Tier A</option>
-            <option value="S">Tier S</option>
-          </select>
-        </div>
-        <div class="field-group">
-          <label for="hb-mat-mult">Multiplicador</label>
-          <input id="hb-mat-mult" type="number" min="0" step="0.5" value="20" inputmode="decimal" />
-        </div>
-        <div class="field-group">
-          <label for="hb-mat-mod">Modificador</label>
-          <input id="hb-mat-mod" type="text" value="+1" placeholder="+0, +1, +2" />
-        </div>
-        <div class="field-group">
-          <label for="hb-mat-dur">Dureza</label>
-          <select id="hb-mat-dur">
-            <option value="d4">d4</option>
-            <option value="d6">d6</option>
-            <option value="d8" selected>d8</option>
-            <option value="d10">d10</option>
-            <option value="d12">d12</option>
-            <option value="d20">d20</option>
-            <option value="d100">d100</option>
-            <option value="∞">∞</option>
-          </select>
-        </div>
-      </div>
-      <div class="forj-hb-grid">
-        <div class="field-group">
-          <label for="hb-mat-peso">Peso do material</label>
-          <select id="hb-mat-peso">
-            <option value="1" selected>Normal (×1)</option>
-            <option value="0.5">Leve (÷2)</option>
-            <option value="2">Pesado (×2)</option>
-          </select>
-        </div>
-        <div class="field-group">
-          <label for="hb-mat-vivo">Material Vivo</label>
-          <select id="hb-mat-vivo">
-            <option value="0" selected>Não</option>
-            <option value="1">Sim (conserto 0 PO)</option>
-          </select>
-        </div>
-        <div class="field-group">
-          <label for="hb-mat-pesado">Força Pesado (+8h)</label>
-          <select id="hb-mat-pesado">
-            <option value="0" selected>Não</option>
-            <option value="1">Sim (+8h / +2 FOR)</option>
-          </select>
-        </div>
-        <div class="field-group">
-          <label for="hb-mat-vant">Vantagens / notas</label>
-          <input id="hb-mat-vant" type="text" placeholder="Ex.: +1d4 radiante" />
-        </div>
-      </div>
-      <div class="field-group">
-        <label for="hb-mat-desv">Desvantagens (opcional)</label>
-        <input id="hb-mat-desv" type="text" placeholder="Ex.: Mais frágil contra fogo; exige manutenção diária" />
-      </div>
-      <div class="forj-hb-actions">
-        <button type="button" class="btn-ghost btn-strong" id="hb-mat-save-btn">Salvar material</button>
-        <button type="button" class="btn-ghost" id="hb-mat-export-btn">Exportar JSON</button>
-        <button type="button" class="btn-ghost" id="hb-mat-import-btn">Importar JSON</button>
-        <input id="hb-mat-file-input" type="file" accept=".json,application/json" hidden />
-      </div>
-      <div class="field-group" id="hb-mat-search-wrap" hidden style="margin-top:8px">
-        <label for="hb-mat-search">Filtrar materiais homebrew</label>
-        <input id="hb-mat-search" type="search" placeholder="Buscar por nome, tier, vantagem ou desvantagem..." />
-      </div>
-      <div class="forj-card-list" id="hb-mat-list"></div>
-    </div>
-  </details>
-
-  <details class="magicos" id="hb-equip-details" data-oficina-panel="forja">
-    <summary class="magicos-summary">Equipamentos Homebrew <span class="magicos-sub">(armas, armaduras e escudos próprios da mesa)</span> <span class="mods-total" id="hb-equip-count">0 salvos</span></summary>
-    <div class="magicos-body">
-      <div class="forj-hb-grid">
-        <div class="field-group">
-          <label for="hb-eq-nome">Nome do equipamento</label>
-          <input id="hb-eq-nome" type="text" placeholder="Ex.: Escudo Besouro-Hércules" />
-        </div>
-        <div class="field-group">
-          <label for="hb-eq-tipo">Tipo</label>
-          <select id="hb-eq-tipo">
-            <option value="arma">Arma / Foco</option>
-            <option value="armadura">Armadura / Escudo</option>
-          </select>
-        </div>
-        <div class="field-group">
-          <label for="hb-eq-pde">PDE (PO)</label>
-          <input id="hb-eq-pde" type="number" min="0" step="0.5" value="15" inputmode="decimal" />
-        </div>
-        <div class="field-group">
-          <label for="hb-eq-peso">Peso (kg)</label>
-          <input id="hb-eq-peso" type="number" min="0" step="0.1" value="1.5" inputmode="decimal" />
-        </div>
-      </div>
-      <div class="forj-hb-actions">
-        <button type="button" class="btn-ghost btn-strong" id="hb-eq-save-btn">Salvar equipamento</button>
-        <button type="button" class="btn-ghost" id="hb-eq-export-btn">Exportar JSON</button>
-        <button type="button" class="btn-ghost" id="hb-eq-import-btn">Importar JSON</button>
-        <input id="hb-eq-file-input" type="file" accept=".json,application/json" hidden />
-      </div>
-      <div class="forj-card-list" id="hb-eq-list"></div>
     </div>
   </details>
 
@@ -2101,6 +1726,7 @@
         <dt><kbd>1</kbd> a <kbd>4</kbd></dt><dd>Forja, Arcano, Bombas e Herbalismo</dd>
         <dt><kbd>/</kbd></dt><dd>Busca da oficina aberta</dd>
         <dt><kbd>Alt</kbd> + <kbd>P</kbd></dt><dd>Trocar de personagem</dd>
+        <dt><kbd>Alt</kbd> + <kbd>F</kbd></dt><dd>Ficha do personagem</dd>
         <dt><kbd>Alt</kbd> + <kbd>C</kbd></dt><dd>Carteira</dd>
         <dt><kbd>Alt</kbd> + <kbd>L</kbd></dt><dd>Lista da sessão</dd>
         <dt><kbd>Alt</kbd> + <kbd>E</kbd></dt><dd>Enciclopédia de Materiais</dd>
@@ -2253,6 +1879,207 @@
   </div>
 </dialog>
 
+<dialog class="nov-dialog" id="ficha-dialog" aria-labelledby="ficha-title">
+  <div class="nov-card">
+    <header class="nov-head">
+      <div>
+        <h2 id="ficha-title">Ficha do personagem</h2>
+        <p class="nov-sub" id="ficha-sub">Carteira, Arsenal, anotações e o que o nível libera.</p>
+      </div>
+      <button type="button" class="nov-close" id="ficha-close" aria-label="Fechar ficha do personagem" title="Fechar">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <div class="nov-body ficha-body">
+      <details class="magicos" id="carteira-details">
+        <summary class="magicos-summary">Carteira <span class="magicos-sub">(ouro na bolsa · PO, PP e PC)</span> <span class="mods-total" id="carteira-badge">0 PO</span></summary>
+        <div class="magicos-body">
+          <div class="forj-est-grid forj-carteira-grid">
+            <div class="field-group">
+              <label for="carteira-po">Ouro (PO)</label>
+              <input id="carteira-po" type="number" min="0" step="1" value="0" inputmode="numeric" />
+            </div>
+            <div class="field-group">
+              <label for="carteira-pp">Prata (PP)</label>
+              <input id="carteira-pp" type="number" min="0" step="1" value="0" inputmode="numeric" />
+            </div>
+            <div class="field-group">
+              <label for="carteira-pc">Cobre (PC)</label>
+              <input id="carteira-pc" type="number" min="0" step="1" value="0" inputmode="numeric" />
+            </div>
+          </div>
+          <div class="lucro-presets" id="carteira-quick-chips" role="group" aria-label="Atalhos rápidos de saque e gasto">
+            <button type="button" class="btn-chip" data-cquick="1000">+10 PO</button>
+            <button type="button" class="btn-chip" data-cquick="2500">+25 PO</button>
+            <button type="button" class="btn-chip" data-cquick="5000">+50 PO</button>
+            <button type="button" class="btn-chip" data-cquick="10000">+100 PO</button>
+            <button type="button" class="btn-chip" data-cquick="-500">−5 PO</button>
+            <button type="button" class="btn-chip" data-cquick="-1000">−10 PO</button>
+          </div>
+          <div class="forj-inline-form">
+            <input id="carteira-delta-val" type="number" min="0" step="0.01" placeholder="Valor (ex.: 50)" inputmode="decimal" aria-label="Valor para receber ou gastar" />
+            <select id="carteira-delta-moeda" aria-label="Moeda da movimentação">
+              <option value="po" selected>PO</option>
+              <option value="pp">PP</option>
+              <option value="pc">PC</option>
+            </select>
+            <input id="carteira-delta-nota" type="text" placeholder="Motivo (opcional, ex.: Saque)" aria-label="Motivo da movimentação" />
+          </div>
+          <div class="forj-hb-actions">
+            <button type="button" class="btn-ghost btn-strong" id="carteira-add-btn">Receber (+)</button>
+            <button type="button" class="btn-ghost" id="carteira-sub-btn">Gastar (−)</button>
+            <span class="carteira-div-wrap">
+              <select id="carteira-div-n" aria-label="Número de jogadores para dividir saque">
+                <option value="2">÷2</option>
+                <option value="3">÷3</option>
+                <option value="4" selected>÷4</option>
+                <option value="5">÷5</option>
+                <option value="6">÷6</option>
+              </select>
+              <button type="button" class="btn-ghost" id="carteira-div-btn" title="Divide o valor digitado pelo grupo e soma sua parte na Carteira">Dividir saque</button>
+            </span>
+            <button type="button" class="btn-ghost" id="carteira-troco-btn" hidden title="Consolida PP e PC acumulados em PO/PP/PC">Converter troco</button>
+            <button type="button" class="btn-ghost" id="carteira-item-btn">Pagar item atual</button>
+            <button type="button" class="btn-ghost" id="carteira-lista-btn" hidden>Pagar Lista pendente</button>
+            <button type="button" class="btn-reset" id="carteira-hist-clear" hidden>limpar histórico</button>
+          </div>
+          <p class="mao-obra-note" id="carteira-info" style="margin:0"></p>
+          <div class="tb-box" id="trabalho-bracal-box" hidden>
+            <div class="tb-head">
+              <span class="tb-title">Trabalho Braçal <span class="magicos-sub">(8h + 25 PO na cidade · p. 126)</span></span>
+              <span class="forj-card-meta" id="tb-dados-badge">1d100 PO</span>
+            </div>
+            <div class="forj-inline-form">
+              <input id="tb-ganho-input" type="number" min="0" step="1" placeholder="Total rolado na mesa (PO)" inputmode="numeric" aria-label="Total rolado em PO no Trabalho Braçal" />
+              <button type="button" class="btn-ghost btn-strong" id="tb-registrar-btn">Registrar Trabalho Braçal</button>
+            </div>
+            <p class="mao-obra-note" id="tb-preview-note" style="margin:4px 0 0">Role o dado na mesa e digite o total ganho para lançar o líquido na Carteira.</p>
+          </div>
+          <div class="forj-filter-row" id="carteira-hist-controls" hidden>
+            <div class="enc-flags" id="carteira-hist-chips">
+              <button type="button" class="btn-chip active" data-chist="todos" aria-pressed="true">Tudo</button>
+              <button type="button" class="btn-chip" data-chist="entradas" aria-pressed="false">Entradas (+)</button>
+              <button type="button" class="btn-chip" data-chist="saidas" aria-pressed="false">Saídas (−)</button>
+            </div>
+            <input id="carteira-hist-busca" type="search" placeholder="Filtrar histórico por motivo..." aria-label="Filtrar histórico da carteira" />
+          </div>
+          <div class="carteira-resumo-bar" id="carteira-hist-resumo" hidden></div>
+          <div class="forj-card-list" id="carteira-hist-list"></div>
+        </div>
+      </details>
+
+      <details class="magicos" id="durabilidade-details">
+        <summary class="magicos-summary">Arsenal do Personagem <span class="magicos-sub">(onde está cada item, peso e desgaste · p. 172–173)</span> <span class="mods-total" id="dur-count">0 itens</span></summary>
+        <div class="magicos-body">
+          <div class="forj-inline-form">
+            <input id="dur-item-nome" type="text" placeholder="Item (ex.: Espada de Aço)" aria-label="Nome do item do Arsenal" />
+            <select id="dur-item-dado" aria-label="Dado de dureza máximo">
+              <option value="d4">d4</option>
+              <option value="d6">d6</option>
+              <option value="d8" selected>d8</option>
+              <option value="d10">d10</option>
+              <option value="d12">d12</option>
+              <option value="d20">d20</option>
+              <option value="d100">d100</option>
+              <option value="∞">∞ (Indestrutível)</option>
+            </select>
+            <input id="dur-item-peso" type="number" min="0" step="0.1" inputmode="decimal" placeholder="Peso (kg)" aria-label="Peso do item em kg (opcional)" />
+            <input id="dur-item-origem" type="text" maxlength="80" placeholder="Origem (ex.: loot do dragão)" aria-label="Origem do item (opcional)" />
+          </div>
+          <div class="arsenal-carga" id="arsenal-carga">
+            <label for="arsenal-forca">Força</label>
+            <input id="arsenal-forca" type="number" min="0" max="30" step="1" inputmode="numeric" placeholder="—" title="Com a Força preenchida, a calculadora mostra a carga (Força × 7,5 kg). Itens guardados não pesam." />
+            <span id="arsenal-carga-txt" class="forj-card-meta"></span>
+          </div>
+          <div class="forj-hb-actions">
+            <button type="button" class="btn-ghost btn-strong" id="dur-add-btn">Registrar item</button>
+            <button type="button" class="btn-ghost" id="dur-import-forja-btn" title="Importa o nome e a dureza do item atualmente montado na Forja">Importar da Forja atual</button>
+            <button type="button" class="btn-ghost" id="dur-reparar-todos-btn" hidden title="Restaura todos os itens desgastados ou quebrados para o dado máximo">Reparar todos</button>
+          </div>
+          <div class="forj-filter-row" id="dur-filter-controls" hidden>
+            <div class="enc-flags" id="dur-filter-chips">
+              <button type="button" class="btn-chip active" data-durf="todos" aria-pressed="true">Todos</button>
+              <button type="button" class="btn-chip" data-durf="desgastados" aria-pressed="false">Desgastados</button>
+              <button type="button" class="btn-chip" data-durf="quebrados" aria-pressed="false">Quebrados</button>
+              <button type="button" class="btn-chip" data-durf="equipado" aria-pressed="false">Equipados</button>
+              <button type="button" class="btn-chip" data-durf="mochila" aria-pressed="false">Na mochila</button>
+              <button type="button" class="btn-chip" data-durf="guardado" aria-pressed="false">Guardados</button>
+            </div>
+            <input id="dur-filter" type="search" placeholder="Buscar no Arsenal..." aria-label="Filtrar itens do Arsenal" />
+          </div>
+          <div class="forj-card-list" id="dur-list"></div>
+        </div>
+      </details>
+
+      <details class="magicos" id="manut-grupo-details">
+        <summary class="magicos-summary">Manutenção Diária no Grupo <span class="magicos-sub">(Aprimoramento Meticuloso · p. 126–127)</span> <span class="mods-total" id="manut-grupo-badge">0 itens</span></summary>
+        <div class="magicos-body">
+          <p class="magicos-note" id="manut-grupo-note">Disponível a partir do 3º nível (1 item/h; 2/h no nv. 6; 3/h no nv. 9). Cada item suporta até 2 aprimoramentos por 24h.</p>
+          <div class="forj-inline-form">
+            <input id="manut-item-nome" type="text" placeholder="Item e dono (ex.: Espada Longa do Jordan)" aria-label="Nome do item para manutenção" />
+            <select id="manut-ap1-sel" aria-label="Primeiro aprimoramento"></select>
+            <select id="manut-ap2-sel" aria-label="Segundo aprimoramento (opcional)"></select>
+            <button type="button" class="btn-ghost" id="manut-add-btn">Adicionar</button>
+          </div>
+          <div class="forj-hb-actions">
+            <button type="button" class="btn-ghost" id="manut-import-forja-btn" title="Puxa o nome do item atualmente montado na Forja">Usar item da Forja</button>
+            <button type="button" class="btn-ghost" id="manut-copy-btn">Copiar manutenção</button>
+            <button type="button" class="btn-reset" id="manut-clear-btn" hidden>limpar tudo</button>
+          </div>
+          <input id="manut-filter" type="search" placeholder="Buscar por item, dono ou aprimoramento..." aria-label="Filtrar itens em manutenção" hidden />
+          <div class="forj-card-list" id="manut-grupo-list"></div>
+        </div>
+      </details>
+
+      <details class="magicos" id="notas-oficina-details">
+        <summary class="magicos-summary">Caderno da Oficina e Campanha <span class="magicos-sub">(anotações livres e lembretes)</span> <span class="mods-total" id="notas-badge">vazio</span></summary>
+        <div class="magicos-body">
+          <div class="field-group">
+            <div class="label-row">
+              <label for="notas-texto">Anotações livres</label>
+              <div class="forj-card-actions">
+                <span class="forj-card-meta" id="notas-chars">0 caracteres</span>
+                <button type="button" class="btn-ghost li-open-btn" id="notas-copy-btn">Copiar notas</button>
+              </div>
+            </div>
+            <textarea id="notas-texto" class="notas-textarea" rows="4" maxlength="8000" placeholder="NPCs, ferreiros, preços de cidade, pedidos do grupo, pistas de materiais raros..."></textarea>
+          </div>
+          <p class="magicos-block-title" style="margin:10px 0 6px">Lembretes rápidos da mesa</p>
+          <div class="forj-inline-form">
+            <input id="lembrete-input" type="text" maxlength="160" placeholder="Novo lembrete (ex.: Comprar 5 kg de Prata)" aria-label="Novo lembrete da mesa" />
+            <button type="button" class="btn-ghost btn-strong" id="lembrete-add-btn">Adicionar</button>
+            <button type="button" class="btn-reset" id="lembrete-clear-done-btn" hidden>limpar concluídos</button>
+          </div>
+          <div class="forj-card-list" id="lembretes-list"></div>
+        </div>
+      </details>
+
+      <details class="magicos" id="forj-eco-details">
+        <summary class="magicos-summary">Economia de Ação e Habilidades Ativas <span class="magicos-sub">(resumo do nível e arquétipo)</span></summary>
+        <div class="magicos-body" id="forj-eco-body"></div>
+      </details>
+
+      <details class="magicos" id="forj-ref-details">
+        <summary class="magicos-summary">Referência Rápida do Forjador <span class="magicos-sub">(progressão 1–20 e marcos do Guia)</span> <span class="mods-total" id="forj-ref-badge">Nv. 1 · BP +2</span></summary>
+        <div class="magicos-body">
+          <div class="forj-inline-form">
+            <span class="magicos-note" style="margin:0;flex:1">Acompanha o nível selecionado na barra do topo.</span>
+            <button type="button" class="btn-ghost" id="forj-aplicar-nivel-btn" title="Liga automaticamente Perito (10+), Melhor dos Melhores (14+), Versado (18+) e sincroniza BP em Bombas">Sincronizar opções do nível</button>
+          </div>
+          <div class="forj-ref-wrap">
+            <table class="forj-ref-table">
+              <thead>
+                <tr><th>Nível</th><th>BP</th><th>Marcos da Classe (p. 124–131)</th></tr>
+              </thead>
+              <tbody id="forj-ref-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+    </div>
+  </div>
+</dialog>
+
 <dialog class="nov-dialog" id="perfis-dialog" aria-labelledby="perfis-title">
   <div class="nov-card">
     <header class="nov-head">
@@ -2304,6 +2131,187 @@
         </form>
         <p class="mao-obra-note" id="mesas-limite" hidden></p>
         <div class="perfis-lista" id="mesas-lista"></div>
+        <div class="mesa-config" id="mesa-config">
+          <p class="diag-title" id="mesa-config-title">Regras e Homebrew da mesa em uso</p>
+        <details class="magicos" id="regras-casa-details">
+          <summary class="magicos-summary">Regras da Casa <span class="magicos-sub">(ajustes opcionais da mesa — padrão 100% igual ao Guia)</span> <span class="mods-total" id="regras-casa-count">Padrão do Guia</span></summary>
+          <div class="magicos-body">
+            <p class="magicos-note">Se você não alterar nada aqui, todas as contas seguem exatamente o <em>Guia de Xyleff Sualky</em>. Ao ajustar qualquer regra, um selo aparece na barra do topo.</p>
+            <div class="forj-hb-grid">
+              <div class="field-group">
+                <label for="rc-horas-dia">Horas de trabalho/dia</label>
+                <select id="rc-horas-dia">
+                  <option value="12" selected>12h (padrão do Guia)</option>
+                  <option value="8">8h (padrão D&amp;D 5e)</option>
+                  <option value="6">6h</option>
+                  <option value="4">4h</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label for="rc-artesao-desc">Desconto Artesão (%)</label>
+                <input id="rc-artesao-desc" type="number" min="0" max="50" step="5" value="20" inputmode="numeric" />
+              </div>
+              <div class="field-group">
+                <label for="rc-tb-custo">Invest. Trabalho Braçal (PO)</label>
+                <input id="rc-tb-custo" type="number" min="0" max="500" step="5" value="25" inputmode="numeric" />
+              </div>
+              <div class="field-group">
+                <label for="rc-eco-mult">Economia da campanha</label>
+                <select id="rc-eco-mult">
+                  <option value="0.5">0,5× (barato)</option>
+                  <option value="1" selected>1× (padrão)</option>
+                  <option value="1.5">1,5× (escasso)</option>
+                  <option value="2">2× (caro)</option>
+                </select>
+              </div>
+            </div>
+            <div class="forj-inline-form" style="margin-top:8px">
+              <div class="field-group" style="flex:1;margin:0">
+                <label for="rc-sint-lim">Limite de Sintonização</label>
+                <select id="rc-sint-lim">
+                  <option value="padrao" selected>Padrão do Guia (3 · sobe para 4 no nv. 10+)</option>
+                  <option value="3">Fixo: 3 itens</option>
+                  <option value="4">Fixo: 4 itens</option>
+                  <option value="5">Fixo: 5 itens</option>
+                  <option value="6">Fixo: 6 itens</option>
+                </select>
+              </div>
+              <button type="button" class="btn-ghost" id="rc-reset-btn" style="align-self:flex-end">Voltar ao padrão do Guia</button>
+            </div>
+          </div>
+        </details>
+
+        <details class="magicos" id="hb-mat-details">
+          <summary class="magicos-summary">Materiais Homebrew <span class="magicos-sub">(cadastre, edite e exporte materiais da sua mesa)</span> <span class="mods-total" id="hb-mat-count">0 salvos</span></summary>
+          <div class="magicos-body">
+            <div class="mg-grid">
+              <div class="field-group">
+                <label for="hb-mat-nome">Nome do material</label>
+                <input id="hb-mat-nome" type="text" placeholder="Ex.: Aço Estelar" />
+              </div>
+              <div class="field-group">
+                <label for="hb-mat-cat">Categoria</label>
+                <select id="hb-mat-cat">
+                  <option value="Metais">Metais</option>
+                  <option value="Vegetais">Vegetais</option>
+                  <option value="Geológicos">Geológicos</option>
+                  <option value="Orgânicos">Orgânicos</option>
+                </select>
+              </div>
+            </div>
+            <div class="forj-hb-grid">
+              <div class="field-group">
+                <label for="hb-mat-tier">Tier</label>
+                <select id="hb-mat-tier">
+                  <option value="D">Tier D</option>
+                  <option value="C" selected>Tier C</option>
+                  <option value="B">Tier B</option>
+                  <option value="A">Tier A</option>
+                  <option value="S">Tier S</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label for="hb-mat-mult">Multiplicador</label>
+                <input id="hb-mat-mult" type="number" min="0" step="0.5" value="20" inputmode="decimal" />
+              </div>
+              <div class="field-group">
+                <label for="hb-mat-mod">Modificador</label>
+                <input id="hb-mat-mod" type="text" value="+1" placeholder="+0, +1, +2" />
+              </div>
+              <div class="field-group">
+                <label for="hb-mat-dur">Dureza</label>
+                <select id="hb-mat-dur">
+                  <option value="d4">d4</option>
+                  <option value="d6">d6</option>
+                  <option value="d8" selected>d8</option>
+                  <option value="d10">d10</option>
+                  <option value="d12">d12</option>
+                  <option value="d20">d20</option>
+                  <option value="d100">d100</option>
+                  <option value="∞">∞</option>
+                </select>
+              </div>
+            </div>
+            <div class="forj-hb-grid">
+              <div class="field-group">
+                <label for="hb-mat-peso">Peso do material</label>
+                <select id="hb-mat-peso">
+                  <option value="1" selected>Normal (×1)</option>
+                  <option value="0.5">Leve (÷2)</option>
+                  <option value="2">Pesado (×2)</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label for="hb-mat-vivo">Material Vivo</label>
+                <select id="hb-mat-vivo">
+                  <option value="0" selected>Não</option>
+                  <option value="1">Sim (conserto 0 PO)</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label for="hb-mat-pesado">Força Pesado (+8h)</label>
+                <select id="hb-mat-pesado">
+                  <option value="0" selected>Não</option>
+                  <option value="1">Sim (+8h / +2 FOR)</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label for="hb-mat-vant">Vantagens / notas</label>
+                <input id="hb-mat-vant" type="text" placeholder="Ex.: +1d4 radiante" />
+              </div>
+            </div>
+            <div class="field-group">
+              <label for="hb-mat-desv">Desvantagens (opcional)</label>
+              <input id="hb-mat-desv" type="text" placeholder="Ex.: Mais frágil contra fogo; exige manutenção diária" />
+            </div>
+            <div class="forj-hb-actions">
+              <button type="button" class="btn-ghost btn-strong" id="hb-mat-save-btn">Salvar material</button>
+              <button type="button" class="btn-ghost" id="hb-mat-export-btn">Exportar JSON</button>
+              <button type="button" class="btn-ghost" id="hb-mat-import-btn">Importar JSON</button>
+              <input id="hb-mat-file-input" type="file" accept=".json,application/json" hidden />
+            </div>
+            <div class="field-group" id="hb-mat-search-wrap" hidden style="margin-top:8px">
+              <label for="hb-mat-search">Filtrar materiais homebrew</label>
+              <input id="hb-mat-search" type="search" placeholder="Buscar por nome, tier, vantagem ou desvantagem..." />
+            </div>
+            <div class="forj-card-list" id="hb-mat-list"></div>
+          </div>
+        </details>
+
+        <details class="magicos" id="hb-equip-details">
+          <summary class="magicos-summary">Equipamentos Homebrew <span class="magicos-sub">(armas, armaduras e escudos próprios da mesa)</span> <span class="mods-total" id="hb-equip-count">0 salvos</span></summary>
+          <div class="magicos-body">
+            <div class="forj-hb-grid">
+              <div class="field-group">
+                <label for="hb-eq-nome">Nome do equipamento</label>
+                <input id="hb-eq-nome" type="text" placeholder="Ex.: Escudo Besouro-Hércules" />
+              </div>
+              <div class="field-group">
+                <label for="hb-eq-tipo">Tipo</label>
+                <select id="hb-eq-tipo">
+                  <option value="arma">Arma / Foco</option>
+                  <option value="armadura">Armadura / Escudo</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label for="hb-eq-pde">PDE (PO)</label>
+                <input id="hb-eq-pde" type="number" min="0" step="0.5" value="15" inputmode="decimal" />
+              </div>
+              <div class="field-group">
+                <label for="hb-eq-peso">Peso (kg)</label>
+                <input id="hb-eq-peso" type="number" min="0" step="0.1" value="1.5" inputmode="decimal" />
+              </div>
+            </div>
+            <div class="forj-hb-actions">
+              <button type="button" class="btn-ghost btn-strong" id="hb-eq-save-btn">Salvar equipamento</button>
+              <button type="button" class="btn-ghost" id="hb-eq-export-btn">Exportar JSON</button>
+              <button type="button" class="btn-ghost" id="hb-eq-import-btn">Importar JSON</button>
+              <input id="hb-eq-file-input" type="file" accept=".json,application/json" hidden />
+            </div>
+            <div class="forj-card-list" id="hb-eq-list"></div>
+          </div>
+        </details>
+        </div>
         <div class="diag-box">
           <p class="diag-title">Pacote da Mesa</p>
           <p class="mao-obra-note" style="margin:0 0 8px">Só as Regras da Casa e o Homebrew da mesa em uso, para mandar no Discord e todo mundo jogar com as mesmas regras.</p>
@@ -2340,7 +2348,6 @@
   'use strict';
 /* {{APP_JS}} */
 })();
-
 
 /* {{CONTROLES_JS}} */
 </script>

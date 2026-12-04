@@ -6,6 +6,14 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 
+// v9.1: Carteira, Arsenal, Manutenção e Caderno moram no diálogo da Ficha
+async function abrirFicha(page) {
+  if (!(await page.evaluate(() => document.getElementById('ficha-dialog').open))) await page.click('#ficha-btn');
+}
+async function fecharFicha(page) {
+  if (await page.evaluate(() => document.getElementById('ficha-dialog').open)) await page.click('#ficha-close');
+}
+
 (async () => {
   const browser = await chromium.launch({ channel: 'chrome', headless: true });
   // Contexto explícito para o teste de duas abas abrir a segunda no mesmo localStorage
@@ -49,9 +57,11 @@ const path = require('path');
   await page.locator('#materials-wrap input').first().fill('Ferro');
   await page.locator('#materials-wrap [role="option"]').first().click();
 
+  await abrirFicha(page);
   await page.locator('#carteira-details > summary').click();
   await page.locator('#carteira-delta-val').fill('100');
   await page.locator('#carteira-add-btn').click();
+  await fecharFicha(page);
 
   await page.locator('#estoque-mat-details > summary').click();
   await page.locator('#est-mat-kit-btn').click();
@@ -66,6 +76,7 @@ const path = require('path');
   if (cartUndo !== '100 PO') throw new Error('Desfazer da Carteira falhou: ' + cartUndo);
 
   // 3) Durabilidade + Usos por Descanso + Descanso Longo
+  await abrirFicha(page);
   await page.locator('#durabilidade-details > summary').click();
   await page.locator('#dur-import-forja-btn').click();
   await page.locator('#dur-list').getByRole('button', { name: '↓ Desgastar' }).click();
@@ -84,9 +95,11 @@ const path = require('path');
   const cartResumoTxt = await page.locator('#carteira-hist-resumo').textContent();
   if (!/Entradas:.*100 PO/.test(cartResumoTxt)) throw new Error('Resumo da Carteira inesperado: ' + cartResumoTxt);
 
+  await fecharFicha(page);
   await page.locator('#perfil-nivel').fill('7');
   await page.locator('#perfil-arquetipo').selectOption('arcano');
   // v8.4: Usar item da Forja em Manutenção Diária (visível a partir do nv. 3)
+  await abrirFicha(page);
   await page.locator('#manut-grupo-details > summary').click();
   await page.locator('#manut-import-forja-btn').click();
   const manutVal = await page.locator('#manut-item-nome').inputValue();
@@ -98,6 +111,7 @@ const path = require('path');
   await page.locator('#dur-list').getByRole('button', { name: 'Óleo (7d)' }).first().click();
   const oleo7 = await page.locator('#dur-list .oleo-badge').first().textContent();
   if (oleo7 !== 'Óleo: 7d') throw new Error('Óleo (7d) não aplicou: ' + oleo7);
+  await fecharFicha(page);
   await page.locator('#forj-descanso-longo-btn').click();
   const stillUsed = await firstDot.evaluate((el) => el.classList.contains('is-used'));
   if (stillUsed) throw new Error('Descanso longo não resetou os usos');
@@ -134,12 +148,14 @@ const path = require('path');
   if (ofi3 !== 'bombas') throw new Error('Atalho de teclado 3 (Bombas) falhou: ' + ofi3);
   await page.keyboard.press('4');
   // v8.5.1: Manutenção visível em Herbalismo e Receitas Descobertas visível em Arcano
-  const manutVisHerb = await page.locator('#manut-grupo-details').isVisible();
-  if (!manutVisHerb) throw new Error('Manutenção Diária não ficou visível na aba Herbalismo');
+  // v9.1: a Manutenção mora na Ficha do personagem, que vale para todas as abas
+  const manutVisHerb = await page.locator('#manut-grupo-details').evaluate((el) => !el.hidden && !!el.closest('#ficha-dialog'));
+  if (!manutVisHerb) throw new Error('Manutenção Diária sumiu da Ficha do personagem');
   await page.locator('[data-oficina="arcano"]').click();
   const recVisArc = await page.locator('#receitas-descobertas-details').isVisible();
   if (!recVisArc) throw new Error('Receitas Descobertas não ficou visível na aba Arcano');
   // v8.6: Carteira rápida (+25 PO + Desfazer, Dividir saque ÷4 + Desfazer, Converter troco)
+  await abrirFicha(page);
   await page.locator('#carteira-quick-chips [data-cquick="2500"]').click();
   const cartQ = await page.locator('#carteira-badge').textContent();
   if (cartQ !== '109 PO') throw new Error('Chip +25 PO na Carteira falhou: ' + cartQ);
@@ -162,17 +178,20 @@ const path = require('path');
   if (cartTb !== '159 PO') throw new Error('Trabalho Braçal falhou: ' + cartTb);
   await page.locator('#toast-undo').click();
   // v8.7: Sintonização em Arcano + Caderno da Oficina
+  await fecharFicha(page);
   await page.locator('#sintonizacao-details > summary').click();
   await page.locator('#sint-nome').fill('Anel de Proteção');
   await page.locator('#sint-add-btn').click();
   const sintBadge = await page.locator('#sint-badge').textContent();
   if (sintBadge !== '1/3') throw new Error('Sintonização falhou: ' + sintBadge);
+  await abrirFicha(page);
   await page.locator('#notas-oficina-details > summary').click();
   await page.locator('#notas-texto').fill('Ferreiro anão em Baldur');
   await page.locator('#lembrete-input').fill('Comprar 5 kg de Prata');
   await page.locator('#lembrete-add-btn').click();
   const notasBadge = await page.locator('#notas-badge').textContent();
   if (!/1 lembrete/.test(notasBadge)) throw new Error('Caderno da Oficina falhou: ' + notasBadge);
+  await fecharFicha(page);
 
   // v8.5: Favoritos (+ Lista e Cartão) + Concluir na Lista com Desfazer + Enciclopédia (Mochila + Comparar)
   await page.locator('[data-oficina="forja"]').click();
@@ -319,6 +338,9 @@ const path = require('path');
   if (!jsonVttVis) throw new Error('Botão JSON (VTT) não apareceu no Cartão PNG');
   await page.click('#cartao-close');
 
+  await page.selectOption('#perfil-sel', '__gerenciar');
+  await page.locator('#perfis-dialog[open]').waitFor();
+  await page.click('#perfis-aba-mesas');
   await page.locator('#regras-casa-details > summary').click();
   await page.selectOption('#rc-horas-dia', '8');
   const badgeAtivo = await page.locator('#regras-casa-badge').isVisible();
@@ -337,6 +359,7 @@ const path = require('path');
   await page.locator('#hb-mat-list button:has-text("Duplicar")').first().click();
   const hbCount = await page.locator('#hb-mat-list .forj-card').count();
   if (hbCount < 2) throw new Error('Botão Duplicar não duplicou Material Homebrew: ' + hbCount);
+  await page.click('#perfis-close');
 
   // 10) v8.9: Nome do personagem, modal de Diagnóstico (prontidão v9.0, reparar, limpar sessão + Ponto de Recuperação) e auditoria 390px
   await page.fill('#perfil-nome', 'Jordan');
@@ -489,10 +512,12 @@ const path = require('path');
   if (!/Sessão \d+ em andamento/.test(seloTxt)) throw new Error('Selo da sessão não apareceu: ' + seloTxt);
   await page.reload();
   if (!(await page.isVisible('#forj-sessao-selo'))) throw new Error('Sessão em andamento sumiu ao recarregar');
+  await abrirFicha(page);
   await page.evaluate(() => { document.getElementById('carteira-details').open = true; });
   await page.fill('#carteira-delta-val', '37');
   await page.click('#carteira-add-btn');
   await page.evaluate(() => document.getElementById('forj-descanso-longo-btn').click());
+  await fecharFicha(page);
   await page.click('#forj-sessao-btn');
   await page.locator('#sessao-dialog[open]').waitFor();
   await page.fill('#sessao-titulo', 'A ponte');
@@ -520,6 +545,7 @@ const path = require('path');
   await page.click('#diario-close');
 
   // v9.0 Etapa 4: Arsenal (estado, carga, venda), Planejador de Downtime e Orçamento
+  await abrirFicha(page);
   await page.evaluate(() => { document.getElementById('durabilidade-details').open = true; });
   await page.fill('#dur-item-nome', 'Martelo de Teste');
   await page.fill('#dur-item-peso', '40');
@@ -540,6 +566,7 @@ const path = require('path');
   const saldoDepoisVenda = await page.evaluate(() => JSON.parse(localStorage.getItem('forjador-carteira-v1')));
   const pc = (c) => c.po * 100 + c.pp * 10 + c.pc;
   if (pc(saldoDepoisVenda) - pc(saldoAntesVenda) !== 1200) throw new Error('Venda não entrou na Carteira');
+  await fecharFicha(page);
 
   await page.evaluate(() => {
     localStorage.setItem('forjador-lista-v1', JSON.stringify([
@@ -605,7 +632,7 @@ const path = require('path');
   await page.click('#enc-flags [data-encflag="carteira"]');
   await page.click('#enciclo-close');
 
-  await page.evaluate(() => { document.getElementById('comp-proj-details').open = true; });
+  await page.evaluate(() => { document.getElementById('comparar-details').open = true; });
   await page.click('#comp-proj-salvar');
   if (!/^A: /.test(await page.textContent('#comp-proj-badge'))) throw new Error('Projeto A não foi salvo');
   if ((await page.locator('#comp-proj-corpo tr').count()) !== 9) throw new Error('Tabela A vs B incompleta');

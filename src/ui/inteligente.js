@@ -9,7 +9,7 @@
     if (rawProjA && rawProjA.state && typeof rawProjA.state === 'object') projetoA = rawProjA;
   } catch (e) { projetoA = null; }
 
-  var compProjDetails = document.getElementById('comp-proj-details');
+  var compProjDetails = document.getElementById('comparar-details');
   var compProjBadge = document.getElementById('comp-proj-badge');
   var compProjTabela = document.getElementById('comp-proj-tabela');
   var compProjCorpo = document.getElementById('comp-proj-corpo');
@@ -293,11 +293,7 @@
   }
   function abrirPainel(id, oficina) {
     return function () {
-      if (oficina && typeof setOficina === 'function') setOficina(oficina);
-      var det = document.getElementById(id);
-      if (!det) return;
-      det.open = true;
-      det.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+      abrirSecao(id, oficina);
     };
   }
   function visivel(id) {
@@ -312,10 +308,15 @@
       { id: 'of-bombas', grupo: 'Oficina', rotulo: 'Ir para Bombas e Pólvora', palavras: '3 municao', atalho: '3', run: function () { setOficina('bombas'); } },
       { id: 'of-herb', grupo: 'Oficina', rotulo: 'Ir para Herbalismo', palavras: '4 pocao ramos', atalho: '4', run: function () { setOficina('herbalismo'); } },
       { id: 'enc', grupo: 'Forja', rotulo: 'Abrir a Enciclopédia de Materiais', palavras: 'material tier', atalho: 'Alt+E', run: cliqueEm('enciclo-open-btn') },
-      { id: 'proj-a', grupo: 'Forja', rotulo: 'Salvar o item atual como Projeto A', palavras: 'comparar projetos a vs b', run: function () { abrirPainel('comp-proj-details', 'forja')(); cliqueEm('comp-proj-salvar')(); } },
-      { id: 'proj-ver', grupo: 'Forja', rotulo: 'Comparar Projetos A vs B', palavras: 'comparador', run: abrirPainel('comp-proj-details', 'forja') },
+      { id: 'proj-a', grupo: 'Forja', rotulo: 'Salvar o item atual como Projeto A', palavras: 'comparar projetos a vs b', run: function () { abrirPainel('comparar-details', 'forja')(); cliqueEm('comp-proj-salvar')(); } },
+      { id: 'proj-ver', grupo: 'Forja', rotulo: 'Comparar Projetos A vs B', palavras: 'comparador', run: abrirPainel('comparar-details', 'forja') },
       { id: 'cartao-item', grupo: 'Forja', rotulo: 'Cartão PNG do item', palavras: 'imagem discord', run: cliqueEm('cartao-item-btn') },
       { id: 'carteira', grupo: 'Personagem', rotulo: 'Abrir a Carteira', palavras: 'ouro po dinheiro', atalho: 'Alt+C', run: abrirPainel('carteira-details') },
+      { id: 'ficha-pers', grupo: 'Personagem', rotulo: 'Abrir a Ficha do personagem', palavras: 'carteira arsenal caderno notas nivel', atalho: 'Alt+F', run: abrirFicha },
+      { id: 'caderno', grupo: 'Personagem', rotulo: 'Abrir o Caderno da Oficina', palavras: 'notas lembretes anotacoes', run: abrirPainel('notas-oficina-details') },
+      { id: 'regras-casa', grupo: 'Mesa', rotulo: 'Regras da Casa da mesa', palavras: 'ajustes horas desconto', run: abrirPainel('regras-casa-details') },
+      { id: 'hb-mat', grupo: 'Mesa', rotulo: 'Materiais Homebrew da mesa', palavras: 'material proprio criar', run: abrirPainel('hb-mat-details') },
+      { id: 'hb-equip', grupo: 'Mesa', rotulo: 'Equipamentos Homebrew da mesa', palavras: 'arma armadura escudo proprio', run: abrirPainel('hb-equip-details') },
       { id: 'arsenal', grupo: 'Personagem', rotulo: 'Abrir o Arsenal', palavras: 'durabilidade itens carga equipado', run: abrirPainel('durabilidade-details') },
       { id: 'sessao', grupo: 'Sessão', rotulo: sessaoAtiva ? 'Encerrar a sessão' : 'Iniciar sessão', palavras: 'modo sessao', run: cliqueEm('forj-sessao-btn') },
       { id: 'diario', grupo: 'Sessão', rotulo: 'Abrir o Diário de Campanha', palavras: 'sessoes historico', run: cliqueEm('forj-diario-btn') },

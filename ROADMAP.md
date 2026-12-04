@@ -25,31 +25,32 @@ A v9.0 trouxe muita coisa de uma vez. Este ciclo existe para lapidar esses recur
 
 ### Bloco 1: Base e estrutura
 
-- [ ] **v9.1 — Código e testes**
+- [x] **v9.1 — Abas mais enxutas**
+  Carteira, Arsenal, Manutenção, Caderno, Economia de Ação e Referência do nível saíram do fim das abas e foram para a Ficha do personagem (`Alt+F`). Regras da Casa e Homebrew foram para a aba Mesas, os comparadores da Forja viraram uma seção só e o Herbalismo juntou estoque, tabela e forrageamento em Ramos.
+
+- [ ] **v9.2 — Código e testes**
   Tirar o Arsenal de dentro de `src/ui/inventario.js` para um arquivo próprio, dividir o `tests/e2e.js` (que já passa de 600 linhas e demora alguns minutos) em fluxos separados e cobrir os cantos que ficaram sem teste nos recursos novos.
 
-- [ ] **v9.2 — Design, celular e acessibilidade**
-  A barra do topo ganhou seletor, sessão e diário e ficou cheia no celular. Revisar essa barra, o foco por teclado na paleta e nos modais novos e o contraste do Arsenal, do Planejador e do Comparador nos dois temas.
+- [ ] **v9.3 — Design, celular e acessibilidade**
+  A barra do topo ganhou seletor, sessão, diário e ficha e ficou cheia no celular. Revisar essa barra, o foco por teclado na paleta e nos modais novos e o contraste do Arsenal, do Planejador e do Comparador nos dois temas.
 
-- [ ] **v9.3 — Estabilidade, backup e PWA**
+- [ ] **v9.4 — Estabilidade, backup e PWA**
   Medir o espaço do `localStorage` com 12 personagens cheios, sincronizar entre abas o Projeto A e a Força, e testar o Backup v4 e o link `?p=` com fichas grandes.
 
 ### Bloco 2: Melhorias no que já existe
 
-- [ ] **v9.4 — Refino das ferramentas da v9.0**
+- [ ] **v9.5 — Refino das ferramentas da v9.0**
   Ajustes que a mesa pedir no Modo Sessão, no Arsenal, no Planejador e no Orçamento (por exemplo: guardar o último plano, editar uma sessão já salva no Diário).
 
-- [ ] **v9.5 — Integrações**
+- [ ] **v9.6 — Integrações**
   Ligar o que ainda está solto: sinal do Orçamento entrando na Carteira, vendas do Arsenal aparecendo no resumo da sessão, Diário no Cartão do personagem.
 
-- [ ] **v9.6 — Qualidade de vida na mesa**
+- [ ] **v9.7 — Qualidade de vida na mesa**
   Mais comandos na paleta `Ctrl+K` e menos cliques nos fluxos que mais se repetem durante a sessão.
 
 ### Bloco 3: Conteúdo novo e preparação
 
-- [ ] **v9.7 — Recursos menores novos**
-
-- [ ] **v9.8 — Conteúdo e personalização**
+- [ ] **v9.8 — Recursos menores, conteúdo e personalização**
 
 - [ ] **v9.9 — Ponte para a v10.0**
 

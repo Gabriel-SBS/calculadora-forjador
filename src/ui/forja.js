@@ -493,6 +493,8 @@
       .map(function (m) { return m.materialId ? materialById(m.materialId) : null; })
       .filter(Boolean);
 
+    var vantSec = document.getElementById('vantagens-section');
+    if (vantSec) vantSec.classList.toggle('secao-vazia', !known.length);
     if (!known.length) {
       lastVantKey = '';
       var empty = document.createElement('p');
@@ -585,6 +587,8 @@
   function renderProduction() {
     productionRowsEl.innerHTML = '';
     var t = forjaTempo(state);
+    var prodSec = document.getElementById('production-section');
+    if (prodSec) prodSec.classList.toggle('secao-vazia', !!t.semTempo && t.semTempo !== 'mod-existente');
     if (t.semTempo) {
       productionNoteEl.textContent = t.semTempo === 'mod-existente'
         ? 'Só a modificação de munições que você já tem: o Guia não define um tempo para isso (p. 160). Combine com o Mestre.'
@@ -2144,8 +2148,22 @@
     toastTimer = setTimeout(function () { toastEl.hidden = true; }, 250);
     toastFn = null;
   }
+  // Com um diálogo aberto o resto da página fica inerte: o toast vai para dentro
+  // dele para o "Desfazer" continuar clicável (a Carteira mora na Ficha).
+  function hospedarToast() {
+    var abertos = document.querySelectorAll('dialog[open]');
+    var host = abertos.length ? abertos[abertos.length - 1] : document.body;
+    if (toastEl.parentNode !== host) host.appendChild(toastEl);
+  }
+  document.addEventListener('close', function (ev) {
+    if (ev.target && ev.target.tagName === 'DIALOG' && ev.target.contains(toastEl)) {
+      document.body.appendChild(toastEl);
+      hospedarToast();
+    }
+  }, true);
   function showToast(msg, actionLabel, actionFn, ms) {
     clearTimeout(toastTimer);
+    hospedarToast();
     toastMsg.textContent = msg;
     toastFn = actionFn || null;
     toastAction.hidden = !actionFn;

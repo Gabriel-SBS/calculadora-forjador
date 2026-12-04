@@ -951,8 +951,7 @@
 
   if (rcBadgeTopEl && rcDetailsEl) {
     rcBadgeTopEl.addEventListener('click', function () {
-      rcDetailsEl.open = true;
-      rcDetailsEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      abrirSecao('regras-casa-details');
     });
   }
 

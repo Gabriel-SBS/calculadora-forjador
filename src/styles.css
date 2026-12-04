@@ -3620,3 +3620,11 @@
   .paleta-item { grid-template-columns: 1fr auto; }
   .paleta-grupo { display: none; }
 }
+
+/* v9.1: Ficha do personagem e configuração da mesa em diálogos */
+.secao-vazia { display: none !important; }
+.ficha-btn-ouro { margin-left: 4px; font-family: var(--font-mono, monospace); font-weight: 500; opacity: .8; }
+.ficha-body > .magicos, .mesa-config > .magicos { margin: 0; }
+.ficha-body { display: flex; flex-direction: column; gap: var(--sp-3, 12px); }
+.mesa-config { display: flex; flex-direction: column; gap: var(--sp-3, 12px); margin-top: var(--sp-4, 16px); }
+.ficha-body > *, .mesa-config > * { flex-shrink: 0; }

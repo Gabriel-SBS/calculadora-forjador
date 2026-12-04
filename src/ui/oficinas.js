@@ -84,12 +84,11 @@
     if (ev.altKey) {
       var k = String(ev.key || '').toLowerCase();
       if (k === 'c') {
-        var cDet = document.getElementById('carteira-details');
-        if (cDet) {
-          ev.preventDefault();
-          cDet.open = true;
-          cDet.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
-        }
+        ev.preventDefault();
+        abrirSecao('carteira-details');
+      } else if (k === 'f') {
+        ev.preventDefault();
+        abrirFicha();
       } else if (k === 'l') {
         var lSec = document.getElementById('lista-section');
         if (lSec && !lSec.hidden) {
