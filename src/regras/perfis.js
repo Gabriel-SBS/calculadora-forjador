@@ -323,7 +323,16 @@
         } catch (e) {}
       }
     } else if (o.dadosIniciais && typeof o.dadosIniciais === 'object') {
+      // Vindo de backup ou link: o nome escolhido vale também dentro do estado
       gavetaDados = Object.assign({}, o.dadosIniciais);
+      CHAVES_SO_DO_PROPRIO_PERFIL.forEach(function (k) { delete gavetaDados[k]; });
+      try {
+        var stIni = JSON.parse(gavetaDados['forjador-calc-v5'] || '{}') || {};
+        stIni.nomePersonagem = nome;
+        nv = Math.max(1, Math.min(20, Math.floor(num(stIni.nivelForjador, 1))));
+        arq = stIni.arquetipoForjador || 'geral';
+        gavetaDados['forjador-calc-v5'] = JSON.stringify(stIni);
+      } catch (e) {}
     } else {
       var baseState = typeof estadoPadrao === 'function' ? estadoPadrao() : { nivelForjador: 1, arquetipoForjador: 'geral' };
       baseState.nomePersonagem = nome;
@@ -356,7 +365,9 @@
     var id = 'mesa_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5);
     var mesa = { id: id, nome: nome, criadaEm: new Date().toISOString() };
     var dadosMesa = {};
-    if (o.copiarAtual) {
+    if (o.dados && typeof o.dados === 'object') {
+      dadosMesa = Object.assign({}, o.dados);
+    } else if (o.copiarAtual) {
       dadosMesa = extrairChavesAtivas(st, CHAVES_MESA);
     }
     _stSet(st, gavetaMesaKey(id), JSON.stringify(dadosMesa));

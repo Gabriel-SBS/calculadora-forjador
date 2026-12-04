@@ -602,7 +602,10 @@ test('Backup: validarBackup aceita v2, v1 legado e rejeita app errado ou inváli
     carteira: { po: 50, pp: 0, pc: 0 }
   });
   assert.equal(v3.ok, true);
-  assert.equal(v3.statusVersao, 'ok');
+  assert.equal(v3.statusVersao, 'antigo', 'desde a v9.0 o esquema atual é o v4');
+
+  const v4 = app.validarBackup({ app: 'forjador', versaoBackup: 4, carteira: { po: 50, pp: 0, pc: 0 } });
+  assert.equal(v4.statusVersao, 'ok');
 
   const futuro = app.validarBackup({ app: 'forjador', versaoBackup: 99, lista: [{ nome: 'Item', valor: 5 }] });
   assert.equal(futuro.ok, true);
@@ -1359,4 +1362,174 @@ test('Perfis v9.0: excluir vai para a lixeira e dá para restaurar', () => {
   const unico = storageJordan();
   const idx = app.criarIndiceInicial(unico).indice;
   assert.equal(app.excluirPerfilNoStorage(unico, idx.perfilAtivoId).ok, false, 'não exclui o único personagem');
+});
+
+// Backup v4, Pacote da Mesa e link de personagem (v9.0 — Etapa 2)
+
+function storageDuasMesas() {
+  const st = storageJordan();
+  const jordanId = app.criarIndiceInicial(st).indice.perfilAtivoId;
+  const mesa2 = app.criarNovaMesaNoStorage(st, { nome: 'Mesa do Caio' }).mesa;
+  st['forjador-mesa-' + mesa2.id + '-v1'] = JSON.stringify({
+    'forjador-homebrew-mats-v1': JSON.stringify([{ id: 'hb1', nome: 'Aço Lunar', mult: 30 }]),
+  });
+  const tharion = app.criarNovoPerfilNoStorage(st, {
+    nome: 'Tharion', mesaId: mesa2.id, cor: 'safira',
+    dadosIniciais: {
+      'forjador-calc-v5': JSON.stringify({ nivelForjador: 12, arquetipoForjador: 'arcano' }),
+      'forjador-carteira-v1': JSON.stringify({ po: 500, pp: 0, pc: 0, hist: [] }),
+      'forjador-polvora-estoque-v1': '7',
+      'forjador-autosnapshot-v1': '{"motivo":"não deve ir junto"}',
+    },
+  }).perfil;
+  const snapJordan = {
+    state: { nomePersonagem: 'Jordan', nivelForjador: 7, arquetipoForjador: 'batalha' },
+    carteira: { po: 120, pp: 5, pc: 0, hist: [] },
+    lista: [{ id: 'a', nome: 'Espada', valor: 10 }],
+    regrasCasa: app.sanitizarRegrasCasa({ horasDia: 8 }),
+    homebrewMateriais: [],
+    preferenciasCartao: { estilo: 'forja', autor: 'Gabriel' },
+  };
+  return { st, jordanId, mesa2, tharion, snapJordan };
+}
+
+test('Perfis v9.0: personagem criado com dados importados herda nível e arquétipo', () => {
+  const { st, tharion } = storageDuasMesas();
+  assert.equal(tharion.nivel, 12);
+  assert.equal(tharion.arquetipo, 'arcano');
+  const gav = JSON.parse(st['forjador-perfil-' + tharion.id + '-v1']);
+  assert.equal(JSON.parse(gav['forjador-calc-v5']).nomePersonagem, 'Tharion');
+  assert.equal(gav['forjador-autosnapshot-v1'], undefined);
+});
+
+test('Backup v4: gaveta e seções vão e voltam sem perder dados', () => {
+  const gaveta = {
+    'forjador-calc-v5': JSON.stringify({ nivelForjador: 3 }),
+    'forjador-carteira-v1': JSON.stringify({ po: 9, pp: 0, pc: 0, hist: [] }),
+    'forjador-polvora-estoque-v1': '4',
+    'forjador-oficina': 'bombas',
+    'forjador-autosnapshot-v1': '{}',
+  };
+  const dados = app.gavetaParaDados(gaveta, app.CHAVES_PERFIL);
+  assert.equal(dados.state.nivelForjador, 3);
+  assert.equal(dados.estoquePolvora, 4);
+  assert.equal(dados.pontoRecuperacao, undefined, 'Ponto de Recuperação não entra no backup');
+  assert.equal(dados.oficina, undefined);
+  const volta = app.dadosParaGaveta(dados, app.CHAVES_PERFIL);
+  assert.equal(volta['forjador-polvora-estoque-v1'], '4');
+  assert.deepEqual(JSON.parse(volta['forjador-carteira-v1']), { po: 9, pp: 0, pc: 0, hist: [] });
+});
+
+test('Backup v4: escopos perfil, mesa e tudo + raiz compatível com o v3', () => {
+  const { st, jordanId, tharion, snapJordan } = storageDuasMesas();
+
+  const tudo = app.montarBackupV4(st, snapJordan, 'tudo', { versaoApp: 'v9.0' });
+  assert.equal(tudo.versaoBackup, 4);
+  assert.equal(tudo.perfis.length, 2);
+  assert.equal(tudo.mesas.length, 2);
+  assert.equal(tudo.state.nomePersonagem, 'Jordan', 'a raiz é o ativo, como no v3');
+  const pTharion = tudo.perfis.find((p) => p.id === tharion.id);
+  assert.equal(pTharion.dados.carteira.po, 500);
+  assert.equal(pTharion.dados.estoquePolvora, 7);
+  assert.equal(pTharion.dados.regrasCasa, undefined, 'seções de mesa ficam em mesas[]');
+  assert.equal(tudo.perfis.find((p) => p.id === jordanId).dados.preferenciasCartao, undefined);
+  const mesaCaio = tudo.mesas.find((m) => m.nome === 'Mesa do Caio');
+  assert.equal(mesaCaio.dados.homebrewMateriais[0].nome, 'Aço Lunar');
+  assert.equal(tudo.mesas.find((m) => m.id === 'mesa_principal').dados.regrasCasa.horasDia, 8, 'mesa ativa sai da memória');
+
+  assert.equal(app.montarBackupV4(st, snapJordan, 'perfil').perfis.length, 1);
+  const soMesa = app.montarBackupV4(st, snapJordan, 'mesa');
+  assert.deepEqual([...soMesa.perfis.map((p) => p.nome)], ['Jordan']);
+  assert.equal(soMesa.mesas.length, 1);
+
+  const val = app.validarBackup(JSON.parse(JSON.stringify(tudo)));
+  assert.equal(val.ok, true);
+  assert.equal(val.statusVersao, 'ok');
+  assert.equal(val.checksumStatus, 'ok');
+  assert.equal(val.perfis.length, 2);
+  assert.ok(val.perfis.every((p) => p.checksumStatus === 'ok'));
+  assert.equal(val.mesas.length, 2);
+
+  const mexido = JSON.parse(JSON.stringify(tudo));
+  mexido.perfis[1].dados.carteira.po = 99999;
+  const valMexido = app.validarBackup(mexido);
+  assert.equal(valMexido.perfis[1].checksumStatus, 'mismatch');
+  assert.ok(valMexido.avisoVersao.includes('checksum diferente'));
+});
+
+test('Backup v4: importar personagens cria cópia por padrão ou substitui quando pedido', () => {
+  const origem = storageDuasMesas();
+  const arquivo = app.validarBackup(JSON.parse(JSON.stringify(app.montarBackupV4(origem.st, origem.snapJordan, 'tudo'))));
+
+  // Outro navegador, só com o Jordan dele
+  const st = storageJordan();
+  app.criarIndiceInicial(st);
+  const res = app.importarPerfisDoBackup(st, arquivo, arquivo.perfis.map((p) => p.id));
+  assert.deepEqual([...res.criados].sort(), ['Jordan (cópia)', 'Tharion'].sort(), 'mesmo id vira cópia');
+  assert.deepEqual([...res.mesasCriadas], ['Mesa do Caio']);
+  assert.equal(res.precisaRecarregar, false);
+  const idx = app.lerIndicePerfis(st);
+  assert.equal(idx.perfis.length, 3);
+  const thLocal = idx.perfis.find((p) => p.nome === 'Tharion');
+  assert.equal(idx.mesas.find((m) => m.id === thLocal.mesaId).nome, 'Mesa do Caio');
+  const gav = JSON.parse(st['forjador-perfil-' + thLocal.id + '-v1']);
+  assert.equal(JSON.parse(gav['forjador-carteira-v1']).po, 500);
+  const gavMesa = JSON.parse(st['forjador-mesa-' + thLocal.mesaId + '-v1']);
+  assert.equal(JSON.parse(gavMesa['forjador-homebrew-mats-v1'])[0].nome, 'Aço Lunar');
+
+  // Substituir o ativo troca as chaves soltas e pede recarga
+  const st2 = storageJordan();
+  app.criarIndiceInicial(st2);
+  const jordanBk = arquivo.perfis.find((p) => p.nome === 'Jordan');
+  jordanBk.limpo.carteira.po = 42;
+  const sub = app.importarPerfisDoBackup(st2, arquivo, [jordanBk.id], { substituir: true });
+  assert.deepEqual([...sub.substituidos], ['Jordan']);
+  assert.equal(sub.precisaRecarregar, true);
+  assert.equal(JSON.parse(st2['forjador-carteira-v1']).po, 42);
+  assert.equal(app.lerIndicePerfis(st2).perfis.length, 1);
+});
+
+test('Backup v4: limite de 12 personagens na importação', () => {
+  const origem = storageDuasMesas();
+  const arquivo = app.validarBackup(JSON.parse(JSON.stringify(app.montarBackupV4(origem.st, origem.snapJordan, 'tudo'))));
+  const st = storageJordan();
+  app.criarIndiceInicial(st);
+  for (let i = 0; i < 11; i++) app.criarNovoPerfilNoStorage(st, { nome: 'P' + i });
+  const res = app.importarPerfisDoBackup(st, arquivo, arquivo.perfis.map((p) => p.id));
+  assert.equal(res.criados.length, 0);
+  assert.equal(res.ignorados.length, 2);
+});
+
+test('Backup v4: Durabilidade já aceita os campos do Arsenal (só quando preenchidos)', () => {
+  const [com, sem] = app.sanitizarDurabilidade([
+    { nome: 'Espada', maxDado: 'd8', estado: 'equipado', pesoKg: '1.5', origem: ' Forja ', sintonizado: true },
+    { nome: 'Escudo', maxDado: 'd6', estado: 'voando', pesoKg: -2 },
+  ]);
+  assert.equal(com.estado, 'equipado');
+  assert.equal(com.pesoKg, 1.5);
+  assert.equal(com.origem, 'Forja');
+  assert.equal(com.sintonizado, true);
+  assert.deepEqual(Object.keys(sem).sort(), ['atualDado', 'id', 'maxDado', 'nome', 'oleoDias', 'snap'].sort());
+});
+
+test('Pacote da Mesa e link de personagem: só o que cada um deve levar', () => {
+  const { snapJordan } = storageDuasMesas();
+  const pacote = app.montarPacoteMesa(snapJordan, 'Mesa Principal', { versaoApp: 'v9.0' });
+  assert.equal(pacote.tipo, 'pacote-mesa');
+  assert.equal(pacote.carteira, undefined);
+  assert.equal(pacote.state, undefined);
+  const valPacote = app.validarBackup(JSON.parse(JSON.stringify(pacote)));
+  assert.equal(valPacote.tipo, 'pacote-mesa');
+  assert.equal(valPacote.mesaNome, 'Mesa Principal');
+  assert.equal(valPacote.checksumStatus, 'ok');
+  assert.deepEqual([...valPacote.secoes.map((s) => s.key)].sort(), ['homebrewMateriais', 'regrasCasa']);
+
+  const link = app.montarPacotePerfilLink({ nome: 'Jordan', cor: 'rubi' }, snapJordan);
+  assert.equal(link.dados.regrasCasa, undefined);
+  assert.equal(link.dados.preferenciasCartao, undefined);
+  const valLink = app.validarPacotePerfilLink(JSON.parse(JSON.stringify(link)));
+  assert.equal(valLink.ok, true);
+  assert.equal(valLink.nivel, 7);
+  assert.equal(valLink.saldoPo, 120.5);
+  assert.equal(app.validarPacotePerfilLink({ app: 'cozinheiro', tipo: 'perfil', dados: {} }).ok, false);
 });

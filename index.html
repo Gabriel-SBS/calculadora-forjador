@@ -3340,6 +3340,35 @@
   .perfis-cor { width: 28px; height: 28px; }
 }
 
+/* v9.0 — Backup v4: escopo da exportação e destino da importação */
+.backup-destino {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+.backup-destino legend {
+  padding: 0 4px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+.backup-destino label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+  font-size: var(--fs-sm);
+  cursor: pointer;
+}
+.backup-destino label[hidden] { display: none; }
+.backup-substituir { margin-top: 8px; }
+
 </style>
 </head>
 <body>
@@ -5259,15 +5288,28 @@
     </header>
     <div class="nov-body">
       <p class="backup-import-warn" id="backup-import-warn" hidden></p>
-      <div class="backup-import-toolbar">
+      <fieldset class="backup-destino" id="backup-import-destino" hidden>
+        <legend>Para onde vão os dados</legend>
+        <label id="backup-destino-atual-wrap"><input type="radio" name="backup-destino" value="atual" checked /> <span id="backup-destino-atual-label">No personagem atual</span></label>
+        <label id="backup-destino-novo-wrap"><input type="radio" name="backup-destino" value="novo" /> <span>Como personagem novo</span></label>
+        <label id="backup-destino-perfis-wrap"><input type="radio" name="backup-destino" value="perfis" /> <span>Como personagens separados</span></label>
+      </fieldset>
+      <div id="backup-import-perfis" hidden>
+        <div class="backup-import-list" id="backup-import-perfis-list"></div>
+        <label class="perfis-check backup-substituir"><input type="checkbox" id="backup-import-substituir" /> Substituir quem já existe neste navegador (sem marcar, entra como cópia)</label>
+      </div>
+      <p class="mao-obra-note" id="backup-import-novo-nota" style="margin:0 0 8px" hidden>Regras da Casa, Homebrew e preferências do Cartão ficam com a mesa e o navegador atuais.</p>
+      <div class="backup-import-toolbar" id="backup-import-toolbar">
         <button type="button" class="btn-reset" id="backup-sel-all">Marcar tudo</button>
         <button type="button" class="btn-reset" id="backup-sel-col">Só coleções</button>
       </div>
       <div class="backup-import-list" id="backup-import-list"></div>
-      <p class="mao-obra-note" style="margin:10px 0 0"><strong>Mesclar</strong> soma listas, estoques, receitas e homebrew sem apagar o que você já tem. <strong>Substituir</strong> troca os blocos marcados pelo conteúdo do arquivo. Em ambos os casos dá para desfazer logo após importar.</p>
+      <p class="mao-obra-note" id="backup-import-modos-nota" style="margin:10px 0 0"><strong>Mesclar</strong> soma listas, estoques, receitas e homebrew sem apagar o que você já tem. <strong>Substituir</strong> troca os blocos marcados pelo conteúdo do arquivo. Em ambos os casos dá para desfazer logo após importar.</p>
       <div class="backup-import-actions">
         <button type="button" class="btn-ghost btn-strong" id="backup-apply-merge">Mesclar selecionados</button>
         <button type="button" class="btn-ghost" id="backup-apply-replace">Substituir selecionados</button>
+        <button type="button" class="btn-ghost btn-strong" id="backup-apply-novo" hidden>Criar personagem</button>
+        <button type="button" class="btn-ghost btn-strong" id="backup-apply-perfis" hidden>Importar personagens</button>
         <button type="button" class="btn-reset" id="backup-apply-cancel">Cancelar</button>
       </div>
     </div>
@@ -5310,6 +5352,32 @@
   </div>
 </dialog>
 
+<dialog class="nov-dialog" id="backup-export-dialog" aria-labelledby="backup-export-title">
+  <div class="nov-card">
+    <header class="nov-head">
+      <div>
+        <h2 id="backup-export-title">Exportar backup</h2>
+        <p class="nov-sub">O arquivo também abre nas versões antigas da calculadora, que carregam o personagem em uso.</p>
+      </div>
+      <button type="button" class="nov-close" id="backup-export-close" aria-label="Fechar exportação" title="Fechar">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <div class="nov-body">
+      <fieldset class="backup-destino">
+        <legend>O que vai no arquivo</legend>
+        <label><input type="radio" name="backup-escopo" value="perfil" /> <span id="backup-escopo-perfil-label">Só este personagem</span></label>
+        <label><input type="radio" name="backup-escopo" value="mesa" /> <span id="backup-escopo-mesa-label">Esta mesa</span></label>
+        <label><input type="radio" name="backup-escopo" value="tudo" checked /> <span id="backup-escopo-tudo-label">Tudo</span></label>
+      </fieldset>
+      <div class="backup-import-actions">
+        <button type="button" class="btn-ghost btn-strong" id="backup-export-go">Baixar .json</button>
+        <button type="button" class="btn-reset" id="backup-export-cancel">Cancelar</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
 <dialog class="nov-dialog" id="perfis-dialog" aria-labelledby="perfis-title">
   <div class="nov-card">
     <header class="nov-head">
@@ -5328,6 +5396,14 @@
       </div>
 
       <div id="perfis-painel-perfis" role="tabpanel" aria-labelledby="perfis-aba-perfis">
+        <div class="diag-box" id="perfis-recebido" hidden>
+          <p class="diag-title">Personagem recebido por link</p>
+          <p class="mao-obra-note" id="perfis-recebido-meta" style="margin:0 0 8px"></p>
+          <div class="perfis-card-acoes">
+            <button type="button" class="btn-ghost btn-strong" id="perfis-recebido-importar">Importar como personagem novo</button>
+            <button type="button" class="btn-reset" id="perfis-recebido-ignorar">Ignorar</button>
+          </div>
+        </div>
         <form class="perfis-novo" id="perfis-novo-form">
           <input id="perfis-novo-nome" type="text" maxlength="60" placeholder="Nome do novo personagem" aria-label="Nome do novo personagem" />
           <select id="perfis-novo-mesa" aria-label="Mesa do novo personagem"></select>
@@ -5350,6 +5426,21 @@
         </form>
         <p class="mao-obra-note" id="mesas-limite" hidden></p>
         <div class="perfis-lista" id="mesas-lista"></div>
+        <div class="diag-box">
+          <p class="diag-title">Pacote da Mesa</p>
+          <p class="mao-obra-note" style="margin:0 0 8px">Só as Regras da Casa e o Homebrew da mesa em uso, para mandar no Discord e todo mundo jogar com as mesmas regras.</p>
+          <div class="perfis-card-acoes">
+            <button type="button" class="btn-ghost" id="mesas-pacote-export">Exportar pacote da mesa em uso</button>
+            <button type="button" class="btn-ghost" id="mesas-pacote-import">Importar pacote</button>
+            <input id="mesas-pacote-file" type="file" accept=".json,application/json" hidden />
+          </div>
+          <div class="perfis-confirma" id="mesas-pacote-box" hidden>
+            <p class="mao-obra-note" id="mesas-pacote-meta" style="margin:0;flex:1 1 100%"></p>
+            <button type="button" class="btn-ghost btn-strong" id="mesas-pacote-mesclar">Mesclar na mesa em uso</button>
+            <button type="button" class="btn-ghost" id="mesas-pacote-nova">Criar mesa nova</button>
+            <button type="button" class="btn-reset" id="mesas-pacote-cancelar">Cancelar</button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -8410,7 +8501,16 @@
         } catch (e) {}
       }
     } else if (o.dadosIniciais && typeof o.dadosIniciais === 'object') {
+      // Vindo de backup ou link: o nome escolhido vale também dentro do estado
       gavetaDados = Object.assign({}, o.dadosIniciais);
+      CHAVES_SO_DO_PROPRIO_PERFIL.forEach(function (k) { delete gavetaDados[k]; });
+      try {
+        var stIni = JSON.parse(gavetaDados['forjador-calc-v5'] || '{}') || {};
+        stIni.nomePersonagem = nome;
+        nv = Math.max(1, Math.min(20, Math.floor(num(stIni.nivelForjador, 1))));
+        arq = stIni.arquetipoForjador || 'geral';
+        gavetaDados['forjador-calc-v5'] = JSON.stringify(stIni);
+      } catch (e) {}
     } else {
       var baseState = typeof estadoPadrao === 'function' ? estadoPadrao() : { nivelForjador: 1, arquetipoForjador: 'geral' };
       baseState.nomePersonagem = nome;
@@ -8443,7 +8543,9 @@
     var id = 'mesa_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5);
     var mesa = { id: id, nome: nome, criadaEm: new Date().toISOString() };
     var dadosMesa = {};
-    if (o.copiarAtual) {
+    if (o.dados && typeof o.dados === 'object') {
+      dadosMesa = Object.assign({}, o.dados);
+    } else if (o.copiarAtual) {
       dadosMesa = extrairChavesAtivas(st, CHAVES_MESA);
     }
     _stSet(st, gavetaMesaKey(id), JSON.stringify(dadosMesa));
@@ -8810,7 +8912,12 @@
     };
   }
   // Regras puras de validação, sanitização e mesclagem de Backup (.json) e Lista compartilhada
-  var BACKUP_SCHEMA_V = 3;
+  // v4 (v9.0): perfis[] e mesas[] com checksum próprio. A raiz continua igual à do v3
+  // (personagem ativo + mesa dele), então um arquivo v4 ainda abre na v8.9.
+  var BACKUP_SCHEMA_V = 4;
+  var SECOES_DE_MESA = ['regrasCasa', 'homebrewMateriais', 'homebrewEquips'];
+  var SECOES_DO_NAVEGADOR = ['preferenciasCartao'];
+  var ARSENAL_ESTADOS = ['equipado', 'mochila', 'guardado'];
 
   function gerarChecksumBackup(limpo) {
     var payload = [];
@@ -8910,14 +9017,21 @@
       if (maxDado !== '∞' && DUR_ESCALA.indexOf(atualDado) > DUR_ESCALA.indexOf(maxDado)) {
         atualDado = maxDado;
       }
-      out.push({
+      var item = {
         id: (typeof it.id === 'string' && it.id) ? it.id : ('dur_' + out.length + '_' + Math.random().toString(36).slice(2, 6)),
         nome: nome,
         maxDado: maxDado,
         atualDado: atualDado,
         snap: typeof it.snap === 'string' ? it.snap : '',
         oleoDias: Math.max(0, Math.min(7, Math.floor(num(it.oleoDias, 0))))
-      });
+      };
+      // Campos do Arsenal (Etapa 4) já aceitos desde o Backup v4. Só entram se
+      // vierem preenchidos, para não mudar o checksum de backups antigos.
+      if (ARSENAL_ESTADOS.indexOf(it.estado) !== -1) item.estado = it.estado;
+      if (it.pesoKg != null && num(it.pesoKg, -1) >= 0) item.pesoKg = Math.round(num(it.pesoKg, 0) * 100) / 100;
+      if (typeof it.origem === 'string' && it.origem.trim()) item.origem = it.origem.trim().slice(0, 80);
+      if (it.sintonizado === true) item.sintonizado = true;
+      out.push(item);
     });
     return out;
   }
@@ -9264,8 +9378,21 @@
       }
     }
 
+    var multi = lerPerfisEMesasDoBackup(data);
+    if (multi.mismatches) {
+      avisoVersao = (avisoVersao ? avisoVersao + ' ' : '') + 'Aviso: ' + multi.mismatches +
+        (multi.mismatches === 1 ? ' personagem ou mesa tem checksum diferente' : ' personagens ou mesas têm checksum diferente') +
+        ' (o arquivo pode ter sido editado à mão).';
+    }
+
     return {
       ok: true,
+      tipo: data.tipo === 'pacote-mesa' ? 'pacote-mesa' : 'backup',
+      escopo: typeof data.escopo === 'string' ? data.escopo : '',
+      mesaNome: typeof data.mesaNome === 'string' ? data.mesaNome.trim().slice(0, 60) : '',
+      perfis: multi.perfis,
+      mesas: multi.mesas,
+      perfilAtivoId: typeof data.perfilAtivoId === 'string' ? data.perfilAtivoId : '',
       versaoBackup: versaoBackup,
       versaoApp: typeof data.versaoApp === 'string' ? data.versaoApp : '',
       exportadoEm: typeof data.exportadoEm === 'string' ? data.exportadoEm : '',
@@ -9385,6 +9512,296 @@
       res.notasOficina = { texto: txtMerged.slice(0, 8000), lembretes: lemMerged };
     }
     return res;
+  }
+
+  // ---------- Backup v4: personagens e mesas guardados nas gavetas ----------
+
+  function _secoesDoBackup() {
+    var m = {};
+    BACKUP_SECOES.forEach(function (d) { m[d.key] = true; });
+    return m;
+  }
+
+  // Gaveta (texto cru do localStorage) → seções do backup. Só as seções que o
+  // backup conhece; Ponto de Recuperação, aba ativa e assinatura ficam de fora.
+  function gavetaParaDados(gaveta, chaves) {
+    var secoes = _secoesDoBackup();
+    var out = {};
+    var g = gaveta && typeof gaveta === 'object' ? gaveta : {};
+    (chaves || []).forEach(function (def) {
+      if (!def.secao || !secoes[def.secao]) return;
+      var raw = g[def.key];
+      if (raw == null || raw === '') return;
+      if (def.secao === 'estoquePolvora') {
+        out.estoquePolvora = Math.max(0, Math.floor(num(raw, 0)));
+        return;
+      }
+      try { out[def.secao] = JSON.parse(raw); } catch (e) {}
+    });
+    return out;
+  }
+
+  // Seções do backup → gaveta, no mesmo formato que a tela grava cada chave
+  function dadosParaGaveta(dados, chaves) {
+    var secoes = _secoesDoBackup();
+    var out = {};
+    var d = dados && typeof dados === 'object' ? dados : {};
+    (chaves || []).forEach(function (def) {
+      if (!def.secao || !secoes[def.secao] || !(def.secao in d) || d[def.secao] == null) return;
+      out[def.key] = def.secao === 'estoquePolvora' ? String(d.estoquePolvora) : JSON.stringify(d[def.secao]);
+    });
+    return out;
+  }
+
+  function soSecoesDoPerfil(dados) {
+    var out = Object.assign({}, dados || {});
+    SECOES_DE_MESA.concat(SECOES_DO_NAVEGADOR).forEach(function (k) { delete out[k]; });
+    return out;
+  }
+
+  function soSecoesDaMesa(dados) {
+    var out = {};
+    var d = dados || {};
+    SECOES_DE_MESA.forEach(function (k) { if (k in d) out[k] = d[k]; });
+    return out;
+  }
+
+  function _lerGaveta(st, key) {
+    try {
+      var raw = typeof st.getItem === 'function' ? st.getItem(key) : st[key];
+      return JSON.parse(raw || '{}') || {};
+    } catch (e) { return {}; }
+  }
+
+  // escopo: 'perfil' (só o ativo), 'mesa' (todos da mesa do ativo) ou 'tudo'.
+  // O ativo vem do snapshot em memória, que é mais novo que o storage.
+  function montarBackupV4(st, snapAtivo, escopo, extras) {
+    var ex = extras || {};
+    var indice = lerIndicePerfis(st) || criarIndiceInicial(st).indice;
+    var ativoId = indice.perfilAtivoId;
+    var mesaAtivaId = indice.mesaAtivaId;
+    var esc = escopo === 'perfil' || escopo === 'mesa' ? escopo : 'tudo';
+    var perfisSel = indice.perfis.filter(function (p) {
+      if (esc === 'perfil') return p.id === ativoId;
+      if (esc === 'mesa') return p.mesaId === mesaAtivaId;
+      return true;
+    });
+    var mesaIds = {};
+    perfisSel.forEach(function (p) { mesaIds[p.mesaId] = true; });
+    var mesasSel = indice.mesas.filter(function (m) { return esc === 'tudo' || mesaIds[m.id]; });
+
+    var perfis = perfisSel.map(function (p) {
+      var dados = p.id === ativoId
+        ? soSecoesDoPerfil(snapAtivo)
+        : gavetaParaDados(_lerGaveta(st, gavetaPerfilKey(p.id)), CHAVES_PERFIL);
+      var limpo = soSecoesDoPerfil(sanitizarBackup(dados));
+      return {
+        id: p.id, nome: p.nome, cor: p.cor, nivel: p.nivel, arquetipo: p.arquetipo, mesaId: p.mesaId,
+        checksum: gerarChecksumBackup(limpo), dados: limpo
+      };
+    });
+    var mesas = mesasSel.map(function (m) {
+      var dados = m.id === mesaAtivaId
+        ? soSecoesDaMesa(snapAtivo)
+        : gavetaParaDados(_lerGaveta(st, gavetaMesaKey(m.id)), CHAVES_MESA);
+      var limpo = soSecoesDaMesa(sanitizarBackup(dados));
+      return { id: m.id, nome: m.nome, checksum: gerarChecksumBackup(limpo), dados: limpo };
+    });
+
+    var snap = snapAtivo || {};
+    return Object.assign({
+      app: APP_ID,
+      v: APP_LINK_V,
+      versaoBackup: BACKUP_SCHEMA_V,
+      escopo: esc,
+      versaoApp: ex.versaoApp || '',
+      exportadoEm: ex.exportadoEm || new Date().toISOString(),
+      perfilMeta: perfilMetaAtual(snap, { id: ativoId, atualizadoEm: ex.exportadoEm }),
+      checksum: gerarChecksumBackup(sanitizarBackup(snap)),
+      perfilAtivoId: ativoId,
+      mesaAtivaId: mesaAtivaId,
+      perfis: perfis,
+      mesas: mesas
+    }, snap);
+  }
+
+  function lerPerfisEMesasDoBackup(data) {
+    var perfis = [];
+    var mesas = [];
+    var mismatches = 0;
+    function statusChecksum(item, limpo) {
+      if (typeof item.checksum !== 'string' || !item.checksum) return 'ausente';
+      var ok = item.checksum.trim().toLowerCase() === gerarChecksumBackup(limpo);
+      if (!ok) mismatches++;
+      return ok ? 'ok' : 'mismatch';
+    }
+    if (data && Array.isArray(data.mesas)) {
+      data.mesas.forEach(function (m, i) {
+        if (!m || typeof m !== 'object' || !m.dados || typeof m.dados !== 'object') return;
+        var limpo = soSecoesDaMesa(sanitizarBackup(m.dados));
+        mesas.push({
+          id: typeof m.id === 'string' && m.id ? m.id : 'mesa_bk_' + i,
+          nome: typeof m.nome === 'string' && m.nome.trim() ? m.nome.trim().slice(0, 60) : 'Mesa ' + (i + 1),
+          checksumStatus: statusChecksum(m, limpo),
+          limpo: limpo
+        });
+      });
+    }
+    if (data && Array.isArray(data.perfis)) {
+      data.perfis.forEach(function (p, i) {
+        if (!p || typeof p !== 'object' || !p.dados || typeof p.dados !== 'object') return;
+        var limpo = soSecoesDoPerfil(sanitizarBackup(p.dados));
+        if (!Object.keys(limpo).length) return;
+        var st = limpo.state || {};
+        var nome = typeof p.nome === 'string' && p.nome.trim() ? p.nome.trim()
+          : (typeof st.nomePersonagem === 'string' && st.nomePersonagem.trim() ? st.nomePersonagem.trim() : 'Personagem ' + (i + 1));
+        perfis.push({
+          id: typeof p.id === 'string' && p.id ? p.id : 'perfil_bk_' + i,
+          nome: nome.slice(0, 60),
+          cor: typeof p.cor === 'string' ? p.cor : 'ouro',
+          nivel: Math.max(1, Math.min(20, Math.floor(num(p.nivel != null ? p.nivel : st.nivelForjador, 1)))),
+          arquetipo: typeof p.arquetipo === 'string' && p.arquetipo ? p.arquetipo : (st.arquetipoForjador || 'geral'),
+          mesaId: typeof p.mesaId === 'string' ? p.mesaId : '',
+          checksumStatus: statusChecksum(p, limpo),
+          limpo: limpo
+        });
+      });
+    }
+    return { perfis: perfis, mesas: mesas, mismatches: mismatches };
+  }
+
+  function _novoIdLocal(prefixo) {
+    return prefixo + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5);
+  }
+
+  // Traz personagens de um backup v4 para o navegador. Por padrão, quem já existe
+  // (mesmo id) vira cópia; com substituir, a gaveta existente é trocada.
+  function importarPerfisDoBackup(st, val, idsSelecionados, opcoes) {
+    var op = opcoes || {};
+    var indice = lerIndicePerfis(st) || criarIndiceInicial(st).indice;
+    var sel = {};
+    (idsSelecionados || []).forEach(function (id) { sel[id] = true; });
+    var res = { ok: true, criados: [], substituidos: [], mesasCriadas: [], ignorados: [], precisaRecarregar: false };
+    var mesaMap = {};
+
+    function mesaLocalPara(mesaBackupId) {
+      if (mesaBackupId in mesaMap) return mesaMap[mesaBackupId];
+      var bm = (val.mesas || []).filter(function (m) { return m.id === mesaBackupId; })[0];
+      var local = indice.mesas.filter(function (m) { return m.id === mesaBackupId; })[0];
+      var destino = indice.mesaAtivaId;
+      if (local) {
+        destino = local.id;
+        if (op.substituir && bm) {
+          var gm = dadosParaGaveta(bm.limpo, CHAVES_MESA);
+          _stSet(st, gavetaMesaKey(local.id), JSON.stringify(gm));
+          if (local.id === indice.mesaAtivaId) {
+            aplicarChavesAtivas(st, gm, CHAVES_MESA);
+            res.precisaRecarregar = true;
+          }
+        }
+      } else if (bm && indice.mesas.length < MAX_MESAS) {
+        var nova = { id: _novoIdLocal('mesa_'), nome: bm.nome, criadaEm: new Date().toISOString() };
+        _stSet(st, gavetaMesaKey(nova.id), JSON.stringify(dadosParaGaveta(bm.limpo, CHAVES_MESA)));
+        indice.mesas.push(nova);
+        res.mesasCriadas.push(nova.nome);
+        destino = nova.id;
+      }
+      mesaMap[mesaBackupId] = destino;
+      return destino;
+    }
+
+    (val.perfis || []).forEach(function (p) {
+      if (!sel[p.id]) return;
+      var gaveta = dadosParaGaveta(p.limpo, CHAVES_PERFIL);
+      var local = indice.perfis.filter(function (x) { return x.id === p.id; })[0];
+      var cor = PERFIL_CORES.some(function (c) { return c.id === p.cor; }) ? p.cor : 'ouro';
+      var agora = new Date().toISOString();
+      if (local && op.substituir) {
+        // Mantém a mesa local: trocar a mesa do ativo aqui deixaria as chaves de mesa erradas
+        _stSet(st, gavetaPerfilKey(local.id), JSON.stringify(gaveta));
+        if (local.id === indice.perfilAtivoId) {
+          aplicarChavesAtivas(st, gaveta, CHAVES_PERFIL);
+          res.precisaRecarregar = true;
+        }
+        local.nome = p.nome;
+        local.cor = cor;
+        local.nivel = p.nivel;
+        local.arquetipo = p.arquetipo;
+        local.atualizadoEm = agora;
+        res.substituidos.push(p.nome);
+        return;
+      }
+      if (indice.perfis.length >= MAX_PERFIS) {
+        res.ignorados.push(p.nome);
+        return;
+      }
+      var mesaId = mesaLocalPara(p.mesaId);
+      var id = local ? _novoIdLocal('perf_') : p.id;
+      var nome = local ? (p.nome + ' (cópia)').slice(0, 60) : p.nome;
+      try {
+        var est = JSON.parse(gaveta['forjador-calc-v5'] || '{}') || {};
+        est.nomePersonagem = nome;
+        gaveta['forjador-calc-v5'] = JSON.stringify(est);
+      } catch (e) {}
+      _stSet(st, gavetaPerfilKey(id), JSON.stringify(gaveta));
+      indice.perfis.push({
+        id: id, mesaId: mesaId, nome: nome, cor: cor, nivel: p.nivel, arquetipo: p.arquetipo,
+        criadoEm: agora, atualizadoEm: agora
+      });
+      res.criados.push(nome);
+    });
+    gravarIndicePerfis(st, indice);
+    res.indice = indice;
+    return res;
+  }
+
+  // Pacote da Mesa: só Regras da Casa e Homebrew, para mandar no Discord da mesa
+  function montarPacoteMesa(snapAtivo, mesaNome, extras) {
+    var ex = extras || {};
+    var limpo = soSecoesDaMesa(sanitizarBackup(soSecoesDaMesa(snapAtivo)));
+    return Object.assign({
+      app: APP_ID,
+      v: APP_LINK_V,
+      tipo: 'pacote-mesa',
+      versaoBackup: BACKUP_SCHEMA_V,
+      versaoApp: ex.versaoApp || '',
+      exportadoEm: ex.exportadoEm || new Date().toISOString(),
+      mesaNome: typeof mesaNome === 'string' ? mesaNome.slice(0, 60) : '',
+      checksum: gerarChecksumBackup(limpo)
+    }, limpo);
+  }
+
+  // Link de personagem (?p=): só as seções do personagem, sem mesa nem cartão
+  function montarPacotePerfilLink(meta, dados) {
+    var m = meta || {};
+    return {
+      app: APP_ID,
+      v: APP_LINK_V,
+      tipo: 'perfil',
+      nome: typeof m.nome === 'string' ? m.nome.slice(0, 60) : '',
+      cor: typeof m.cor === 'string' ? m.cor : 'ouro',
+      dados: soSecoesDoPerfil(sanitizarBackup(dados))
+    };
+  }
+
+  function validarPacotePerfilLink(obj) {
+    if (!obj || typeof obj !== 'object' || obj.app !== APP_ID || obj.tipo !== 'perfil' || !obj.dados) {
+      return { ok: false, erro: 'Este link não traz um personagem da Calculadora do Forjador.' };
+    }
+    var limpo = soSecoesDoPerfil(sanitizarBackup(obj.dados));
+    if (!Object.keys(limpo).length) return { ok: false, erro: 'O link de personagem está vazio.' };
+    var st = limpo.state || {};
+    var nome = (typeof obj.nome === 'string' && obj.nome.trim()) ? obj.nome.trim()
+      : ((typeof st.nomePersonagem === 'string' && st.nomePersonagem.trim()) ? st.nomePersonagem.trim() : 'Personagem do link');
+    return {
+      ok: true,
+      nome: nome.slice(0, 60),
+      cor: typeof obj.cor === 'string' ? obj.cor : 'ouro',
+      nivel: Math.max(1, Math.min(20, Math.floor(num(st.nivelForjador, 1)))),
+      arquetipo: st.arquetipoForjador || 'geral',
+      saldoPo: limpo.carteira ? carteiraParaPc(limpo.carteira) / 100 : 0,
+      limpo: limpo
+    };
   }
   function attachComboClear(wrap, input, onClear) {
     var btn = document.createElement('button');
@@ -9855,6 +10272,8 @@
       var dup = botaoPerfil('Duplicar', 'btn-ghost', function () { duplicarPerfil(p); }, 'Cria uma cópia com os mesmos dados (útil para testar uma build)');
       dup.disabled = cheio;
       acoes.appendChild(dup);
+      acoes.appendChild(botaoPerfil('Link', 'btn-ghost', function () { copiarLinkPerfil(p, ativo); },
+        'Copia um link que abre este personagem em outro navegador ou celular'));
 
       var exc = botaoPerfil('Excluir', 'btn-ghost', function () { abrirConfirmaExclusao(card, p); });
       if (ativo) {
@@ -10130,6 +10549,185 @@
       var res = restaurarPerfilExcluido(localStorage);
       showToast(res.ok ? res.perfil.nome + ' voltou.' : res.erro);
       renderPerfisUi();
+    });
+  }
+
+  // ---------- Link de personagem (?p=) ----------
+  var LINK_PERFIL_MAX = 8000;
+
+  function bytesParaBase64Url(bytes) {
+    var bin = '';
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  function base64UrlParaBytes(txt) {
+    var s = String(txt).replace(/-/g, '+').replace(/_/g, '/');
+    while (s.length % 4) s += '=';
+    var bin = atob(s);
+    var out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  function comprimirParaLink(texto) {
+    var fluxo = new Blob([texto]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+    return new Response(fluxo).arrayBuffer().then(function (buf) { return bytesParaBase64Url(new Uint8Array(buf)); });
+  }
+
+  function descomprimirDoLink(txt) {
+    var fluxo = new Blob([base64UrlParaBytes(txt)]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+    return new Response(fluxo).text();
+  }
+
+  function dadosDoPerfil(p, ativo) {
+    if (ativo) return soSecoesDoPerfil(coletarSnapshotAtual());
+    var gaveta = {};
+    try { gaveta = JSON.parse(localStorage.getItem(gavetaPerfilKey(p.id)) || '{}') || {}; } catch (e) {}
+    return gavetaParaDados(gaveta, CHAVES_PERFIL);
+  }
+
+  function copiarLinkPerfil(p, ativo) {
+    if (typeof CompressionStream === 'undefined') {
+      showToast('Este navegador não gera link de personagem. Use o Backup .json (só este personagem).', '', null, 6000);
+      return;
+    }
+    if (ativo) descarregarSalvamentosPendentes();
+    var pacote = montarPacotePerfilLink({ nome: p.nome, cor: p.cor }, dadosDoPerfil(p, ativo));
+    comprimirParaLink(JSON.stringify(pacote)).then(function (cod) {
+      var url = window.location.href.split('#')[0].split('?')[0] + '?p=' + cod;
+      if (url.length > LINK_PERFIL_MAX) {
+        showToast('O link de ' + p.nome + ' ficaria grande demais (' + Math.round(url.length / 1000) + ' mil caracteres). Use o Backup .json com "Só ' + p.nome + '".', '', null, 8000);
+        return;
+      }
+      return copiarTexto(url).then(function () {
+        showToast('Link de ' + p.nome + ' copiado. Quem abrir pode importar como personagem novo.');
+      });
+    }).catch(function () {
+      showToast('Não foi possível gerar o link. Use o Backup .json.');
+    });
+  }
+
+  var perfilRecebido = null;
+  var recebidoBox = document.getElementById('perfis-recebido');
+
+  function mostrarPerfilRecebido(val) {
+    perfilRecebido = val;
+    if (!recebidoBox) return;
+    document.getElementById('perfis-recebido-meta').textContent = [val.nome, 'Nv ' + val.nivel,
+      ARQ_LABEL[val.arquetipo] || val.arquetipo, fmtPo(val.saldoPo)].join(' · ');
+    recebidoBox.hidden = false;
+    abrirPerfisDialog({ aba: 'perfis' });
+  }
+
+  if (recebidoBox) {
+    document.getElementById('perfis-recebido-importar').addEventListener('click', function () {
+      if (!perfilRecebido || !abaPodeGravar()) return;
+      var res = criarNovoPerfilNoStorage(localStorage, {
+        nome: perfilRecebido.nome, cor: perfilRecebido.cor,
+        dadosIniciais: dadosParaGaveta(perfilRecebido.limpo, CHAVES_PERFIL)
+      });
+      if (!res.ok) { showToast(res.erro); return; }
+      perfilRecebido = null;
+      recebidoBox.hidden = true;
+      renderPerfisUi();
+      showToast(res.perfil.nome + ' entrou como personagem novo.', 'Usar agora', function () {
+        fecharPerfisDialog();
+        trocarPerfilComSeguranca(res.perfil.id);
+      }, 10000);
+    });
+    document.getElementById('perfis-recebido-ignorar').addEventListener('click', function () {
+      perfilRecebido = null;
+      recebidoBox.hidden = true;
+    });
+  }
+
+  // Abre o link ?p= depois que todos os scripts rodaram (a promessa resolve depois do boot)
+  (function receberLinkPerfil() {
+    var q = window.location.search || '';
+    var m = /[?&]p=([^&#]+)/.exec(q);
+    if (!m) return;
+    try {
+      var resto = q.replace(/([?&])p=[^&#]*&?/, '$1').replace(/[?&]$/, '');
+      history.replaceState(null, '', window.location.pathname + resto + window.location.hash);
+    } catch (e) {}
+    if (typeof DecompressionStream === 'undefined') {
+      setTimeout(function () { showToast('Este navegador não abre link de personagem. Peça o Backup .json.', '', null, 6000); }, 0);
+      return;
+    }
+    descomprimirDoLink(m[1]).then(function (txt) {
+      var val = validarPacotePerfilLink(JSON.parse(txt));
+      if (!val.ok) { showToast(val.erro); return; }
+      mostrarPerfilRecebido(val);
+    }).catch(function () {
+      showToast('O link de personagem está quebrado ou incompleto.');
+    });
+  })();
+
+  // ---------- Pacote da Mesa ----------
+  var pacoteFile = document.getElementById('mesas-pacote-file');
+  var pacoteBox = document.getElementById('mesas-pacote-box');
+  var pacotePendente = null;
+
+  function nomeMesaAtiva() {
+    var indice = indiceAtual();
+    return indice ? nomeMesa(indice, indice.mesaAtivaId) : 'Mesa';
+  }
+
+  if (pacoteFile) {
+    document.getElementById('mesas-pacote-export').addEventListener('click', function () {
+      var nome = nomeMesaAtiva();
+      var pacote = montarPacoteMesa(coletarSnapshotAtual(), nome, {
+        versaoApp: typeof NOVIDADES_VERSAO !== 'undefined' ? NOVIDADES_VERSAO : ''
+      });
+      var arq = 'pacote-mesa-' + slugArquivo(nome) + '.json';
+      baixarArquivoJson(pacote, arq);
+      showToast('Pacote da mesa exportado (' + arq + '). Mande no Discord da mesa.');
+    });
+    document.getElementById('mesas-pacote-import').addEventListener('click', function () { pacoteFile.click(); });
+    pacoteFile.addEventListener('change', function () {
+      var file = pacoteFile.files && pacoteFile.files[0];
+      pacoteFile.value = '';
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        var val;
+        try { val = validarBackup(JSON.parse(String(reader.result || ''))); } catch (e) { val = { ok: false, erro: 'Não foi possível ler o arquivo (JSON inválido).' }; }
+        if (!val.ok) { showToast(val.erro); return; }
+        var secoes = val.secoes.filter(function (s) { return SECOES_DE_MESA.indexOf(s.key) !== -1; });
+        if (!secoes.length) { showToast('Este arquivo não tem Regras da Casa nem Homebrew.'); return; }
+        pacotePendente = { val: val, chaves: secoes.map(function (s) { return s.key; }) };
+        document.getElementById('mesas-pacote-meta').textContent = (val.mesaNome || 'Pacote sem nome') + ': ' +
+          secoes.map(function (s) { return s.label + ' (' + s.resumo + ')'; }).join(' · ');
+        pacoteBox.hidden = false;
+      };
+      reader.readAsText(file);
+    });
+    document.getElementById('mesas-pacote-cancelar').addEventListener('click', function () {
+      pacotePendente = null;
+      pacoteBox.hidden = true;
+    });
+    document.getElementById('mesas-pacote-mesclar').addEventListener('click', function () {
+      if (!pacotePendente || !abaPodeGravar()) return;
+      var sel = {};
+      pacotePendente.chaves.forEach(function (k) { sel[k] = true; });
+      var anterior = coletarSnapshotAtual();
+      aplicarDadosBackup(mesclarBackup(anterior, pacotePendente.val.limpo, sel));
+      pacotePendente = null;
+      pacoteBox.hidden = true;
+      showToast('Pacote mesclado na mesa em uso.', 'Desfazer', function () { aplicarDadosBackup(anterior); }, 8000);
+    });
+    document.getElementById('mesas-pacote-nova').addEventListener('click', function () {
+      if (!pacotePendente || !abaPodeGravar()) return;
+      var res = criarNovaMesaNoStorage(localStorage, {
+        nome: pacotePendente.val.mesaNome || 'Mesa importada',
+        dados: dadosParaGaveta(soSecoesDaMesa(pacotePendente.val.limpo), CHAVES_MESA)
+      });
+      if (!res.ok) { showToast(res.erro); return; }
+      pacotePendente = null;
+      pacoteBox.hidden = true;
+      renderPerfisUi();
+      showToast('Mesa ' + res.mesa.nome + ' criada com o pacote. Mova ou crie personagens nela.');
     });
   }
 
@@ -20407,35 +21005,79 @@
     renderForjadorRef();
   }
 
+  function baixarArquivoJson(obj, nomeArquivo) {
+    var blob = new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = nomeArquivo;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
+  function dataParaNomeArquivo(d) {
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+  function slugArquivo(txt) {
+    return normalizeSearch(String(txt || '')).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'mesa';
+  }
+
+  var backupExportDlg = document.getElementById('backup-export-dialog');
+
+  function exportarBackupEscopo(escopo) {
+    var agora = new Date();
+    var iso = agora.toISOString();
+    descarregarSalvamentosPendentes();
+    if (!window._storageFrozen) sincronizarMetaPerfilAtivo(localStorage);
+    var payload = montarBackupV4(localStorage, coletarSnapshotAtual(), escopo, {
+      versaoApp: typeof NOVIDADES_VERSAO !== 'undefined' ? NOVIDADES_VERSAO : '',
+      exportadoEm: iso
+    });
+    var sufixo = escopo === 'perfil' ? '-' + slugArquivo(payload.perfilMeta && payload.perfilMeta.nome)
+      : (escopo === 'mesa' ? '-mesa' : '');
+    var nomeArq = 'calculadora-forjador-backup' + sufixo + '-' + dataParaNomeArquivo(agora) + '.json';
+    baixarArquivoJson(payload, nomeArq);
+    safeStorageSet(ULTIMO_BACKUP_KEY, iso);
+    renderUltimoBackupMeta();
+    var qtd = payload.perfis.length;
+    showToast('Backup exportado com ' + qtd + (qtd === 1 ? ' personagem' : ' personagens') + ' (' + nomeArq + ').');
+  }
+
+  function fecharExportDialog() {
+    if (backupExportDlg && backupExportDlg.open && backupExportDlg.close) backupExportDlg.close();
+  }
+
   if (backupExportBtn) {
     backupExportBtn.addEventListener('click', function () {
-      var agora = new Date();
-      var iso = agora.toISOString();
-      var dataNome = agora.getFullYear() + '-' + String(agora.getMonth() + 1).padStart(2, '0') + '-' + String(agora.getDate()).padStart(2, '0');
-      var snap = coletarSnapshotAtual();
-      var limpoExport = sanitizarBackup(snap);
-      var payload = Object.assign({
-        app: APP_ID,
-        v: APP_LINK_V,
-        versaoBackup: BACKUP_SCHEMA_V,
-        versaoApp: typeof NOVIDADES_VERSAO !== 'undefined' ? NOVIDADES_VERSAO : '',
-        exportadoEm: iso,
-        perfilMeta: typeof perfilMetaAtual === 'function' ? perfilMetaAtual(snap, { atualizadoEm: iso }) : null,
-        checksum: typeof gerarChecksumBackup === 'function' ? gerarChecksumBackup(limpoExport) : ''
-      }, snap);
-      var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-      var url = URL.createObjectURL(blob);
-      var a = document.createElement('a');
-      a.href = url;
-      a.download = 'calculadora-forjador-backup-' + dataNome + '.json';
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-      safeStorageSet(ULTIMO_BACKUP_KEY, iso);
-      renderUltimoBackupMeta();
-      showToast('Backup completo exportado (' + a.download + ').');
+      var indice = typeof localStorage !== 'undefined' ? lerIndicePerfis(localStorage) : null;
+      if (!indice || !backupExportDlg || (indice.perfis.length <= 1 && indice.mesas.length <= 1)) {
+        exportarBackupEscopo('tudo');
+        return;
+      }
+      var ativo = indice.perfis.filter(function (p) { return p.id === indice.perfilAtivoId; })[0];
+      var naMesa = indice.perfis.filter(function (p) { return p.mesaId === indice.mesaAtivaId; }).length;
+      var mesaAtiva = indice.mesas.filter(function (m) { return m.id === indice.mesaAtivaId; })[0];
+      document.getElementById('backup-escopo-perfil-label').textContent = 'Só ' + (ativo ? ativo.nome : 'este personagem');
+      document.getElementById('backup-escopo-mesa-label').textContent = (mesaAtiva ? mesaAtiva.nome : 'Esta mesa') +
+        ' (' + naMesa + (naMesa === 1 ? ' personagem)' : ' personagens)');
+      document.getElementById('backup-escopo-tudo-label').textContent = 'Tudo (' + indice.perfis.length + ' personagens, ' +
+        indice.mesas.length + (indice.mesas.length === 1 ? ' mesa)' : ' mesas)');
+      backupExportDlg.querySelector('input[name="backup-escopo"][value="tudo"]').checked = true;
+      if (backupExportDlg.showModal) backupExportDlg.showModal();
     });
+  }
+  if (backupExportDlg) {
+    document.getElementById('backup-export-go').addEventListener('click', function () {
+      var marcado = backupExportDlg.querySelector('input[name="backup-escopo"]:checked');
+      fecharExportDialog();
+      exportarBackupEscopo(marcado ? marcado.value : 'tudo');
+    });
+    document.getElementById('backup-export-cancel').addEventListener('click', fecharExportDialog);
+    document.getElementById('backup-export-close').addEventListener('click', fecharExportDialog);
+    backupExportDlg.addEventListener('click', function (ev) { if (ev.target === backupExportDlg) fecharExportDialog(); });
   }
 
   var pendingBackupVal = null;
@@ -20476,7 +21118,7 @@
     if (val.checksumStatus === 'ok') partesMeta.push('Integridade verificada');
     if (backupDlgMeta) {
       backupDlgMeta.textContent = partesMeta.length
-        ? partesMeta.join(' · ') + ' · escolha os blocos para importar'
+        ? partesMeta.join(' · ') + ' · escolha o que importar'
         : 'Escolha os blocos que deseja trazer do arquivo';
     }
     if (backupDlgWarn) {
@@ -20505,12 +21147,146 @@
       lbl.appendChild(meta);
       backupDlgList.appendChild(lbl);
     });
+    prepararDestinoImportacao(val);
     if (backupDlg.showModal) backupDlg.showModal();
     else backupDlg.setAttribute('open', '');
   }
 
+  // ---------- Destino da importação (v9.0) ----------
+  var destinoBox = document.getElementById('backup-import-destino');
+  var perfisImportBox = document.getElementById('backup-import-perfis');
+  var perfisImportList = document.getElementById('backup-import-perfis-list');
+  var substituirCb = document.getElementById('backup-import-substituir');
+  var aplicarNovoBtn = document.getElementById('backup-apply-novo');
+  var aplicarPerfisBtn = document.getElementById('backup-apply-perfis');
+
+  function destinoMarcado() {
+    var r = destinoBox ? destinoBox.querySelector('input[name="backup-destino"]:checked') : null;
+    return r ? r.value : 'atual';
+  }
+
+  function mostrarDestino(destino) {
+    var secoes = destino !== 'perfis';
+    ['backup-import-toolbar', 'backup-import-list'].forEach(function (id) {
+      var e = document.getElementById(id);
+      if (e) e.hidden = !secoes;
+    });
+    document.getElementById('backup-import-modos-nota').hidden = destino !== 'atual';
+    document.getElementById('backup-import-novo-nota').hidden = destino !== 'novo';
+    if (backupMergeBtn) backupMergeBtn.hidden = destino !== 'atual';
+    if (backupReplaceBtn) backupReplaceBtn.hidden = destino !== 'atual';
+    aplicarNovoBtn.hidden = destino !== 'novo';
+    aplicarPerfisBtn.hidden = destino !== 'perfis';
+    perfisImportBox.hidden = destino !== 'perfis';
+  }
+
+  function prepararDestinoImportacao(val) {
+    if (!destinoBox) return;
+    var indice = typeof localStorage !== 'undefined' ? lerIndicePerfis(localStorage) : null;
+    var ativo = indice ? indice.perfis.filter(function (p) { return p.id === indice.perfilAtivoId; })[0] : null;
+    document.getElementById('backup-destino-atual-label').textContent = 'No personagem atual' + (ativo ? ' (' + ativo.nome + ')' : '');
+    var temPerfis = val.perfis && val.perfis.length > 0;
+    var pacote = val.tipo === 'pacote-mesa';
+    destinoBox.hidden = pacote;
+    document.getElementById('backup-destino-novo-wrap').hidden = temPerfis || pacote;
+    document.getElementById('backup-destino-perfis-wrap').hidden = !temPerfis;
+    var padrao = temPerfis && val.perfis.length > 1 ? 'perfis' : 'atual';
+    destinoBox.querySelector('input[value="' + padrao + '"]').checked = true;
+    substituirCb.checked = false;
+
+    perfisImportList.innerHTML = '';
+    if (temPerfis) {
+      var existentes = {};
+      if (indice) indice.perfis.forEach(function (p) { existentes[p.id] = true; });
+      var nomesMesa = {};
+      (val.mesas || []).forEach(function (m) { nomesMesa[m.id] = m.nome; });
+      val.perfis.forEach(function (p) {
+        var lbl = document.createElement('label');
+        lbl.className = 'backup-import-row';
+        var left = document.createElement('span');
+        left.className = 'backup-import-row-left';
+        var cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.checked = true;
+        cb.setAttribute('data-perfil-bk', p.id);
+        var txt = document.createElement('span');
+        txt.textContent = p.nome + (existentes[p.id] ? ' (já existe aqui)' : '');
+        left.appendChild(cb);
+        left.appendChild(txt);
+        var meta = document.createElement('span');
+        meta.className = 'backup-import-row-meta';
+        var partes = ['Nv ' + p.nivel];
+        if (nomesMesa[p.mesaId]) partes.push(nomesMesa[p.mesaId]);
+        if (p.checksumStatus === 'mismatch') partes.push('checksum diferente');
+        meta.textContent = partes.join(' · ');
+        lbl.appendChild(left);
+        lbl.appendChild(meta);
+        perfisImportList.appendChild(lbl);
+      });
+    }
+    mostrarDestino(pacote ? 'atual' : padrao);
+  }
+
+  if (destinoBox) {
+    destinoBox.addEventListener('change', function () { mostrarDestino(destinoMarcado()); });
+
+    aplicarNovoBtn.addEventListener('click', function () {
+      if (!pendingBackupVal || !abaPodeGravar()) return;
+      var sel = lerSelecaoBackup();
+      var dados = {};
+      Object.keys(sel).forEach(function (k) { if (k in pendingBackupVal.limpo) dados[k] = pendingBackupVal.limpo[k]; });
+      dados = soSecoesDoPerfil(dados);
+      if (!Object.keys(dados).length) {
+        showToast('Marque ao menos um bloco do personagem (Regras da Casa e Homebrew ficam com a mesa).');
+        return;
+      }
+      var st0 = dados.state || {};
+      var nome = (pendingBackupVal.perfilMeta && pendingBackupVal.perfilMeta.nome) ||
+        (typeof st0.nomePersonagem === 'string' && st0.nomePersonagem.trim()) || 'Personagem importado';
+      var res = criarNovoPerfilNoStorage(localStorage, { nome: nome, dadosIniciais: dadosParaGaveta(dados, CHAVES_PERFIL) });
+      if (!res.ok) { showToast(res.erro); return; }
+      fecharBackupDialog();
+      renderPerfisUi();
+      showToast(res.perfil.nome + ' entrou como personagem novo.', 'Usar agora', function () {
+        trocarPerfilComSeguranca(res.perfil.id);
+      }, 10000);
+    });
+
+    aplicarPerfisBtn.addEventListener('click', function () {
+      if (!pendingBackupVal || !abaPodeGravar()) return;
+      var ids = [];
+      Array.prototype.forEach.call(perfisImportList.querySelectorAll('input[data-perfil-bk]'), function (cb) {
+        if (cb.checked) ids.push(cb.getAttribute('data-perfil-bk'));
+      });
+      if (!ids.length) {
+        showToast('Marque ao menos um personagem para importar.');
+        return;
+      }
+      var substituir = substituirCb.checked;
+      if (substituir) {
+        descarregarSalvamentosPendentes();
+        salvarPontoRecuperacao('Antes de importar personagens (Substituir)');
+        window._storageFrozen = true;
+      }
+      var res = importarPerfisDoBackup(localStorage, pendingBackupVal, ids, { substituir: substituir });
+      fecharBackupDialog();
+      if (res.precisaRecarregar) {
+        window.location.reload();
+        return;
+      }
+      window._storageFrozen = false;
+      renderPerfisUi();
+      var partes = [];
+      if (res.criados.length) partes.push(res.criados.length + (res.criados.length === 1 ? ' personagem novo' : ' personagens novos'));
+      if (res.substituidos.length) partes.push(res.substituidos.length + ' substituído' + (res.substituidos.length === 1 ? '' : 's'));
+      if (res.mesasCriadas.length) partes.push(res.mesasCriadas.length + (res.mesasCriadas.length === 1 ? ' mesa nova' : ' mesas novas'));
+      if (res.ignorados.length) partes.push(res.ignorados.length + ' ficaram de fora pelo limite de ' + MAX_PERFIS);
+      showToast('Importado: ' + (partes.join(', ') || 'nada') + '. Troque pelo seletor de personagem.', '', null, 8000);
+    });
+  }
+
   function executarImportacao(modo) {
-    if (!pendingBackupVal) return;
+    if (!pendingBackupVal || !abaPodeGravar()) return;
     var sel = lerSelecaoBackup();
     var chaves = Object.keys(sel);
     if (!chaves.length) {

@@ -230,6 +230,8 @@
       var dup = botaoPerfil('Duplicar', 'btn-ghost', function () { duplicarPerfil(p); }, 'Cria uma cópia com os mesmos dados (útil para testar uma build)');
       dup.disabled = cheio;
       acoes.appendChild(dup);
+      acoes.appendChild(botaoPerfil('Link', 'btn-ghost', function () { copiarLinkPerfil(p, ativo); },
+        'Copia um link que abre este personagem em outro navegador ou celular'));
 
       var exc = botaoPerfil('Excluir', 'btn-ghost', function () { abrirConfirmaExclusao(card, p); });
       if (ativo) {
@@ -505,6 +507,185 @@
       var res = restaurarPerfilExcluido(localStorage);
       showToast(res.ok ? res.perfil.nome + ' voltou.' : res.erro);
       renderPerfisUi();
+    });
+  }
+
+  // ---------- Link de personagem (?p=) ----------
+  var LINK_PERFIL_MAX = 8000;
+
+  function bytesParaBase64Url(bytes) {
+    var bin = '';
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  function base64UrlParaBytes(txt) {
+    var s = String(txt).replace(/-/g, '+').replace(/_/g, '/');
+    while (s.length % 4) s += '=';
+    var bin = atob(s);
+    var out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  function comprimirParaLink(texto) {
+    var fluxo = new Blob([texto]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+    return new Response(fluxo).arrayBuffer().then(function (buf) { return bytesParaBase64Url(new Uint8Array(buf)); });
+  }
+
+  function descomprimirDoLink(txt) {
+    var fluxo = new Blob([base64UrlParaBytes(txt)]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+    return new Response(fluxo).text();
+  }
+
+  function dadosDoPerfil(p, ativo) {
+    if (ativo) return soSecoesDoPerfil(coletarSnapshotAtual());
+    var gaveta = {};
+    try { gaveta = JSON.parse(localStorage.getItem(gavetaPerfilKey(p.id)) || '{}') || {}; } catch (e) {}
+    return gavetaParaDados(gaveta, CHAVES_PERFIL);
+  }
+
+  function copiarLinkPerfil(p, ativo) {
+    if (typeof CompressionStream === 'undefined') {
+      showToast('Este navegador não gera link de personagem. Use o Backup .json (só este personagem).', '', null, 6000);
+      return;
+    }
+    if (ativo) descarregarSalvamentosPendentes();
+    var pacote = montarPacotePerfilLink({ nome: p.nome, cor: p.cor }, dadosDoPerfil(p, ativo));
+    comprimirParaLink(JSON.stringify(pacote)).then(function (cod) {
+      var url = window.location.href.split('#')[0].split('?')[0] + '?p=' + cod;
+      if (url.length > LINK_PERFIL_MAX) {
+        showToast('O link de ' + p.nome + ' ficaria grande demais (' + Math.round(url.length / 1000) + ' mil caracteres). Use o Backup .json com "Só ' + p.nome + '".', '', null, 8000);
+        return;
+      }
+      return copiarTexto(url).then(function () {
+        showToast('Link de ' + p.nome + ' copiado. Quem abrir pode importar como personagem novo.');
+      });
+    }).catch(function () {
+      showToast('Não foi possível gerar o link. Use o Backup .json.');
+    });
+  }
+
+  var perfilRecebido = null;
+  var recebidoBox = document.getElementById('perfis-recebido');
+
+  function mostrarPerfilRecebido(val) {
+    perfilRecebido = val;
+    if (!recebidoBox) return;
+    document.getElementById('perfis-recebido-meta').textContent = [val.nome, 'Nv ' + val.nivel,
+      ARQ_LABEL[val.arquetipo] || val.arquetipo, fmtPo(val.saldoPo)].join(' · ');
+    recebidoBox.hidden = false;
+    abrirPerfisDialog({ aba: 'perfis' });
+  }
+
+  if (recebidoBox) {
+    document.getElementById('perfis-recebido-importar').addEventListener('click', function () {
+      if (!perfilRecebido || !abaPodeGravar()) return;
+      var res = criarNovoPerfilNoStorage(localStorage, {
+        nome: perfilRecebido.nome, cor: perfilRecebido.cor,
+        dadosIniciais: dadosParaGaveta(perfilRecebido.limpo, CHAVES_PERFIL)
+      });
+      if (!res.ok) { showToast(res.erro); return; }
+      perfilRecebido = null;
+      recebidoBox.hidden = true;
+      renderPerfisUi();
+      showToast(res.perfil.nome + ' entrou como personagem novo.', 'Usar agora', function () {
+        fecharPerfisDialog();
+        trocarPerfilComSeguranca(res.perfil.id);
+      }, 10000);
+    });
+    document.getElementById('perfis-recebido-ignorar').addEventListener('click', function () {
+      perfilRecebido = null;
+      recebidoBox.hidden = true;
+    });
+  }
+
+  // Abre o link ?p= depois que todos os scripts rodaram (a promessa resolve depois do boot)
+  (function receberLinkPerfil() {
+    var q = window.location.search || '';
+    var m = /[?&]p=([^&#]+)/.exec(q);
+    if (!m) return;
+    try {
+      var resto = q.replace(/([?&])p=[^&#]*&?/, '$1').replace(/[?&]$/, '');
+      history.replaceState(null, '', window.location.pathname + resto + window.location.hash);
+    } catch (e) {}
+    if (typeof DecompressionStream === 'undefined') {
+      setTimeout(function () { showToast('Este navegador não abre link de personagem. Peça o Backup .json.', '', null, 6000); }, 0);
+      return;
+    }
+    descomprimirDoLink(m[1]).then(function (txt) {
+      var val = validarPacotePerfilLink(JSON.parse(txt));
+      if (!val.ok) { showToast(val.erro); return; }
+      mostrarPerfilRecebido(val);
+    }).catch(function () {
+      showToast('O link de personagem está quebrado ou incompleto.');
+    });
+  })();
+
+  // ---------- Pacote da Mesa ----------
+  var pacoteFile = document.getElementById('mesas-pacote-file');
+  var pacoteBox = document.getElementById('mesas-pacote-box');
+  var pacotePendente = null;
+
+  function nomeMesaAtiva() {
+    var indice = indiceAtual();
+    return indice ? nomeMesa(indice, indice.mesaAtivaId) : 'Mesa';
+  }
+
+  if (pacoteFile) {
+    document.getElementById('mesas-pacote-export').addEventListener('click', function () {
+      var nome = nomeMesaAtiva();
+      var pacote = montarPacoteMesa(coletarSnapshotAtual(), nome, {
+        versaoApp: typeof NOVIDADES_VERSAO !== 'undefined' ? NOVIDADES_VERSAO : ''
+      });
+      var arq = 'pacote-mesa-' + slugArquivo(nome) + '.json';
+      baixarArquivoJson(pacote, arq);
+      showToast('Pacote da mesa exportado (' + arq + '). Mande no Discord da mesa.');
+    });
+    document.getElementById('mesas-pacote-import').addEventListener('click', function () { pacoteFile.click(); });
+    pacoteFile.addEventListener('change', function () {
+      var file = pacoteFile.files && pacoteFile.files[0];
+      pacoteFile.value = '';
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        var val;
+        try { val = validarBackup(JSON.parse(String(reader.result || ''))); } catch (e) { val = { ok: false, erro: 'Não foi possível ler o arquivo (JSON inválido).' }; }
+        if (!val.ok) { showToast(val.erro); return; }
+        var secoes = val.secoes.filter(function (s) { return SECOES_DE_MESA.indexOf(s.key) !== -1; });
+        if (!secoes.length) { showToast('Este arquivo não tem Regras da Casa nem Homebrew.'); return; }
+        pacotePendente = { val: val, chaves: secoes.map(function (s) { return s.key; }) };
+        document.getElementById('mesas-pacote-meta').textContent = (val.mesaNome || 'Pacote sem nome') + ': ' +
+          secoes.map(function (s) { return s.label + ' (' + s.resumo + ')'; }).join(' · ');
+        pacoteBox.hidden = false;
+      };
+      reader.readAsText(file);
+    });
+    document.getElementById('mesas-pacote-cancelar').addEventListener('click', function () {
+      pacotePendente = null;
+      pacoteBox.hidden = true;
+    });
+    document.getElementById('mesas-pacote-mesclar').addEventListener('click', function () {
+      if (!pacotePendente || !abaPodeGravar()) return;
+      var sel = {};
+      pacotePendente.chaves.forEach(function (k) { sel[k] = true; });
+      var anterior = coletarSnapshotAtual();
+      aplicarDadosBackup(mesclarBackup(anterior, pacotePendente.val.limpo, sel));
+      pacotePendente = null;
+      pacoteBox.hidden = true;
+      showToast('Pacote mesclado na mesa em uso.', 'Desfazer', function () { aplicarDadosBackup(anterior); }, 8000);
+    });
+    document.getElementById('mesas-pacote-nova').addEventListener('click', function () {
+      if (!pacotePendente || !abaPodeGravar()) return;
+      var res = criarNovaMesaNoStorage(localStorage, {
+        nome: pacotePendente.val.mesaNome || 'Mesa importada',
+        dados: dadosParaGaveta(soSecoesDaMesa(pacotePendente.val.limpo), CHAVES_MESA)
+      });
+      if (!res.ok) { showToast(res.erro); return; }
+      pacotePendente = null;
+      pacoteBox.hidden = true;
+      renderPerfisUi();
+      showToast('Mesa ' + res.mesa.nome + ' criada com o pacote. Mova ou crie personagens nela.');
     });
   }
 

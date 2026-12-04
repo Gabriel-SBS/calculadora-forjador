@@ -3312,3 +3312,32 @@
   .perfis-card-acoes select { max-width: 100%; flex: 1 1 140px; }
   .perfis-cor { width: 28px; height: 28px; }
 }
+
+/* v9.0 — Backup v4: escopo da exportação e destino da importação */
+.backup-destino {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+.backup-destino legend {
+  padding: 0 4px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+.backup-destino label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+  font-size: var(--fs-sm);
+  cursor: pointer;
+}
+.backup-destino label[hidden] { display: none; }
+.backup-substituir { margin-top: 8px; }

@@ -1945,15 +1945,28 @@
     </header>
     <div class="nov-body">
       <p class="backup-import-warn" id="backup-import-warn" hidden></p>
-      <div class="backup-import-toolbar">
+      <fieldset class="backup-destino" id="backup-import-destino" hidden>
+        <legend>Para onde vão os dados</legend>
+        <label id="backup-destino-atual-wrap"><input type="radio" name="backup-destino" value="atual" checked /> <span id="backup-destino-atual-label">No personagem atual</span></label>
+        <label id="backup-destino-novo-wrap"><input type="radio" name="backup-destino" value="novo" /> <span>Como personagem novo</span></label>
+        <label id="backup-destino-perfis-wrap"><input type="radio" name="backup-destino" value="perfis" /> <span>Como personagens separados</span></label>
+      </fieldset>
+      <div id="backup-import-perfis" hidden>
+        <div class="backup-import-list" id="backup-import-perfis-list"></div>
+        <label class="perfis-check backup-substituir"><input type="checkbox" id="backup-import-substituir" /> Substituir quem já existe neste navegador (sem marcar, entra como cópia)</label>
+      </div>
+      <p class="mao-obra-note" id="backup-import-novo-nota" style="margin:0 0 8px" hidden>Regras da Casa, Homebrew e preferências do Cartão ficam com a mesa e o navegador atuais.</p>
+      <div class="backup-import-toolbar" id="backup-import-toolbar">
         <button type="button" class="btn-reset" id="backup-sel-all">Marcar tudo</button>
         <button type="button" class="btn-reset" id="backup-sel-col">Só coleções</button>
       </div>
       <div class="backup-import-list" id="backup-import-list"></div>
-      <p class="mao-obra-note" style="margin:10px 0 0"><strong>Mesclar</strong> soma listas, estoques, receitas e homebrew sem apagar o que você já tem. <strong>Substituir</strong> troca os blocos marcados pelo conteúdo do arquivo. Em ambos os casos dá para desfazer logo após importar.</p>
+      <p class="mao-obra-note" id="backup-import-modos-nota" style="margin:10px 0 0"><strong>Mesclar</strong> soma listas, estoques, receitas e homebrew sem apagar o que você já tem. <strong>Substituir</strong> troca os blocos marcados pelo conteúdo do arquivo. Em ambos os casos dá para desfazer logo após importar.</p>
       <div class="backup-import-actions">
         <button type="button" class="btn-ghost btn-strong" id="backup-apply-merge">Mesclar selecionados</button>
         <button type="button" class="btn-ghost" id="backup-apply-replace">Substituir selecionados</button>
+        <button type="button" class="btn-ghost btn-strong" id="backup-apply-novo" hidden>Criar personagem</button>
+        <button type="button" class="btn-ghost btn-strong" id="backup-apply-perfis" hidden>Importar personagens</button>
         <button type="button" class="btn-reset" id="backup-apply-cancel">Cancelar</button>
       </div>
     </div>
@@ -1996,6 +2009,32 @@
   </div>
 </dialog>
 
+<dialog class="nov-dialog" id="backup-export-dialog" aria-labelledby="backup-export-title">
+  <div class="nov-card">
+    <header class="nov-head">
+      <div>
+        <h2 id="backup-export-title">Exportar backup</h2>
+        <p class="nov-sub">O arquivo também abre nas versões antigas da calculadora, que carregam o personagem em uso.</p>
+      </div>
+      <button type="button" class="nov-close" id="backup-export-close" aria-label="Fechar exportação" title="Fechar">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <div class="nov-body">
+      <fieldset class="backup-destino">
+        <legend>O que vai no arquivo</legend>
+        <label><input type="radio" name="backup-escopo" value="perfil" /> <span id="backup-escopo-perfil-label">Só este personagem</span></label>
+        <label><input type="radio" name="backup-escopo" value="mesa" /> <span id="backup-escopo-mesa-label">Esta mesa</span></label>
+        <label><input type="radio" name="backup-escopo" value="tudo" checked /> <span id="backup-escopo-tudo-label">Tudo</span></label>
+      </fieldset>
+      <div class="backup-import-actions">
+        <button type="button" class="btn-ghost btn-strong" id="backup-export-go">Baixar .json</button>
+        <button type="button" class="btn-reset" id="backup-export-cancel">Cancelar</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
 <dialog class="nov-dialog" id="perfis-dialog" aria-labelledby="perfis-title">
   <div class="nov-card">
     <header class="nov-head">
@@ -2014,6 +2053,14 @@
       </div>
 
       <div id="perfis-painel-perfis" role="tabpanel" aria-labelledby="perfis-aba-perfis">
+        <div class="diag-box" id="perfis-recebido" hidden>
+          <p class="diag-title">Personagem recebido por link</p>
+          <p class="mao-obra-note" id="perfis-recebido-meta" style="margin:0 0 8px"></p>
+          <div class="perfis-card-acoes">
+            <button type="button" class="btn-ghost btn-strong" id="perfis-recebido-importar">Importar como personagem novo</button>
+            <button type="button" class="btn-reset" id="perfis-recebido-ignorar">Ignorar</button>
+          </div>
+        </div>
         <form class="perfis-novo" id="perfis-novo-form">
           <input id="perfis-novo-nome" type="text" maxlength="60" placeholder="Nome do novo personagem" aria-label="Nome do novo personagem" />
           <select id="perfis-novo-mesa" aria-label="Mesa do novo personagem"></select>
@@ -2036,6 +2083,21 @@
         </form>
         <p class="mao-obra-note" id="mesas-limite" hidden></p>
         <div class="perfis-lista" id="mesas-lista"></div>
+        <div class="diag-box">
+          <p class="diag-title">Pacote da Mesa</p>
+          <p class="mao-obra-note" style="margin:0 0 8px">Só as Regras da Casa e o Homebrew da mesa em uso, para mandar no Discord e todo mundo jogar com as mesmas regras.</p>
+          <div class="perfis-card-acoes">
+            <button type="button" class="btn-ghost" id="mesas-pacote-export">Exportar pacote da mesa em uso</button>
+            <button type="button" class="btn-ghost" id="mesas-pacote-import">Importar pacote</button>
+            <input id="mesas-pacote-file" type="file" accept=".json,application/json" hidden />
+          </div>
+          <div class="perfis-confirma" id="mesas-pacote-box" hidden>
+            <p class="mao-obra-note" id="mesas-pacote-meta" style="margin:0;flex:1 1 100%"></p>
+            <button type="button" class="btn-ghost btn-strong" id="mesas-pacote-mesclar">Mesclar na mesa em uso</button>
+            <button type="button" class="btn-ghost" id="mesas-pacote-nova">Criar mesa nova</button>
+            <button type="button" class="btn-reset" id="mesas-pacote-cancelar">Cancelar</button>
+          </div>
+        </div>
       </div>
     </div>
   </div>

@@ -1,5 +1,10 @@
   // Regras puras de validação, sanitização e mesclagem de Backup (.json) e Lista compartilhada
-  var BACKUP_SCHEMA_V = 3;
+  // v4 (v9.0): perfis[] e mesas[] com checksum próprio. A raiz continua igual à do v3
+  // (personagem ativo + mesa dele), então um arquivo v4 ainda abre na v8.9.
+  var BACKUP_SCHEMA_V = 4;
+  var SECOES_DE_MESA = ['regrasCasa', 'homebrewMateriais', 'homebrewEquips'];
+  var SECOES_DO_NAVEGADOR = ['preferenciasCartao'];
+  var ARSENAL_ESTADOS = ['equipado', 'mochila', 'guardado'];
 
   function gerarChecksumBackup(limpo) {
     var payload = [];
@@ -99,14 +104,21 @@
       if (maxDado !== '∞' && DUR_ESCALA.indexOf(atualDado) > DUR_ESCALA.indexOf(maxDado)) {
         atualDado = maxDado;
       }
-      out.push({
+      var item = {
         id: (typeof it.id === 'string' && it.id) ? it.id : ('dur_' + out.length + '_' + Math.random().toString(36).slice(2, 6)),
         nome: nome,
         maxDado: maxDado,
         atualDado: atualDado,
         snap: typeof it.snap === 'string' ? it.snap : '',
         oleoDias: Math.max(0, Math.min(7, Math.floor(num(it.oleoDias, 0))))
-      });
+      };
+      // Campos do Arsenal (Etapa 4) já aceitos desde o Backup v4. Só entram se
+      // vierem preenchidos, para não mudar o checksum de backups antigos.
+      if (ARSENAL_ESTADOS.indexOf(it.estado) !== -1) item.estado = it.estado;
+      if (it.pesoKg != null && num(it.pesoKg, -1) >= 0) item.pesoKg = Math.round(num(it.pesoKg, 0) * 100) / 100;
+      if (typeof it.origem === 'string' && it.origem.trim()) item.origem = it.origem.trim().slice(0, 80);
+      if (it.sintonizado === true) item.sintonizado = true;
+      out.push(item);
     });
     return out;
   }
@@ -453,8 +465,21 @@
       }
     }
 
+    var multi = lerPerfisEMesasDoBackup(data);
+    if (multi.mismatches) {
+      avisoVersao = (avisoVersao ? avisoVersao + ' ' : '') + 'Aviso: ' + multi.mismatches +
+        (multi.mismatches === 1 ? ' personagem ou mesa tem checksum diferente' : ' personagens ou mesas têm checksum diferente') +
+        ' (o arquivo pode ter sido editado à mão).';
+    }
+
     return {
       ok: true,
+      tipo: data.tipo === 'pacote-mesa' ? 'pacote-mesa' : 'backup',
+      escopo: typeof data.escopo === 'string' ? data.escopo : '',
+      mesaNome: typeof data.mesaNome === 'string' ? data.mesaNome.trim().slice(0, 60) : '',
+      perfis: multi.perfis,
+      mesas: multi.mesas,
+      perfilAtivoId: typeof data.perfilAtivoId === 'string' ? data.perfilAtivoId : '',
       versaoBackup: versaoBackup,
       versaoApp: typeof data.versaoApp === 'string' ? data.versaoApp : '',
       exportadoEm: typeof data.exportadoEm === 'string' ? data.exportadoEm : '',
@@ -574,4 +599,294 @@
       res.notasOficina = { texto: txtMerged.slice(0, 8000), lembretes: lemMerged };
     }
     return res;
+  }
+
+  // ---------- Backup v4: personagens e mesas guardados nas gavetas ----------
+
+  function _secoesDoBackup() {
+    var m = {};
+    BACKUP_SECOES.forEach(function (d) { m[d.key] = true; });
+    return m;
+  }
+
+  // Gaveta (texto cru do localStorage) → seções do backup. Só as seções que o
+  // backup conhece; Ponto de Recuperação, aba ativa e assinatura ficam de fora.
+  function gavetaParaDados(gaveta, chaves) {
+    var secoes = _secoesDoBackup();
+    var out = {};
+    var g = gaveta && typeof gaveta === 'object' ? gaveta : {};
+    (chaves || []).forEach(function (def) {
+      if (!def.secao || !secoes[def.secao]) return;
+      var raw = g[def.key];
+      if (raw == null || raw === '') return;
+      if (def.secao === 'estoquePolvora') {
+        out.estoquePolvora = Math.max(0, Math.floor(num(raw, 0)));
+        return;
+      }
+      try { out[def.secao] = JSON.parse(raw); } catch (e) {}
+    });
+    return out;
+  }
+
+  // Seções do backup → gaveta, no mesmo formato que a tela grava cada chave
+  function dadosParaGaveta(dados, chaves) {
+    var secoes = _secoesDoBackup();
+    var out = {};
+    var d = dados && typeof dados === 'object' ? dados : {};
+    (chaves || []).forEach(function (def) {
+      if (!def.secao || !secoes[def.secao] || !(def.secao in d) || d[def.secao] == null) return;
+      out[def.key] = def.secao === 'estoquePolvora' ? String(d.estoquePolvora) : JSON.stringify(d[def.secao]);
+    });
+    return out;
+  }
+
+  function soSecoesDoPerfil(dados) {
+    var out = Object.assign({}, dados || {});
+    SECOES_DE_MESA.concat(SECOES_DO_NAVEGADOR).forEach(function (k) { delete out[k]; });
+    return out;
+  }
+
+  function soSecoesDaMesa(dados) {
+    var out = {};
+    var d = dados || {};
+    SECOES_DE_MESA.forEach(function (k) { if (k in d) out[k] = d[k]; });
+    return out;
+  }
+
+  function _lerGaveta(st, key) {
+    try {
+      var raw = typeof st.getItem === 'function' ? st.getItem(key) : st[key];
+      return JSON.parse(raw || '{}') || {};
+    } catch (e) { return {}; }
+  }
+
+  // escopo: 'perfil' (só o ativo), 'mesa' (todos da mesa do ativo) ou 'tudo'.
+  // O ativo vem do snapshot em memória, que é mais novo que o storage.
+  function montarBackupV4(st, snapAtivo, escopo, extras) {
+    var ex = extras || {};
+    var indice = lerIndicePerfis(st) || criarIndiceInicial(st).indice;
+    var ativoId = indice.perfilAtivoId;
+    var mesaAtivaId = indice.mesaAtivaId;
+    var esc = escopo === 'perfil' || escopo === 'mesa' ? escopo : 'tudo';
+    var perfisSel = indice.perfis.filter(function (p) {
+      if (esc === 'perfil') return p.id === ativoId;
+      if (esc === 'mesa') return p.mesaId === mesaAtivaId;
+      return true;
+    });
+    var mesaIds = {};
+    perfisSel.forEach(function (p) { mesaIds[p.mesaId] = true; });
+    var mesasSel = indice.mesas.filter(function (m) { return esc === 'tudo' || mesaIds[m.id]; });
+
+    var perfis = perfisSel.map(function (p) {
+      var dados = p.id === ativoId
+        ? soSecoesDoPerfil(snapAtivo)
+        : gavetaParaDados(_lerGaveta(st, gavetaPerfilKey(p.id)), CHAVES_PERFIL);
+      var limpo = soSecoesDoPerfil(sanitizarBackup(dados));
+      return {
+        id: p.id, nome: p.nome, cor: p.cor, nivel: p.nivel, arquetipo: p.arquetipo, mesaId: p.mesaId,
+        checksum: gerarChecksumBackup(limpo), dados: limpo
+      };
+    });
+    var mesas = mesasSel.map(function (m) {
+      var dados = m.id === mesaAtivaId
+        ? soSecoesDaMesa(snapAtivo)
+        : gavetaParaDados(_lerGaveta(st, gavetaMesaKey(m.id)), CHAVES_MESA);
+      var limpo = soSecoesDaMesa(sanitizarBackup(dados));
+      return { id: m.id, nome: m.nome, checksum: gerarChecksumBackup(limpo), dados: limpo };
+    });
+
+    var snap = snapAtivo || {};
+    return Object.assign({
+      app: APP_ID,
+      v: APP_LINK_V,
+      versaoBackup: BACKUP_SCHEMA_V,
+      escopo: esc,
+      versaoApp: ex.versaoApp || '',
+      exportadoEm: ex.exportadoEm || new Date().toISOString(),
+      perfilMeta: perfilMetaAtual(snap, { id: ativoId, atualizadoEm: ex.exportadoEm }),
+      checksum: gerarChecksumBackup(sanitizarBackup(snap)),
+      perfilAtivoId: ativoId,
+      mesaAtivaId: mesaAtivaId,
+      perfis: perfis,
+      mesas: mesas
+    }, snap);
+  }
+
+  function lerPerfisEMesasDoBackup(data) {
+    var perfis = [];
+    var mesas = [];
+    var mismatches = 0;
+    function statusChecksum(item, limpo) {
+      if (typeof item.checksum !== 'string' || !item.checksum) return 'ausente';
+      var ok = item.checksum.trim().toLowerCase() === gerarChecksumBackup(limpo);
+      if (!ok) mismatches++;
+      return ok ? 'ok' : 'mismatch';
+    }
+    if (data && Array.isArray(data.mesas)) {
+      data.mesas.forEach(function (m, i) {
+        if (!m || typeof m !== 'object' || !m.dados || typeof m.dados !== 'object') return;
+        var limpo = soSecoesDaMesa(sanitizarBackup(m.dados));
+        mesas.push({
+          id: typeof m.id === 'string' && m.id ? m.id : 'mesa_bk_' + i,
+          nome: typeof m.nome === 'string' && m.nome.trim() ? m.nome.trim().slice(0, 60) : 'Mesa ' + (i + 1),
+          checksumStatus: statusChecksum(m, limpo),
+          limpo: limpo
+        });
+      });
+    }
+    if (data && Array.isArray(data.perfis)) {
+      data.perfis.forEach(function (p, i) {
+        if (!p || typeof p !== 'object' || !p.dados || typeof p.dados !== 'object') return;
+        var limpo = soSecoesDoPerfil(sanitizarBackup(p.dados));
+        if (!Object.keys(limpo).length) return;
+        var st = limpo.state || {};
+        var nome = typeof p.nome === 'string' && p.nome.trim() ? p.nome.trim()
+          : (typeof st.nomePersonagem === 'string' && st.nomePersonagem.trim() ? st.nomePersonagem.trim() : 'Personagem ' + (i + 1));
+        perfis.push({
+          id: typeof p.id === 'string' && p.id ? p.id : 'perfil_bk_' + i,
+          nome: nome.slice(0, 60),
+          cor: typeof p.cor === 'string' ? p.cor : 'ouro',
+          nivel: Math.max(1, Math.min(20, Math.floor(num(p.nivel != null ? p.nivel : st.nivelForjador, 1)))),
+          arquetipo: typeof p.arquetipo === 'string' && p.arquetipo ? p.arquetipo : (st.arquetipoForjador || 'geral'),
+          mesaId: typeof p.mesaId === 'string' ? p.mesaId : '',
+          checksumStatus: statusChecksum(p, limpo),
+          limpo: limpo
+        });
+      });
+    }
+    return { perfis: perfis, mesas: mesas, mismatches: mismatches };
+  }
+
+  function _novoIdLocal(prefixo) {
+    return prefixo + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5);
+  }
+
+  // Traz personagens de um backup v4 para o navegador. Por padrão, quem já existe
+  // (mesmo id) vira cópia; com substituir, a gaveta existente é trocada.
+  function importarPerfisDoBackup(st, val, idsSelecionados, opcoes) {
+    var op = opcoes || {};
+    var indice = lerIndicePerfis(st) || criarIndiceInicial(st).indice;
+    var sel = {};
+    (idsSelecionados || []).forEach(function (id) { sel[id] = true; });
+    var res = { ok: true, criados: [], substituidos: [], mesasCriadas: [], ignorados: [], precisaRecarregar: false };
+    var mesaMap = {};
+
+    function mesaLocalPara(mesaBackupId) {
+      if (mesaBackupId in mesaMap) return mesaMap[mesaBackupId];
+      var bm = (val.mesas || []).filter(function (m) { return m.id === mesaBackupId; })[0];
+      var local = indice.mesas.filter(function (m) { return m.id === mesaBackupId; })[0];
+      var destino = indice.mesaAtivaId;
+      if (local) {
+        destino = local.id;
+        if (op.substituir && bm) {
+          var gm = dadosParaGaveta(bm.limpo, CHAVES_MESA);
+          _stSet(st, gavetaMesaKey(local.id), JSON.stringify(gm));
+          if (local.id === indice.mesaAtivaId) {
+            aplicarChavesAtivas(st, gm, CHAVES_MESA);
+            res.precisaRecarregar = true;
+          }
+        }
+      } else if (bm && indice.mesas.length < MAX_MESAS) {
+        var nova = { id: _novoIdLocal('mesa_'), nome: bm.nome, criadaEm: new Date().toISOString() };
+        _stSet(st, gavetaMesaKey(nova.id), JSON.stringify(dadosParaGaveta(bm.limpo, CHAVES_MESA)));
+        indice.mesas.push(nova);
+        res.mesasCriadas.push(nova.nome);
+        destino = nova.id;
+      }
+      mesaMap[mesaBackupId] = destino;
+      return destino;
+    }
+
+    (val.perfis || []).forEach(function (p) {
+      if (!sel[p.id]) return;
+      var gaveta = dadosParaGaveta(p.limpo, CHAVES_PERFIL);
+      var local = indice.perfis.filter(function (x) { return x.id === p.id; })[0];
+      var cor = PERFIL_CORES.some(function (c) { return c.id === p.cor; }) ? p.cor : 'ouro';
+      var agora = new Date().toISOString();
+      if (local && op.substituir) {
+        // Mantém a mesa local: trocar a mesa do ativo aqui deixaria as chaves de mesa erradas
+        _stSet(st, gavetaPerfilKey(local.id), JSON.stringify(gaveta));
+        if (local.id === indice.perfilAtivoId) {
+          aplicarChavesAtivas(st, gaveta, CHAVES_PERFIL);
+          res.precisaRecarregar = true;
+        }
+        local.nome = p.nome;
+        local.cor = cor;
+        local.nivel = p.nivel;
+        local.arquetipo = p.arquetipo;
+        local.atualizadoEm = agora;
+        res.substituidos.push(p.nome);
+        return;
+      }
+      if (indice.perfis.length >= MAX_PERFIS) {
+        res.ignorados.push(p.nome);
+        return;
+      }
+      var mesaId = mesaLocalPara(p.mesaId);
+      var id = local ? _novoIdLocal('perf_') : p.id;
+      var nome = local ? (p.nome + ' (cópia)').slice(0, 60) : p.nome;
+      try {
+        var est = JSON.parse(gaveta['forjador-calc-v5'] || '{}') || {};
+        est.nomePersonagem = nome;
+        gaveta['forjador-calc-v5'] = JSON.stringify(est);
+      } catch (e) {}
+      _stSet(st, gavetaPerfilKey(id), JSON.stringify(gaveta));
+      indice.perfis.push({
+        id: id, mesaId: mesaId, nome: nome, cor: cor, nivel: p.nivel, arquetipo: p.arquetipo,
+        criadoEm: agora, atualizadoEm: agora
+      });
+      res.criados.push(nome);
+    });
+    gravarIndicePerfis(st, indice);
+    res.indice = indice;
+    return res;
+  }
+
+  // Pacote da Mesa: só Regras da Casa e Homebrew, para mandar no Discord da mesa
+  function montarPacoteMesa(snapAtivo, mesaNome, extras) {
+    var ex = extras || {};
+    var limpo = soSecoesDaMesa(sanitizarBackup(soSecoesDaMesa(snapAtivo)));
+    return Object.assign({
+      app: APP_ID,
+      v: APP_LINK_V,
+      tipo: 'pacote-mesa',
+      versaoBackup: BACKUP_SCHEMA_V,
+      versaoApp: ex.versaoApp || '',
+      exportadoEm: ex.exportadoEm || new Date().toISOString(),
+      mesaNome: typeof mesaNome === 'string' ? mesaNome.slice(0, 60) : '',
+      checksum: gerarChecksumBackup(limpo)
+    }, limpo);
+  }
+
+  // Link de personagem (?p=): só as seções do personagem, sem mesa nem cartão
+  function montarPacotePerfilLink(meta, dados) {
+    var m = meta || {};
+    return {
+      app: APP_ID,
+      v: APP_LINK_V,
+      tipo: 'perfil',
+      nome: typeof m.nome === 'string' ? m.nome.slice(0, 60) : '',
+      cor: typeof m.cor === 'string' ? m.cor : 'ouro',
+      dados: soSecoesDoPerfil(sanitizarBackup(dados))
+    };
+  }
+
+  function validarPacotePerfilLink(obj) {
+    if (!obj || typeof obj !== 'object' || obj.app !== APP_ID || obj.tipo !== 'perfil' || !obj.dados) {
+      return { ok: false, erro: 'Este link não traz um personagem da Calculadora do Forjador.' };
+    }
+    var limpo = soSecoesDoPerfil(sanitizarBackup(obj.dados));
+    if (!Object.keys(limpo).length) return { ok: false, erro: 'O link de personagem está vazio.' };
+    var st = limpo.state || {};
+    var nome = (typeof obj.nome === 'string' && obj.nome.trim()) ? obj.nome.trim()
+      : ((typeof st.nomePersonagem === 'string' && st.nomePersonagem.trim()) ? st.nomePersonagem.trim() : 'Personagem do link');
+    return {
+      ok: true,
+      nome: nome.slice(0, 60),
+      cor: typeof obj.cor === 'string' ? obj.cor : 'ouro',
+      nivel: Math.max(1, Math.min(20, Math.floor(num(st.nivelForjador, 1)))),
+      arquetipo: st.arquetipoForjador || 'geral',
+      saldoPo: limpo.carteira ? carteiraParaPc(limpo.carteira) / 100 : 0,
+      limpo: limpo
+    };
   }

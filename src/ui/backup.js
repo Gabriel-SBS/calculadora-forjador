@@ -234,35 +234,79 @@
     renderForjadorRef();
   }
 
+  function baixarArquivoJson(obj, nomeArquivo) {
+    var blob = new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = nomeArquivo;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
+  function dataParaNomeArquivo(d) {
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+  function slugArquivo(txt) {
+    return normalizeSearch(String(txt || '')).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'mesa';
+  }
+
+  var backupExportDlg = document.getElementById('backup-export-dialog');
+
+  function exportarBackupEscopo(escopo) {
+    var agora = new Date();
+    var iso = agora.toISOString();
+    descarregarSalvamentosPendentes();
+    if (!window._storageFrozen) sincronizarMetaPerfilAtivo(localStorage);
+    var payload = montarBackupV4(localStorage, coletarSnapshotAtual(), escopo, {
+      versaoApp: typeof NOVIDADES_VERSAO !== 'undefined' ? NOVIDADES_VERSAO : '',
+      exportadoEm: iso
+    });
+    var sufixo = escopo === 'perfil' ? '-' + slugArquivo(payload.perfilMeta && payload.perfilMeta.nome)
+      : (escopo === 'mesa' ? '-mesa' : '');
+    var nomeArq = 'calculadora-forjador-backup' + sufixo + '-' + dataParaNomeArquivo(agora) + '.json';
+    baixarArquivoJson(payload, nomeArq);
+    safeStorageSet(ULTIMO_BACKUP_KEY, iso);
+    renderUltimoBackupMeta();
+    var qtd = payload.perfis.length;
+    showToast('Backup exportado com ' + qtd + (qtd === 1 ? ' personagem' : ' personagens') + ' (' + nomeArq + ').');
+  }
+
+  function fecharExportDialog() {
+    if (backupExportDlg && backupExportDlg.open && backupExportDlg.close) backupExportDlg.close();
+  }
+
   if (backupExportBtn) {
     backupExportBtn.addEventListener('click', function () {
-      var agora = new Date();
-      var iso = agora.toISOString();
-      var dataNome = agora.getFullYear() + '-' + String(agora.getMonth() + 1).padStart(2, '0') + '-' + String(agora.getDate()).padStart(2, '0');
-      var snap = coletarSnapshotAtual();
-      var limpoExport = sanitizarBackup(snap);
-      var payload = Object.assign({
-        app: APP_ID,
-        v: APP_LINK_V,
-        versaoBackup: BACKUP_SCHEMA_V,
-        versaoApp: typeof NOVIDADES_VERSAO !== 'undefined' ? NOVIDADES_VERSAO : '',
-        exportadoEm: iso,
-        perfilMeta: typeof perfilMetaAtual === 'function' ? perfilMetaAtual(snap, { atualizadoEm: iso }) : null,
-        checksum: typeof gerarChecksumBackup === 'function' ? gerarChecksumBackup(limpoExport) : ''
-      }, snap);
-      var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-      var url = URL.createObjectURL(blob);
-      var a = document.createElement('a');
-      a.href = url;
-      a.download = 'calculadora-forjador-backup-' + dataNome + '.json';
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-      safeStorageSet(ULTIMO_BACKUP_KEY, iso);
-      renderUltimoBackupMeta();
-      showToast('Backup completo exportado (' + a.download + ').');
+      var indice = typeof localStorage !== 'undefined' ? lerIndicePerfis(localStorage) : null;
+      if (!indice || !backupExportDlg || (indice.perfis.length <= 1 && indice.mesas.length <= 1)) {
+        exportarBackupEscopo('tudo');
+        return;
+      }
+      var ativo = indice.perfis.filter(function (p) { return p.id === indice.perfilAtivoId; })[0];
+      var naMesa = indice.perfis.filter(function (p) { return p.mesaId === indice.mesaAtivaId; }).length;
+      var mesaAtiva = indice.mesas.filter(function (m) { return m.id === indice.mesaAtivaId; })[0];
+      document.getElementById('backup-escopo-perfil-label').textContent = 'Só ' + (ativo ? ativo.nome : 'este personagem');
+      document.getElementById('backup-escopo-mesa-label').textContent = (mesaAtiva ? mesaAtiva.nome : 'Esta mesa') +
+        ' (' + naMesa + (naMesa === 1 ? ' personagem)' : ' personagens)');
+      document.getElementById('backup-escopo-tudo-label').textContent = 'Tudo (' + indice.perfis.length + ' personagens, ' +
+        indice.mesas.length + (indice.mesas.length === 1 ? ' mesa)' : ' mesas)');
+      backupExportDlg.querySelector('input[name="backup-escopo"][value="tudo"]').checked = true;
+      if (backupExportDlg.showModal) backupExportDlg.showModal();
     });
+  }
+  if (backupExportDlg) {
+    document.getElementById('backup-export-go').addEventListener('click', function () {
+      var marcado = backupExportDlg.querySelector('input[name="backup-escopo"]:checked');
+      fecharExportDialog();
+      exportarBackupEscopo(marcado ? marcado.value : 'tudo');
+    });
+    document.getElementById('backup-export-cancel').addEventListener('click', fecharExportDialog);
+    document.getElementById('backup-export-close').addEventListener('click', fecharExportDialog);
+    backupExportDlg.addEventListener('click', function (ev) { if (ev.target === backupExportDlg) fecharExportDialog(); });
   }
 
   var pendingBackupVal = null;
@@ -303,7 +347,7 @@
     if (val.checksumStatus === 'ok') partesMeta.push('Integridade verificada');
     if (backupDlgMeta) {
       backupDlgMeta.textContent = partesMeta.length
-        ? partesMeta.join(' · ') + ' · escolha os blocos para importar'
+        ? partesMeta.join(' · ') + ' · escolha o que importar'
         : 'Escolha os blocos que deseja trazer do arquivo';
     }
     if (backupDlgWarn) {
@@ -332,12 +376,146 @@
       lbl.appendChild(meta);
       backupDlgList.appendChild(lbl);
     });
+    prepararDestinoImportacao(val);
     if (backupDlg.showModal) backupDlg.showModal();
     else backupDlg.setAttribute('open', '');
   }
 
+  // ---------- Destino da importação (v9.0) ----------
+  var destinoBox = document.getElementById('backup-import-destino');
+  var perfisImportBox = document.getElementById('backup-import-perfis');
+  var perfisImportList = document.getElementById('backup-import-perfis-list');
+  var substituirCb = document.getElementById('backup-import-substituir');
+  var aplicarNovoBtn = document.getElementById('backup-apply-novo');
+  var aplicarPerfisBtn = document.getElementById('backup-apply-perfis');
+
+  function destinoMarcado() {
+    var r = destinoBox ? destinoBox.querySelector('input[name="backup-destino"]:checked') : null;
+    return r ? r.value : 'atual';
+  }
+
+  function mostrarDestino(destino) {
+    var secoes = destino !== 'perfis';
+    ['backup-import-toolbar', 'backup-import-list'].forEach(function (id) {
+      var e = document.getElementById(id);
+      if (e) e.hidden = !secoes;
+    });
+    document.getElementById('backup-import-modos-nota').hidden = destino !== 'atual';
+    document.getElementById('backup-import-novo-nota').hidden = destino !== 'novo';
+    if (backupMergeBtn) backupMergeBtn.hidden = destino !== 'atual';
+    if (backupReplaceBtn) backupReplaceBtn.hidden = destino !== 'atual';
+    aplicarNovoBtn.hidden = destino !== 'novo';
+    aplicarPerfisBtn.hidden = destino !== 'perfis';
+    perfisImportBox.hidden = destino !== 'perfis';
+  }
+
+  function prepararDestinoImportacao(val) {
+    if (!destinoBox) return;
+    var indice = typeof localStorage !== 'undefined' ? lerIndicePerfis(localStorage) : null;
+    var ativo = indice ? indice.perfis.filter(function (p) { return p.id === indice.perfilAtivoId; })[0] : null;
+    document.getElementById('backup-destino-atual-label').textContent = 'No personagem atual' + (ativo ? ' (' + ativo.nome + ')' : '');
+    var temPerfis = val.perfis && val.perfis.length > 0;
+    var pacote = val.tipo === 'pacote-mesa';
+    destinoBox.hidden = pacote;
+    document.getElementById('backup-destino-novo-wrap').hidden = temPerfis || pacote;
+    document.getElementById('backup-destino-perfis-wrap').hidden = !temPerfis;
+    var padrao = temPerfis && val.perfis.length > 1 ? 'perfis' : 'atual';
+    destinoBox.querySelector('input[value="' + padrao + '"]').checked = true;
+    substituirCb.checked = false;
+
+    perfisImportList.innerHTML = '';
+    if (temPerfis) {
+      var existentes = {};
+      if (indice) indice.perfis.forEach(function (p) { existentes[p.id] = true; });
+      var nomesMesa = {};
+      (val.mesas || []).forEach(function (m) { nomesMesa[m.id] = m.nome; });
+      val.perfis.forEach(function (p) {
+        var lbl = document.createElement('label');
+        lbl.className = 'backup-import-row';
+        var left = document.createElement('span');
+        left.className = 'backup-import-row-left';
+        var cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.checked = true;
+        cb.setAttribute('data-perfil-bk', p.id);
+        var txt = document.createElement('span');
+        txt.textContent = p.nome + (existentes[p.id] ? ' (já existe aqui)' : '');
+        left.appendChild(cb);
+        left.appendChild(txt);
+        var meta = document.createElement('span');
+        meta.className = 'backup-import-row-meta';
+        var partes = ['Nv ' + p.nivel];
+        if (nomesMesa[p.mesaId]) partes.push(nomesMesa[p.mesaId]);
+        if (p.checksumStatus === 'mismatch') partes.push('checksum diferente');
+        meta.textContent = partes.join(' · ');
+        lbl.appendChild(left);
+        lbl.appendChild(meta);
+        perfisImportList.appendChild(lbl);
+      });
+    }
+    mostrarDestino(pacote ? 'atual' : padrao);
+  }
+
+  if (destinoBox) {
+    destinoBox.addEventListener('change', function () { mostrarDestino(destinoMarcado()); });
+
+    aplicarNovoBtn.addEventListener('click', function () {
+      if (!pendingBackupVal || !abaPodeGravar()) return;
+      var sel = lerSelecaoBackup();
+      var dados = {};
+      Object.keys(sel).forEach(function (k) { if (k in pendingBackupVal.limpo) dados[k] = pendingBackupVal.limpo[k]; });
+      dados = soSecoesDoPerfil(dados);
+      if (!Object.keys(dados).length) {
+        showToast('Marque ao menos um bloco do personagem (Regras da Casa e Homebrew ficam com a mesa).');
+        return;
+      }
+      var st0 = dados.state || {};
+      var nome = (pendingBackupVal.perfilMeta && pendingBackupVal.perfilMeta.nome) ||
+        (typeof st0.nomePersonagem === 'string' && st0.nomePersonagem.trim()) || 'Personagem importado';
+      var res = criarNovoPerfilNoStorage(localStorage, { nome: nome, dadosIniciais: dadosParaGaveta(dados, CHAVES_PERFIL) });
+      if (!res.ok) { showToast(res.erro); return; }
+      fecharBackupDialog();
+      renderPerfisUi();
+      showToast(res.perfil.nome + ' entrou como personagem novo.', 'Usar agora', function () {
+        trocarPerfilComSeguranca(res.perfil.id);
+      }, 10000);
+    });
+
+    aplicarPerfisBtn.addEventListener('click', function () {
+      if (!pendingBackupVal || !abaPodeGravar()) return;
+      var ids = [];
+      Array.prototype.forEach.call(perfisImportList.querySelectorAll('input[data-perfil-bk]'), function (cb) {
+        if (cb.checked) ids.push(cb.getAttribute('data-perfil-bk'));
+      });
+      if (!ids.length) {
+        showToast('Marque ao menos um personagem para importar.');
+        return;
+      }
+      var substituir = substituirCb.checked;
+      if (substituir) {
+        descarregarSalvamentosPendentes();
+        salvarPontoRecuperacao('Antes de importar personagens (Substituir)');
+        window._storageFrozen = true;
+      }
+      var res = importarPerfisDoBackup(localStorage, pendingBackupVal, ids, { substituir: substituir });
+      fecharBackupDialog();
+      if (res.precisaRecarregar) {
+        window.location.reload();
+        return;
+      }
+      window._storageFrozen = false;
+      renderPerfisUi();
+      var partes = [];
+      if (res.criados.length) partes.push(res.criados.length + (res.criados.length === 1 ? ' personagem novo' : ' personagens novos'));
+      if (res.substituidos.length) partes.push(res.substituidos.length + ' substituído' + (res.substituidos.length === 1 ? '' : 's'));
+      if (res.mesasCriadas.length) partes.push(res.mesasCriadas.length + (res.mesasCriadas.length === 1 ? ' mesa nova' : ' mesas novas'));
+      if (res.ignorados.length) partes.push(res.ignorados.length + ' ficaram de fora pelo limite de ' + MAX_PERFIS);
+      showToast('Importado: ' + (partes.join(', ') || 'nada') + '. Troque pelo seletor de personagem.', '', null, 8000);
+    });
+  }
+
   function executarImportacao(modo) {
-    if (!pendingBackupVal) return;
+    if (!pendingBackupVal || !abaPodeGravar()) return;
     var sel = lerSelecaoBackup();
     var chaves = Object.keys(sel);
     if (!chaves.length) {

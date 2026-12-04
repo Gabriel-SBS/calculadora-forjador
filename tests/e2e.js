@@ -248,7 +248,7 @@ const path = require('path');
     itens: [{ id: 'sh_1', oficina: 'forja', nome: 'Escudo de Aço', valor: 30, qtd: 1 }]
   })).toString('base64url');
   await page.goto(fileUrl + '?l=' + b64Lista);
-  await page.waitForTimeout(300);
+  await page.waitForFunction(() => document.querySelectorAll('#lista-items .lista-item').length >= 2, null, { timeout: 4000 }).catch(() => {});
   const listaMergedCount = await page.locator('#lista-items .lista-item').count();
   if (listaMergedCount !== 2) throw new Error('Link ?l= não somou à lista existente: ' + listaMergedCount);
 
@@ -281,19 +281,22 @@ const path = require('path');
     await pwaPage.goto(`http://127.0.0.1:${port}/index.html`, { waitUntil: 'load' });
     // Aguarda SW ativo e controlando a página
     await pwaPage.evaluate(() => navigator.serviceWorker.ready);
-    // O app também recarrega sozinho no controllerchange do SW; se as duas recargas
-    // se cruzarem, o Playwright perde a página. Tenta de novo em vez de falhar.
-    for (let tentativa = 1; ; tentativa++) {
+    // O app também recarrega sozinho no controllerchange do SW; se essa recarga
+    // cruzar com a do teste, o Playwright perde a página por um instante. Em vez de
+    // recarregar às cegas, espera até o SW estar no controle, tentando de novo.
+    let hasCtrl = false;
+    let ultimoErro = null;
+    for (let tentativa = 1; tentativa <= 8 && !hasCtrl; tentativa++) {
       try {
-        await pwaPage.reload({ waitUntil: 'load' });
-        break;
+        await pwaPage.waitForLoadState('load');
+        hasCtrl = await pwaPage.evaluate(() => !!navigator.serviceWorker.controller);
+        if (!hasCtrl) await pwaPage.reload({ waitUntil: 'load' });
       } catch (err) {
-        if (tentativa >= 3) throw err;
-        await pwaPage.waitForTimeout(500);
+        ultimoErro = err;
+        await new Promise((r) => setTimeout(r, 700));
       }
     }
-    const hasCtrl = await pwaPage.evaluate(() => !!navigator.serviceWorker.controller);
-    if (!hasCtrl) throw new Error('Service Worker não assumiu controle da página');
+    if (!hasCtrl) throw new Error('Service Worker não assumiu controle da página' + (ultimoErro ? ': ' + ultimoErro.message : ''));
     // Simula queda total de internet e recarrega a raiz '/'
     await ctx.setOffline(true);
     await pwaPage.goto(`http://127.0.0.1:${port}/`, { waitUntil: 'domcontentloaded' });
@@ -420,6 +423,66 @@ const path = require('path');
   await page.click('#perfis-close');
   await page.setViewportSize({ width: 1280, height: 900 });
 
+  // v9.0 Etapa 2: Backup v4 com escopo, importar como personagens, Pacote da Mesa e link ?p=
+  const qtdPerfis = async (p = page) => p.evaluate(() => JSON.parse(localStorage.getItem('forjador-indice-v1')).perfis.length);
+  const qtdMesas = async () => page.evaluate(() => JSON.parse(localStorage.getItem('forjador-indice-v1')).mesas.length);
+  const baixar = async (acao) => {
+    const [dl] = await Promise.all([page.waitForEvent('download'), acao()]);
+    return { caminho: await dl.path(), json: JSON.parse(fs.readFileSync(await dl.path(), 'utf8')) };
+  };
+
+  await page.click('#backup-export-btn');
+  await page.locator('#backup-export-dialog[open]').waitFor();
+  const bk = await baixar(() => page.click('#backup-export-go'));
+  if (bk.json.versaoBackup !== 4 || bk.json.perfis.length !== 2 || bk.json.mesas.length !== 2) {
+    throw new Error('Backup v4 "tudo" incompleto: ' + JSON.stringify({ v: bk.json.versaoBackup, p: bk.json.perfis.length, m: bk.json.mesas.length }));
+  }
+  if (!bk.json.state) throw new Error('Backup v4 perdeu a raiz compatível com o v3');
+
+  await page.click('#backup-export-btn');
+  await page.check('input[name="backup-escopo"][value="perfil"]');
+  const bkUm = await baixar(() => page.click('#backup-export-go'));
+  if (bkUm.json.perfis.length !== 1) throw new Error('Backup "só este personagem" levou ' + bkUm.json.perfis.length);
+
+  const perfisAntes = await qtdPerfis();
+  await page.setInputFiles('#backup-file-input', bk.caminho);
+  await page.locator('#backup-import-dialog[open]').waitFor();
+  if (!(await page.isVisible('#backup-apply-perfis'))) throw new Error('Backup com 2 personagens não sugeriu importar como personagens');
+  await page.click('#backup-apply-perfis');
+  if ((await qtdPerfis()) !== perfisAntes + 2) throw new Error('Importar personagens não criou as 2 cópias');
+
+  const mesasAntes = await qtdMesas();
+  await page.selectOption('#perfil-sel', '__gerenciar');
+  await page.click('#perfis-aba-mesas');
+  const pacote = await baixar(() => page.click('#mesas-pacote-export'));
+  if (pacote.json.tipo !== 'pacote-mesa' || pacote.json.carteira) throw new Error('Pacote da Mesa levou dados do personagem');
+  await page.setInputFiles('#mesas-pacote-file', pacote.caminho);
+  await page.locator('#mesas-pacote-box').waitFor({ state: 'visible' });
+  await page.click('#mesas-pacote-nova');
+  if ((await qtdMesas()) !== mesasAntes + 1) throw new Error('Pacote da Mesa não criou a mesa nova');
+
+  // Link do personagem: troca o clipboard por um gravador para ler o link gerado
+  await page.click('#perfis-aba-perfis');
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: (t) => { window.__copiado = t; return Promise.resolve(); } } });
+  });
+  await page.locator('#perfis-lista .perfis-card', { hasText: 'Tharion' }).first().getByRole('button', { name: 'Link' }).click();
+  await page.waitForFunction(() => !!window.__copiado, null, { timeout: 5000 });
+  const linkPerfil = await page.evaluate(() => window.__copiado);
+  if (!/[?]p=/.test(linkPerfil)) throw new Error('Link de personagem sem ?p=: ' + linkPerfil.slice(0, 80));
+  await page.click('#perfis-close');
+
+  const abaLink = await page.context().newPage();
+  await abaLink.goto(linkPerfil);
+  await abaLink.locator('#perfis-recebido').waitFor({ state: 'visible', timeout: 5000 });
+  if (!(await abaLink.textContent('#perfis-recebido-meta')).includes('Tharion')) throw new Error('Link abriu sem o nome do Tharion');
+  if (/[?&]p=/.test(abaLink.url())) throw new Error('O ?p= continuou na barra de endereço');
+  const antesLink = await qtdPerfis(abaLink);
+  await abaLink.click('#perfis-recebido-importar');
+  if ((await qtdPerfis(abaLink)) !== antesLink + 1) throw new Error('Importar do link não criou o personagem');
+  await abaLink.close();
+  await page.reload();
+
   // Auditoria mobile 390px sem overflow horizontal nas 4 abas
   await page.setViewportSize({ width: 390, height: 844 });
   for (const tabId of ['#tab-forja', '#tab-arcano', '#tab-bombas', '#tab-herbalismo']) {
@@ -440,7 +503,7 @@ const path = require('path');
   if (errors.length) {
     throw new Error('Erros no console/página: ' + errors.join(' | '));
   }
-  console.log('E2E OK — 12 fluxos (incluindo Diagnóstico, Ponto de Recuperação, Personagens e Mesas, troca de perfil em outra aba, 390px mobile e PWA offline) verificados com 0 erros.');
+  console.log('E2E OK — 13 fluxos (incluindo Diagnóstico, Ponto de Recuperação, Personagens e Mesas, Backup v4, Pacote da Mesa, link de personagem, troca de perfil em outra aba, 390px mobile e PWA offline) verificados com 0 erros.');
   await browser.close();
 })().catch((err) => {
   console.error(err);
