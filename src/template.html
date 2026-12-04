@@ -1192,7 +1192,9 @@
         <button type="button" class="btn-info" data-info-toggle="lista-info" aria-expanded="false" aria-controls="lista-info"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM12 8v.5M12 11v5"/></svg> Como funciona?</button>
       </div>
       <div class="lista-actions">
-        <button type="button" class="btn-ghost btn-strong" id="lista-concluir-todos-btn" hidden title="Conclui todos os itens pendentes aplicando Carteira, Estoques e Durabilidade">Concluir pendentes</button>
+        <button type="button" class="btn-ghost btn-strong" id="lista-concluir-todos-btn" hidden title="Conclui todos os itens pendentes aplicando Carteira, Estoques e Arsenal">Concluir pendentes</button>
+        <button type="button" class="btn-ghost" id="lista-planejar-btn" title="Distribui as horas pendentes pelos dias de folga e confere ouro e estoques">Planejar dias</button>
+        <button type="button" class="btn-ghost" id="lista-orcamento-btn" title="Monta um orçamento para o cliente com preço, prazo e sinal">Orçamento</button>
         <button type="button" class="btn-ghost" id="lista-copy-btn">Copiar lista</button>
         <button type="button" class="btn-ghost" id="lista-copy-discord-btn" title="Copiar formatada com negrito e marcadores para Discord">Discord</button>
         <button type="button" class="btn-ghost" id="lista-csv-btn" title="Baixar lista em CSV para Excel ou Google Sheets">CSV</button>
@@ -1388,10 +1390,10 @@
   </details>
 
   <details class="magicos" id="durabilidade-details">
-    <summary class="magicos-summary">Durabilidade dos Itens <span class="magicos-sub">(acompanhe o dado de desgaste · p. 172–173)</span> <span class="mods-total" id="dur-count">0 itens</span></summary>
+    <summary class="magicos-summary">Arsenal do Personagem <span class="magicos-sub">(onde está cada item, peso e desgaste · p. 172–173)</span> <span class="mods-total" id="dur-count">0 itens</span></summary>
     <div class="magicos-body">
       <div class="forj-inline-form">
-        <input id="dur-item-nome" type="text" placeholder="Item e dono (ex.: Espada de Aço do Jordan)" aria-label="Nome do item para rastrear durabilidade" />
+        <input id="dur-item-nome" type="text" placeholder="Item (ex.: Espada de Aço)" aria-label="Nome do item do Arsenal" />
         <select id="dur-item-dado" aria-label="Dado de dureza máximo">
           <option value="d4">d4</option>
           <option value="d6">d6</option>
@@ -1402,6 +1404,13 @@
           <option value="d100">d100</option>
           <option value="∞">∞ (Indestrutível)</option>
         </select>
+        <input id="dur-item-peso" type="number" min="0" step="0.1" inputmode="decimal" placeholder="Peso (kg)" aria-label="Peso do item em kg (opcional)" />
+        <input id="dur-item-origem" type="text" maxlength="80" placeholder="Origem (ex.: loot do dragão)" aria-label="Origem do item (opcional)" />
+      </div>
+      <div class="arsenal-carga" id="arsenal-carga">
+        <label for="arsenal-forca">Força</label>
+        <input id="arsenal-forca" type="number" min="0" max="30" step="1" inputmode="numeric" placeholder="—" title="Com a Força preenchida, a calculadora mostra a carga (Força × 7,5 kg). Itens guardados não pesam." />
+        <span id="arsenal-carga-txt" class="forj-card-meta"></span>
       </div>
       <div class="forj-hb-actions">
         <button type="button" class="btn-ghost btn-strong" id="dur-add-btn">Registrar item</button>
@@ -1413,8 +1422,11 @@
           <button type="button" class="btn-chip active" data-durf="todos" aria-pressed="true">Todos</button>
           <button type="button" class="btn-chip" data-durf="desgastados" aria-pressed="false">Desgastados</button>
           <button type="button" class="btn-chip" data-durf="quebrados" aria-pressed="false">Quebrados</button>
+          <button type="button" class="btn-chip" data-durf="equipado" aria-pressed="false">Equipados</button>
+          <button type="button" class="btn-chip" data-durf="mochila" aria-pressed="false">Na mochila</button>
+          <button type="button" class="btn-chip" data-durf="guardado" aria-pressed="false">Guardados</button>
         </div>
-        <input id="dur-filter" type="search" placeholder="Buscar item em durabilidade..." aria-label="Filtrar itens de durabilidade" />
+        <input id="dur-filter" type="search" placeholder="Buscar no Arsenal..." aria-label="Filtrar itens do Arsenal" />
       </div>
       <div class="forj-card-list" id="dur-list"></div>
     </div>
@@ -2033,6 +2045,66 @@
       <div class="backup-import-actions">
         <button type="button" class="btn-ghost btn-strong" id="backup-export-go">Baixar .json</button>
         <button type="button" class="btn-reset" id="backup-export-cancel">Cancelar</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="nov-dialog nov-dialog-wide" id="downtime-dialog" aria-labelledby="downtime-title">
+  <div class="nov-card">
+    <header class="nov-head">
+      <div>
+        <h2 id="downtime-title">Planejador de Downtime</h2>
+        <p class="nov-sub">Diga quantos dias de folga o grupo tem e ponha a fila na ordem. A calculadora mostra o que fica pronto em cada dia e avisa quando o ouro ou o estoque não chegam.</p>
+      </div>
+      <button type="button" class="nov-close" id="downtime-close" aria-label="Fechar planejador" title="Fechar">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <div class="nov-body">
+      <div class="downtime-opcoes">
+        <label>Dias de folga <input id="downtime-dias" type="number" min="1" max="60" step="1" value="3" inputmode="numeric" /></label>
+        <label>Horas por dia <input id="downtime-horas" type="number" min="1" max="24" step="1" value="8" inputmode="numeric" /></label>
+        <label class="downtime-check"><input id="downtime-ajudante" type="checkbox" /> Com ajudante (metade do tempo)</label>
+      </div>
+      <p class="diag-title">Fila</p>
+      <ol class="downtime-fila" id="downtime-fila"></ol>
+      <p class="diag-title">Dia a dia</p>
+      <div class="downtime-dias" id="downtime-linha"></div>
+      <div class="downtime-alertas" id="downtime-alertas" role="status"></div>
+      <p class="forj-card-meta" id="downtime-resumo"></p>
+      <div class="backup-import-actions">
+        <button type="button" class="btn-ghost btn-strong" id="downtime-aplicar">Aplicar dias</button>
+        <button type="button" class="btn-ghost" id="downtime-copiar">Copiar plano</button>
+        <button type="button" class="btn-reset" id="downtime-cancelar">Fechar</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="nov-dialog" id="orcamento-dialog" aria-labelledby="orcamento-title">
+  <div class="nov-card">
+    <header class="nov-head">
+      <div>
+        <h2 id="orcamento-title">Orçamento da Oficina</h2>
+        <p class="nov-sub">Feito com os itens pendentes da Lista. Itens marcados como venda já entram com o preço de venda; os outros recebem a margem sobre o custo.</p>
+      </div>
+      <button type="button" class="nov-close" id="orcamento-close" aria-label="Fechar orçamento" title="Fechar">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <div class="nov-body">
+      <div class="downtime-opcoes">
+        <label>Cliente <input id="orcamento-cliente" type="text" maxlength="60" placeholder="Ex.: Capitão Brann" /></label>
+        <label>Margem % <input id="orcamento-margem" type="number" min="0" max="500" step="5" value="20" inputmode="numeric" /></label>
+        <label>Sinal % <input id="orcamento-sinal" type="number" min="0" max="100" step="5" value="50" inputmode="numeric" /></label>
+        <label>Horas por dia <input id="orcamento-horas" type="number" min="1" max="24" step="1" value="8" inputmode="numeric" /></label>
+      </div>
+      <pre class="sessao-previa" id="orcamento-previa"></pre>
+      <div class="backup-import-actions">
+        <button type="button" class="btn-ghost btn-strong" id="orcamento-copiar">Copiar p/ Discord</button>
+        <button type="button" class="btn-ghost" id="orcamento-png">Baixar recibo PNG</button>
+        <button type="button" class="btn-reset" id="orcamento-cancelar">Fechar</button>
       </div>
     </div>
   </div>

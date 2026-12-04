@@ -3452,6 +3452,93 @@
   margin-top: 10px;
 }
 
+/* v9.0 — Arsenal do Personagem */
+.arsenal-carga {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+  font-size: var(--fs-sm);
+}
+#durabilidade-details .arsenal-carga input { width: 72px; flex: 0 0 auto; }
+.arsenal-carga .is-warn { color: var(--danger, #e0664f); font-weight: 700; }
+.arsenal-meta { margin-left: 6px; }
+#durabilidade-details .arsenal-estado-sel { width: auto; max-width: 140px; flex: 0 0 auto; min-height: 32px; padding-top: 4px; padding-bottom: 4px; font-size: var(--fs-sm); }
+.arsenal-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border);
+  font-size: var(--fs-sm);
+}
+.arsenal-form label { display: grid; gap: 4px; color: var(--text-dim); }
+.arsenal-form input { width: 140px; max-width: 100%; }
+
+/* v9.0 — Planejador de Downtime e Orçamento */
+.downtime-opcoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  align-items: flex-end;
+  margin-bottom: 12px;
+}
+.downtime-opcoes label {
+  display: grid;
+  gap: 4px;
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+}
+.downtime-opcoes input[type="number"] { width: 90px; }
+.downtime-opcoes input[type="text"] { width: 180px; max-width: 100%; }
+.downtime-opcoes .downtime-check { display: flex; align-items: center; gap: 6px; min-height: 34px; }
+.downtime-fila {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+.downtime-item {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 10px;
+  align-items: center;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+.downtime-item-nome { font-weight: 600; overflow-wrap: anywhere; }
+.downtime-item .forj-card-meta { grid-column: 1; }
+.downtime-item-acoes { grid-column: 2; grid-row: 1 / span 2; display: flex; gap: 4px; }
+.downtime-item.is-fora,
+.downtime-item.is-semRecurso { border-color: color-mix(in srgb, var(--danger, #e0664f) 55%, var(--border)); }
+.downtime-item.is-parcial { border-style: dashed; }
+.downtime-dias { display: grid; gap: 4px; margin-bottom: 10px; font-size: var(--fs-sm); }
+.downtime-dia {
+  display: grid;
+  grid-template-columns: 54px 1fr;
+  gap: 2px 8px;
+  align-items: baseline;
+}
+.downtime-dia.is-livre { color: var(--text-dim); }
+.downtime-barra {
+  grid-column: 2;
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--accent) var(--uso, 0%), var(--border) var(--uso, 0%));
+}
+.downtime-alertas:empty { display: none; }
+.downtime-alerta {
+  margin: 0 0 4px;
+  font-size: var(--fs-sm);
+  color: var(--danger, #e0664f);
+}
+
 </style>
 </head>
 <body>
@@ -4618,7 +4705,9 @@
         <button type="button" class="btn-info" data-info-toggle="lista-info" aria-expanded="false" aria-controls="lista-info"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM12 8v.5M12 11v5"/></svg> Como funciona?</button>
       </div>
       <div class="lista-actions">
-        <button type="button" class="btn-ghost btn-strong" id="lista-concluir-todos-btn" hidden title="Conclui todos os itens pendentes aplicando Carteira, Estoques e Durabilidade">Concluir pendentes</button>
+        <button type="button" class="btn-ghost btn-strong" id="lista-concluir-todos-btn" hidden title="Conclui todos os itens pendentes aplicando Carteira, Estoques e Arsenal">Concluir pendentes</button>
+        <button type="button" class="btn-ghost" id="lista-planejar-btn" title="Distribui as horas pendentes pelos dias de folga e confere ouro e estoques">Planejar dias</button>
+        <button type="button" class="btn-ghost" id="lista-orcamento-btn" title="Monta um orçamento para o cliente com preço, prazo e sinal">Orçamento</button>
         <button type="button" class="btn-ghost" id="lista-copy-btn">Copiar lista</button>
         <button type="button" class="btn-ghost" id="lista-copy-discord-btn" title="Copiar formatada com negrito e marcadores para Discord">Discord</button>
         <button type="button" class="btn-ghost" id="lista-csv-btn" title="Baixar lista em CSV para Excel ou Google Sheets">CSV</button>
@@ -4814,10 +4903,10 @@
   </details>
 
   <details class="magicos" id="durabilidade-details">
-    <summary class="magicos-summary">Durabilidade dos Itens <span class="magicos-sub">(acompanhe o dado de desgaste · p. 172–173)</span> <span class="mods-total" id="dur-count">0 itens</span></summary>
+    <summary class="magicos-summary">Arsenal do Personagem <span class="magicos-sub">(onde está cada item, peso e desgaste · p. 172–173)</span> <span class="mods-total" id="dur-count">0 itens</span></summary>
     <div class="magicos-body">
       <div class="forj-inline-form">
-        <input id="dur-item-nome" type="text" placeholder="Item e dono (ex.: Espada de Aço do Jordan)" aria-label="Nome do item para rastrear durabilidade" />
+        <input id="dur-item-nome" type="text" placeholder="Item (ex.: Espada de Aço)" aria-label="Nome do item do Arsenal" />
         <select id="dur-item-dado" aria-label="Dado de dureza máximo">
           <option value="d4">d4</option>
           <option value="d6">d6</option>
@@ -4828,6 +4917,13 @@
           <option value="d100">d100</option>
           <option value="∞">∞ (Indestrutível)</option>
         </select>
+        <input id="dur-item-peso" type="number" min="0" step="0.1" inputmode="decimal" placeholder="Peso (kg)" aria-label="Peso do item em kg (opcional)" />
+        <input id="dur-item-origem" type="text" maxlength="80" placeholder="Origem (ex.: loot do dragão)" aria-label="Origem do item (opcional)" />
+      </div>
+      <div class="arsenal-carga" id="arsenal-carga">
+        <label for="arsenal-forca">Força</label>
+        <input id="arsenal-forca" type="number" min="0" max="30" step="1" inputmode="numeric" placeholder="—" title="Com a Força preenchida, a calculadora mostra a carga (Força × 7,5 kg). Itens guardados não pesam." />
+        <span id="arsenal-carga-txt" class="forj-card-meta"></span>
       </div>
       <div class="forj-hb-actions">
         <button type="button" class="btn-ghost btn-strong" id="dur-add-btn">Registrar item</button>
@@ -4839,8 +4935,11 @@
           <button type="button" class="btn-chip active" data-durf="todos" aria-pressed="true">Todos</button>
           <button type="button" class="btn-chip" data-durf="desgastados" aria-pressed="false">Desgastados</button>
           <button type="button" class="btn-chip" data-durf="quebrados" aria-pressed="false">Quebrados</button>
+          <button type="button" class="btn-chip" data-durf="equipado" aria-pressed="false">Equipados</button>
+          <button type="button" class="btn-chip" data-durf="mochila" aria-pressed="false">Na mochila</button>
+          <button type="button" class="btn-chip" data-durf="guardado" aria-pressed="false">Guardados</button>
         </div>
-        <input id="dur-filter" type="search" placeholder="Buscar item em durabilidade..." aria-label="Filtrar itens de durabilidade" />
+        <input id="dur-filter" type="search" placeholder="Buscar no Arsenal..." aria-label="Filtrar itens do Arsenal" />
       </div>
       <div class="forj-card-list" id="dur-list"></div>
     </div>
@@ -5459,6 +5558,66 @@
       <div class="backup-import-actions">
         <button type="button" class="btn-ghost btn-strong" id="backup-export-go">Baixar .json</button>
         <button type="button" class="btn-reset" id="backup-export-cancel">Cancelar</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="nov-dialog nov-dialog-wide" id="downtime-dialog" aria-labelledby="downtime-title">
+  <div class="nov-card">
+    <header class="nov-head">
+      <div>
+        <h2 id="downtime-title">Planejador de Downtime</h2>
+        <p class="nov-sub">Diga quantos dias de folga o grupo tem e ponha a fila na ordem. A calculadora mostra o que fica pronto em cada dia e avisa quando o ouro ou o estoque não chegam.</p>
+      </div>
+      <button type="button" class="nov-close" id="downtime-close" aria-label="Fechar planejador" title="Fechar">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <div class="nov-body">
+      <div class="downtime-opcoes">
+        <label>Dias de folga <input id="downtime-dias" type="number" min="1" max="60" step="1" value="3" inputmode="numeric" /></label>
+        <label>Horas por dia <input id="downtime-horas" type="number" min="1" max="24" step="1" value="8" inputmode="numeric" /></label>
+        <label class="downtime-check"><input id="downtime-ajudante" type="checkbox" /> Com ajudante (metade do tempo)</label>
+      </div>
+      <p class="diag-title">Fila</p>
+      <ol class="downtime-fila" id="downtime-fila"></ol>
+      <p class="diag-title">Dia a dia</p>
+      <div class="downtime-dias" id="downtime-linha"></div>
+      <div class="downtime-alertas" id="downtime-alertas" role="status"></div>
+      <p class="forj-card-meta" id="downtime-resumo"></p>
+      <div class="backup-import-actions">
+        <button type="button" class="btn-ghost btn-strong" id="downtime-aplicar">Aplicar dias</button>
+        <button type="button" class="btn-ghost" id="downtime-copiar">Copiar plano</button>
+        <button type="button" class="btn-reset" id="downtime-cancelar">Fechar</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="nov-dialog" id="orcamento-dialog" aria-labelledby="orcamento-title">
+  <div class="nov-card">
+    <header class="nov-head">
+      <div>
+        <h2 id="orcamento-title">Orçamento da Oficina</h2>
+        <p class="nov-sub">Feito com os itens pendentes da Lista. Itens marcados como venda já entram com o preço de venda; os outros recebem a margem sobre o custo.</p>
+      </div>
+      <button type="button" class="nov-close" id="orcamento-close" aria-label="Fechar orçamento" title="Fechar">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <div class="nov-body">
+      <div class="downtime-opcoes">
+        <label>Cliente <input id="orcamento-cliente" type="text" maxlength="60" placeholder="Ex.: Capitão Brann" /></label>
+        <label>Margem % <input id="orcamento-margem" type="number" min="0" max="500" step="5" value="20" inputmode="numeric" /></label>
+        <label>Sinal % <input id="orcamento-sinal" type="number" min="0" max="100" step="5" value="50" inputmode="numeric" /></label>
+        <label>Horas por dia <input id="orcamento-horas" type="number" min="1" max="24" step="1" value="8" inputmode="numeric" /></label>
+      </div>
+      <pre class="sessao-previa" id="orcamento-previa"></pre>
+      <div class="backup-import-actions">
+        <button type="button" class="btn-ghost btn-strong" id="orcamento-copiar">Copiar p/ Discord</button>
+        <button type="button" class="btn-ghost" id="orcamento-png">Baixar recibo PNG</button>
+        <button type="button" class="btn-reset" id="orcamento-cancelar">Fechar</button>
       </div>
     </div>
   </div>
@@ -6646,6 +6805,7 @@
   var DEFAULTS = {
     oficina: 'forja',
     nomePersonagem: '',
+    forcaPersonagem: 0,
     nivelForjador: 1,
     arquetipoForjador: 'geral',
     modIntForjador: 0,
@@ -7810,8 +7970,11 @@
         nome: (item.nome || 'Item forjado') + matsTxt,
         maxDado: item.dureza,
         atualDado: item.dureza,
-        snap: typeof item.snap === 'string' ? item.snap : ''
+        snap: typeof item.snap === 'string' ? item.snap : '',
+        estado: 'mochila',
+        origem: 'Forjado'
       };
+      if (item.pesoKg != null && num(item.pesoKg, -1) > 0) durNovo.pesoKg = Math.round(num(item.pesoKg, 0) * 100) / 100;
     }
 
     // 4) Herbalismo -> Estoque dos 8 Ramos (quando origem = 'estoque')
@@ -8329,6 +8492,258 @@
       craftedBy: it.autor || '',
       source: 'Guia de Xyleff Sualky'
     }, null, 2);
+  }
+  // Arsenal do Personagem (v9.0): a antiga Durabilidade dos Itens ganhou onde o
+  // item está, peso, origem e venda. Itens antigos não têm "estado" gravado e
+  // contam como "Na mochila", assim nada precisa ser migrado no localStorage.
+  var ARSENAL_ESTADOS = ['equipado', 'mochila', 'guardado'];
+  var ARSENAL_ROTULOS = { equipado: 'Equipado', mochila: 'Na mochila', guardado: 'Guardado' };
+  var KG_POR_FORCA = 7.5;
+
+  function estadoArsenal(it) {
+    return it && ARSENAL_ESTADOS.indexOf(it.estado) !== -1 ? it.estado : 'mochila';
+  }
+
+  // Guardado (no baú, na estalagem) não pesa. Sem Força informada não há limite.
+  function cargaArsenal(itens, forca) {
+    var porEstado = { equipado: 0, mochila: 0, guardado: 0 };
+    var semPeso = 0;
+    (Array.isArray(itens) ? itens : []).forEach(function (it) {
+      var e = estadoArsenal(it);
+      if (it.pesoKg == null || !(num(it.pesoKg, 0) >= 0)) { if (e !== 'guardado') semPeso++; return; }
+      porEstado[e] = Math.round((porEstado[e] + num(it.pesoKg, 0)) * 100) / 100;
+    });
+    var carregadoKg = Math.round((porEstado.equipado + porEstado.mochila) * 100) / 100;
+    var f = Math.max(0, Math.floor(num(forca, 0)));
+    var limiteKg = f > 0 ? Math.round(f * KG_POR_FORCA * 100) / 100 : null;
+    return {
+      equipadoKg: porEstado.equipado,
+      mochilaKg: porEstado.mochila,
+      guardadoKg: porEstado.guardado,
+      carregadoKg: carregadoKg,
+      limiteKg: limiteKg,
+      pct: limiteKg ? Math.round((carregadoKg / limiteKg) * 100) : null,
+      excedeu: limiteKg != null && carregadoKg > limiteKg,
+      semPeso: semPeso
+    };
+  }
+
+  function contarArsenalPorEstado(itens) {
+    var c = { equipado: 0, mochila: 0, guardado: 0 };
+    (Array.isArray(itens) ? itens : []).forEach(function (it) { c[estadoArsenal(it)]++; });
+    return c;
+  }
+
+  // Preço de venda sugerido a partir do estado salvo do item (o mesmo modo
+  // "Vendido" da Forja). Devolve null quando não dá para calcular.
+  function precoVendaDeEstado(st) {
+    if (!st || typeof st !== 'object' || (st.oficina && st.oficina !== 'forja')) return null;
+    try {
+      var c = forjaCalc(Object.assign({}, st, { modo: 'vendido' }));
+      return c && c.final > 0 ? Math.round(c.final * 100) / 100 : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  // Item novo vindo da Forja ou da Lista, já no formato do Arsenal.
+  function novoItemArsenal(dados) {
+    var d = dados || {};
+    var item = {
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+      nome: String(d.nome || 'Item').trim().slice(0, 120) || 'Item',
+      maxDado: d.maxDado || 'd8',
+      atualDado: d.atualDado || d.maxDado || 'd8',
+      snap: typeof d.snap === 'string' ? d.snap : '',
+      estado: ARSENAL_ESTADOS.indexOf(d.estado) !== -1 ? d.estado : 'mochila'
+    };
+    if (d.pesoKg != null && num(d.pesoKg, -1) >= 0) item.pesoKg = Math.round(num(d.pesoKg, 0) * 100) / 100;
+    if (typeof d.origem === 'string' && d.origem.trim()) item.origem = d.origem.trim().slice(0, 80);
+    return item;
+  }
+  // Planejador de Downtime e Orçamento da Oficina (v9.0). Tudo em cima da Lista:
+  // o planejador distribui as horas pendentes pelos dias de folga e confere,
+  // na ordem da fila, se o ouro e os estoques aguentam.
+
+  function horasRestantesItemLista(r, fatorHoras) {
+    if (!r || r.horas == null) return null;
+    var q = Math.max(1, Math.floor(num(r.qtd, 1)));
+    var f = num(fatorHoras, 1) > 0 ? num(fatorHoras, 1) : 1;
+    var total = num(r.horas, 0) * q;
+    var feitas = Math.min(total, Math.max(0, num(r.horasFeitas, 0)));
+    return Math.round(Math.max(0, total - feitas) * f * 100) / 100;
+  }
+
+  // itens: pendentes da Lista já na ordem da fila.
+  // opcoes: { dias, horasDia, fatores: { id: multiplicador de horas } }
+  function planejarDowntime(itens, statesPorId, recursos, opcoes) {
+    var o = opcoes || {};
+    var dias = Math.max(1, Math.min(60, Math.floor(num(o.dias, 1))));
+    var horasDia = Math.max(1, Math.min(24, num(o.horasDia, 8)));
+    var fatores = o.fatores || {};
+    var rec = {
+      carteira: recursos && recursos.carteira ? Object.assign({}, recursos.carteira) : { po: 0, pp: 0, pc: 0 },
+      estoqueMateriais: recursos && Array.isArray(recursos.estoqueMateriais) ? recursos.estoqueMateriais.map(function (e) { return Object.assign({}, e); }) : [],
+      estoqueRamos: recursos && recursos.estoqueRamos ? Object.assign({}, recursos.estoqueRamos) : null,
+      estoquePolvora: recursos && typeof recursos.estoquePolvora === 'number' ? recursos.estoquePolvora : null
+    };
+    var linhaDias = [];
+    for (var d = 0; d < dias; d++) linhaDias.push({ dia: d + 1, horas: 0, entradas: [] });
+    var horasDisponiveis = dias * horasDia;
+    var usadas = 0;
+    var saida = [];
+    var alertas = [];
+    var deltaPc = 0;
+
+    (Array.isArray(itens) ? itens : []).forEach(function (r) {
+      if (!r || r.feito) return;
+      var st = statesPorId && r.id ? statesPorId[r.id] : null;
+      var h = horasRestantesItemLista(r, fatores[r.id]);
+      var item = { id: r.id, nome: r.nome, qtd: Math.max(1, Math.floor(num(r.qtd, 1))), horas: h, feitasNoPlano: 0, status: 'ok', alertas: [], inicioDia: null, fimDia: null };
+
+      // Recursos, na ordem: quem vem antes na fila gasta primeiro
+      var p = planejarConclusaoItemLista(r, st, rec);
+      if (!p.ok) {
+        item.alertas.push(p.motivo === 'saldo' ? 'Falta ' + fmtMoeda(p.faltamPc / 100) + ' na Carteira' : (p.msg || 'Não dá para concluir'));
+        item.status = 'semRecurso';
+      } else {
+        var ofi = r.oficina || 'forja';
+        if (ofi === 'forja' && !r.conserto && st && rec.estoqueMateriais.length && !p.estMatAplicado) {
+          var cons = calcConsumoEstoquePure(st, rec.estoqueMateriais);
+          if (cons && cons.itens && cons.itens.some(function (x) { return x.faltaKg > 0 || x.temKg < x.precisaKg * item.qtd; })) {
+            item.alertas.push('Estoque de matéria-prima não cobre (compra à parte)');
+          }
+        }
+        if (ofi === 'herbalismo' && st && st.herbalOrigem === 'estoque' && !p.ramosAplicado) {
+          item.alertas.push('Faltam ramos no estoque');
+        }
+        if (ofi === 'bombas' && (!r.subtipo || r.subtipo === 'bomba') && rec.estoquePolvora != null && p.polvoraDelta === 0) {
+          item.alertas.push('Falta pólvora no estoque');
+        }
+        rec.carteira = Object.assign({}, rec.carteira, p.novoSaldo);
+        rec.estoqueMateriais = p.novoEstMat;
+        if (p.novoEstRamos) rec.estoqueRamos = p.novoEstRamos;
+        if (p.novoEstPolv != null) rec.estoquePolvora = p.novoEstPolv;
+        deltaPc += p.deltaPc;
+      }
+
+      // Tempo: sem horas (compra pronta, tempo do Mestre) não ocupa a agenda
+      if (h != null && h > 0) {
+        var resta = h;
+        for (var i = 0; i < linhaDias.length && resta > 0.0001; i++) {
+          var livre = Math.round((horasDia - linhaDias[i].horas) * 100) / 100;
+          if (livre <= 0) continue;
+          var pega = Math.min(livre, resta);
+          linhaDias[i].horas = Math.round((linhaDias[i].horas + pega) * 100) / 100;
+          linhaDias[i].entradas.push({ id: r.id, nome: r.nome, horas: Math.round(pega * 100) / 100 });
+          if (item.inicioDia == null) item.inicioDia = i + 1;
+          item.fimDia = i + 1;
+          resta = Math.round((resta - pega) * 100) / 100;
+          item.feitasNoPlano = Math.round((item.feitasNoPlano + pega) * 100) / 100;
+          usadas += pega;
+        }
+        if (resta > 0.0001) {
+          // sem ouro o item já não fecha; o aviso de ouro vale mais que o de tempo
+          if (item.status !== 'semRecurso') item.status = item.feitasNoPlano > 0 ? 'parcial' : 'fora';
+          item.alertas.push(item.feitasNoPlano > 0 ? 'Faltam ' + fmt(resta) + 'h depois da folga' : 'Não cabe nesses dias');
+        }
+      }
+      item.alertas.forEach(function (a) { alertas.push(r.nome + ': ' + a); });
+      saida.push(item);
+    });
+
+    usadas = Math.round(usadas * 100) / 100;
+    return {
+      dias: dias,
+      horasDia: horasDia,
+      itens: saida,
+      linhaDoTempo: linhaDias,
+      horasDisponiveis: horasDisponiveis,
+      horasUsadas: usadas,
+      horasLivres: Math.round((horasDisponiveis - usadas) * 100) / 100,
+      deltaPc: deltaPc,
+      saldoFinal: rec.carteira,
+      alertas: alertas,
+      concluem: saida.filter(function (x) { return x.status === 'ok'; }).map(function (x) { return x.id; }),
+      // sem ouro o item não fecha, mas as horas trabalhadas contam como progresso
+      parciais: saida.filter(function (x) { return x.status !== 'ok' && x.feitasNoPlano > 0; })
+        .map(function (x) { return { id: x.id, horas: x.feitasNoPlano }; })
+    };
+  }
+
+  // Move um item da fila uma posição para cima (-1) ou para baixo (+1).
+  function moverNaFila(ids, id, passo) {
+    var out = (Array.isArray(ids) ? ids : []).slice();
+    var i = out.indexOf(id);
+    var j = i + (passo < 0 ? -1 : 1);
+    if (i === -1 || j < 0 || j >= out.length) return out;
+    var tmp = out[i];
+    out[i] = out[j];
+    out[j] = tmp;
+    return out;
+  }
+
+  // ---- Orçamento / Recibo ----
+  // Item marcado como venda já tem preço de venda; os outros recebem a margem
+  // sobre o custo. Conserto entra pelo custo do conserto mais a margem.
+  function montarOrcamento(itens, opcoes) {
+    var o = opcoes || {};
+    var margem = Math.max(0, Math.min(500, num(o.margemPct, 0)));
+    var sinalPct = Math.max(0, Math.min(100, Math.round(num(o.sinalPct, 50))));
+    var horasDia = Math.max(1, Math.min(24, num(o.horasDia, 8)));
+    var linhas = [];
+    var totalPc = 0;
+    var horas = 0;
+    var semTempo = 0;
+    (Array.isArray(itens) ? itens : []).forEach(function (r) {
+      if (!r) return;
+      var q = Math.max(1, Math.floor(num(r.qtd, 1)));
+      var unit = num(r.valor != null ? r.valor : r.po, 0);
+      var unitVenda = r.venda ? unit : unit * (1 + margem / 100);
+      var pc = Math.round(unitVenda * q * 100);
+      totalPc += pc;
+      var h = horasRestantesItemLista(r);
+      if (h == null) semTempo++; else horas += h;
+      linhas.push({ nome: r.nome + (Array.isArray(r.mats) && r.mats.length ? ' de ' + r.mats.join(' + ') : ''), qtd: q, precoPc: pc, conserto: !!r.conserto });
+    });
+    horas = Math.round(horas * 100) / 100;
+    var sinalPc = Math.round(totalPc * sinalPct / 100);
+    return {
+      cliente: typeof o.cliente === 'string' ? o.cliente.trim().slice(0, 60) : '',
+      oficina: typeof o.oficina === 'string' ? o.oficina.trim().slice(0, 60) : '',
+      linhas: linhas,
+      totalPc: totalPc,
+      margemPct: margem,
+      sinalPct: sinalPct,
+      sinalPc: sinalPc,
+      restantePc: totalPc - sinalPc,
+      horas: horas,
+      dias: horas > 0 ? Math.ceil(horas / horasDia) : 0,
+      horasDia: horasDia,
+      semTempo: semTempo
+    };
+  }
+
+  function _prazoOrcamento(orc) {
+    if (!orc.dias) return orc.semTempo ? 'combinar com o Mestre' : 'pronta entrega';
+    return orc.dias + (orc.dias === 1 ? ' dia' : ' dias') + ' de trabalho (' + fmt(orc.horas) + 'h, ' + fmt(orc.horasDia) + 'h por dia)' +
+      (orc.semTempo ? ' + itens com tempo do Mestre' : '');
+  }
+
+  function textoOrcamentoDiscord(orc) {
+    var o = orc || { linhas: [] };
+    var out = ['**Orçamento' + (o.oficina ? ' · ' + o.oficina : '') + '**' + (o.cliente ? ' para ' + o.cliente : '')];
+    o.linhas.forEach(function (l) {
+      out.push('• ' + (l.qtd > 1 ? l.qtd + '× ' : '') + l.nome + (l.conserto ? ' (conserto)' : '') + ': ' + fmtMoeda(l.precoPc / 100));
+    });
+    out.push('**Total:** ' + fmtMoeda(o.totalPc / 100));
+    if (o.sinalPct > 0 && o.sinalPct < 100) {
+      out.push('**Sinal (' + o.sinalPct + '%):** ' + fmtMoeda(o.sinalPc / 100) + ' agora, ' + fmtMoeda(o.restantePc / 100) + ' na entrega');
+    } else if (o.sinalPct >= 100) {
+      out.push('**Pagamento:** tudo adiantado');
+    }
+    out.push('**Prazo:** ' + _prazoOrcamento(o));
+    return out.join('\n');
   }
   // Modo Sessão e Diário de Campanha (v9.0). No início da sessão guarda uma foto
   // do personagem; no fim compara com a tela e monta o resumo. Nada aqui rola
@@ -9315,7 +9730,6 @@
   var BACKUP_SCHEMA_V = 4;
   var SECOES_DE_MESA = ['regrasCasa', 'homebrewMateriais', 'homebrewEquips'];
   var SECOES_DO_NAVEGADOR = ['preferenciasCartao'];
-  var ARSENAL_ESTADOS = ['equipado', 'mochila', 'guardado'];
 
   function gerarChecksumBackup(limpo) {
     var payload = [];
@@ -13816,9 +14230,11 @@
     return Object.assign(st, keep);
   }
 
-  function concluirItensListaIntegrado(itensAlvo) {
+  // opcoes.prevLista: foto da Lista para o Desfazer (o Planejador grava as
+  // horas parciais antes e quer que o Desfazer volte tudo junto).
+  function concluirItensListaIntegrado(itensAlvo, opcoes) {
     var pends = (itensAlvo || []).filter(function (r) { return r && !r.feito; });
-    if (!pends.length) return;
+    if (!pends.length) return false;
     var statesPorId = {};
     pends.forEach(function (r) {
       if (r.id) statesPorId[r.id] = decodificarEstadoItemLista(r);
@@ -13832,11 +14248,11 @@
     var lote = planejarConclusaoLoteLista(pends, statesPorId, recursos);
     if (!lote.ok) {
       showToast(lote.msg || 'Não foi possível concluir os itens.');
-      return;
+      return false;
     }
 
     // Snapshot atômico para Desfazer
-    var prevLista = JSON.stringify(lista);
+    var prevLista = opcoes && opcoes.prevLista ? opcoes.prevLista : JSON.stringify(lista);
     var prevCart = typeof carteira !== 'undefined' ? JSON.stringify(carteira) : null;
     var prevEstMat = typeof estoqueMateriais !== 'undefined' ? JSON.stringify(estoqueMateriais) : null;
     var prevEstRamos = typeof estoqueRamos !== 'undefined' ? JSON.stringify(estoqueRamos) : null;
@@ -13889,13 +14305,7 @@
     var durAdicionados = 0;
     if (lote.durNovos.length && typeof itensDurabilidade !== 'undefined') {
       lote.durNovos.forEach(function (dn) {
-        itensDurabilidade.push({
-          id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
-          nome: dn.nome,
-          maxDado: dn.maxDado,
-          atualDado: dn.atualDado,
-          snap: dn.snap || ''
-        });
+        itensDurabilidade.push(novoItemArsenal(dn));
         durAdicionados++;
       });
       if (typeof saveDurabilidade === 'function') saveDurabilidade();
@@ -13914,7 +14324,7 @@
       resumoPartes.push((lote.totalPolvoraDelta > 0 ? '+' : '−') + Math.abs(lote.totalPolvoraDelta) + ' pólvora');
     }
     if (durAdicionados > 0) {
-      resumoPartes.push(durAdicionados === 1 ? 'Durabilidade (' + lote.durNovos[0].maxDado + ')' : durAdicionados + ' em Durabilidade');
+      resumoPartes.push(durAdicionados === 1 ? 'no Arsenal (' + lote.durNovos[0].maxDado + ')' : durAdicionados + ' no Arsenal');
     }
     var titulo = pends.length === 1 ? 'Concluído: ' + pends[0].nome : pends.length + ' itens concluídos';
     var msg = titulo + (resumoPartes.length ? ' · ' + resumoPartes.join(' · ') : '') + '.';
@@ -13950,6 +14360,7 @@
       renderLista();
       showToast('Conclusão desfeita.');
     }, 8000);
+    return true;
   }
 
   var listaConcluirTodosBtn = document.getElementById('lista-concluir-todos-btn');
@@ -20921,6 +21332,158 @@
   var durListEl = document.getElementById('dur-list');
   var durCountEl = document.getElementById('dur-count');
   var durFiltroStatus = 'todos';
+  var durPesoEl = document.getElementById('dur-item-peso');
+  var durOrigemEl = document.getElementById('dur-item-origem');
+  var arsenalForcaEl = document.getElementById('arsenal-forca');
+  var arsenalCargaTxtEl = document.getElementById('arsenal-carga-txt');
+  var arsenalVendendoId = null;
+  var arsenalEditandoId = null;
+
+  function renderCargaArsenal() {
+    if (arsenalForcaEl && document.activeElement !== arsenalForcaEl) {
+      var f = state ? Math.floor(num(state.forcaPersonagem, 0)) : 0;
+      arsenalForcaEl.value = f > 0 ? String(f) : '';
+    }
+    if (!arsenalCargaTxtEl) return;
+    var c = cargaArsenal(itensDurabilidade, state ? state.forcaPersonagem : 0);
+    var partes = ['Carregando ' + fmtKg(c.carregadoKg)];
+    if (c.limiteKg != null) partes[0] += ' de ' + fmtKg(c.limiteKg) + ' (' + c.pct + '%)';
+    if (c.guardadoKg > 0) partes.push(fmtKg(c.guardadoKg) + ' guardados');
+    if (c.semPeso > 0) partes.push(c.semPeso + (c.semPeso === 1 ? ' item sem peso' : ' itens sem peso'));
+    arsenalCargaTxtEl.textContent = partes.join(' · ') + (c.excedeu ? ' · acima da carga!' : '');
+    arsenalCargaTxtEl.classList.toggle('is-warn', !!c.excedeu);
+  }
+  if (arsenalForcaEl) {
+    arsenalForcaEl.addEventListener('input', function () {
+      if (!state) return;
+      var v = Math.max(0, Math.min(30, Math.floor(num(arsenalForcaEl.value, 0))));
+      state.forcaPersonagem = v;
+      saveState();
+      renderCargaArsenal();
+    });
+  }
+
+  function alternarSintonizacaoArsenal(it) {
+    if (typeof itensSintonizados === 'undefined') return;
+    var sintId = 'ars_' + it.id;
+    var idx = -1;
+    itensSintonizados.forEach(function (x, i) { if (x.id === sintId) idx = i; });
+    var prev = JSON.stringify(itensSintonizados);
+    var desfazer = function () {
+      itensSintonizados = JSON.parse(prev);
+      saveSintonizados();
+      renderSintonizados();
+      renderDurabilidade();
+    };
+    if (idx !== -1) {
+      itensSintonizados.splice(idx, 1);
+      saveSintonizados();
+      renderSintonizados();
+      renderDurabilidade();
+      showToast('Sintonização encerrada: ' + it.nome, 'Desfazer', desfazer);
+      return;
+    }
+    var lim = limiteSintonizacao();
+    itensSintonizados.push({ id: sintId, nome: it.nome.slice(0, 80), raridade: 'Raro', nota: 'Do Arsenal' });
+    saveSintonizados();
+    renderSintonizados();
+    renderDurabilidade();
+    showToast(itensSintonizados.length > lim
+      ? 'Sintonizado, mas você passou do limite de ' + lim + ' itens.'
+      : 'Sintonizado: ' + it.nome + ' (' + itensSintonizados.length + '/' + lim + ').', 'Desfazer', desfazer);
+  }
+
+  function formVendaArsenal(it, idx) {
+    var box = document.createElement('div');
+    box.className = 'arsenal-form';
+    var sugerido = null;
+    if (it.snap && typeof decodificarEstadoItemLista === 'function') {
+      sugerido = precoVendaDeEstado(decodificarEstadoItemLista({ snap: it.snap }));
+    }
+    var lbl = document.createElement('label');
+    lbl.textContent = 'Vender por (po)';
+    var inp = document.createElement('input');
+    inp.type = 'number';
+    inp.min = '0';
+    inp.step = '0.01';
+    inp.inputMode = 'decimal';
+    inp.className = 'arsenal-venda-valor';
+    if (sugerido != null) inp.value = String(sugerido);
+    lbl.appendChild(inp);
+    box.appendChild(lbl);
+    var nota = document.createElement('span');
+    nota.className = 'forj-card-meta';
+    nota.textContent = sugerido != null ? 'Sugestão: preço de venda da Forja.' : 'Combine o preço com o Mestre.';
+    box.appendChild(nota);
+    var ok = document.createElement('button');
+    ok.type = 'button';
+    ok.className = 'btn-ghost btn-strong li-open-btn';
+    ok.textContent = 'Confirmar venda';
+    ok.addEventListener('click', function () {
+      var po = num(String(inp.value).replace(',', '.'), 0);
+      if (!(po > 0)) { showToast('Informe o valor da venda.'); inp.focus(); return; }
+      var prevItens = JSON.stringify(itensDurabilidade);
+      var prevSint = typeof itensSintonizados !== 'undefined' ? JSON.stringify(itensSintonizados) : null;
+      var feito = aplicarMovimentoCarteira(Math.round(po * 100), 'Venda: ' + it.nome, function () {
+        itensDurabilidade = JSON.parse(prevItens);
+        saveDurabilidade();
+        if (prevSint != null) { itensSintonizados = JSON.parse(prevSint); saveSintonizados(); renderSintonizados(); }
+        renderDurabilidade();
+      });
+      if (!feito) return;
+      itensDurabilidade.splice(idx, 1);
+      if (prevSint != null) {
+        itensSintonizados = itensSintonizados.filter(function (x) { return x.id !== 'ars_' + it.id; });
+        saveSintonizados();
+        renderSintonizados();
+      }
+      arsenalVendendoId = null;
+      saveDurabilidade();
+      renderDurabilidade();
+    });
+    box.appendChild(ok);
+    return box;
+  }
+
+  function formEdicaoArsenal(it) {
+    var box = document.createElement('div');
+    box.className = 'arsenal-form';
+    var lp = document.createElement('label');
+    lp.textContent = 'Peso (kg)';
+    var ip = document.createElement('input');
+    ip.type = 'number';
+    ip.min = '0';
+    ip.step = '0.1';
+    ip.inputMode = 'decimal';
+    ip.className = 'arsenal-edit-peso';
+    if (it.pesoKg != null) ip.value = String(it.pesoKg);
+    lp.appendChild(ip);
+    var lo = document.createElement('label');
+    lo.textContent = 'Origem';
+    var io = document.createElement('input');
+    io.type = 'text';
+    io.maxLength = 80;
+    io.className = 'arsenal-edit-origem';
+    io.value = it.origem || '';
+    lo.appendChild(io);
+    var ok = document.createElement('button');
+    ok.type = 'button';
+    ok.className = 'btn-ghost btn-strong li-open-btn';
+    ok.textContent = 'Salvar';
+    ok.addEventListener('click', function () {
+      if (ip.value === '') delete it.pesoKg;
+      else it.pesoKg = Math.max(0, Math.round(num(String(ip.value).replace(',', '.'), 0) * 100) / 100);
+      var o = io.value.trim().slice(0, 80);
+      if (o) it.origem = o; else delete it.origem;
+      arsenalEditandoId = null;
+      saveDurabilidade();
+      renderDurabilidade();
+    });
+    box.appendChild(lp);
+    box.appendChild(lo);
+    box.appendChild(ok);
+    return box;
+  }
 
   function saveDurabilidade() {
     safeStorageSet(DUR_KEY, JSON.stringify(itensDurabilidade));
@@ -20928,6 +21491,7 @@
 
   function renderDurabilidade() {
     if (durCountEl) durCountEl.textContent = itensDurabilidade.length + (itensDurabilidade.length === 1 ? ' item' : ' itens');
+    renderCargaArsenal();
     var desgastadosCount = itensDurabilidade.filter(function (it) {
       if (it.maxDado === '∞') return false;
       var c = DUR_ESCALA.indexOf(it.atualDado);
@@ -20941,7 +21505,7 @@
     if (!itensDurabilidade.length) {
       var p = document.createElement('p');
       p.className = 'mao-obra-note';
-      p.textContent = 'Nenhum item registrado. Cadastre armas/armaduras ou clique em "Importar da Forja atual" para acompanhar o desgaste.';
+      p.textContent = 'Arsenal vazio. Registre armas e armaduras, importe o item montado na Forja ou conclua um item da Lista.';
       durListEl.appendChild(p);
       return;
     }
@@ -20955,13 +21519,14 @@
       if (!isInf && curIdx < 0) curIdx = maxIdx;
       if (durFiltroStatus === 'desgastados' && (isInf || curIdx >= maxIdx)) return;
       if (durFiltroStatus === 'quebrados' && (isInf || curIdx !== 0)) return;
-      if (qDur && normalizeSearch((it.nome || '') + ' ' + (it.atualDado || '') + ' ' + (it.maxDado || '')).indexOf(qDur) === -1) return;
+      if (ARSENAL_ESTADOS.indexOf(durFiltroStatus) !== -1 && estadoArsenal(it) !== durFiltroStatus) return;
+      if (qDur && normalizeSearch((it.nome || '') + ' ' + (it.atualDado || '') + ' ' + (it.maxDado || '') + ' ' + (it.origem || '') + ' ' + ARSENAL_ROTULOS[estadoArsenal(it)]).indexOf(qDur) === -1) return;
       visDur.push({ it: it, idx: idx });
     });
     if (!visDur.length) {
       var p2 = document.createElement('p');
       p2.className = 'mao-obra-note';
-      p2.textContent = 'Nenhum item de durabilidade bate com o filtro.';
+      p2.textContent = 'Nenhum item do Arsenal bate com o filtro.';
       durListEl.appendChild(p2);
       return;
     }
@@ -20994,9 +21559,37 @@
         ob.title = 'Protegido com Óleo de Linhaça (p. 149 · cai 1 dia a cada Descanso longo)';
         title.appendChild(ob);
       }
+      var estadoIt = estadoArsenal(it);
+      var sintId = 'ars_' + it.id;
+      var estaSintonizado = typeof itensSintonizados !== 'undefined' && itensSintonizados.some(function (x) { return x.id === sintId; });
+      var metaTxt = [];
+      if (it.pesoKg != null) metaTxt.push(fmtKg(it.pesoKg));
+      if (it.origem) metaTxt.push(it.origem);
+      if (estaSintonizado) metaTxt.push('sintonizado');
+      var metaAr = document.createElement('span');
+      metaAr.className = 'forj-card-meta arsenal-meta';
+      metaAr.textContent = metaTxt.join(' · ');
+      if (metaTxt.length) title.appendChild(metaAr);
 
       var acts = document.createElement('div');
       acts.className = 'forj-card-actions';
+
+      var selEstado = document.createElement('select');
+      selEstado.className = 'arsenal-estado-sel';
+      selEstado.setAttribute('aria-label', 'Onde está ' + it.nome);
+      ARSENAL_ESTADOS.forEach(function (e) {
+        var op = document.createElement('option');
+        op.value = e;
+        op.textContent = ARSENAL_ROTULOS[e];
+        if (e === estadoIt) op.selected = true;
+        selEstado.appendChild(op);
+      });
+      selEstado.addEventListener('change', function () {
+        it.estado = selEstado.value;
+        saveDurabilidade();
+        renderDurabilidade();
+      });
+      acts.appendChild(selEstado);
 
       if (!isInf) {
         var bDown = document.createElement('button');
@@ -21098,16 +21691,60 @@
         acts.appendChild(bMan);
       }
 
+      var bSint = document.createElement('button');
+      bSint.type = 'button';
+      bSint.className = 'btn-ghost li-open-btn';
+      bSint.textContent = estaSintonizado ? 'Dessintonizar' : 'Sintonizar';
+      bSint.title = 'Liga este item ao Rastreador de Sintonização (p. 129)';
+      bSint.addEventListener('click', function () {
+        alternarSintonizacaoArsenal(it);
+      });
+      acts.appendChild(bSint);
+
+      if (it.snap) {
+        var bCard = document.createElement('button');
+        bCard.type = 'button';
+        bCard.className = 'btn-ghost li-open-btn';
+        bCard.textContent = 'Cartão PNG';
+        bCard.addEventListener('click', function () {
+          var parsedCard = decodeJsonB64(it.snap);
+          if (!linkDesteApp(parsedCard)) { showToast('Este item não tem dados salvos para gerar o cartão.'); return; }
+          if (typeof abrirCartaoDeSnapshot === 'function') abrirCartaoDeSnapshot(parsedCard, it.nome, bCard);
+        });
+        acts.appendChild(bCard);
+      }
+
+      var bVender = document.createElement('button');
+      bVender.type = 'button';
+      bVender.className = 'btn-ghost li-open-btn';
+      bVender.textContent = 'Vender';
+      bVender.addEventListener('click', function () {
+        arsenalVendendoId = arsenalVendendoId === it.id ? null : it.id;
+        renderDurabilidade();
+      });
+      acts.appendChild(bVender);
+
+      var bEditar = document.createElement('button');
+      bEditar.type = 'button';
+      bEditar.className = 'btn-ghost li-open-btn';
+      bEditar.textContent = 'Editar';
+      bEditar.title = 'Peso e origem';
+      bEditar.addEventListener('click', function () {
+        arsenalEditandoId = arsenalEditandoId === it.id ? null : it.id;
+        renderDurabilidade();
+      });
+      acts.appendChild(bEditar);
+
       var rmBtn = document.createElement('button');
       rmBtn.type = 'button';
       rmBtn.className = 'btn-remove';
       rmBtn.innerHTML = ICON_X;
-      rmBtn.setAttribute('aria-label', 'Remover ' + it.nome + ' do rastreador');
+      rmBtn.setAttribute('aria-label', 'Remover ' + it.nome + ' do Arsenal');
       rmBtn.addEventListener('click', function () {
         var rem = itensDurabilidade.splice(idx, 1)[0];
         saveDurabilidade();
         renderDurabilidade();
-        showToast('Item removido do rastreador: ' + rem.nome, 'Desfazer', function () {
+        showToast('Item removido do Arsenal: ' + rem.nome, 'Desfazer', function () {
           itensDurabilidade.splice(idx, 0, rem);
           saveDurabilidade();
           renderDurabilidade();
@@ -21117,6 +21754,8 @@
       head.appendChild(title);
       head.appendChild(acts);
       card.appendChild(head);
+      if (arsenalVendendoId === it.id) card.appendChild(formVendaArsenal(it, idx));
+      if (arsenalEditandoId === it.id) card.appendChild(formEdicaoArsenal(it));
       durListEl.appendChild(card);
     });
   }
@@ -21126,11 +21765,18 @@
       var nome = (durNomeEl && durNomeEl.value ? durNomeEl.value : '').trim();
       if (!nome) { showToast('Informe o nome do item para acompanhar a durabilidade.'); return; }
       var dado = durDadoEl ? durDadoEl.value : 'd8';
-      itensDurabilidade.push({ id: Date.now().toString(36), nome: nome, maxDado: dado, atualDado: dado });
+      var pesoTxt = durPesoEl && durPesoEl.value !== '' ? durPesoEl.value : null;
+      itensDurabilidade.push(novoItemArsenal({
+        nome: nome, maxDado: dado, atualDado: dado,
+        pesoKg: pesoTxt != null ? num(pesoTxt.replace(',', '.'), null) : null,
+        origem: durOrigemEl ? durOrigemEl.value : ''
+      }));
       if (durNomeEl) durNomeEl.value = '';
+      if (durPesoEl) durPesoEl.value = '';
+      if (durOrigemEl) durOrigemEl.value = '';
       saveDurabilidade();
       renderDurabilidade();
-      showToast('Item registrado em Durabilidade: ' + nome + ' (' + dado + ').');
+      showToast('Item registrado no Arsenal: ' + nome + ' (' + dado + ').');
     });
   }
   if (durImportBtn) {
@@ -21146,7 +21792,11 @@
       }).filter(Boolean);
       var nome = (state.equipNome || 'Item da Forja') + (mats.length ? ' de ' + mats.join(' + ') : '');
       var snapAtual = typeof encodeShareState === 'function' ? encodeShareState() : '';
-      itensDurabilidade.push({ id: Date.now().toString(36), nome: nome, maxDado: props.dureza, atualDado: props.dureza, snap: snapAtual });
+      var pesoForja = typeof forjaPeso === 'function' ? forjaPeso(state) : null;
+      itensDurabilidade.push(novoItemArsenal({
+        nome: nome, maxDado: props.dureza, atualDado: props.dureza, snap: snapAtual,
+        pesoKg: pesoForja ? pesoForja.finalKg : null, origem: 'Forjado'
+      }));
       saveDurabilidade();
       renderDurabilidade();
       showToast('Importado da Forja: ' + nome + ' (' + props.dureza + ').');
@@ -21489,6 +22139,359 @@
 
   renderSessaoSelo();
   renderDiarioCampanha();
+  // Planejador de Downtime e Orçamento da Oficina (v9.0). As contas estão em
+  // regras/downtime.js; aqui só a tela.
+
+  function abrirDialogo(dlg) {
+    if (!dlg) return;
+    if (typeof dlg.showModal === 'function') dlg.showModal();
+    else dlg.setAttribute('open', '');
+  }
+  function fecharDialogo(dlg) {
+    if (!dlg) return;
+    if (typeof dlg.close === 'function') dlg.close();
+    else dlg.removeAttribute('open');
+  }
+
+  function pendentesDaLista() {
+    return (Array.isArray(lista) ? lista : []).filter(function (r) { return r && !r.feito; });
+  }
+
+  // O item lembra se foi montado com ajudante; o planejador corrige as horas
+  // quando a escolha de agora é outra.
+  function ajudanteDoItemLista(st) {
+    if (!st) return null;
+    var ofi = st.oficina || 'forja';
+    if (ofi === 'forja') return !!st.ajudante;
+    if (ofi === 'bombas') return !!st.bmAjudante;
+    if (ofi === 'herbalismo') return !!st.herbalAjudante;
+    return null;
+  }
+
+  // ---- Planejador ----
+  var downtimeDialog = document.getElementById('downtime-dialog');
+  var dtDiasEl = document.getElementById('downtime-dias');
+  var dtHorasEl = document.getElementById('downtime-horas');
+  var dtAjudanteEl = document.getElementById('downtime-ajudante');
+  var dtFilaEl = document.getElementById('downtime-fila');
+  var dtLinhaEl = document.getElementById('downtime-linha');
+  var dtAlertasEl = document.getElementById('downtime-alertas');
+  var dtResumoEl = document.getElementById('downtime-resumo');
+  var downtimeFila = [];
+  var downtimePlano = null;
+
+  var DT_STATUS = {
+    ok: 'fica pronto',
+    parcial: 'adianta',
+    fora: 'não cabe',
+    semRecurso: 'falta ouro'
+  };
+
+  function calcularPlanoDowntime() {
+    var pend = pendentesDaLista();
+    var porId = {};
+    pend.forEach(function (r) { porId[r.id] = r; });
+    downtimeFila = downtimeFila.filter(function (id) { return porId[id]; });
+    pend.forEach(function (r) { if (downtimeFila.indexOf(r.id) === -1) downtimeFila.push(r.id); });
+    var ordenados = downtimeFila.map(function (id) { return porId[id]; });
+    var states = {};
+    var fatores = {};
+    var comAjudante = !!(dtAjudanteEl && dtAjudanteEl.checked);
+    ordenados.forEach(function (r) {
+      var st = decodificarEstadoItemLista(r);
+      states[r.id] = st;
+      var tinha = ajudanteDoItemLista(st);
+      fatores[r.id] = tinha == null || tinha === comAjudante ? 1 : (comAjudante ? 0.5 : 2);
+    });
+    downtimePlano = planejarDowntime(ordenados, states, {
+      carteira: typeof carteira !== 'undefined' ? carteira : { po: 0, pp: 0, pc: 0 },
+      estoqueMateriais: typeof estoqueMateriais !== 'undefined' ? estoqueMateriais : [],
+      estoqueRamos: typeof estoqueRamos !== 'undefined' ? estoqueRamos : null,
+      estoquePolvora: typeof estoquePolvora !== 'undefined' ? estoquePolvora : null
+    }, {
+      dias: dtDiasEl ? dtDiasEl.value : 3,
+      horasDia: dtHorasEl ? dtHorasEl.value : 8,
+      fatores: fatores
+    });
+    downtimePlano.fatores = fatores;
+    return downtimePlano;
+  }
+
+  function renderDowntime() {
+    var plano = calcularPlanoDowntime();
+    if (dtFilaEl) {
+      dtFilaEl.innerHTML = '';
+      plano.itens.forEach(function (it, i) {
+        var li = document.createElement('li');
+        li.className = 'downtime-item is-' + it.status;
+        li.setAttribute('data-item-id', it.id);
+        var nome = document.createElement('span');
+        nome.className = 'downtime-item-nome';
+        nome.textContent = (it.qtd > 1 ? it.qtd + '× ' : '') + it.nome;
+        var meta = document.createElement('span');
+        meta.className = 'forj-card-meta';
+        var dias = it.inicioDia ? (it.inicioDia === it.fimDia ? 'dia ' + it.inicioDia : 'dias ' + it.inicioDia + '–' + it.fimDia) : '';
+        meta.textContent = (it.horas != null ? fmt(it.horas) + 'h' : 'tempo do Mestre') + (dias ? ' · ' + dias : '') + ' · ' + DT_STATUS[it.status];
+        var acoes = document.createElement('span');
+        acoes.className = 'downtime-item-acoes';
+        [['↑', -1, 'Subir na fila'], ['↓', 1, 'Descer na fila']].forEach(function (def) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'btn-ghost li-open-btn';
+          b.textContent = def[0];
+          b.setAttribute('aria-label', def[2] + ': ' + it.nome);
+          b.disabled = def[1] < 0 ? i === 0 : i === plano.itens.length - 1;
+          b.addEventListener('click', function () {
+            downtimeFila = moverNaFila(downtimeFila, it.id, def[1]);
+            renderDowntime();
+          });
+          acoes.appendChild(b);
+        });
+        li.appendChild(nome);
+        li.appendChild(meta);
+        li.appendChild(acoes);
+        dtFilaEl.appendChild(li);
+      });
+      if (!plano.itens.length) {
+        var vazio = document.createElement('li');
+        vazio.className = 'mao-obra-note';
+        vazio.textContent = 'Nada pendente na Lista.';
+        dtFilaEl.appendChild(vazio);
+      }
+    }
+    if (dtLinhaEl) {
+      dtLinhaEl.innerHTML = '';
+      plano.linhaDoTempo.forEach(function (d) {
+        var row = document.createElement('div');
+        row.className = 'downtime-dia' + (d.horas ? '' : ' is-livre');
+        var rot = document.createElement('strong');
+        rot.textContent = 'Dia ' + d.dia;
+        var txt = document.createElement('span');
+        txt.textContent = d.entradas.length
+          ? d.entradas.map(function (e) { return e.nome + ' (' + fmt(e.horas) + 'h)'; }).join(', ')
+          : 'livre';
+        var barra = document.createElement('span');
+        barra.className = 'downtime-barra';
+        barra.style.setProperty('--uso', Math.round((d.horas / plano.horasDia) * 100) + '%');
+        row.appendChild(rot);
+        row.appendChild(txt);
+        row.appendChild(barra);
+        dtLinhaEl.appendChild(row);
+      });
+    }
+    if (dtAlertasEl) {
+      dtAlertasEl.innerHTML = '';
+      plano.alertas.forEach(function (a) {
+        var p = document.createElement('p');
+        p.className = 'downtime-alerta';
+        p.textContent = a;
+        dtAlertasEl.appendChild(p);
+      });
+    }
+    if (dtResumoEl) {
+      var prontos = plano.concluem.length;
+      dtResumoEl.textContent = fmt(plano.horasUsadas) + ' de ' + fmt(plano.horasDisponiveis) + 'h ocupadas · ' +
+        (prontos ? prontos + (prontos === 1 ? ' item fica pronto' : ' itens ficam prontos') : 'nenhum item fica pronto') +
+        (plano.deltaPc ? ' · Carteira ' + (plano.deltaPc > 0 ? '+' : '−') + fmtMoeda(Math.abs(plano.deltaPc) / 100) : '');
+    }
+  }
+
+  function textoPlanoDowntime(plano) {
+    var out = ['**Downtime: ' + plano.dias + (plano.dias === 1 ? ' dia' : ' dias') + ' de ' + fmt(plano.horasDia) + 'h**'];
+    plano.linhaDoTempo.forEach(function (d) {
+      out.push('• Dia ' + d.dia + ': ' + (d.entradas.length ? d.entradas.map(function (e) { return e.nome + ' (' + fmt(e.horas) + 'h)'; }).join(', ') : 'livre'));
+    });
+    if (plano.alertas.length) out.push('Atenção: ' + plano.alertas.join('; '));
+    return out.join('\n');
+  }
+
+  var planejarBtn = document.getElementById('lista-planejar-btn');
+  if (planejarBtn && downtimeDialog) {
+    planejarBtn.addEventListener('click', function () {
+      if (!pendentesDaLista().length) { showToast('Não há itens pendentes na Lista para planejar.'); return; }
+      if (dtHorasEl && !dtHorasEl.dataset.mexido) dtHorasEl.value = String(getHorasDiaTrabalho() > 8 ? 8 : getHorasDiaTrabalho());
+      if (dtAjudanteEl && !dtAjudanteEl.dataset.mexido) dtAjudanteEl.checked = !!(state && state.ajudante);
+      renderDowntime();
+      abrirDialogo(downtimeDialog);
+    });
+    [dtDiasEl, dtHorasEl, dtAjudanteEl].forEach(function (el) {
+      if (!el) return;
+      el.addEventListener(el.type === 'checkbox' ? 'change' : 'input', function () {
+        el.dataset.mexido = '1';
+        renderDowntime();
+      });
+    });
+    ['downtime-close', 'downtime-cancelar'].forEach(function (id) {
+      var b = document.getElementById(id);
+      if (b) b.addEventListener('click', function () { fecharDialogo(downtimeDialog); });
+    });
+    var dtCopiar = document.getElementById('downtime-copiar');
+    if (dtCopiar) {
+      dtCopiar.addEventListener('click', function () {
+        var plano = calcularPlanoDowntime();
+        copiarTexto(textoPlanoDowntime(plano)).then(function () {
+          if (typeof morphBtn === 'function') morphBtn(dtCopiar, 'Copiado!');
+        }, function () { showToast('Não consegui copiar.'); });
+      });
+    }
+    var dtAplicar = document.getElementById('downtime-aplicar');
+    if (dtAplicar) {
+      dtAplicar.addEventListener('click', function () {
+        if (typeof abaPodeGravar === 'function' && !abaPodeGravar()) return;
+        var plano = calcularPlanoDowntime();
+        if (!plano.concluem.length && !plano.parciais.length) {
+          showToast('Nada para aplicar: nenhum item avança nesses dias.');
+          return;
+        }
+        var prevLista = JSON.stringify(lista);
+        // Horas parciais voltam para a escala do item (o fator do ajudante só vale no plano)
+        plano.parciais.forEach(function (pp) {
+          var r = lista.filter(function (x) { return x.id === pp.id; })[0];
+          if (!r || r.horas == null) return;
+          var f = plano.fatores[pp.id] || 1;
+          var tot = r.horas * Math.max(1, r.qtd || 1);
+          r.horasFeitas = +Math.min(tot, Math.max(0, num(r.horasFeitas, 0)) + pp.horas / f).toFixed(2);
+        });
+        var alvo = lista.filter(function (r) { return plano.concluem.indexOf(r.id) !== -1; });
+        fecharDialogo(downtimeDialog);
+        if (alvo.length && concluirItensListaIntegrado(alvo, { prevLista: prevLista })) return;
+        salvarLista();
+        renderLista();
+        showToast('Horas dos dias de folga lançadas na Lista.', 'Desfazer', function () {
+          lista = JSON.parse(prevLista);
+          salvarLista();
+          renderLista();
+        }, 8000);
+      });
+    }
+  }
+
+  // ---- Orçamento ----
+  var orcamentoDialog = document.getElementById('orcamento-dialog');
+  var orcClienteEl = document.getElementById('orcamento-cliente');
+  var orcMargemEl = document.getElementById('orcamento-margem');
+  var orcSinalEl = document.getElementById('orcamento-sinal');
+  var orcHorasEl = document.getElementById('orcamento-horas');
+  var orcPreviaEl = document.getElementById('orcamento-previa');
+
+  function orcamentoAtual() {
+    var nome = state && typeof state.nomePersonagem === 'string' ? state.nomePersonagem.trim() : '';
+    return montarOrcamento(pendentesDaLista(), {
+      cliente: orcClienteEl ? orcClienteEl.value : '',
+      oficina: nome ? 'Oficina de ' + nome : '',
+      margemPct: orcMargemEl ? orcMargemEl.value : 20,
+      sinalPct: orcSinalEl ? orcSinalEl.value : 50,
+      horasDia: orcHorasEl ? orcHorasEl.value : 8
+    });
+  }
+  function renderOrcamento() {
+    if (orcPreviaEl) orcPreviaEl.textContent = textoOrcamentoDiscord(orcamentoAtual());
+  }
+
+  // Recibo em PNG (2×), no mesmo tom escuro do Cartão
+  function desenharReciboOrcamento(orc) {
+    var W = 560;
+    var linhaH = 26;
+    var H = 150 + orc.linhas.length * linhaH + 120;
+    var esc = 2;
+    var cv = document.createElement('canvas');
+    cv.width = W * esc;
+    cv.height = H * esc;
+    var ctx = cv.getContext('2d');
+    ctx.scale(esc, esc);
+    ctx.fillStyle = '#1b1712';
+    ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = '#c9a25a';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(12, 12, W - 24, H - 24);
+    ctx.fillStyle = '#f1e4c8';
+    ctx.font = '700 24px Georgia, serif';
+    ctx.fillText('Orçamento', 32, 56);
+    ctx.font = '14px Georgia, serif';
+    ctx.fillStyle = '#c9b48a';
+    var sub = [orc.oficina, orc.cliente ? 'para ' + orc.cliente : ''].filter(Boolean).join(' · ');
+    if (sub) ctx.fillText(sub, 32, 80);
+    var y = 120;
+    ctx.font = '15px system-ui, sans-serif';
+    orc.linhas.forEach(function (l) {
+      var nome = (l.qtd > 1 ? l.qtd + '× ' : '') + l.nome + (l.conserto ? ' (conserto)' : '');
+      var preco = fmtMoeda(l.precoPc / 100);
+      ctx.fillStyle = '#f1e4c8';
+      var max = W - 64 - ctx.measureText(preco).width - 16;
+      var t = nome;
+      while (t.length > 3 && ctx.measureText(t).width > max) t = t.slice(0, -2);
+      if (t !== nome) t = t.slice(0, -1) + '…';
+      ctx.fillText(t, 32, y);
+      ctx.textAlign = 'right';
+      ctx.fillText(preco, W - 32, y);
+      ctx.textAlign = 'left';
+      y += linhaH;
+    });
+    ctx.strokeStyle = 'rgba(201,162,90,.5)';
+    ctx.beginPath();
+    ctx.moveTo(32, y - 10);
+    ctx.lineTo(W - 32, y - 10);
+    ctx.stroke();
+    y += 14;
+    ctx.font = '700 17px system-ui, sans-serif';
+    ctx.fillStyle = '#f1e4c8';
+    ctx.fillText('Total', 32, y);
+    ctx.textAlign = 'right';
+    ctx.fillText(fmtMoeda(orc.totalPc / 100), W - 32, y);
+    ctx.textAlign = 'left';
+    ctx.font = '14px system-ui, sans-serif';
+    ctx.fillStyle = '#c9b48a';
+    y += 28;
+    if (orc.sinalPct > 0 && orc.sinalPct < 100) {
+      ctx.fillText('Sinal ' + orc.sinalPct + '%: ' + fmtMoeda(orc.sinalPc / 100) + ' agora, ' + fmtMoeda(orc.restantePc / 100) + ' na entrega', 32, y);
+      y += 22;
+    }
+    ctx.fillText('Prazo: ' + _prazoOrcamento(orc), 32, y);
+    return cv;
+  }
+
+  var orcamentoBtn = document.getElementById('lista-orcamento-btn');
+  if (orcamentoBtn && orcamentoDialog) {
+    orcamentoBtn.addEventListener('click', function () {
+      if (!pendentesDaLista().length) { showToast('Não há itens pendentes na Lista para orçar.'); return; }
+      if (orcHorasEl && !orcHorasEl.dataset.mexido) orcHorasEl.value = String(getHorasDiaTrabalho() > 8 ? 8 : getHorasDiaTrabalho());
+      renderOrcamento();
+      abrirDialogo(orcamentoDialog);
+    });
+    [orcClienteEl, orcMargemEl, orcSinalEl, orcHorasEl].forEach(function (el) {
+      if (el) el.addEventListener('input', function () { el.dataset.mexido = '1'; renderOrcamento(); });
+    });
+    ['orcamento-close', 'orcamento-cancelar'].forEach(function (id) {
+      var b = document.getElementById(id);
+      if (b) b.addEventListener('click', function () { fecharDialogo(orcamentoDialog); });
+    });
+    var orcCopiar = document.getElementById('orcamento-copiar');
+    if (orcCopiar) {
+      orcCopiar.addEventListener('click', function () {
+        copiarTexto(textoOrcamentoDiscord(orcamentoAtual())).then(function () {
+          if (typeof morphBtn === 'function') morphBtn(orcCopiar, 'Copiado!');
+        }, function () { showToast('Não consegui copiar.'); });
+      });
+    }
+    var orcPng = document.getElementById('orcamento-png');
+    if (orcPng) {
+      orcPng.addEventListener('click', function () {
+        var orc = orcamentoAtual();
+        var cv = desenharReciboOrcamento(orc);
+        cv.toBlob(function (blob) {
+          if (!blob) { showToast('Não consegui gerar a imagem.'); return; }
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = 'orcamento' + (orc.cliente ? '-' + slugArquivo(orc.cliente) : '') + '.png';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        }, 'image/png');
+      });
+    }
+  }
   // Backup completo (.json) v3 no rodapé: validação, checksum, prévia seletiva, Mesclar/Substituir, Ponto de Recuperação e Diagnóstico
   var ULTIMO_BACKUP_KEY = 'forjador-ultimo-backup-v1';
   var AUTOSNAP_KEY = 'forjador-autosnapshot-v1';

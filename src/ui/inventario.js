@@ -718,6 +718,158 @@
   var durListEl = document.getElementById('dur-list');
   var durCountEl = document.getElementById('dur-count');
   var durFiltroStatus = 'todos';
+  var durPesoEl = document.getElementById('dur-item-peso');
+  var durOrigemEl = document.getElementById('dur-item-origem');
+  var arsenalForcaEl = document.getElementById('arsenal-forca');
+  var arsenalCargaTxtEl = document.getElementById('arsenal-carga-txt');
+  var arsenalVendendoId = null;
+  var arsenalEditandoId = null;
+
+  function renderCargaArsenal() {
+    if (arsenalForcaEl && document.activeElement !== arsenalForcaEl) {
+      var f = state ? Math.floor(num(state.forcaPersonagem, 0)) : 0;
+      arsenalForcaEl.value = f > 0 ? String(f) : '';
+    }
+    if (!arsenalCargaTxtEl) return;
+    var c = cargaArsenal(itensDurabilidade, state ? state.forcaPersonagem : 0);
+    var partes = ['Carregando ' + fmtKg(c.carregadoKg)];
+    if (c.limiteKg != null) partes[0] += ' de ' + fmtKg(c.limiteKg) + ' (' + c.pct + '%)';
+    if (c.guardadoKg > 0) partes.push(fmtKg(c.guardadoKg) + ' guardados');
+    if (c.semPeso > 0) partes.push(c.semPeso + (c.semPeso === 1 ? ' item sem peso' : ' itens sem peso'));
+    arsenalCargaTxtEl.textContent = partes.join(' · ') + (c.excedeu ? ' · acima da carga!' : '');
+    arsenalCargaTxtEl.classList.toggle('is-warn', !!c.excedeu);
+  }
+  if (arsenalForcaEl) {
+    arsenalForcaEl.addEventListener('input', function () {
+      if (!state) return;
+      var v = Math.max(0, Math.min(30, Math.floor(num(arsenalForcaEl.value, 0))));
+      state.forcaPersonagem = v;
+      saveState();
+      renderCargaArsenal();
+    });
+  }
+
+  function alternarSintonizacaoArsenal(it) {
+    if (typeof itensSintonizados === 'undefined') return;
+    var sintId = 'ars_' + it.id;
+    var idx = -1;
+    itensSintonizados.forEach(function (x, i) { if (x.id === sintId) idx = i; });
+    var prev = JSON.stringify(itensSintonizados);
+    var desfazer = function () {
+      itensSintonizados = JSON.parse(prev);
+      saveSintonizados();
+      renderSintonizados();
+      renderDurabilidade();
+    };
+    if (idx !== -1) {
+      itensSintonizados.splice(idx, 1);
+      saveSintonizados();
+      renderSintonizados();
+      renderDurabilidade();
+      showToast('Sintonização encerrada: ' + it.nome, 'Desfazer', desfazer);
+      return;
+    }
+    var lim = limiteSintonizacao();
+    itensSintonizados.push({ id: sintId, nome: it.nome.slice(0, 80), raridade: 'Raro', nota: 'Do Arsenal' });
+    saveSintonizados();
+    renderSintonizados();
+    renderDurabilidade();
+    showToast(itensSintonizados.length > lim
+      ? 'Sintonizado, mas você passou do limite de ' + lim + ' itens.'
+      : 'Sintonizado: ' + it.nome + ' (' + itensSintonizados.length + '/' + lim + ').', 'Desfazer', desfazer);
+  }
+
+  function formVendaArsenal(it, idx) {
+    var box = document.createElement('div');
+    box.className = 'arsenal-form';
+    var sugerido = null;
+    if (it.snap && typeof decodificarEstadoItemLista === 'function') {
+      sugerido = precoVendaDeEstado(decodificarEstadoItemLista({ snap: it.snap }));
+    }
+    var lbl = document.createElement('label');
+    lbl.textContent = 'Vender por (po)';
+    var inp = document.createElement('input');
+    inp.type = 'number';
+    inp.min = '0';
+    inp.step = '0.01';
+    inp.inputMode = 'decimal';
+    inp.className = 'arsenal-venda-valor';
+    if (sugerido != null) inp.value = String(sugerido);
+    lbl.appendChild(inp);
+    box.appendChild(lbl);
+    var nota = document.createElement('span');
+    nota.className = 'forj-card-meta';
+    nota.textContent = sugerido != null ? 'Sugestão: preço de venda da Forja.' : 'Combine o preço com o Mestre.';
+    box.appendChild(nota);
+    var ok = document.createElement('button');
+    ok.type = 'button';
+    ok.className = 'btn-ghost btn-strong li-open-btn';
+    ok.textContent = 'Confirmar venda';
+    ok.addEventListener('click', function () {
+      var po = num(String(inp.value).replace(',', '.'), 0);
+      if (!(po > 0)) { showToast('Informe o valor da venda.'); inp.focus(); return; }
+      var prevItens = JSON.stringify(itensDurabilidade);
+      var prevSint = typeof itensSintonizados !== 'undefined' ? JSON.stringify(itensSintonizados) : null;
+      var feito = aplicarMovimentoCarteira(Math.round(po * 100), 'Venda: ' + it.nome, function () {
+        itensDurabilidade = JSON.parse(prevItens);
+        saveDurabilidade();
+        if (prevSint != null) { itensSintonizados = JSON.parse(prevSint); saveSintonizados(); renderSintonizados(); }
+        renderDurabilidade();
+      });
+      if (!feito) return;
+      itensDurabilidade.splice(idx, 1);
+      if (prevSint != null) {
+        itensSintonizados = itensSintonizados.filter(function (x) { return x.id !== 'ars_' + it.id; });
+        saveSintonizados();
+        renderSintonizados();
+      }
+      arsenalVendendoId = null;
+      saveDurabilidade();
+      renderDurabilidade();
+    });
+    box.appendChild(ok);
+    return box;
+  }
+
+  function formEdicaoArsenal(it) {
+    var box = document.createElement('div');
+    box.className = 'arsenal-form';
+    var lp = document.createElement('label');
+    lp.textContent = 'Peso (kg)';
+    var ip = document.createElement('input');
+    ip.type = 'number';
+    ip.min = '0';
+    ip.step = '0.1';
+    ip.inputMode = 'decimal';
+    ip.className = 'arsenal-edit-peso';
+    if (it.pesoKg != null) ip.value = String(it.pesoKg);
+    lp.appendChild(ip);
+    var lo = document.createElement('label');
+    lo.textContent = 'Origem';
+    var io = document.createElement('input');
+    io.type = 'text';
+    io.maxLength = 80;
+    io.className = 'arsenal-edit-origem';
+    io.value = it.origem || '';
+    lo.appendChild(io);
+    var ok = document.createElement('button');
+    ok.type = 'button';
+    ok.className = 'btn-ghost btn-strong li-open-btn';
+    ok.textContent = 'Salvar';
+    ok.addEventListener('click', function () {
+      if (ip.value === '') delete it.pesoKg;
+      else it.pesoKg = Math.max(0, Math.round(num(String(ip.value).replace(',', '.'), 0) * 100) / 100);
+      var o = io.value.trim().slice(0, 80);
+      if (o) it.origem = o; else delete it.origem;
+      arsenalEditandoId = null;
+      saveDurabilidade();
+      renderDurabilidade();
+    });
+    box.appendChild(lp);
+    box.appendChild(lo);
+    box.appendChild(ok);
+    return box;
+  }
 
   function saveDurabilidade() {
     safeStorageSet(DUR_KEY, JSON.stringify(itensDurabilidade));
@@ -725,6 +877,7 @@
 
   function renderDurabilidade() {
     if (durCountEl) durCountEl.textContent = itensDurabilidade.length + (itensDurabilidade.length === 1 ? ' item' : ' itens');
+    renderCargaArsenal();
     var desgastadosCount = itensDurabilidade.filter(function (it) {
       if (it.maxDado === '∞') return false;
       var c = DUR_ESCALA.indexOf(it.atualDado);
@@ -738,7 +891,7 @@
     if (!itensDurabilidade.length) {
       var p = document.createElement('p');
       p.className = 'mao-obra-note';
-      p.textContent = 'Nenhum item registrado. Cadastre armas/armaduras ou clique em "Importar da Forja atual" para acompanhar o desgaste.';
+      p.textContent = 'Arsenal vazio. Registre armas e armaduras, importe o item montado na Forja ou conclua um item da Lista.';
       durListEl.appendChild(p);
       return;
     }
@@ -752,13 +905,14 @@
       if (!isInf && curIdx < 0) curIdx = maxIdx;
       if (durFiltroStatus === 'desgastados' && (isInf || curIdx >= maxIdx)) return;
       if (durFiltroStatus === 'quebrados' && (isInf || curIdx !== 0)) return;
-      if (qDur && normalizeSearch((it.nome || '') + ' ' + (it.atualDado || '') + ' ' + (it.maxDado || '')).indexOf(qDur) === -1) return;
+      if (ARSENAL_ESTADOS.indexOf(durFiltroStatus) !== -1 && estadoArsenal(it) !== durFiltroStatus) return;
+      if (qDur && normalizeSearch((it.nome || '') + ' ' + (it.atualDado || '') + ' ' + (it.maxDado || '') + ' ' + (it.origem || '') + ' ' + ARSENAL_ROTULOS[estadoArsenal(it)]).indexOf(qDur) === -1) return;
       visDur.push({ it: it, idx: idx });
     });
     if (!visDur.length) {
       var p2 = document.createElement('p');
       p2.className = 'mao-obra-note';
-      p2.textContent = 'Nenhum item de durabilidade bate com o filtro.';
+      p2.textContent = 'Nenhum item do Arsenal bate com o filtro.';
       durListEl.appendChild(p2);
       return;
     }
@@ -791,9 +945,37 @@
         ob.title = 'Protegido com Óleo de Linhaça (p. 149 · cai 1 dia a cada Descanso longo)';
         title.appendChild(ob);
       }
+      var estadoIt = estadoArsenal(it);
+      var sintId = 'ars_' + it.id;
+      var estaSintonizado = typeof itensSintonizados !== 'undefined' && itensSintonizados.some(function (x) { return x.id === sintId; });
+      var metaTxt = [];
+      if (it.pesoKg != null) metaTxt.push(fmtKg(it.pesoKg));
+      if (it.origem) metaTxt.push(it.origem);
+      if (estaSintonizado) metaTxt.push('sintonizado');
+      var metaAr = document.createElement('span');
+      metaAr.className = 'forj-card-meta arsenal-meta';
+      metaAr.textContent = metaTxt.join(' · ');
+      if (metaTxt.length) title.appendChild(metaAr);
 
       var acts = document.createElement('div');
       acts.className = 'forj-card-actions';
+
+      var selEstado = document.createElement('select');
+      selEstado.className = 'arsenal-estado-sel';
+      selEstado.setAttribute('aria-label', 'Onde está ' + it.nome);
+      ARSENAL_ESTADOS.forEach(function (e) {
+        var op = document.createElement('option');
+        op.value = e;
+        op.textContent = ARSENAL_ROTULOS[e];
+        if (e === estadoIt) op.selected = true;
+        selEstado.appendChild(op);
+      });
+      selEstado.addEventListener('change', function () {
+        it.estado = selEstado.value;
+        saveDurabilidade();
+        renderDurabilidade();
+      });
+      acts.appendChild(selEstado);
 
       if (!isInf) {
         var bDown = document.createElement('button');
@@ -895,16 +1077,60 @@
         acts.appendChild(bMan);
       }
 
+      var bSint = document.createElement('button');
+      bSint.type = 'button';
+      bSint.className = 'btn-ghost li-open-btn';
+      bSint.textContent = estaSintonizado ? 'Dessintonizar' : 'Sintonizar';
+      bSint.title = 'Liga este item ao Rastreador de Sintonização (p. 129)';
+      bSint.addEventListener('click', function () {
+        alternarSintonizacaoArsenal(it);
+      });
+      acts.appendChild(bSint);
+
+      if (it.snap) {
+        var bCard = document.createElement('button');
+        bCard.type = 'button';
+        bCard.className = 'btn-ghost li-open-btn';
+        bCard.textContent = 'Cartão PNG';
+        bCard.addEventListener('click', function () {
+          var parsedCard = decodeJsonB64(it.snap);
+          if (!linkDesteApp(parsedCard)) { showToast('Este item não tem dados salvos para gerar o cartão.'); return; }
+          if (typeof abrirCartaoDeSnapshot === 'function') abrirCartaoDeSnapshot(parsedCard, it.nome, bCard);
+        });
+        acts.appendChild(bCard);
+      }
+
+      var bVender = document.createElement('button');
+      bVender.type = 'button';
+      bVender.className = 'btn-ghost li-open-btn';
+      bVender.textContent = 'Vender';
+      bVender.addEventListener('click', function () {
+        arsenalVendendoId = arsenalVendendoId === it.id ? null : it.id;
+        renderDurabilidade();
+      });
+      acts.appendChild(bVender);
+
+      var bEditar = document.createElement('button');
+      bEditar.type = 'button';
+      bEditar.className = 'btn-ghost li-open-btn';
+      bEditar.textContent = 'Editar';
+      bEditar.title = 'Peso e origem';
+      bEditar.addEventListener('click', function () {
+        arsenalEditandoId = arsenalEditandoId === it.id ? null : it.id;
+        renderDurabilidade();
+      });
+      acts.appendChild(bEditar);
+
       var rmBtn = document.createElement('button');
       rmBtn.type = 'button';
       rmBtn.className = 'btn-remove';
       rmBtn.innerHTML = ICON_X;
-      rmBtn.setAttribute('aria-label', 'Remover ' + it.nome + ' do rastreador');
+      rmBtn.setAttribute('aria-label', 'Remover ' + it.nome + ' do Arsenal');
       rmBtn.addEventListener('click', function () {
         var rem = itensDurabilidade.splice(idx, 1)[0];
         saveDurabilidade();
         renderDurabilidade();
-        showToast('Item removido do rastreador: ' + rem.nome, 'Desfazer', function () {
+        showToast('Item removido do Arsenal: ' + rem.nome, 'Desfazer', function () {
           itensDurabilidade.splice(idx, 0, rem);
           saveDurabilidade();
           renderDurabilidade();
@@ -914,6 +1140,8 @@
       head.appendChild(title);
       head.appendChild(acts);
       card.appendChild(head);
+      if (arsenalVendendoId === it.id) card.appendChild(formVendaArsenal(it, idx));
+      if (arsenalEditandoId === it.id) card.appendChild(formEdicaoArsenal(it));
       durListEl.appendChild(card);
     });
   }
@@ -923,11 +1151,18 @@
       var nome = (durNomeEl && durNomeEl.value ? durNomeEl.value : '').trim();
       if (!nome) { showToast('Informe o nome do item para acompanhar a durabilidade.'); return; }
       var dado = durDadoEl ? durDadoEl.value : 'd8';
-      itensDurabilidade.push({ id: Date.now().toString(36), nome: nome, maxDado: dado, atualDado: dado });
+      var pesoTxt = durPesoEl && durPesoEl.value !== '' ? durPesoEl.value : null;
+      itensDurabilidade.push(novoItemArsenal({
+        nome: nome, maxDado: dado, atualDado: dado,
+        pesoKg: pesoTxt != null ? num(pesoTxt.replace(',', '.'), null) : null,
+        origem: durOrigemEl ? durOrigemEl.value : ''
+      }));
       if (durNomeEl) durNomeEl.value = '';
+      if (durPesoEl) durPesoEl.value = '';
+      if (durOrigemEl) durOrigemEl.value = '';
       saveDurabilidade();
       renderDurabilidade();
-      showToast('Item registrado em Durabilidade: ' + nome + ' (' + dado + ').');
+      showToast('Item registrado no Arsenal: ' + nome + ' (' + dado + ').');
     });
   }
   if (durImportBtn) {
@@ -943,7 +1178,11 @@
       }).filter(Boolean);
       var nome = (state.equipNome || 'Item da Forja') + (mats.length ? ' de ' + mats.join(' + ') : '');
       var snapAtual = typeof encodeShareState === 'function' ? encodeShareState() : '';
-      itensDurabilidade.push({ id: Date.now().toString(36), nome: nome, maxDado: props.dureza, atualDado: props.dureza, snap: snapAtual });
+      var pesoForja = typeof forjaPeso === 'function' ? forjaPeso(state) : null;
+      itensDurabilidade.push(novoItemArsenal({
+        nome: nome, maxDado: props.dureza, atualDado: props.dureza, snap: snapAtual,
+        pesoKg: pesoForja ? pesoForja.finalKg : null, origem: 'Forjado'
+      }));
       saveDurabilidade();
       renderDurabilidade();
       showToast('Importado da Forja: ' + nome + ' (' + props.dureza + ').');

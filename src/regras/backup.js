@@ -4,7 +4,6 @@
   var BACKUP_SCHEMA_V = 4;
   var SECOES_DE_MESA = ['regrasCasa', 'homebrewMateriais', 'homebrewEquips'];
   var SECOES_DO_NAVEGADOR = ['preferenciasCartao'];
-  var ARSENAL_ESTADOS = ['equipado', 'mochila', 'guardado'];
 
   function gerarChecksumBackup(limpo) {
     var payload = [];

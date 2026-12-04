@@ -492,9 +492,11 @@
     return Object.assign(st, keep);
   }
 
-  function concluirItensListaIntegrado(itensAlvo) {
+  // opcoes.prevLista: foto da Lista para o Desfazer (o Planejador grava as
+  // horas parciais antes e quer que o Desfazer volte tudo junto).
+  function concluirItensListaIntegrado(itensAlvo, opcoes) {
     var pends = (itensAlvo || []).filter(function (r) { return r && !r.feito; });
-    if (!pends.length) return;
+    if (!pends.length) return false;
     var statesPorId = {};
     pends.forEach(function (r) {
       if (r.id) statesPorId[r.id] = decodificarEstadoItemLista(r);
@@ -508,11 +510,11 @@
     var lote = planejarConclusaoLoteLista(pends, statesPorId, recursos);
     if (!lote.ok) {
       showToast(lote.msg || 'Não foi possível concluir os itens.');
-      return;
+      return false;
     }
 
     // Snapshot atômico para Desfazer
-    var prevLista = JSON.stringify(lista);
+    var prevLista = opcoes && opcoes.prevLista ? opcoes.prevLista : JSON.stringify(lista);
     var prevCart = typeof carteira !== 'undefined' ? JSON.stringify(carteira) : null;
     var prevEstMat = typeof estoqueMateriais !== 'undefined' ? JSON.stringify(estoqueMateriais) : null;
     var prevEstRamos = typeof estoqueRamos !== 'undefined' ? JSON.stringify(estoqueRamos) : null;
@@ -565,13 +567,7 @@
     var durAdicionados = 0;
     if (lote.durNovos.length && typeof itensDurabilidade !== 'undefined') {
       lote.durNovos.forEach(function (dn) {
-        itensDurabilidade.push({
-          id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
-          nome: dn.nome,
-          maxDado: dn.maxDado,
-          atualDado: dn.atualDado,
-          snap: dn.snap || ''
-        });
+        itensDurabilidade.push(novoItemArsenal(dn));
         durAdicionados++;
       });
       if (typeof saveDurabilidade === 'function') saveDurabilidade();
@@ -590,7 +586,7 @@
       resumoPartes.push((lote.totalPolvoraDelta > 0 ? '+' : '−') + Math.abs(lote.totalPolvoraDelta) + ' pólvora');
     }
     if (durAdicionados > 0) {
-      resumoPartes.push(durAdicionados === 1 ? 'Durabilidade (' + lote.durNovos[0].maxDado + ')' : durAdicionados + ' em Durabilidade');
+      resumoPartes.push(durAdicionados === 1 ? 'no Arsenal (' + lote.durNovos[0].maxDado + ')' : durAdicionados + ' no Arsenal');
     }
     var titulo = pends.length === 1 ? 'Concluído: ' + pends[0].nome : pends.length + ' itens concluídos';
     var msg = titulo + (resumoPartes.length ? ' · ' + resumoPartes.join(' · ') : '') + '.';
@@ -626,6 +622,7 @@
       renderLista();
       showToast('Conclusão desfeita.');
     }, 8000);
+    return true;
   }
 
   var listaConcluirTodosBtn = document.getElementById('lista-concluir-todos-btn');

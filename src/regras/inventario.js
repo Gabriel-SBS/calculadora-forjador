@@ -191,8 +191,11 @@
         nome: (item.nome || 'Item forjado') + matsTxt,
         maxDado: item.dureza,
         atualDado: item.dureza,
-        snap: typeof item.snap === 'string' ? item.snap : ''
+        snap: typeof item.snap === 'string' ? item.snap : '',
+        estado: 'mochila',
+        origem: 'Forjado'
       };
+      if (item.pesoKg != null && num(item.pesoKg, -1) > 0) durNovo.pesoKg = Math.round(num(item.pesoKg, 0) * 100) / 100;
     }
 
     // 4) Herbalismo -> Estoque dos 8 Ramos (quando origem = 'estoque')

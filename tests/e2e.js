@@ -519,6 +519,68 @@ const path = require('path');
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.click('#diario-close');
 
+  // v9.0 Etapa 4: Arsenal (estado, carga, venda), Planejador de Downtime e Orçamento
+  await page.evaluate(() => { document.getElementById('durabilidade-details').open = true; });
+  await page.fill('#dur-item-nome', 'Martelo de Teste');
+  await page.fill('#dur-item-peso', '40');
+  await page.fill('#dur-item-origem', 'loot do ogro');
+  await page.click('#dur-add-btn');
+  const cardMartelo = page.locator('#dur-list .forj-card', { hasText: 'Martelo de Teste' });
+  if (!(await cardMartelo.textContent()).includes('loot do ogro')) throw new Error('Arsenal não mostrou a origem');
+  await page.fill('#arsenal-forca', '4');
+  const cargaTxt = await page.textContent('#arsenal-carga-txt');
+  if (!/de 30 kg/.test(cargaTxt) || !/acima da carga/.test(cargaTxt)) throw new Error('Carga do Arsenal errada: ' + cargaTxt);
+  await cardMartelo.locator('.arsenal-estado-sel').selectOption('guardado');
+  if (/acima da carga/.test(await page.textContent('#arsenal-carga-txt'))) throw new Error('Item guardado continuou pesando');
+  const saldoAntesVenda = await page.evaluate(() => JSON.parse(localStorage.getItem('forjador-carteira-v1')));
+  await cardMartelo.getByRole('button', { name: 'Vender' }).click();
+  await cardMartelo.locator('.arsenal-venda-valor').fill('12');
+  await cardMartelo.getByRole('button', { name: 'Confirmar venda' }).click();
+  if (await page.locator('#dur-list .forj-card', { hasText: 'Martelo de Teste' }).count()) throw new Error('Item vendido continuou no Arsenal');
+  const saldoDepoisVenda = await page.evaluate(() => JSON.parse(localStorage.getItem('forjador-carteira-v1')));
+  const pc = (c) => c.po * 100 + c.pp * 10 + c.pc;
+  if (pc(saldoDepoisVenda) - pc(saldoAntesVenda) !== 1200) throw new Error('Venda não entrou na Carteira');
+
+  await page.evaluate(() => {
+    localStorage.setItem('forjador-lista-v1', JSON.stringify([
+      { id: 'pl1', oficina: 'arcano', nome: 'Anel de Teste', valor: 1, horas: 10, qtd: 1 },
+      { id: 'pl2', oficina: 'arcano', nome: 'Capa de Teste', valor: 1, horas: 4, qtd: 1 }
+    ]));
+  });
+  await page.reload();
+  await page.click('#lista-planejar-btn');
+  await page.locator('#downtime-dialog[open]').waitFor();
+  await page.fill('#downtime-dias', '1');
+  await page.fill('#downtime-horas', '8');
+  if ((await page.locator('#downtime-fila .downtime-item').count()) !== 2) throw new Error('Fila do planejador incompleta');
+  await page.locator('#downtime-fila .downtime-item', { hasText: 'Capa de Teste' }).getByRole('button', { name: /Subir/ }).click();
+  const primeiro = await page.locator('#downtime-fila .downtime-item').first().textContent();
+  if (!primeiro.includes('Capa de Teste') || !primeiro.includes('fica pronto')) throw new Error('Reordenar a fila não funcionou: ' + primeiro);
+  await page.click('#downtime-aplicar');
+  const listaAplicada = await page.evaluate(() => JSON.parse(localStorage.getItem('forjador-lista-v1')));
+  const capa = listaAplicada.find((r) => r.id === 'pl2');
+  const anel = listaAplicada.find((r) => r.id === 'pl1');
+  if (!capa.feito || anel.feito || anel.horasFeitas !== 4) throw new Error('Aplicar dias errado: ' + JSON.stringify(listaAplicada));
+
+  await page.click('#lista-orcamento-btn');
+  await page.locator('#orcamento-dialog[open]').waitFor();
+  await page.fill('#orcamento-cliente', 'Brann');
+  const orcTxt = await page.textContent('#orcamento-previa');
+  if (!/para Brann/.test(orcTxt) || !/Total/.test(orcTxt) || !/Sinal \(50%\)/.test(orcTxt)) throw new Error('Orçamento incompleto: ' + orcTxt);
+  const [pngDl] = await Promise.all([page.waitForEvent('download'), page.click('#orcamento-png')]);
+  if (!/^orcamento-brann\.png$/.test(pngDl.suggestedFilename())) throw new Error('Nome do PNG do orçamento: ' + pngDl.suggestedFilename());
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const dlg of ['#orcamento-dialog']) {
+    const vaza = await page.evaluate((sel) => { const c = document.querySelector(sel + ' .nov-card'); return c.scrollWidth - c.clientWidth; }, dlg);
+    if (vaza > 2) throw new Error(`${dlg} vaza ${vaza}px em 390px`);
+  }
+  await page.click('#orcamento-close');
+  await page.click('#lista-planejar-btn');
+  const vazaPlan = await page.evaluate(() => { const c = document.querySelector('#downtime-dialog .nov-card'); return c.scrollWidth - c.clientWidth; });
+  if (vazaPlan > 2) throw new Error(`Planejador vaza ${vazaPlan}px em 390px`);
+  await page.click('#downtime-close');
+  await page.setViewportSize({ width: 1280, height: 900 });
+
   // Auditoria mobile 390px sem overflow horizontal nas 4 abas
   await page.setViewportSize({ width: 390, height: 844 });
   for (const tabId of ['#tab-forja', '#tab-arcano', '#tab-bombas', '#tab-herbalismo']) {
@@ -539,7 +601,7 @@ const path = require('path');
   if (errors.length) {
     throw new Error('Erros no console/página: ' + errors.join(' | '));
   }
-  console.log('E2E OK — 14 fluxos (incluindo Diagnóstico, Ponto de Recuperação, Personagens e Mesas, Backup v4, Pacote da Mesa, link de personagem, Modo Sessão e Diário, troca de perfil em outra aba, 390px mobile e PWA offline) verificados com 0 erros.');
+  console.log('E2E OK — 15 fluxos (incluindo Diagnóstico, Ponto de Recuperação, Personagens e Mesas, Backup v4, Pacote da Mesa, link de personagem, Modo Sessão e Diário, Arsenal, Planejador e Orçamento, troca de perfil em outra aba, 390px mobile e PWA offline) verificados com 0 erros.');
   await browser.close();
 })().catch((err) => {
   console.error(err);

@@ -19,6 +19,8 @@ const ARQUIVOS = [
   'regras/bombas.js',
   'regras/herbalismo.js',
   'regras/inventario.js',
+  'regras/arsenal.js',
+  'regras/downtime.js',
   'regras/sessao.js',
   'regras/perfis.js',
   'regras/backup.js',
@@ -1626,4 +1628,110 @@ test('Diário e sessão em andamento ficam na gaveta do personagem', () => {
   assert.ok(chaves.includes('forjador-sessao-ativa-v1'));
   assert.ok(chaves.includes('forjador-diario-v1'));
   assert.ok(app.CHAVES_SO_DO_PROPRIO_PERFIL.includes('forjador-sessao-ativa-v1'), 'duplicar não copia sessão em andamento');
+});
+
+// Arsenal, Planejador de Downtime e Orçamento (v9.0)
+
+test('Arsenal: itens antigos contam como "Na mochila" e a carga segue Força × 7,5 kg', () => {
+  const itens = [
+    { id: 'a', nome: 'Espada', pesoKg: 1.5, estado: 'equipado' },
+    { id: 'b', nome: 'Escudo antigo', pesoKg: 3 },
+    { id: 'c', nome: 'Armadura de placas', pesoKg: 30, estado: 'guardado' },
+    { id: 'd', nome: 'Anel' }
+  ];
+  assert.equal(app.estadoArsenal(itens[1]), 'mochila');
+  const semForca = app.cargaArsenal(itens, 0);
+  assert.equal(semForca.carregadoKg, 4.5);
+  assert.equal(semForca.guardadoKg, 30);
+  assert.equal(semForca.limiteKg, null);
+  assert.equal(semForca.semPeso, 1);
+  const fraco = app.cargaArsenal(itens.concat([{ id: 'e', nome: 'Bigorna', pesoKg: 70 }]), 10);
+  assert.equal(fraco.limiteKg, 75);
+  assert.equal(fraco.excedeu, false);
+  assert.equal(app.cargaArsenal(itens.concat([{ id: 'e', nome: 'Bigorna', pesoKg: 71 }]), 10).excedeu, true);
+  assert.deepEqual({ ...app.contarArsenalPorEstado(itens) }, { equipado: 1, mochila: 2, guardado: 1 });
+
+  const novo = app.novoItemArsenal({ nome: 'Machado', maxDado: 'd10', pesoKg: 2.345, origem: '  loot  ' });
+  assert.equal(novo.estado, 'mochila');
+  assert.equal(novo.pesoKg, 2.35);
+  assert.equal(novo.origem, 'loot');
+  const limpo = app.sanitizarDurabilidade([novo, { nome: 'Velho', maxDado: 'd8' }]);
+  assert.equal(limpo[0].estado, 'mochila');
+  assert.equal(limpo[1].estado, undefined, 'item antigo continua igual (checksum dos backups antigos)');
+});
+
+test('Arsenal: preço de venda sugerido sai do modo Vendido da Forja', () => {
+  const st = estado({ pde: '50', materials: [ACO], lucro: 30 });
+  const preco = app.precoVendaDeEstado(st);
+  assert.ok(preco > 0, 'tem preço');
+  approx(preco, app.forjaCalc(Object.assign({}, st, { modo: 'vendido' })).final, 0.01);
+  assert.equal(app.precoVendaDeEstado(null), null);
+  assert.equal(app.precoVendaDeEstado({ oficina: 'herbalismo' }), null);
+});
+
+test('Concluir na Lista manda o item forjado para a mochila do Arsenal com peso', () => {
+  const p = app.planejarConclusaoItemLista(
+    { id: 'x', oficina: 'forja', nome: 'Espada Longa', mats: ['Aço'], valor: 0, dureza: 'd10', pesoKg: 1.5, snap: 'abc' },
+    null, { carteira: { po: 0, pp: 0, pc: 0 } });
+  assert.equal(p.durNovo.estado, 'mochila');
+  assert.equal(p.durNovo.origem, 'Forjado');
+  assert.equal(p.durNovo.pesoKg, 1.5);
+});
+
+test('Planejador de Downtime: distribui as horas pelos dias e respeita a ordem da fila', () => {
+  const itens = [
+    { id: 'a', oficina: 'arcano', nome: 'Anel', valor: 8, horas: 10, qtd: 1 },
+    { id: 'b', oficina: 'arcano', nome: 'Capa', valor: 5, horas: 4, qtd: 1 },
+    { id: 'c', oficina: 'arcano', nome: 'Elmo', valor: 0, horas: 6, qtd: 1, horasFeitas: 2 }
+  ];
+  const rec = { carteira: { po: 10, pp: 0, pc: 0 } };
+  const plano = app.planejarDowntime(itens, {}, rec, { dias: 2, horasDia: 8 });
+  assert.equal(plano.horasDisponiveis, 16);
+  assert.equal(plano.itens[0].status, 'ok');
+  assert.equal(plano.itens[0].inicioDia, 1);
+  assert.equal(plano.itens[0].fimDia, 2);
+  assert.equal(plano.itens[1].status, 'semRecurso', 'o ouro acabou no Anel');
+  assert.match(plano.alertas.join(' '), /Capa: Falta/);
+  assert.equal(plano.itens[2].horas, 4, 'já tinha 2h feitas');
+  assert.equal(plano.horasUsadas, 16);
+  assert.deepEqual([...plano.concluem], ['a']);
+  assert.equal(plano.linhaDoTempo[1].entradas.length, 3, 'dia 2: fim do Anel, Capa e Elmo');
+
+  // Trocar a ordem muda quem fica sem ouro
+  const fila = app.moverNaFila(['a', 'b', 'c'], 'b', -1);
+  assert.deepEqual([...fila], ['b', 'a', 'c']);
+  const plano2 = app.planejarDowntime([itens[1], itens[0], itens[2]], {}, rec, { dias: 2, horasDia: 8 });
+  assert.equal(plano2.itens[0].status, 'ok');
+  assert.equal(plano2.itens[1].status, 'semRecurso');
+  assert.ok(plano2.parciais.some((x) => x.id === 'a'), 'sem ouro, as horas ainda contam como progresso');
+
+  // Ajudante corta o tempo pela metade e itens que não cabem avisam
+  const curto = app.planejarDowntime([itens[0]], {}, { carteira: { po: 50, pp: 0, pc: 0 } }, { dias: 1, horasDia: 8, fatores: { a: 0.5 } });
+  assert.equal(curto.itens[0].horas, 5);
+  assert.equal(curto.itens[0].status, 'ok');
+  const longo = app.planejarDowntime([itens[0]], {}, { carteira: { po: 50, pp: 0, pc: 0 } }, { dias: 1, horasDia: 8 });
+  assert.equal(longo.itens[0].status, 'parcial');
+  assert.deepEqual([...longo.parciais.map((x) => x.horas)], [8]);
+});
+
+test('Orçamento: margem, sinal e prazo em dias', () => {
+  const itens = [
+    { nome: 'Espada', mats: ['Aço'], valor: 100, horas: 10, qtd: 1 },
+    { nome: 'Flecha', valor: 1, horas: 1, qtd: 10 },
+    { nome: 'Escudo vendido', valor: 50, venda: true, horas: null, qtd: 1 }
+  ];
+  const orc = app.montarOrcamento(itens, { margemPct: 20, sinalPct: 50, horasDia: 8, cliente: 'Brann' });
+  assert.equal(orc.linhas[0].precoPc, 12000);
+  assert.equal(orc.linhas[1].precoPc, 1200);
+  assert.equal(orc.linhas[2].precoPc, 5000, 'venda já tem preço próprio');
+  assert.equal(orc.totalPc, 18200);
+  assert.equal(orc.sinalPc, 9100);
+  assert.equal(orc.horas, 20);
+  assert.equal(orc.dias, 3);
+  assert.equal(orc.semTempo, 1);
+  const txt = app.textoOrcamentoDiscord(orc);
+  assert.match(txt, /para Brann/);
+  assert.match(txt, /Espada de Aço/);
+  assert.match(txt, /Sinal \(50%\)/);
+  assert.match(txt, /3 dias de trabalho/);
 });
