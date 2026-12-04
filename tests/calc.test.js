@@ -100,7 +100,7 @@ test('Pesos em kg do Guia e materiais que mudam o peso', () => {
 
 test('Arquivos compartilhados com o Cozinheiro não dependem de nada da Forja', () => {
   const compartilhados = [
-    'core/util.js', 'core/icones.js', 'core/combo.js', 'core/campo-moeda.js',
+    'core/util.js', 'core/icones.js', 'core/combo.js', 'core/campo-moeda.js', 'core/menu-sel.js',
     'data/ramos.js', 'regras/comum.js', 'ui/controles.js', 'ui/tema.js',
   ];
   // Nomes que só existem na Forja: chaves e ids dela, constantes de classe e catálogos

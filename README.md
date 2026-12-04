@@ -137,7 +137,7 @@ Achou um número diferente do livro? Abra uma issue dizendo o item, os materiais
 ## O que mudou em cada versão
 
 ### v9.1
-- **Seletor de personagem** refeito: placa com a inicial na cor do personagem e um menu com nível, arquétipo e ouro de cada um, separado por mesa.
+- **Seletor de personagem** refeito: placa com a inicial na cor do personagem e um menu com nível, arquétipo e ouro de cada um, separado por mesa. As listas do dia a dia (arquétipo, tier, raridade, munição, Arsenal) usam o mesmo menu, e a moeda virou os botões **PO / PP / PC**.
 - Botão **Ficha** (`Alt+F`) com Carteira, Arsenal, Manutenção, Caderno e referência do nível, que saíram do fim das quatro abas.
 - **Regras da Casa** e **Homebrew** foram para a aba Mesas, junto da mesa a que pertencem.
 - Na Forja, os dois comparadores viraram a seção **Comparar**, e Vantagens e Tempo de Produção só aparecem com material escolhido. No Herbalismo, estoque, tabela e forrageamento ficaram juntos em **Ramos**.

@@ -975,7 +975,7 @@
         saveDurabilidade();
         renderDurabilidade();
       });
-      acts.appendChild(selEstado);
+      acts.appendChild(vestirSelect(selEstado, { classe: 'msel-compacto' }));
 
       if (!isInf) {
         var bDown = document.createElement('button');

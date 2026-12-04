@@ -26,7 +26,7 @@ A v9.0 trouxe muita coisa de uma vez. Este ciclo existe para lapidar esses recur
 ### Bloco 1: Base e estrutura
 
 - [x] **v9.1 — Abas mais enxutas**
-  Seletor de personagem refeito, com placa e menu no tema do site. Carteira, Arsenal, Manutenção, Caderno, Economia de Ação e Referência do nível saíram do fim das abas e foram para a Ficha do personagem (`Alt+F`). Regras da Casa e Homebrew foram para a aba Mesas, os comparadores da Forja viraram uma seção só e o Herbalismo juntou estoque, tabela e forrageamento em Ramos.
+  Seletor de personagem refeito, com placa e menu no tema do site, e o mesmo menu nas listas do dia a dia; a moeda virou botões PO / PP / PC. Carteira, Arsenal, Manutenção, Caderno, Economia de Ação e Referência do nível saíram do fim das abas e foram para a Ficha do personagem (`Alt+F`). Regras da Casa e Homebrew foram para a aba Mesas, os comparadores da Forja viraram uma seção só e o Herbalismo juntou estoque, tabela e forrageamento em Ramos.
 
 - [ ] **v9.2 — Código e testes**
   Tirar o Arsenal de dentro de `src/ui/inventario.js` para um arquivo próprio, dividir o `tests/e2e.js` (que já passa de 600 linhas e demora alguns minutos) em fluxos separados e cobrir os cantos que ficaram sem teste nos recursos novos.

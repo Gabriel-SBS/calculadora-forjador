@@ -3835,6 +3835,173 @@
 .mesa-config { display: flex; flex-direction: column; gap: var(--sp-3, 12px); margin-top: var(--sp-4, 16px); }
 .ficha-body > *, .mesa-config > * { flex-shrink: 0; }
 
+/* v9.1: listas com o menu do site (core/menu-sel.js) */
+.msel-nativo {
+  position: absolute !important;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+  margin: 0 !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+.msel { position: relative; display: block; width: 100%; min-width: 0; }
+.msel[hidden], .msel-seg[hidden] { display: none; }
+.msel-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: var(--control-h);
+  padding: 0 10px 0 var(--sp-3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: var(--fs-lg);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--t-fast), box-shadow var(--t-fast), background-color var(--t-fast);
+}
+.msel-btn:hover:not(:disabled) { border-color: color-mix(in srgb, var(--accent) 55%, var(--border)); }
+.msel-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 0; border-color: transparent; }
+.msel.is-aberto .msel-btn {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent);
+}
+.msel-btn:disabled { opacity: .5; cursor: not-allowed; }
+.msel-txt { flex: 1 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.msel-seta { width: 16px; height: 16px; flex-shrink: 0; color: var(--text-dim); transition: transform 160ms ease, color 160ms ease; }
+.msel-btn:hover:not(:disabled) .msel-seta { color: var(--accent); }
+.msel.is-aberto .msel-seta { color: var(--accent); transform: rotate(180deg); }
+
+.msel-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 70;
+  min-width: 100%;
+  width: max-content;
+  max-width: min(360px, calc(100vw - 24px));
+  max-height: min(60vh, 340px);
+  overflow-y: auto;
+  padding: 5px;
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--shadow-lift);
+}
+.msel-menu.para-cima { top: auto; bottom: calc(100% + 6px); }
+.msel-menu:not([hidden]) { animation: perfil-menu-in 140ms var(--ease-out) both; }
+.msel-grupo {
+  margin: 8px 10px 4px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+.msel-grupo:first-child { margin-top: 4px; }
+.msel-op {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 12px 6px 28px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 14.5px;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  position: relative;
+}
+.msel-op:hover, .msel-op:focus-visible {
+  outline: none;
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 30%, transparent);
+}
+.msel-op[aria-selected="true"] {
+  font-weight: 700;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.msel-op[aria-selected="true"]::before {
+  content: '';
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  margin-top: -3.5px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.msel-op:disabled { opacity: .45; cursor: not-allowed; }
+
+/* Variações por lugar */
+.msel-compacto { width: auto; flex: 0 0 auto; }
+.msel-compacto .msel-btn { height: 34px; min-height: 32px; padding: 0 8px 0 10px; font-size: var(--fs-sm); }
+.carteira-div-wrap .msel-btn { height: 32px; font-size: 12.5px; }
+.forj-perfil-arq .msel { flex: 1 1 auto; }
+.forj-perfil-arq .msel-btn { height: 34px; font-size: 13.5px; font-weight: 600; }
+.msel-tier { width: auto; flex: 0 0 auto; min-width: 64px; }
+.msel-tier .msel-btn { justify-content: center; padding: 0 8px; font-family: var(--font-mono); font-weight: 700; }
+.msel-tier .msel-txt { flex: 0 1 auto; text-align: center; }
+.msel-tier .msel-menu { min-width: 72px; }
+.msel-tier .msel-op { font-family: var(--font-mono); font-weight: 700; }
+.material-row[data-tier] .msel-tier .msel-btn {
+  color: var(--tier-color);
+  background: color-mix(in srgb, var(--tier-color) 11%, var(--surface-2));
+  border-color: color-mix(in srgb, var(--tier-color) 55%, var(--border));
+}
+.material-row[data-tier] .msel-tier .msel-btn:disabled { opacity: .88; }
+
+/* Moedas: PO / PP / PC em botões */
+.msel-seg {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: stretch;
+  height: var(--control-h);
+  padding: 3px;
+  gap: 2px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+}
+.input-moeda .msel-seg { margin-left: -1px; border-top-left-radius: 0; border-bottom-left-radius: 0; }
+.msel-seg-btn {
+  min-width: 38px;
+  padding: 0 8px;
+  border: none;
+  border-radius: calc(var(--r-sm) - 2px);
+  background: transparent;
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: .03em;
+  cursor: pointer;
+  transition: background-color var(--t-fast), color var(--t-fast);
+}
+.msel-seg-btn:hover:not(:disabled):not(.active) { color: var(--accent); background: color-mix(in srgb, var(--accent) 9%, transparent); }
+.msel-seg-btn.active { background: var(--accent); color: var(--accent-ink); }
+.msel-seg-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; position: relative; z-index: 1; }
+.msel-seg-btn:disabled { opacity: .5; cursor: not-allowed; }
+@media (prefers-reduced-motion: reduce) {
+  .msel-seta, .msel-menu:not([hidden]) { transition: none; animation: none; }
+}
+.msel-tier .msel-op[data-valor="D"] { color: var(--tier-d); }
+.msel-tier .msel-op[data-valor="C"] { color: var(--tier-c); }
+.msel-tier .msel-op[data-valor="B"] { color: var(--tier-b); }
+.msel-tier .msel-op[data-valor="A"] { color: var(--tier-a); }
+.msel-tier .msel-op[data-valor="S"] { color: var(--tier-s); }
+
 </style>
 </head>
 <body>
@@ -6726,6 +6893,8 @@
       titulo: 'Abas mais enxutas',
       novo: [
         'Seletor de personagem novo: a placa mostra a inicial na cor do personagem, o nome e o nível, e abre um menu com cada personagem (nível, arquétipo e ouro), separado por mesa, mais Novo personagem e Gerenciar. Alt+P abre o menu e as setas andam por ele.',
+        'As listas do dia a dia ganharam o mesmo menu: arquétipo, tier de cada material (com a cor do tier), raridade do item mágico, nível de transmutação, tipo de munição, estado e dureza no Arsenal, divisão de saque e aprimoramentos da Manutenção. Digitar uma letra pula para a opção que começa com ela.',
+        'A moeda dos campos de preço e da Carteira virou três botões lado a lado, PO, PP e PC, sem abrir lista.',
         'Botão Ficha na barra do personagem (ou Alt+F), que já mostra o ouro da Carteira. Ele abre a Carteira, o Arsenal, a Manutenção Diária, o Caderno, a Economia de Ação e a Referência do nível, que antes se repetiam no fim das quatro abas.'
       ],
       alterado: [
@@ -11420,6 +11589,241 @@
       }
     };
   }
+  // Veste um <select> nativo com um menu no tema do site (vestirSelect) ou com
+  // botões lado a lado (vestirSegmentado). O select continua no DOM, escondido,
+  // e segue sendo a fonte da verdade: quem escolhe no menu muda o select e
+  // dispara "change"; quem muda o select por código (sel.value = x) atualiza
+  // o menu, porque o setter de value e selectedIndex é observado.
+  var MSEL_DESC_VALUE = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
+  var MSEL_DESC_INDEX = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'selectedIndex');
+  var mselAberto = null;
+
+  function mselEl(tag, cls, txt) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (txt != null) e.textContent = txt;
+    return e;
+  }
+
+  // Embrulha o select e liga o "sync" a toda mudança dele
+  function mselPreparar(sel, wrap, sync) {
+    if (sel.parentNode) sel.parentNode.insertBefore(wrap, sel);
+    wrap.appendChild(sel);
+    sel.classList.add('msel-nativo');
+    sel.tabIndex = -1;
+    sel.setAttribute('aria-hidden', 'true');
+    Object.defineProperty(sel, 'value', {
+      configurable: true,
+      get: function () { return MSEL_DESC_VALUE.get.call(sel); },
+      set: function (v) { MSEL_DESC_VALUE.set.call(sel, v); sync(); }
+    });
+    Object.defineProperty(sel, 'selectedIndex', {
+      configurable: true,
+      get: function () { return MSEL_DESC_INDEX.get.call(sel); },
+      set: function (v) { MSEL_DESC_INDEX.set.call(sel, v); sync(); }
+    });
+    sel.addEventListener('change', sync);
+    if (typeof MutationObserver !== 'undefined') {
+      new MutationObserver(sync).observe(sel, { attributes: true, attributeFilter: ['disabled', 'hidden', 'title'], childList: true, subtree: true });
+    }
+    // Clicar no <label> do select leva o foco para o controle visível
+    Array.prototype.forEach.call(sel.labels || [], function (lb) {
+      lb.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        var alvo = wrap.querySelector('.msel-btn, .msel-seg-btn[aria-checked="true"], .msel-seg-btn');
+        if (alvo) alvo.focus();
+      });
+    });
+    sync();
+  }
+
+  function mselEscolher(sel, valor) {
+    if (sel.value === valor) return;
+    sel.value = valor;
+    sel.dispatchEvent(new Event('input', { bubbles: true }));
+    sel.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+
+  function mselRotulo(sel) {
+    if (sel.getAttribute('aria-label')) return sel.getAttribute('aria-label');
+    var lb = sel.labels && sel.labels[0];
+    return lb ? lb.textContent.trim() : '';
+  }
+
+  function fecharMselAberto(devolverFoco) {
+    if (!mselAberto) return;
+    var m = mselAberto;
+    mselAberto = null;
+    m.menu.hidden = true;
+    m.wrap.classList.remove('is-aberto');
+    m.btn.setAttribute('aria-expanded', 'false');
+    if (devolverFoco) m.btn.focus();
+  }
+
+  function vestirSelect(sel, opts) {
+    var o = opts || {};
+    var wrap = mselEl('div', 'msel' + (o.classe ? ' ' + o.classe : ''));
+    var btn = mselEl('button', 'msel-btn');
+    btn.type = 'button';
+    btn.setAttribute('aria-haspopup', 'listbox');
+    btn.setAttribute('aria-expanded', 'false');
+    var txt = mselEl('span', 'msel-txt');
+    var seta = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    seta.setAttribute('class', 'msel-seta');
+    seta.setAttribute('viewBox', '0 0 24 24');
+    seta.setAttribute('aria-hidden', 'true');
+    seta.innerHTML = '<path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';
+    btn.appendChild(txt);
+    btn.appendChild(seta);
+    var menu = mselEl('div', 'msel-menu');
+    menu.setAttribute('role', 'listbox');
+    menu.hidden = true;
+    wrap.appendChild(btn);
+    wrap.appendChild(menu);
+
+    function sync() {
+      var op = sel.options[MSEL_DESC_INDEX.get.call(sel)];
+      txt.textContent = op ? op.textContent : '';
+      btn.disabled = sel.disabled;
+      btn.title = sel.title || '';
+      wrap.hidden = sel.hidden;
+      var r = mselRotulo(sel);
+      btn.setAttribute('aria-label', r ? r + ': ' + txt.textContent : txt.textContent);
+      if (mselAberto && mselAberto.sel === sel) renderMenu();
+    }
+
+    function itens() {
+      return Array.prototype.slice.call(menu.querySelectorAll('.msel-op:not([disabled])'));
+    }
+
+    function renderMenu() {
+      menu.innerHTML = '';
+      menu.setAttribute('aria-label', mselRotulo(sel) || 'Opções');
+      Array.prototype.forEach.call(sel.children, function (filho) {
+        if (filho.tagName === 'OPTGROUP') {
+          menu.appendChild(mselEl('div', 'msel-grupo', filho.label));
+          Array.prototype.forEach.call(filho.children, addOp);
+        } else addOp(filho);
+      });
+    }
+
+    function addOp(op) {
+      if (op.hidden) return;
+      var b = mselEl('button', 'msel-op', op.textContent);
+      b.type = 'button';
+      b.tabIndex = -1;
+      b.setAttribute('role', 'option');
+      b.setAttribute('data-valor', op.value);
+      var marcado = op.value === sel.value;
+      b.setAttribute('aria-selected', marcado ? 'true' : 'false');
+      if (op.disabled) b.disabled = true;
+      b.addEventListener('click', function () {
+        fecharMselAberto(true);
+        mselEscolher(sel, op.value);
+      });
+      menu.appendChild(b);
+    }
+
+    function abrir() {
+      if (btn.disabled) return;
+      if (mselAberto) fecharMselAberto(false);
+      renderMenu();
+      menu.hidden = false;
+      wrap.classList.add('is-aberto');
+      btn.setAttribute('aria-expanded', 'true');
+      mselAberto = { sel: sel, wrap: wrap, btn: btn, menu: menu };
+      // Abre para cima quando não cabe embaixo
+      menu.classList.remove('para-cima');
+      var r = menu.getBoundingClientRect();
+      if (r.bottom > window.innerHeight - 8 && btn.getBoundingClientRect().top > r.height + 16) menu.classList.add('para-cima');
+      var alvo = menu.querySelector('[aria-selected="true"]') || itens()[0];
+      if (alvo) { alvo.focus(); alvo.scrollIntoView({ block: 'nearest' }); }
+    }
+
+    btn.addEventListener('click', function () {
+      if (mselAberto && mselAberto.sel === sel) fecharMselAberto(true); else abrir();
+    });
+    btn.addEventListener('keydown', function (ev) {
+      if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') { ev.preventDefault(); abrir(); }
+    });
+    menu.addEventListener('keydown', function (ev) {
+      var lista = itens();
+      var i = lista.indexOf(document.activeElement);
+      var prox = null;
+      if (ev.key === 'ArrowDown') prox = lista[(i + 1) % lista.length];
+      else if (ev.key === 'ArrowUp') prox = lista[(i - 1 + lista.length) % lista.length];
+      else if (ev.key === 'Home') prox = lista[0];
+      else if (ev.key === 'End') prox = lista[lista.length - 1];
+      else if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); fecharMselAberto(true); return; }
+      else if (ev.key === 'Tab') { fecharMselAberto(false); return; }
+      else if (ev.key.length === 1) {
+        // Digitar uma letra pula para a próxima opção que começa com ela
+        var k = ev.key.toLowerCase();
+        for (var n = 1; n <= lista.length; n++) {
+          var c = lista[(i + n) % lista.length];
+          if (c.textContent.trim().toLowerCase().indexOf(k) === 0) { prox = c; break; }
+        }
+      }
+      if (prox) { ev.preventDefault(); prox.focus(); }
+    });
+
+    mselPreparar(sel, wrap, sync);
+    return wrap;
+  }
+
+  // Poucas opções curtas (PO / PP / PC): botões lado a lado em vez de lista
+  function vestirSegmentado(sel, opts) {
+    var o = opts || {};
+    var wrap = mselEl('div', 'msel-seg' + (o.classe ? ' ' + o.classe : ''));
+    wrap.setAttribute('role', 'radiogroup');
+    var botoes = [];
+
+    function sync() {
+      if (botoes.length !== sel.options.length) montar();
+      var atual = sel.value;
+      botoes.forEach(function (b) {
+        var on = b.getAttribute('data-valor') === atual;
+        b.setAttribute('aria-checked', on ? 'true' : 'false');
+        b.classList.toggle('active', on);
+        b.tabIndex = on ? 0 : -1;
+        b.disabled = sel.disabled;
+      });
+      wrap.hidden = sel.hidden;
+      wrap.setAttribute('aria-label', mselRotulo(sel) || 'Opções');
+    }
+
+    function montar() {
+      botoes.forEach(function (b) { b.remove(); });
+      botoes = Array.prototype.map.call(sel.options, function (op) {
+        var b = mselEl('button', 'msel-seg-btn', op.textContent);
+        b.type = 'button';
+        b.setAttribute('role', 'radio');
+        b.setAttribute('data-valor', op.value);
+        b.addEventListener('click', function () { mselEscolher(sel, op.value); });
+        wrap.insertBefore(b, sel.parentNode === wrap ? sel : null);
+        return b;
+      });
+    }
+
+    wrap.addEventListener('keydown', function (ev) {
+      if (ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft') return;
+      var i = botoes.indexOf(document.activeElement);
+      if (i < 0) return;
+      ev.preventDefault();
+      var prox = botoes[(i + (ev.key === 'ArrowRight' ? 1 : botoes.length - 1)) % botoes.length];
+      prox.focus();
+      prox.click();
+    });
+
+    montar();
+    mselPreparar(sel, wrap, sync);
+    return wrap;
+  }
+
+  document.addEventListener('pointerdown', function (ev) {
+    if (mselAberto && !mselAberto.wrap.contains(ev.target)) fecharMselAberto(false);
+  });
+  window.addEventListener('resize', function () { fecharMselAberto(false); });
   // Perfis e Mesas (v9.0). Roda antes de ui/forja.js: se uma troca caiu no meio,
   // termina ela, e garante o índice antes de a tela ler o estado salvo.
   (function bootPerfis() {
@@ -12521,7 +12925,7 @@
       });
 
       topLine.appendChild(combo);
-      topLine.appendChild(tierSelect);
+      topLine.appendChild(vestirSelect(tierSelect, { classe: 'msel-tier' }));
       topLine.appendChild(multInput);
       topLine.appendChild(removeBtn);
       row.appendChild(topLine);
@@ -22316,7 +22720,7 @@
         saveDurabilidade();
         renderDurabilidade();
       });
-      acts.appendChild(selEstado);
+      acts.appendChild(vestirSelect(selEstado, { classe: 'msel-compacto' }));
 
       if (!isInf) {
         var bDown = document.createElement('button');
@@ -23731,6 +24135,30 @@
     if (document.querySelector('dialog[open]')) return;
     ev.preventDefault();
     abrirAtalhos();
+  });
+  // Listas do dia a dia com o menu do site (v9.1). As de configuração (Regras
+  // da Casa, Homebrew) e os filtros da Enciclopédia seguem com a lista do
+  // sistema. O tier de cada material e o estado do Arsenal são vestidos onde
+  // são criados, em forja.js e inventario.js.
+  [
+    ['perfil-arquetipo', 'msel-arquetipo'],
+    ['forj-arq-duplo-sel', 'msel-compacto'],
+    ['magico-raridade', ''],
+    ['transmut-nivel', ''],
+    ['bm-mun-select', ''],
+    ['dur-item-dado', 'msel-compacto'],
+    ['carteira-div-n', 'msel-compacto'],
+    ['manut-ap1-sel', 'msel-compacto'],
+    ['manut-ap2-sel', 'msel-compacto']
+  ].forEach(function (par) {
+    var sel = document.getElementById(par[0]);
+    if (sel) vestirSelect(sel, { classe: par[1] });
+  });
+
+  // Moedas: PO, PP e PC viram três botões grudados no campo de valor
+  ['pde-moeda-sel', 'magico-custo-moeda', 'bm-mun-pde-moeda', 'carteira-delta-moeda'].forEach(function (id) {
+    var sel = document.getElementById(id);
+    if (sel) vestirSegmentado(sel, { classe: 'msel-moeda' });
   });
   // Backup completo (.json) v3 no rodapé: validação, checksum, prévia seletiva, Mesclar/Substituir, Ponto de Recuperação e Diagnóstico
   var ULTIMO_BACKUP_KEY = 'forjador-ultimo-backup-v1';

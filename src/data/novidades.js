@@ -9,6 +9,8 @@
       titulo: 'Abas mais enxutas',
       novo: [
         'Seletor de personagem novo: a placa mostra a inicial na cor do personagem, o nome e o nível, e abre um menu com cada personagem (nível, arquétipo e ouro), separado por mesa, mais Novo personagem e Gerenciar. Alt+P abre o menu e as setas andam por ele.',
+        'As listas do dia a dia ganharam o mesmo menu: arquétipo, tier de cada material (com a cor do tier), raridade do item mágico, nível de transmutação, tipo de munição, estado e dureza no Arsenal, divisão de saque e aprimoramentos da Manutenção. Digitar uma letra pula para a opção que começa com ela.',
+        'A moeda dos campos de preço e da Carteira virou três botões lado a lado, PO, PP e PC, sem abrir lista.',
         'Botão Ficha na barra do personagem (ou Alt+F), que já mostra o ouro da Carteira. Ele abre a Carteira, o Arsenal, a Manutenção Diária, o Caderno, a Economia de Ação e a Referência do nível, que antes se repetiam no fim das quatro abas.'
       ],
       alterado: [

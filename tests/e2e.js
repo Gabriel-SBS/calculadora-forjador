@@ -189,6 +189,7 @@ async function fecharFicha(page) {
   await page.locator('#notas-texto').fill('Ferreiro anão em Baldur');
   await page.locator('#lembrete-input').fill('Comprar 5 kg de Prata');
   await page.locator('#lembrete-add-btn').click();
+  await page.waitForFunction(() => /1 lembrete/.test(document.getElementById('notas-badge').textContent), null, { timeout: 3000 }).catch(() => {});
   const notasBadge = await page.locator('#notas-badge').textContent();
   if (!/1 lembrete/.test(notasBadge)) throw new Error('Caderno da Oficina falhou: ' + notasBadge);
   await fecharFicha(page);

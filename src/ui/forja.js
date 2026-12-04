@@ -283,7 +283,7 @@
       });
 
       topLine.appendChild(combo);
-      topLine.appendChild(tierSelect);
+      topLine.appendChild(vestirSelect(tierSelect, { classe: 'msel-tier' }));
       topLine.appendChild(multInput);
       topLine.appendChild(removeBtn);
       row.appendChild(topLine);
