@@ -83,12 +83,24 @@
   // Links ?s= e ?l= levam APP_ID (definido em regras/estado.js de cada app). Assim,
   // quando a Forja e o Cozinheiro morarem no mesmo site, um não carrega o link do outro.
   // Links antigos (sem app) continuam valendo.
+  function baixarArquivo(blob, nomeArquivo) {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = nomeArquivo;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
   function linkDesteApp(obj) {
     return !!obj && typeof obj === 'object' && (obj.app == null || obj.app === APP_ID);
   }
 
-  // Gravação segura no localStorage: avisa uma única vez se o navegador bloquear ou lotar a cota
-  var _storageWarned = false;
+  // Gravação segura no localStorage: avisa no máximo a cada minuto se o navegador
+  // bloquear ou lotar a cota (avisar só uma vez deixava as falhas seguintes em silêncio)
+  var _storageAvisoEm = 0;
   function safeStorageSet(key, val) {
     try {
       if (typeof window !== 'undefined' && window._storageFrozen) return false;
@@ -96,8 +108,8 @@
       localStorage.setItem(key, val);
       return true;
     } catch (e) {
-      if (!_storageWarned && typeof window !== 'undefined' && typeof window._onStorageError === 'function') {
-        _storageWarned = true;
+      if (Date.now() - _storageAvisoEm > 60000 && typeof window !== 'undefined' && typeof window._onStorageError === 'function') {
+        _storageAvisoEm = Date.now();
         window._onStorageError(e);
       }
       return false;

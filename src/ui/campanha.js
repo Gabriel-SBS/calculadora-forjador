@@ -23,14 +23,7 @@
 
   function baixarTextoArquivo(texto, nomeArquivo) {
     var blob = new Blob([texto], { type: 'text/markdown;charset=utf-8' });
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement('a');
-    a.href = url;
-    a.download = nomeArquivo;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    baixarArquivo(blob, nomeArquivo);
   }
 
   // Chamado pelo Descanso longo e pelo Trabalho Braçal. Devolve uma função que

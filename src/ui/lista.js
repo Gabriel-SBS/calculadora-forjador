@@ -810,14 +810,7 @@
       }
       var csv = gerarCsvLista(lista);
       var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
-      var url = URL.createObjectURL(blob);
-      var a = document.createElement('a');
-      a.href = url;
-      a.download = 'lista-sessao-forjador.csv';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      baixarArquivo(blob, 'lista-sessao-forjador.csv');
       showToast('Lista exportada em CSV (Excel / Google Sheets).');
     });
   }

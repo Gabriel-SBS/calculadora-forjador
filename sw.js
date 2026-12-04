@@ -1,4 +1,4 @@
-const CACHE = 'forjador-v9-1c';
+const CACHE = 'forjador-v9-1d';
 const PAGINA = './index.html';
 const PRECACHE = [PAGINA, './manifest.webmanifest'];
 
@@ -57,7 +57,8 @@ self.addEventListener('fetch', (event) => {
   if (url.origin === self.location.origin) {
     event.respondWith(
       fetch(req).then((res) => {
-        if (res.ok) {
+        // Links ?s= / ?p= / ?l= levam dados no endereço: não viram entrada no cache
+        if (res.ok && !url.search) {
           const copia = res.clone();
           caches.open(CACHE).then((cache) => cache.put(req, copia));
         }

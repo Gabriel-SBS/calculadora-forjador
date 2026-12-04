@@ -339,14 +339,7 @@
         var cv = desenharReciboOrcamento(orc);
         cv.toBlob(function (blob) {
           if (!blob) { showToast('Não consegui gerar a imagem.'); return; }
-          var url = URL.createObjectURL(blob);
-          var a = document.createElement('a');
-          a.href = url;
-          a.download = 'orcamento' + (orc.cliente ? '-' + slugArquivo(orc.cliente) : '') + '.png';
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
-          setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+          baixarArquivo(blob, 'orcamento' + (orc.cliente ? '-' + slugArquivo(orc.cliente) : '') + '.png');
         }, 'image/png');
       });
     }

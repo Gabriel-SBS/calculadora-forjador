@@ -528,20 +528,6 @@
   /* Campo de preço + seletor PO/PP/PC grudados num controle só */
   .input-moeda { display: flex; }
   .input-moeda input { flex: 1; min-width: 0; border-top-right-radius: 0; border-bottom-right-radius: 0; }
-  .input-moeda .moeda-sel {
-    flex: none;
-    width: auto;
-    min-width: 4.6em;
-    margin-left: -1px;
-    padding: 0 var(--sp-2);
-    border-top-left-radius: 0;
-    border-bottom-left-radius: 0;
-    font-weight: 700;
-    letter-spacing: .03em;
-    color: var(--text-dim);
-    cursor: pointer;
-  }
-  .input-moeda input:focus-visible, .input-moeda .moeda-sel:focus-visible { position: relative; z-index: 1; }
   input[aria-invalid="true"]:focus-visible { outline-color: var(--danger); }
   .label-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px var(--sp-2); }
   .btn-info {
@@ -801,18 +787,6 @@
   .material-row[data-tier] .mat-search {
     border-color: color-mix(in srgb, var(--tier-color) 55%, var(--border));
   }
-  .tier-select {
-    font-family: var(--font-mono);
-    font-weight: 700;
-    text-align: center;
-    padding: 0 var(--sp-1);
-  }
-  .material-row[data-tier] .tier-select {
-    color: var(--tier-color);
-    background: color-mix(in srgb, var(--tier-color) 11%, var(--surface-2));
-    border-color: color-mix(in srgb, var(--tier-color) 55%, var(--border));
-  }
-  .material-row[data-tier] .tier-select:disabled { opacity: .88; }
 
   .mat-dropdown {
     position: absolute;
@@ -3182,12 +3156,6 @@
     align-items: center;
     gap: 4px;
   }
-  .carteira-div-wrap select {
-    width: auto;
-    min-width: 54px;
-    padding: 6px 8px;
-    font-size: 12.5px;
-  }
 
 /* v8.9: Nome do personagem na barra de perfil + Modal de Diagnóstico */
 .forj-perfil-nome input { width: 132px; max-width: 100%; }
@@ -3614,7 +3582,6 @@
 #durabilidade-details .arsenal-carga input { width: 72px; flex: 0 0 auto; }
 .arsenal-carga .is-warn { color: var(--danger, #e0664f); font-weight: 700; }
 .arsenal-meta { margin-left: 6px; }
-#durabilidade-details .arsenal-estado-sel { width: auto; max-width: 140px; flex: 0 0 auto; min-height: 32px; padding-top: 4px; padding-bottom: 4px; font-size: var(--fs-sm); }
 .arsenal-form {
   display: flex;
   flex-wrap: wrap;
@@ -7351,12 +7318,24 @@
   // Links ?s= e ?l= levam APP_ID (definido em regras/estado.js de cada app). Assim,
   // quando a Forja e o Cozinheiro morarem no mesmo site, um não carrega o link do outro.
   // Links antigos (sem app) continuam valendo.
+  function baixarArquivo(blob, nomeArquivo) {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = nomeArquivo;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
   function linkDesteApp(obj) {
     return !!obj && typeof obj === 'object' && (obj.app == null || obj.app === APP_ID);
   }
 
-  // Gravação segura no localStorage: avisa uma única vez se o navegador bloquear ou lotar a cota
-  var _storageWarned = false;
+  // Gravação segura no localStorage: avisa no máximo a cada minuto se o navegador
+  // bloquear ou lotar a cota (avisar só uma vez deixava as falhas seguintes em silêncio)
+  var _storageAvisoEm = 0;
   function safeStorageSet(key, val) {
     try {
       if (typeof window !== 'undefined' && window._storageFrozen) return false;
@@ -7364,8 +7343,8 @@
       localStorage.setItem(key, val);
       return true;
     } catch (e) {
-      if (!_storageWarned && typeof window !== 'undefined' && typeof window._onStorageError === 'function') {
-        _storageWarned = true;
+      if (Date.now() - _storageAvisoEm > 60000 && typeof window !== 'undefined' && typeof window._onStorageError === 'function') {
+        _storageAvisoEm = Date.now();
         window._onStorageError(e);
       }
       return false;
@@ -15573,14 +15552,7 @@
       }
       var csv = gerarCsvLista(lista);
       var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
-      var url = URL.createObjectURL(blob);
-      var a = document.createElement('a');
-      a.href = url;
-      a.download = 'lista-sessao-forjador.csv';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      baixarArquivo(blob, 'lista-sessao-forjador.csv');
       showToast('Lista exportada em CSV (Excel / Google Sheets).');
     });
   }
@@ -20414,14 +20386,7 @@
       if (!HOMEBREW_MATERIALS.length) { showToast('Cadastre ao menos 1 material homebrew para exportar.'); return; }
       var payload = { app: APP_ID, tipo: 'homebrew-materiais', v: APP_LINK_V, materiais: HOMEBREW_MATERIALS };
       var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-      var url = URL.createObjectURL(blob);
-      var a = document.createElement('a');
-      a.href = url;
-      a.download = 'forjador-homebrew-materiais.json';
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      baixarArquivo(blob, 'forjador-homebrew-materiais.json');
       showToast('Materiais homebrew exportados em JSON.');
     });
   }
@@ -20634,14 +20599,7 @@
     hbEqExportBtn.addEventListener('click', function () {
       if (!HOMEBREW_EQUIPS.length) { showToast('Cadastre ao menos 1 equipamento homebrew para exportar.'); return; }
       var blob = new Blob([JSON.stringify({ app: APP_ID, tipo: 'homebrew-equips', v: APP_LINK_V, equipamentos: HOMEBREW_EQUIPS }, null, 2)], { type: 'application/json' });
-      var url = URL.createObjectURL(blob);
-      var a = document.createElement('a');
-      a.href = url;
-      a.download = 'forjador-homebrew-equipamentos.json';
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      baixarArquivo(blob, 'forjador-homebrew-equipamentos.json');
       showToast('Equipamentos homebrew exportados em JSON.');
     });
   }
@@ -22917,14 +22875,7 @@
 
   function baixarTextoArquivo(texto, nomeArquivo) {
     var blob = new Blob([texto], { type: 'text/markdown;charset=utf-8' });
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement('a');
-    a.href = url;
-    a.download = nomeArquivo;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    baixarArquivo(blob, nomeArquivo);
   }
 
   // Chamado pelo Descanso longo e pelo Trabalho Braçal. Devolve uma função que
@@ -23590,14 +23541,7 @@
         var cv = desenharReciboOrcamento(orc);
         cv.toBlob(function (blob) {
           if (!blob) { showToast('Não consegui gerar a imagem.'); return; }
-          var url = URL.createObjectURL(blob);
-          var a = document.createElement('a');
-          a.href = url;
-          a.download = 'orcamento' + (orc.cliente ? '-' + slugArquivo(orc.cliente) : '') + '.png';
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
-          setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+          baixarArquivo(blob, 'orcamento' + (orc.cliente ? '-' + slugArquivo(orc.cliente) : '') + '.png');
         }, 'image/png');
       });
     }
@@ -23854,14 +23798,7 @@
         var d = dadosDoCartaoAtual();
         cartaoPerfilCanvas.toBlob(function (blob) {
           if (!blob) { showToast('Não consegui gerar a imagem.'); return; }
-          var url = URL.createObjectURL(blob);
-          var a = document.createElement('a');
-          a.href = url;
-          a.download = 'personagem-' + slugArquivo(d.nome) + '.png';
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
-          setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+          baixarArquivo(blob, 'personagem-' + slugArquivo(d.nome) + '.png');
         }, 'image/png');
       });
     }
@@ -24330,14 +24267,7 @@
 
   function baixarArquivoJson(obj, nomeArquivo) {
     var blob = new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' });
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement('a');
-    a.href = url;
-    a.download = nomeArquivo;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    baixarArquivo(blob, nomeArquivo);
   }
 
   function dataParaNomeArquivo(d) {
@@ -24790,14 +24720,7 @@
       snap.dataIso = dataIso;
       var md = gerarFichaOficinaMarkdown(snap);
       var blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
-      var url = URL.createObjectURL(blob);
-      var a = document.createElement('a');
-      a.href = url;
-      a.download = 'oficina-forjador-' + dataIso + '.md';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      baixarArquivo(blob, 'oficina-forjador-' + dataIso + '.md');
       showToast('Ficha da Oficina (.md) exportada para Obsidian / Notion.');
     });
   }

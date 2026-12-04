@@ -250,14 +250,7 @@
         var d = dadosDoCartaoAtual();
         cartaoPerfilCanvas.toBlob(function (blob) {
           if (!blob) { showToast('Não consegui gerar a imagem.'); return; }
-          var url = URL.createObjectURL(blob);
-          var a = document.createElement('a');
-          a.href = url;
-          a.download = 'personagem-' + slugArquivo(d.nome) + '.png';
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
-          setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+          baixarArquivo(blob, 'personagem-' + slugArquivo(d.nome) + '.png');
         }, 'image/png');
       });
     }

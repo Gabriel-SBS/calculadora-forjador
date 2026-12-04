@@ -232,14 +232,7 @@
       if (!HOMEBREW_MATERIALS.length) { showToast('Cadastre ao menos 1 material homebrew para exportar.'); return; }
       var payload = { app: APP_ID, tipo: 'homebrew-materiais', v: APP_LINK_V, materiais: HOMEBREW_MATERIALS };
       var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-      var url = URL.createObjectURL(blob);
-      var a = document.createElement('a');
-      a.href = url;
-      a.download = 'forjador-homebrew-materiais.json';
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      baixarArquivo(blob, 'forjador-homebrew-materiais.json');
       showToast('Materiais homebrew exportados em JSON.');
     });
   }
@@ -452,14 +445,7 @@
     hbEqExportBtn.addEventListener('click', function () {
       if (!HOMEBREW_EQUIPS.length) { showToast('Cadastre ao menos 1 equipamento homebrew para exportar.'); return; }
       var blob = new Blob([JSON.stringify({ app: APP_ID, tipo: 'homebrew-equips', v: APP_LINK_V, equipamentos: HOMEBREW_EQUIPS }, null, 2)], { type: 'application/json' });
-      var url = URL.createObjectURL(blob);
-      var a = document.createElement('a');
-      a.href = url;
-      a.download = 'forjador-homebrew-equipamentos.json';
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      baixarArquivo(blob, 'forjador-homebrew-equipamentos.json');
       showToast('Equipamentos homebrew exportados em JSON.');
     });
   }

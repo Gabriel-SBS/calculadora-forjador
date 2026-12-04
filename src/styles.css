@@ -501,20 +501,6 @@
   /* Campo de preço + seletor PO/PP/PC grudados num controle só */
   .input-moeda { display: flex; }
   .input-moeda input { flex: 1; min-width: 0; border-top-right-radius: 0; border-bottom-right-radius: 0; }
-  .input-moeda .moeda-sel {
-    flex: none;
-    width: auto;
-    min-width: 4.6em;
-    margin-left: -1px;
-    padding: 0 var(--sp-2);
-    border-top-left-radius: 0;
-    border-bottom-left-radius: 0;
-    font-weight: 700;
-    letter-spacing: .03em;
-    color: var(--text-dim);
-    cursor: pointer;
-  }
-  .input-moeda input:focus-visible, .input-moeda .moeda-sel:focus-visible { position: relative; z-index: 1; }
   input[aria-invalid="true"]:focus-visible { outline-color: var(--danger); }
   .label-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px var(--sp-2); }
   .btn-info {
@@ -774,18 +760,6 @@
   .material-row[data-tier] .mat-search {
     border-color: color-mix(in srgb, var(--tier-color) 55%, var(--border));
   }
-  .tier-select {
-    font-family: var(--font-mono);
-    font-weight: 700;
-    text-align: center;
-    padding: 0 var(--sp-1);
-  }
-  .material-row[data-tier] .tier-select {
-    color: var(--tier-color);
-    background: color-mix(in srgb, var(--tier-color) 11%, var(--surface-2));
-    border-color: color-mix(in srgb, var(--tier-color) 55%, var(--border));
-  }
-  .material-row[data-tier] .tier-select:disabled { opacity: .88; }
 
   .mat-dropdown {
     position: absolute;
@@ -3155,12 +3129,6 @@
     align-items: center;
     gap: 4px;
   }
-  .carteira-div-wrap select {
-    width: auto;
-    min-width: 54px;
-    padding: 6px 8px;
-    font-size: 12.5px;
-  }
 
 /* v8.9: Nome do personagem na barra de perfil + Modal de Diagnóstico */
 .forj-perfil-nome input { width: 132px; max-width: 100%; }
@@ -3587,7 +3555,6 @@
 #durabilidade-details .arsenal-carga input { width: 72px; flex: 0 0 auto; }
 .arsenal-carga .is-warn { color: var(--danger, #e0664f); font-weight: 700; }
 .arsenal-meta { margin-left: 6px; }
-#durabilidade-details .arsenal-estado-sel { width: auto; max-width: 140px; flex: 0 0 auto; min-height: 32px; padding-top: 4px; padding-bottom: 4px; font-size: var(--fs-sm); }
 .arsenal-form {
   display: flex;
   flex-wrap: wrap;

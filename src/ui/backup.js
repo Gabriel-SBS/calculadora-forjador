@@ -242,14 +242,7 @@
 
   function baixarArquivoJson(obj, nomeArquivo) {
     var blob = new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' });
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement('a');
-    a.href = url;
-    a.download = nomeArquivo;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    baixarArquivo(blob, nomeArquivo);
   }
 
   function dataParaNomeArquivo(d) {
@@ -702,14 +695,7 @@
       snap.dataIso = dataIso;
       var md = gerarFichaOficinaMarkdown(snap);
       var blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
-      var url = URL.createObjectURL(blob);
-      var a = document.createElement('a');
-      a.href = url;
-      a.download = 'oficina-forjador-' + dataIso + '.md';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      baixarArquivo(blob, 'oficina-forjador-' + dataIso + '.md');
       showToast('Ficha da Oficina (.md) exportada para Obsidian / Notion.');
     });
   }
