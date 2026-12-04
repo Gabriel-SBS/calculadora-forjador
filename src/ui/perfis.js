@@ -138,7 +138,16 @@
 
     var ativo = indice.perfis.filter(function (p) { return p.id === indice.perfilAtivoId; })[0];
     var hex = corPerfilHex(ativo ? ativo.cor : 'ouro');
-    if (perfilSelDot) perfilSelDot.style.setProperty('--perfil-cor', hex);
+    if (perfilSelDot) {
+      perfilSelDot.style.setProperty('--perfil-cor', hex);
+      perfilSelDot.textContent = ativo ? (ativo.nome.trim().charAt(0) || '?').toUpperCase() : '?';
+    }
+    var selNomeEl = document.getElementById('perfil-sel-nome');
+    var selMetaEl = document.getElementById('perfil-sel-meta');
+    if (selNomeEl) selNomeEl.textContent = ativo ? ativo.nome : 'Personagem';
+    if (selMetaEl && ativo) {
+      selMetaEl.textContent = (variasMesas ? nomeMesa(indice, ativo.mesaId) + ' · ' : '') + 'Nv ' + (ativo.nivel || 1);
+    }
     document.documentElement.style.setProperty('--perfil-cor', hex);
     document.title = ativo ? ativo.nome + ' · ' + TITULO_BASE : TITULO_BASE;
   }
@@ -460,6 +469,111 @@
     });
   }
 
+  // Menu próprio do seletor (v9.1): mesma troca do <select>, com a cara do site
+  var perfilMenuBtn = document.getElementById('perfil-menu-btn');
+  var perfilMenu = document.getElementById('perfil-menu');
+
+  function escolherNoSeletor(valor) {
+    fecharPerfilMenu(true);
+    perfilSel.value = valor;
+    perfilSel.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+
+  function itensDoPerfilMenu() {
+    return Array.prototype.slice.call(perfilMenu.querySelectorAll('[role^="menuitem"]'));
+  }
+
+  function renderPerfilMenu() {
+    var indice = indiceAtual();
+    if (!perfilMenu || !indice) return;
+    perfilMenu.innerHTML = '';
+    var variasMesas = indice.mesas.length > 1;
+    indice.mesas.forEach(function (mesa) {
+      var perfisMesa = indice.perfis.filter(function (p) { return p.mesaId === mesa.id; });
+      if (!perfisMesa.length) return;
+      if (variasMesas) perfilMenu.appendChild(elPerfil('div', 'perfil-menu-grupo', mesa.nome));
+      perfisMesa.forEach(function (p) {
+        var ativo = p.id === indice.perfilAtivoId;
+        var r = resumoRapidoPerfil(localStorage, p, ativo);
+        var b = elPerfil('button', 'perfil-menu-item');
+        b.type = 'button';
+        b.setAttribute('role', 'menuitemradio');
+        b.setAttribute('aria-checked', ativo ? 'true' : 'false');
+        b.tabIndex = -1;
+        var dot = elPerfil('span', 'perfil-dot', (p.nome.trim().charAt(0) || '?').toUpperCase());
+        dot.setAttribute('aria-hidden', 'true');
+        dot.style.setProperty('--perfil-cor', corPerfilHex(p.cor));
+        var txt = elPerfil('span', 'perfil-sel-txt');
+        txt.appendChild(elPerfil('span', 'perfil-menu-nome', p.nome));
+        txt.appendChild(elPerfil('span', 'perfil-menu-meta',
+          ['Nv ' + r.nivel, ARQ_LABEL[r.arquetipo] || r.arquetipo, fmtPo(r.saldoPo)].join(' · ')));
+        b.appendChild(dot);
+        b.appendChild(txt);
+        if (ativo) b.appendChild(elPerfil('span', 'perfil-menu-check', 'Em uso'));
+        b.addEventListener('click', function () {
+          if (ativo) { fecharPerfilMenu(true); return; }
+          escolherNoSeletor(p.id);
+        });
+        perfilMenu.appendChild(b);
+      });
+    });
+    perfilMenu.appendChild(elPerfil('div', 'perfil-menu-sep'));
+    [['__novo', '+', 'Novo personagem'], ['__gerenciar', '⚙', 'Gerenciar personagens e mesas']].forEach(function (a) {
+      var b = elPerfil('button', 'perfil-menu-acao');
+      b.type = 'button';
+      b.setAttribute('role', 'menuitem');
+      b.tabIndex = -1;
+      var ico = elPerfil('span', 'ico-acao', a[1]);
+      ico.setAttribute('aria-hidden', 'true');
+      b.appendChild(ico);
+      b.appendChild(document.createTextNode(a[2]));
+      b.addEventListener('click', function () { escolherNoSeletor(a[0]); });
+      perfilMenu.appendChild(b);
+    });
+  }
+
+  function abrirPerfilMenu() {
+    if (!perfilMenu || !perfilMenuBtn) return;
+    atualizarMetaAtivo();
+    renderPerfilMenu();
+    perfilMenu.hidden = false;
+    perfilMenuBtn.setAttribute('aria-expanded', 'true');
+    var itens = itensDoPerfilMenu();
+    var alvo = perfilMenu.querySelector('[aria-checked="true"]') || itens[0];
+    if (alvo) alvo.focus();
+  }
+
+  function fecharPerfilMenu(devolverFoco) {
+    if (!perfilMenu || perfilMenu.hidden) return;
+    perfilMenu.hidden = true;
+    perfilMenuBtn.setAttribute('aria-expanded', 'false');
+    if (devolverFoco) perfilMenuBtn.focus();
+  }
+
+  if (perfilMenuBtn && perfilMenu) {
+    perfilMenuBtn.addEventListener('click', function () {
+      if (perfilMenu.hidden) abrirPerfilMenu(); else fecharPerfilMenu(true);
+    });
+    perfilMenuBtn.addEventListener('keydown', function (ev) {
+      if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') { ev.preventDefault(); abrirPerfilMenu(); }
+    });
+    perfilMenu.addEventListener('keydown', function (ev) {
+      var itens = itensDoPerfilMenu();
+      var i = itens.indexOf(document.activeElement);
+      var prox = null;
+      if (ev.key === 'ArrowDown') prox = itens[(i + 1) % itens.length];
+      else if (ev.key === 'ArrowUp') prox = itens[(i - 1 + itens.length) % itens.length];
+      else if (ev.key === 'Home') prox = itens[0];
+      else if (ev.key === 'End') prox = itens[itens.length - 1];
+      else if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); fecharPerfilMenu(true); return; }
+      else if (ev.key === 'Tab') { fecharPerfilMenu(false); return; }
+      if (prox) { ev.preventDefault(); prox.focus(); }
+    });
+    document.addEventListener('pointerdown', function (ev) {
+      if (!perfilMenu.hidden && !ev.target.closest('#perfil-sel-wrap')) fecharPerfilMenu(false);
+    });
+  }
+
   var perfilNomeCampo = document.getElementById('perfil-nome');
   if (perfilNomeCampo) {
     var perfilNomeMetaTimer = null;
@@ -697,7 +811,6 @@
     if (String(ev.key || '').toLowerCase() !== 'p') return;
     if (document.querySelector('dialog[open]') || !perfilSel) return;
     ev.preventDefault();
-    atualizarMetaAtivo();
-    perfilSel.focus();
-    try { if (perfilSel.showPicker) perfilSel.showPicker(); } catch (e) {}
+    if (perfilMenu && !perfilMenu.hidden) { fecharPerfilMenu(true); return; }
+    abrirPerfilMenu();
   });

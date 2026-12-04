@@ -8,6 +8,7 @@
       versao: 'v9.1',
       titulo: 'Abas mais enxutas',
       novo: [
+        'Seletor de personagem novo: a placa mostra a inicial na cor do personagem, o nome e o nível, e abre um menu com cada personagem (nível, arquétipo e ouro), separado por mesa, mais Novo personagem e Gerenciar. Alt+P abre o menu e as setas andam por ele.',
         'Botão Ficha na barra do personagem (ou Alt+F), que já mostra o ouro da Carteira. Ele abre a Carteira, o Arsenal, a Manutenção Diária, o Caderno, a Economia de Ação e a Referência do nível, que antes se repetiam no fim das quatro abas.'
       ],
       alterado: [

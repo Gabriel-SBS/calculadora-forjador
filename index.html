@@ -3230,21 +3230,200 @@
 .forj-inline-form select { max-width: 100%; }
 
 /* v9.0 — Personagens e Mesas */
-.perfil-sel-wrap { gap: 6px; }
+/* Seletor de personagem: placa no tema da oficina que abre um menu próprio.
+   O <select> continua no DOM, escondido, e é ele que faz a troca. */
+.perfil-sel-wrap { position: relative; min-width: 200px; max-width: 290px; }
+.perfil-sel-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 5px 12px 5px 5px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--accent) 10%, transparent), transparent 70%),
+    var(--surface-2);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 35%, transparent);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+.perfil-sel-btn:hover,
+.perfil-sel-btn[aria-expanded="true"] {
+  border-color: var(--accent);
+  box-shadow: 0 2px 10px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+.perfil-sel-btn:active { transform: translateY(1px); }
+.perfil-sel-btn:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 28%, transparent);
+}
 .perfil-dot {
-  width: 10px;
-  height: 10px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
   flex-shrink: 0;
   border-radius: 50%;
-  background: var(--perfil-cor, var(--accent));
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--perfil-cor, var(--accent)) 30%, transparent);
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  background:
+    radial-gradient(circle at 32% 28%, color-mix(in srgb, #fff 38%, transparent), transparent 55%),
+    var(--perfil-cor, var(--accent));
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 3px color-mix(in srgb, var(--perfil-cor, var(--accent)) 70%, transparent);
 }
-#perfil-sel {
-  height: 34px;
-  max-width: 230px;
-  padding: 4px 10px;
+.perfil-sel-txt {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1 1 auto;
+  line-height: 1.15;
+}
+.perfil-sel-nome, .perfil-menu-nome {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+.perfil-sel-meta, .perfil-menu-meta {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--accent);
+}
+.perfil-sel-seta {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  color: var(--text-dim);
+  transition: color 160ms ease, transform 160ms ease;
+}
+.perfil-sel-btn:hover .perfil-sel-seta { color: var(--accent); }
+.perfil-sel-btn[aria-expanded="true"] .perfil-sel-seta { color: var(--accent); transform: rotate(180deg); }
+.perfil-sel-nativo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.perfil-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 60;
+  width: max(100%, 320px);
+  max-width: calc(100vw - 24px);
+  max-height: min(70vh, 460px);
+  overflow-y: auto;
+  padding: 6px;
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow-lift);
+  transform-origin: top left;
+}
+.perfil-menu:not([hidden]) { animation: perfil-menu-in 160ms var(--ease-out) both; }
+@keyframes perfil-menu-in {
+  from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+}
+.perfil-menu-grupo {
+  margin: 8px 10px 4px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+.perfil-menu-grupo:first-child { margin-top: 4px; }
+.perfil-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 7px 10px 7px 7px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.perfil-menu-item .perfil-dot { width: 30px; height: 30px; font-size: 16px; }
+.perfil-menu-item:hover,
+.perfil-menu-item:focus-visible {
+  outline: none;
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 30%, transparent);
+}
+.perfil-menu-item[aria-checked="true"] {
+  background: color-mix(in srgb, var(--accent) 13%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.perfil-menu-check {
+  margin-left: auto;
+  flex-shrink: 0;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.perfil-menu-sep { height: 1px; margin: 6px 4px; background: var(--border); }
+.perfil-menu-acao {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
   font-size: 13.5px;
   font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.perfil-menu-acao:hover,
+.perfil-menu-acao:focus-visible {
+  outline: none;
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+  color: var(--accent);
+}
+.perfil-menu-acao .ico-acao {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 22px;
+  flex-shrink: 0;
+  font-size: 16px;
+  color: var(--accent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .perfil-sel-btn, .perfil-sel-seta { transition: none; }
+  .perfil-menu:not([hidden]) { animation: none; }
 }
 .perfis-abas { margin-bottom: 14px; }
 .perfis-novo {
@@ -3334,8 +3513,8 @@
 .perfis-confirma input { flex: 1 1 160px; min-width: 0; height: 32px; }
 .perfis-confirma .btn-perigo:not(:disabled) { color: var(--danger); border-color: var(--danger); }
 @media (max-width: 560px) {
-  .perfil-sel-wrap { flex: 1 1 100%; }
-  #perfil-sel { max-width: none; width: 100%; }
+  .perfil-sel-wrap { flex: 1 1 100%; max-width: none; }
+  .perfil-menu { width: 100%; max-width: none; }
   .perfis-card-acoes select { max-width: 100%; flex: 1 1 140px; }
   .perfis-cor { width: 28px; height: 28px; }
 }
@@ -3747,10 +3926,17 @@
   </nav>
 
   <section class="forj-perfil-bar" id="forj-perfil-bar" aria-label="Perfil do Forjador">
-    <div class="forj-perfil-item perfil-sel-wrap">
-      <span class="perfil-dot" id="perfil-sel-dot" aria-hidden="true"></span>
-      <label for="perfil-sel" class="sr-only">Trocar de personagem (Alt+P)</label>
-      <select id="perfil-sel" title="Trocar de personagem (Alt+P)"></select>
+    <div class="forj-perfil-item perfil-sel-wrap" id="perfil-sel-wrap">
+      <button type="button" class="perfil-sel-btn" id="perfil-menu-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="perfil-menu" title="Trocar de personagem (Alt+P)">
+        <span class="perfil-dot" id="perfil-sel-dot" aria-hidden="true">F</span>
+        <span class="perfil-sel-txt">
+          <span class="perfil-sel-nome" id="perfil-sel-nome">Forjador Principal</span>
+          <span class="perfil-sel-meta" id="perfil-sel-meta">Nv 1</span>
+        </span>
+        <svg class="perfil-sel-seta" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="perfil-menu" id="perfil-menu" role="menu" aria-label="Personagens" hidden></div>
+      <select id="perfil-sel" class="perfil-sel-nativo" tabindex="-1" aria-hidden="true"></select>
     </div>
     <div class="forj-perfil-item forj-perfil-nome">
       <label for="perfil-nome">Personagem</label>
@@ -6539,6 +6725,7 @@
       versao: 'v9.1',
       titulo: 'Abas mais enxutas',
       novo: [
+        'Seletor de personagem novo: a placa mostra a inicial na cor do personagem, o nome e o nível, e abre um menu com cada personagem (nível, arquétipo e ouro), separado por mesa, mais Novo personagem e Gerenciar. Alt+P abre o menu e as setas andam por ele.',
         'Botão Ficha na barra do personagem (ou Alt+F), que já mostra o ouro da Carteira. Ele abre a Carteira, o Arsenal, a Manutenção Diária, o Caderno, a Economia de Ação e a Referência do nível, que antes se repetiam no fim das quatro abas.'
       ],
       alterado: [
@@ -11373,7 +11560,16 @@
 
     var ativo = indice.perfis.filter(function (p) { return p.id === indice.perfilAtivoId; })[0];
     var hex = corPerfilHex(ativo ? ativo.cor : 'ouro');
-    if (perfilSelDot) perfilSelDot.style.setProperty('--perfil-cor', hex);
+    if (perfilSelDot) {
+      perfilSelDot.style.setProperty('--perfil-cor', hex);
+      perfilSelDot.textContent = ativo ? (ativo.nome.trim().charAt(0) || '?').toUpperCase() : '?';
+    }
+    var selNomeEl = document.getElementById('perfil-sel-nome');
+    var selMetaEl = document.getElementById('perfil-sel-meta');
+    if (selNomeEl) selNomeEl.textContent = ativo ? ativo.nome : 'Personagem';
+    if (selMetaEl && ativo) {
+      selMetaEl.textContent = (variasMesas ? nomeMesa(indice, ativo.mesaId) + ' · ' : '') + 'Nv ' + (ativo.nivel || 1);
+    }
     document.documentElement.style.setProperty('--perfil-cor', hex);
     document.title = ativo ? ativo.nome + ' · ' + TITULO_BASE : TITULO_BASE;
   }
@@ -11695,6 +11891,111 @@
     });
   }
 
+  // Menu próprio do seletor (v9.1): mesma troca do <select>, com a cara do site
+  var perfilMenuBtn = document.getElementById('perfil-menu-btn');
+  var perfilMenu = document.getElementById('perfil-menu');
+
+  function escolherNoSeletor(valor) {
+    fecharPerfilMenu(true);
+    perfilSel.value = valor;
+    perfilSel.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+
+  function itensDoPerfilMenu() {
+    return Array.prototype.slice.call(perfilMenu.querySelectorAll('[role^="menuitem"]'));
+  }
+
+  function renderPerfilMenu() {
+    var indice = indiceAtual();
+    if (!perfilMenu || !indice) return;
+    perfilMenu.innerHTML = '';
+    var variasMesas = indice.mesas.length > 1;
+    indice.mesas.forEach(function (mesa) {
+      var perfisMesa = indice.perfis.filter(function (p) { return p.mesaId === mesa.id; });
+      if (!perfisMesa.length) return;
+      if (variasMesas) perfilMenu.appendChild(elPerfil('div', 'perfil-menu-grupo', mesa.nome));
+      perfisMesa.forEach(function (p) {
+        var ativo = p.id === indice.perfilAtivoId;
+        var r = resumoRapidoPerfil(localStorage, p, ativo);
+        var b = elPerfil('button', 'perfil-menu-item');
+        b.type = 'button';
+        b.setAttribute('role', 'menuitemradio');
+        b.setAttribute('aria-checked', ativo ? 'true' : 'false');
+        b.tabIndex = -1;
+        var dot = elPerfil('span', 'perfil-dot', (p.nome.trim().charAt(0) || '?').toUpperCase());
+        dot.setAttribute('aria-hidden', 'true');
+        dot.style.setProperty('--perfil-cor', corPerfilHex(p.cor));
+        var txt = elPerfil('span', 'perfil-sel-txt');
+        txt.appendChild(elPerfil('span', 'perfil-menu-nome', p.nome));
+        txt.appendChild(elPerfil('span', 'perfil-menu-meta',
+          ['Nv ' + r.nivel, ARQ_LABEL[r.arquetipo] || r.arquetipo, fmtPo(r.saldoPo)].join(' · ')));
+        b.appendChild(dot);
+        b.appendChild(txt);
+        if (ativo) b.appendChild(elPerfil('span', 'perfil-menu-check', 'Em uso'));
+        b.addEventListener('click', function () {
+          if (ativo) { fecharPerfilMenu(true); return; }
+          escolherNoSeletor(p.id);
+        });
+        perfilMenu.appendChild(b);
+      });
+    });
+    perfilMenu.appendChild(elPerfil('div', 'perfil-menu-sep'));
+    [['__novo', '+', 'Novo personagem'], ['__gerenciar', '⚙', 'Gerenciar personagens e mesas']].forEach(function (a) {
+      var b = elPerfil('button', 'perfil-menu-acao');
+      b.type = 'button';
+      b.setAttribute('role', 'menuitem');
+      b.tabIndex = -1;
+      var ico = elPerfil('span', 'ico-acao', a[1]);
+      ico.setAttribute('aria-hidden', 'true');
+      b.appendChild(ico);
+      b.appendChild(document.createTextNode(a[2]));
+      b.addEventListener('click', function () { escolherNoSeletor(a[0]); });
+      perfilMenu.appendChild(b);
+    });
+  }
+
+  function abrirPerfilMenu() {
+    if (!perfilMenu || !perfilMenuBtn) return;
+    atualizarMetaAtivo();
+    renderPerfilMenu();
+    perfilMenu.hidden = false;
+    perfilMenuBtn.setAttribute('aria-expanded', 'true');
+    var itens = itensDoPerfilMenu();
+    var alvo = perfilMenu.querySelector('[aria-checked="true"]') || itens[0];
+    if (alvo) alvo.focus();
+  }
+
+  function fecharPerfilMenu(devolverFoco) {
+    if (!perfilMenu || perfilMenu.hidden) return;
+    perfilMenu.hidden = true;
+    perfilMenuBtn.setAttribute('aria-expanded', 'false');
+    if (devolverFoco) perfilMenuBtn.focus();
+  }
+
+  if (perfilMenuBtn && perfilMenu) {
+    perfilMenuBtn.addEventListener('click', function () {
+      if (perfilMenu.hidden) abrirPerfilMenu(); else fecharPerfilMenu(true);
+    });
+    perfilMenuBtn.addEventListener('keydown', function (ev) {
+      if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') { ev.preventDefault(); abrirPerfilMenu(); }
+    });
+    perfilMenu.addEventListener('keydown', function (ev) {
+      var itens = itensDoPerfilMenu();
+      var i = itens.indexOf(document.activeElement);
+      var prox = null;
+      if (ev.key === 'ArrowDown') prox = itens[(i + 1) % itens.length];
+      else if (ev.key === 'ArrowUp') prox = itens[(i - 1 + itens.length) % itens.length];
+      else if (ev.key === 'Home') prox = itens[0];
+      else if (ev.key === 'End') prox = itens[itens.length - 1];
+      else if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); fecharPerfilMenu(true); return; }
+      else if (ev.key === 'Tab') { fecharPerfilMenu(false); return; }
+      if (prox) { ev.preventDefault(); prox.focus(); }
+    });
+    document.addEventListener('pointerdown', function (ev) {
+      if (!perfilMenu.hidden && !ev.target.closest('#perfil-sel-wrap')) fecharPerfilMenu(false);
+    });
+  }
+
   var perfilNomeCampo = document.getElementById('perfil-nome');
   if (perfilNomeCampo) {
     var perfilNomeMetaTimer = null;
@@ -11932,9 +12233,8 @@
     if (String(ev.key || '').toLowerCase() !== 'p') return;
     if (document.querySelector('dialog[open]') || !perfilSel) return;
     ev.preventDefault();
-    atualizarMetaAtivo();
-    perfilSel.focus();
-    try { if (perfilSel.showPicker) perfilSel.showPicker(); } catch (e) {}
+    if (perfilMenu && !perfilMenu.hidden) { fecharPerfilMenu(true); return; }
+    abrirPerfilMenu();
   });
 
   var state = null;

@@ -117,10 +117,17 @@
   </nav>
 
   <section class="forj-perfil-bar" id="forj-perfil-bar" aria-label="Perfil do Forjador">
-    <div class="forj-perfil-item perfil-sel-wrap">
-      <span class="perfil-dot" id="perfil-sel-dot" aria-hidden="true"></span>
-      <label for="perfil-sel" class="sr-only">Trocar de personagem (Alt+P)</label>
-      <select id="perfil-sel" title="Trocar de personagem (Alt+P)"></select>
+    <div class="forj-perfil-item perfil-sel-wrap" id="perfil-sel-wrap">
+      <button type="button" class="perfil-sel-btn" id="perfil-menu-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="perfil-menu" title="Trocar de personagem (Alt+P)">
+        <span class="perfil-dot" id="perfil-sel-dot" aria-hidden="true">F</span>
+        <span class="perfil-sel-txt">
+          <span class="perfil-sel-nome" id="perfil-sel-nome">Forjador Principal</span>
+          <span class="perfil-sel-meta" id="perfil-sel-meta">Nv 1</span>
+        </span>
+        <svg class="perfil-sel-seta" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="perfil-menu" id="perfil-menu" role="menu" aria-label="Personagens" hidden></div>
+      <select id="perfil-sel" class="perfil-sel-nativo" tabindex="-1" aria-hidden="true"></select>
     </div>
     <div class="forj-perfil-item forj-perfil-nome">
       <label for="perfil-nome">Personagem</label>
