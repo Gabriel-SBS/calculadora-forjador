@@ -3970,3 +3970,28 @@
 [data-embed="1"] .hero .sub,
 [data-embed="1"] #novidades-btn,
 [data-embed="1"] footer { display: none !important; }
+
+/* Selo Segredos do Multiverso e crédito no rodapé */
+.hero-kicker {
+  margin: 0 0 -2px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+[data-embed="1"] .hero-kicker { display: none !important; }
+.foot-credit {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--text-dim);
+  opacity: .85;
+}
+.foot-credit a {
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+  border-bottom: 1px dotted var(--border-strong);
+}
+.foot-credit a:hover { color: var(--accent); border-bottom-color: var(--accent); }
