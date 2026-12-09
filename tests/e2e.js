@@ -851,6 +851,30 @@ async function fecharFicha(page) {
   await embedPage.close();
   });
 
+  // v9.6: Modo Editor do Catálogo (editar preço/vantagem/desvantagem sem mudar nome e restaurar padrão do livro)
+  await runStage('editor', async () => {
+  await page.selectOption('#perfil-sel', '__gerenciar');
+  await page.locator('#perfis-dialog[open]').waitFor();
+  await page.click('#perfis-aba-mesas');
+  await page.locator('#editor-catalogo-details > summary').click();
+  await page.selectOption('#ed-cat-sel', 'materiais');
+  await page.selectOption('#ed-item-sel', 'metal_mithral');
+  await page.fill('#ed-mat-mult', '250');
+  await page.fill('#ed-mat-vant', 'Brilha perto de fadas');
+  await page.fill('#ed-mat-desv', 'Atrai dragões');
+  await page.click('#ed-save-btn');
+  const edBadge = await page.textContent('#ed-count-badge');
+  if (edBadge !== '1 editado') throw new Error('Badge do Modo Editor inesperada: ' + edBadge);
+  const edListTxt = await page.locator('#ed-list').innerText();
+  if (!edListTxt.includes('Mithral') || !edListTxt.includes('×250')) {
+    throw new Error('Lista do Modo Editor não mostrou Mithral editado: ' + edListTxt);
+  }
+  await page.locator('#ed-list button:has-text("Restaurar livro")').first().click();
+  const edBadgeRest = await page.textContent('#ed-count-badge');
+  if (edBadgeRest !== 'padrão do Guia') throw new Error('Restaurar padrão do livro falhou: ' + edBadgeRest);
+  await page.click('#perfis-close');
+  });
+
   // Auditoria mobile 390px sem overflow horizontal nas 4 abas
   await runStage('mobile', async () => {
   await page.setViewportSize({ width: 390, height: 844 });

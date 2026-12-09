@@ -136,6 +136,7 @@
       notasOficina: JSON.parse(JSON.stringify(typeof notasOficina !== 'undefined' ? notasOficina : { texto: '', lembretes: [] })),
       diario: JSON.parse(JSON.stringify(typeof diarioCampanha !== 'undefined' ? diarioCampanha : [])),
       regrasCasa: JSON.parse(JSON.stringify(typeof REGRAS_CASA !== 'undefined' ? REGRAS_CASA : REGRAS_CASA_PADRAO)),
+      editorOverrides: JSON.parse(JSON.stringify(typeof EDITOR_OVERRIDES !== 'undefined' ? EDITOR_OVERRIDES : { materiais: {}, equips: {}, bombas: {}, herbal: {} })),
       preferenciasCartao: lerPrefsCartaoAtuais()
     };
   }
@@ -231,6 +232,11 @@
       if (typeof saveRegrasCasa === 'function') saveRegrasCasa();
       if (typeof renderRegrasCasa === 'function') renderRegrasCasa();
       if (typeof aplicarRegrasCasaEmTudo === 'function') aplicarRegrasCasaEmTudo();
+    }
+    if (dados.editorOverrides && typeof dados.editorOverrides === 'object' && typeof sanitizarEditorOverrides === 'function') {
+      EDITOR_OVERRIDES = sanitizarEditorOverrides(dados.editorOverrides);
+      safeStorageSet(EDITOR_OVERRIDES_KEY, JSON.stringify(EDITOR_OVERRIDES));
+      if (typeof window.renderEditorCatalogoUI === 'function') window.renderEditorCatalogoUI();
     }
     if (dados.preferenciasCartao) {
       gravarPrefsCartao(dados.preferenciasCartao);

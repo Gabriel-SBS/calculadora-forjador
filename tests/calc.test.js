@@ -15,6 +15,7 @@ const ARQUIVOS = [
   'core/util.js',
   'regras/estado.js',
   'regras/comum.js',
+  'regras/editor.js',
   'regras/forja.js',
   'regras/bombas.js',
   'regras/herbalismo.js',
@@ -1978,4 +1979,37 @@ test('Vistoria do livro v9.5.4: sintonização nv. 18 (5), Aprimoramento Meticul
   const matVivo = app.materialById('org_coral');
   const compVivo = app.forjaMaterialUnico(estado({ pde: '50', modo: 'conserto' }), matVivo);
   assert.equal(compVivo.final, 0);
+});
+
+test('Modo Editor v9.6: edita preço/vantagem/desvantagem sem mudar nome e restaura ao padrão do livro', () => {
+  const mithralOrig = app.materialById('metal_mithral');
+  assert.equal(mithralOrig.mult, 175);
+  assert.equal(mithralOrig.nome, 'Mithral');
+
+  app.EDITOR_OVERRIDES = app.sanitizarEditorOverrides({
+    materiais: {
+      metal_mithral: { mult: 250, vantExtra: 'Brilha perto de fadas', desvExtra: 'Atrai dragões' }
+    },
+    bombas: {
+      polvora: { preco: 120, cd: 18, efeitoExtra: 'Incendeia o chão por 1 rodada' }
+    }
+  });
+  const mithralEd = app.materialById('metal_mithral');
+  assert.equal(mithralEd.nome, 'Mithral');
+  assert.equal(mithralEd.mult, 250);
+  assert.equal(mithralEd.editado, true);
+  assert.ok(mithralEd.vantagens.includes('[Mesa] Brilha perto de fadas'));
+  assert.ok(mithralEd.desvantagens.includes('[Mesa] Atrai dragões'));
+
+  const polvEd = app.bombaById('polvora');
+  assert.equal(polvEd.preco, 120);
+  assert.equal(polvEd.cd, 18);
+  assert.ok(polvEd.efeito.includes('[Mesa] Incendeia o chão'));
+
+  // Excluir edição devolve exatamente o padrão do livro
+  app.EDITOR_OVERRIDES = app.editorOverridesVazio();
+  const mithralRest = app.materialById('metal_mithral');
+  assert.equal(mithralRest.mult, 175);
+  assert.equal(mithralRest.editado, undefined);
+  assert.equal(app.bombaById('polvora').preco, 50);
 });

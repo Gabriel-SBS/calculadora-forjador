@@ -62,7 +62,7 @@
         <button type="button" class="nov-btn" id="novidades-btn" title="Ver o que mudou em cada versão">
           <span class="nov-dot" aria-hidden="true"></span>
           <span>Novidades</span>
-          <span class="nov-btn-ver" id="novidades-ver">v9.5</span>
+          <span class="nov-btn-ver" id="novidades-ver">v9.6</span>
         </button>
       </div>
       <p class="sub" id="hero-sub">Custo de criação de um item, combinando o desconto de Artesão com a mão de obra dispensada pelo Forjador.</p>
@@ -2364,6 +2364,111 @@
               <input id="hb-eq-file-input" type="file" accept=".json,application/json" hidden />
             </div>
             <div class="forj-card-list" id="hb-eq-list"></div>
+          </div>
+        </details>
+
+        <details class="magicos" id="editor-catalogo-details">
+          <summary class="magicos-summary">Modo Editor do Catálogo <span class="magicos-sub">(ajuste valores e acrescente texto em itens do Guia nesta mesa)</span> <span class="mods-total" id="ed-count-badge">padrão do Guia</span></summary>
+          <div class="magicos-body">
+            <p class="magicos-note">Altere preço, multiplicador, dureza ou acrescente vantagens/desvantagens a qualquer item oficial sem mudar o nome. Excluir a edição devolve o item ao padrão do livro.</p>
+            <div class="mg-grid">
+              <div class="field-group">
+                <label for="ed-cat-sel">Categoria</label>
+                <select id="ed-cat-sel">
+                  <option value="materiais" selected>Materiais (69)</option>
+                  <option value="equips">Equipamentos</option>
+                  <option value="bombas">Bombas (18)</option>
+                  <option value="herbal">Herbalismo (23)</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label for="ed-item-sel">Item do Guia (nome fixo)</label>
+                <select id="ed-item-sel"></select>
+              </div>
+            </div>
+            <p class="mao-obra-note" id="ed-orig-hint" style="margin:0 0 8px"></p>
+            <div id="ed-fields-mat">
+              <div class="forj-hb-grid">
+                <div class="field-group">
+                  <label for="ed-mat-mult">Novo multiplicador (opcional)</label>
+                  <input id="ed-mat-mult" type="number" min="0" step="0.5" placeholder="Manter padrão" inputmode="decimal" />
+                </div>
+                <div class="field-group">
+                  <label for="ed-mat-dur">Nova dureza (opcional)</label>
+                  <select id="ed-mat-dur">
+                    <option value="">Manter padrão</option>
+                    <option value="d4">d4</option>
+                    <option value="d6">d6</option>
+                    <option value="d8">d8</option>
+                    <option value="d10">d10</option>
+                    <option value="d12">d12</option>
+                    <option value="d20">d20</option>
+                    <option value="d100">d100</option>
+                    <option value="∞">∞</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label for="ed-mat-mod">Novo modificador (opcional)</label>
+                  <input id="ed-mat-mod" type="text" maxlength="8" placeholder="Ex.: +2" />
+                </div>
+              </div>
+              <div class="mg-grid">
+                <div class="field-group">
+                  <label for="ed-mat-vant">Acrescentar vantagem</label>
+                  <input id="ed-mat-vant" type="text" maxlength="320" placeholder="Ex.: Brilha perto de fadas" />
+                </div>
+                <div class="field-group">
+                  <label for="ed-mat-desv">Acrescentar desvantagem</label>
+                  <input id="ed-mat-desv" type="text" maxlength="320" placeholder="Ex.: Atrai dragões" />
+                </div>
+              </div>
+            </div>
+            <div id="ed-fields-equip" hidden>
+              <div class="mg-grid">
+                <div class="field-group">
+                  <label for="ed-eq-pde">Novo PDE em PO (opcional)</label>
+                  <input id="ed-eq-pde" type="number" min="0" step="0.5" placeholder="Manter padrão" inputmode="decimal" />
+                </div>
+                <div class="field-group">
+                  <label for="ed-eq-peso">Novo peso em kg (opcional)</label>
+                  <input id="ed-eq-peso" type="number" min="0" step="0.1" placeholder="Manter padrão" inputmode="decimal" />
+                </div>
+              </div>
+            </div>
+            <div id="ed-fields-bomba" hidden>
+              <div class="mg-grid">
+                <div class="field-group">
+                  <label for="ed-bm-preco">Novo preço em PO (opcional)</label>
+                  <input id="ed-bm-preco" type="number" min="0" step="1" placeholder="Manter padrão" inputmode="decimal" />
+                </div>
+                <div class="field-group">
+                  <label for="ed-bm-cd">Nova CD de fabricação (opcional)</label>
+                  <input id="ed-bm-cd" type="number" min="1" max="40" step="1" placeholder="Manter padrão" inputmode="numeric" />
+                </div>
+              </div>
+              <div class="field-group">
+                <label for="ed-bm-efeito">Acrescentar texto ao efeito</label>
+                <input id="ed-bm-efeito" type="text" maxlength="320" placeholder="Ex.: Empurra 3 m em falha" />
+              </div>
+            </div>
+            <div id="ed-fields-herbal" hidden>
+              <div class="mg-grid">
+                <div class="field-group">
+                  <label for="ed-hb-preco">Novo preço em PO (opcional)</label>
+                  <input id="ed-hb-preco" type="number" min="0" step="1" placeholder="Manter padrão" inputmode="decimal" />
+                </div>
+                <div class="field-group">
+                  <label for="ed-hb-efeito">Acrescentar texto ao efeito</label>
+                  <input id="ed-hb-efeito" type="text" maxlength="320" placeholder="Ex.: Dura o dobro em clima frio" />
+                </div>
+              </div>
+            </div>
+            <div class="forj-hb-actions">
+              <button type="button" class="btn-ghost btn-strong" id="ed-save-btn">Salvar edição</button>
+              <button type="button" class="btn-ghost" id="ed-reset-item-btn" hidden>Restaurar padrão do livro</button>
+              <button type="button" class="btn-reset" id="ed-reset-all-btn" hidden>Restaurar todos</button>
+            </div>
+            <div class="forj-card-list" id="ed-list"></div>
           </div>
         </details>
         </div>

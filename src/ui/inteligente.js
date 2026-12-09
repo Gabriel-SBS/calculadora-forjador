@@ -310,6 +310,7 @@
       { id: 'regras-casa', grupo: 'Mesa', rotulo: 'Regras da Casa da mesa', palavras: 'ajustes horas desconto', run: abrirPainel('regras-casa-details') },
       { id: 'hb-mat', grupo: 'Mesa', rotulo: 'Materiais Homebrew da mesa', palavras: 'material proprio criar', run: abrirPainel('hb-mat-details') },
       { id: 'hb-equip', grupo: 'Mesa', rotulo: 'Equipamentos Homebrew da mesa', palavras: 'arma armadura escudo proprio', run: abrirPainel('hb-equip-details') },
+      { id: 'editor-cat', grupo: 'Mesa', rotulo: 'Modo Editor do Catálogo da mesa', palavras: 'editar preco vantagem desvantagem livro override', run: abrirPainel('editor-catalogo-details') },
       { id: 'arsenal', grupo: 'Personagem', rotulo: 'Abrir o Arsenal', palavras: 'durabilidade itens carga equipado', run: abrirPainel('durabilidade-details') },
       { id: 'sessao', grupo: 'Sessão', rotulo: sessaoAtiva ? 'Encerrar a sessão' : 'Iniciar sessão', palavras: 'modo sessao', run: cliqueEm('forj-sessao-btn') },
       { id: 'diario', grupo: 'Sessão', rotulo: 'Abrir o Diário de Campanha', palavras: 'sessoes historico', run: cliqueEm('forj-diario-btn') },

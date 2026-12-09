@@ -43,7 +43,8 @@
   var CHAVES_MESA = [
     { key: 'forjador-regras-casa-v1', secao: 'regrasCasa', label: 'Regras da Casa da mesa' },
     { key: 'forjador-homebrew-mats-v1', secao: 'homebrewMateriais', label: 'Materiais Homebrew' },
-    { key: 'forjador-homebrew-equips-v1', secao: 'homebrewEquips', label: 'Equipamentos Homebrew' }
+    { key: 'forjador-homebrew-equips-v1', secao: 'homebrewEquips', label: 'Equipamentos Homebrew' },
+    { key: 'forjador-editor-v1', secao: 'editorOverrides', label: 'Modo Editor do Catálogo' }
   ];
 
   var CHAVES_NAVEGADOR = [

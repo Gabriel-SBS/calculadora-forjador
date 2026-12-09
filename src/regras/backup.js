@@ -2,7 +2,7 @@
   // v4 (v9.0): perfis[] e mesas[] com checksum próprio. A raiz continua igual à do v3
   // (personagem ativo + mesa dele), então um arquivo v4 ainda abre na v8.9.
   var BACKUP_SCHEMA_V = 4;
-  var SECOES_DE_MESA = ['regrasCasa', 'homebrewMateriais', 'homebrewEquips'];
+  var SECOES_DE_MESA = ['regrasCasa', 'homebrewMateriais', 'homebrewEquips', 'editorOverrides'];
   var SECOES_DO_NAVEGADOR = ['preferenciasCartao'];
 
   function gerarChecksumBackup(limpo) {
@@ -39,6 +39,7 @@
     { key: 'notasOficina', label: 'Caderno da Oficina e Lembretes', escalar: false },
     { key: 'diario', label: 'Diário de Campanha', escalar: false },
     { key: 'regrasCasa', label: 'Regras da Casa da mesa', escalar: true },
+    { key: 'editorOverrides', label: 'Modo Editor do Catálogo', escalar: true },
     { key: 'preferenciasCartao', label: 'Preferências do Cartão PNG', escalar: true }
   ];
 
@@ -351,6 +352,9 @@
     if (data.regrasCasa && typeof data.regrasCasa === 'object') {
       out.regrasCasa = sanitizarRegrasCasa(data.regrasCasa);
     }
+    if (data.editorOverrides && typeof data.editorOverrides === 'object' && typeof sanitizarEditorOverrides === 'function') {
+      out.editorOverrides = sanitizarEditorOverrides(data.editorOverrides);
+    }
     if (data.preferenciasCartao && typeof data.preferenciasCartao === 'object') {
       out.preferenciasCartao = sanitizarPrefsCartao(data.preferenciasCartao);
     }
@@ -392,6 +396,10 @@
     }
     if (key === 'homebrewMateriais') return limpo.homebrewMateriais.length + (limpo.homebrewMateriais.length === 1 ? ' material' : ' materiais');
     if (key === 'homebrewEquips') return limpo.homebrewEquips.length + (limpo.homebrewEquips.length === 1 ? ' equipamento' : ' equipamentos');
+    if (key === 'editorOverrides' && typeof contarEdicoesEditor === 'function') {
+      var nEd = contarEdicoesEditor(limpo.editorOverrides);
+      return nEd + (nEd === 1 ? ' item editado' : ' itens editados');
+    }
     if (key === 'itensSintonizados') return limpo.itensSintonizados.length + (limpo.itensSintonizados.length === 1 ? ' item' : ' itens');
     if (key === 'notasOficina') {
       var nL = limpo.notasOficina.lembretes.length;

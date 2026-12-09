@@ -4059,7 +4059,7 @@
         <button type="button" class="nov-btn" id="novidades-btn" title="Ver o que mudou em cada versão">
           <span class="nov-dot" aria-hidden="true"></span>
           <span>Novidades</span>
-          <span class="nov-btn-ver" id="novidades-ver">v9.5</span>
+          <span class="nov-btn-ver" id="novidades-ver">v9.6</span>
         </button>
       </div>
       <p class="sub" id="hero-sub">Custo de criação de um item, combinando o desconto de Artesão com a mão de obra dispensada pelo Forjador.</p>
@@ -6363,6 +6363,111 @@
             <div class="forj-card-list" id="hb-eq-list"></div>
           </div>
         </details>
+
+        <details class="magicos" id="editor-catalogo-details">
+          <summary class="magicos-summary">Modo Editor do Catálogo <span class="magicos-sub">(ajuste valores e acrescente texto em itens do Guia nesta mesa)</span> <span class="mods-total" id="ed-count-badge">padrão do Guia</span></summary>
+          <div class="magicos-body">
+            <p class="magicos-note">Altere preço, multiplicador, dureza ou acrescente vantagens/desvantagens a qualquer item oficial sem mudar o nome. Excluir a edição devolve o item ao padrão do livro.</p>
+            <div class="mg-grid">
+              <div class="field-group">
+                <label for="ed-cat-sel">Categoria</label>
+                <select id="ed-cat-sel">
+                  <option value="materiais" selected>Materiais (69)</option>
+                  <option value="equips">Equipamentos</option>
+                  <option value="bombas">Bombas (18)</option>
+                  <option value="herbal">Herbalismo (23)</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label for="ed-item-sel">Item do Guia (nome fixo)</label>
+                <select id="ed-item-sel"></select>
+              </div>
+            </div>
+            <p class="mao-obra-note" id="ed-orig-hint" style="margin:0 0 8px"></p>
+            <div id="ed-fields-mat">
+              <div class="forj-hb-grid">
+                <div class="field-group">
+                  <label for="ed-mat-mult">Novo multiplicador (opcional)</label>
+                  <input id="ed-mat-mult" type="number" min="0" step="0.5" placeholder="Manter padrão" inputmode="decimal" />
+                </div>
+                <div class="field-group">
+                  <label for="ed-mat-dur">Nova dureza (opcional)</label>
+                  <select id="ed-mat-dur">
+                    <option value="">Manter padrão</option>
+                    <option value="d4">d4</option>
+                    <option value="d6">d6</option>
+                    <option value="d8">d8</option>
+                    <option value="d10">d10</option>
+                    <option value="d12">d12</option>
+                    <option value="d20">d20</option>
+                    <option value="d100">d100</option>
+                    <option value="∞">∞</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label for="ed-mat-mod">Novo modificador (opcional)</label>
+                  <input id="ed-mat-mod" type="text" maxlength="8" placeholder="Ex.: +2" />
+                </div>
+              </div>
+              <div class="mg-grid">
+                <div class="field-group">
+                  <label for="ed-mat-vant">Acrescentar vantagem</label>
+                  <input id="ed-mat-vant" type="text" maxlength="320" placeholder="Ex.: Brilha perto de fadas" />
+                </div>
+                <div class="field-group">
+                  <label for="ed-mat-desv">Acrescentar desvantagem</label>
+                  <input id="ed-mat-desv" type="text" maxlength="320" placeholder="Ex.: Atrai dragões" />
+                </div>
+              </div>
+            </div>
+            <div id="ed-fields-equip" hidden>
+              <div class="mg-grid">
+                <div class="field-group">
+                  <label for="ed-eq-pde">Novo PDE em PO (opcional)</label>
+                  <input id="ed-eq-pde" type="number" min="0" step="0.5" placeholder="Manter padrão" inputmode="decimal" />
+                </div>
+                <div class="field-group">
+                  <label for="ed-eq-peso">Novo peso em kg (opcional)</label>
+                  <input id="ed-eq-peso" type="number" min="0" step="0.1" placeholder="Manter padrão" inputmode="decimal" />
+                </div>
+              </div>
+            </div>
+            <div id="ed-fields-bomba" hidden>
+              <div class="mg-grid">
+                <div class="field-group">
+                  <label for="ed-bm-preco">Novo preço em PO (opcional)</label>
+                  <input id="ed-bm-preco" type="number" min="0" step="1" placeholder="Manter padrão" inputmode="decimal" />
+                </div>
+                <div class="field-group">
+                  <label for="ed-bm-cd">Nova CD de fabricação (opcional)</label>
+                  <input id="ed-bm-cd" type="number" min="1" max="40" step="1" placeholder="Manter padrão" inputmode="numeric" />
+                </div>
+              </div>
+              <div class="field-group">
+                <label for="ed-bm-efeito">Acrescentar texto ao efeito</label>
+                <input id="ed-bm-efeito" type="text" maxlength="320" placeholder="Ex.: Empurra 3 m em falha" />
+              </div>
+            </div>
+            <div id="ed-fields-herbal" hidden>
+              <div class="mg-grid">
+                <div class="field-group">
+                  <label for="ed-hb-preco">Novo preço em PO (opcional)</label>
+                  <input id="ed-hb-preco" type="number" min="0" step="1" placeholder="Manter padrão" inputmode="decimal" />
+                </div>
+                <div class="field-group">
+                  <label for="ed-hb-efeito">Acrescentar texto ao efeito</label>
+                  <input id="ed-hb-efeito" type="text" maxlength="320" placeholder="Ex.: Dura o dobro em clima frio" />
+                </div>
+              </div>
+            </div>
+            <div class="forj-hb-actions">
+              <button type="button" class="btn-ghost btn-strong" id="ed-save-btn">Salvar edição</button>
+              <button type="button" class="btn-ghost" id="ed-reset-item-btn" hidden>Restaurar padrão do livro</button>
+              <button type="button" class="btn-reset" id="ed-reset-all-btn" hidden>Restaurar todos</button>
+            </div>
+            <div class="forj-card-list" id="ed-list"></div>
+          </div>
+        </details>
         </div>
         <div class="diag-box">
           <p class="diag-title">Pacote da Mesa</p>
@@ -6967,9 +7072,20 @@
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v9.5';
+  var NOVIDADES_VERSAO = 'v9.6';
 
   var NOVIDADES = [
+    {
+      versao: 'v9.6',
+      titulo: 'Modo Editor do Catálogo por mesa',
+      novo: [
+        'Modo Editor dentro de Personagens e Mesas (aba Mesas) e na paleta Ctrl+K: ajuste multiplicador, preço, peso, dureza, CD ou acrescente vantagens, desvantagens e efeitos extras em qualquer material, equipamento, bomba ou receita de herbalismo do livro, sem alterar o nome.',
+        'Restaurar padrão do livro em um clique (por item ou tudo de uma vez), sempre com Desfazer. Cada mesa guarda as próprias edições e tudo entra no Backup .json e no Pacote da Mesa.'
+      ],
+      alterado: [
+        'Cache offline atualizado para forjador-v9-6.'
+      ]
+    },
     {
       versao: 'v9.5',
       titulo: 'Modo embutido para a Bancada Multiversal',
@@ -7697,6 +7813,156 @@
     if (nv >= 18) return 5;
     return (nv >= 10 || modoProgressao === false) ? 4 : 3;
   }
+  // v9.6: Modo Editor do Catálogo (camada de overrides por Mesa — nunca altera o nome nem o catálogo original do Guia)
+  var EDITOR_OVERRIDES_KEY = 'forjador-editor-v1';
+
+  function editorOverridesVazio() {
+    return { materiais: {}, equips: {}, bombas: {}, herbal: {} };
+  }
+
+  var EDITOR_OVERRIDES = editorOverridesVazio();
+
+  function _limparTextoExtra(v) {
+    return typeof v === 'string' ? v.trim().slice(0, 320) : '';
+  }
+
+  function sanitizarEditorOverrides(obj) {
+    var out = editorOverridesVazio();
+    if (!obj || typeof obj !== 'object') return out;
+
+    if (obj.materiais && typeof obj.materiais === 'object') {
+      Object.keys(obj.materiais).forEach(function (id) {
+        var o = obj.materiais[id];
+        if (!id || !o || typeof o !== 'object') return;
+        var limpo = {};
+        if (o.mult !== undefined && o.mult !== '' && o.mult !== null) {
+          var m = num(o.mult, -1);
+          if (m >= 0) limpo.mult = Math.round(m * 100) / 100;
+        }
+        if (typeof o.dureza === 'string' && ['d4', 'd6', 'd8', 'd10', 'd12', 'd20', 'd100', '∞'].indexOf(o.dureza) !== -1) {
+          limpo.dureza = o.dureza;
+        }
+        if (typeof o.mod === 'string' && o.mod.trim()) {
+          limpo.mod = o.mod.trim().slice(0, 8);
+        }
+        var ve = _limparTextoExtra(o.vantExtra);
+        if (ve) limpo.vantExtra = ve;
+        var de = _limparTextoExtra(o.desvExtra);
+        if (de) limpo.desvExtra = de;
+        if (Object.keys(limpo).length) out.materiais[id] = limpo;
+      });
+    }
+
+    if (obj.equips && typeof obj.equips === 'object') {
+      Object.keys(obj.equips).forEach(function (nome) {
+        var o = obj.equips[nome];
+        if (!nome || !o || typeof o !== 'object') return;
+        var limpo = {};
+        if (o.pde !== undefined && o.pde !== '' && o.pde !== null) {
+          var p = num(o.pde, -1);
+          if (p >= 0) limpo.pde = Math.round(p * 100) / 100;
+        }
+        if (o.pesoKg !== undefined && o.pesoKg !== '' && o.pesoKg !== null) {
+          var kg = num(o.pesoKg, -1);
+          if (kg >= 0) limpo.pesoKg = Math.round(kg * 100) / 100;
+        }
+        if (Object.keys(limpo).length) out.equips[nome] = limpo;
+      });
+    }
+
+    if (obj.bombas && typeof obj.bombas === 'object') {
+      Object.keys(obj.bombas).forEach(function (id) {
+        var o = obj.bombas[id];
+        if (!id || !o || typeof o !== 'object') return;
+        var limpo = {};
+        if (o.preco !== undefined && o.preco !== '' && o.preco !== null) {
+          var pr = num(o.preco, -1);
+          if (pr >= 0) limpo.preco = Math.round(pr * 100) / 100;
+        }
+        if (o.cd !== undefined && o.cd !== '' && o.cd !== null) {
+          var cd = Math.floor(num(o.cd, -1));
+          if (cd >= 1 && cd <= 40) limpo.cd = cd;
+        }
+        var ee = _limparTextoExtra(o.efeitoExtra);
+        if (ee) limpo.efeitoExtra = ee;
+        if (Object.keys(limpo).length) out.bombas[id] = limpo;
+      });
+    }
+
+    if (obj.herbal && typeof obj.herbal === 'object') {
+      Object.keys(obj.herbal).forEach(function (id) {
+        var o = obj.herbal[id];
+        if (!id || !o || typeof o !== 'object') return;
+        var limpo = {};
+        if (o.preco !== undefined && o.preco !== '' && o.preco !== null) {
+          var pr = num(o.preco, -1);
+          if (pr >= 0) limpo.preco = Math.round(pr * 100) / 100;
+        }
+        var ee = _limparTextoExtra(o.efeitoExtra);
+        if (ee) limpo.efeitoExtra = ee;
+        if (Object.keys(limpo).length) out.herbal[id] = limpo;
+      });
+    }
+
+    return out;
+  }
+
+  function contarEdicoesEditor(ov) {
+    var e = ov || EDITOR_OVERRIDES;
+    if (!e || typeof e !== 'object') return 0;
+    return Object.keys(e.materiais || {}).length +
+      Object.keys(e.equips || {}).length +
+      Object.keys(e.bombas || {}).length +
+      Object.keys(e.herbal || {}).length;
+  }
+
+  function aplicarOverrideMaterial(m, ov) {
+    if (!m || m.homebrew) return m;
+    var map = (ov || EDITOR_OVERRIDES).materiais;
+    var o = map && map[m.id];
+    if (!o) return m;
+    var copia = Object.assign({}, m, { editado: true });
+    if (o.mult !== undefined) copia.mult = o.mult;
+    if (o.dureza) copia.dureza = o.dureza;
+    if (o.mod) copia.mod = o.mod;
+    if (o.vantExtra) copia.vantagens = (m.vantagens ? m.vantagens + ' · ' : '') + '[Mesa] ' + o.vantExtra;
+    if (o.desvExtra) copia.desvantagens = (m.desvantagens ? m.desvantagens + ' · ' : '') + '[Mesa] ' + o.desvExtra;
+    return copia;
+  }
+
+  function aplicarOverrideEquip(e, ov) {
+    if (!e || e.homebrew) return e;
+    var map = (ov || EDITOR_OVERRIDES).equips;
+    var o = map && map[e.nome];
+    if (!o) return e;
+    var copia = Object.assign({}, e, { editado: true });
+    if (o.pde !== undefined) copia.pde = o.pde;
+    if (o.pesoKg !== undefined) copia.pesoKg = o.pesoKg;
+    return copia;
+  }
+
+  function aplicarOverrideBomba(b, ov) {
+    if (!b) return b;
+    var map = (ov || EDITOR_OVERRIDES).bombas;
+    var o = map && map[b.id];
+    if (!o) return b;
+    var copia = Object.assign({}, b, { editado: true });
+    if (o.preco !== undefined) copia.preco = o.preco;
+    if (o.cd !== undefined) copia.cd = o.cd;
+    if (o.efeitoExtra) copia.efeito = (b.efeito ? b.efeito + ' · ' : '') + '[Mesa] ' + o.efeitoExtra;
+    return copia;
+  }
+
+  function aplicarOverrideHerbal(h, ov) {
+    if (!h) return h;
+    var map = (ov || EDITOR_OVERRIDES).herbal;
+    var o = map && map[h.id];
+    if (!o) return h;
+    var copia = Object.assign({}, h, { editado: true });
+    if (o.preco !== undefined) copia.preco = o.preco;
+    if (o.efeitoExtra) copia.efeito = (h.efeito ? h.efeito + ' · ' : '') + '[Mesa] ' + o.efeitoExtra;
+    return copia;
+  }
   var CATEGORIA_ORDER = ['Metais', 'Vegetais', 'Geológicos', 'Orgânicos'];
   var TIER_ORDER = ['D', 'C', 'B', 'A', 'S'];
   var CATEGORIA_ALIASES = {
@@ -7973,7 +8239,10 @@
   }
 
   function todosMateriais() {
-    return HOMEBREW_MATERIALS.concat(MATERIALS_DB);
+    var base = MATERIALS_DB.map(function (m) {
+      return typeof aplicarOverrideMaterial === 'function' ? aplicarOverrideMaterial(m) : m;
+    });
+    return HOMEBREW_MATERIALS.concat(base);
   }
 
   function materialById(id) {
@@ -7982,19 +8251,28 @@
       if (HOMEBREW_MATERIALS[h].id === id) return HOMEBREW_MATERIALS[h];
     }
     for (var i = 0; i < MATERIALS_DB.length; i++) {
-      if (MATERIALS_DB[i].id === id) return MATERIALS_DB[i];
+      if (MATERIALS_DB[i].id === id) {
+        return typeof aplicarOverrideMaterial === 'function' ? aplicarOverrideMaterial(MATERIALS_DB[i]) : MATERIALS_DB[i];
+      }
     }
     return null;
   }
 
   function todosEquips() {
-    return HOMEBREW_EQUIPS.concat(EQUIP_DB);
+    var base = EQUIP_DB.map(function (e) {
+      return typeof aplicarOverrideEquip === 'function' ? aplicarOverrideEquip(e) : e;
+    });
+    return HOMEBREW_EQUIPS.concat(base);
   }
 
   function equipByNome(nome) {
     if (!nome) return null;
     for (var h = 0; h < HOMEBREW_EQUIPS.length; h++) if (HOMEBREW_EQUIPS[h].nome === nome) return HOMEBREW_EQUIPS[h];
-    for (var i = 0; i < EQUIP_DB.length; i++) if (EQUIP_DB[i].nome === nome) return EQUIP_DB[i];
+    for (var i = 0; i < EQUIP_DB.length; i++) {
+      if (EQUIP_DB[i].nome === nome) {
+        return typeof aplicarOverrideEquip === 'function' ? aplicarOverrideEquip(EQUIP_DB[i]) : EQUIP_DB[i];
+      }
+    }
     return null;
   }
 
@@ -8015,7 +8293,9 @@
     CATEGORIA_ORDER.forEach(function (categoria) {
       TIER_ORDER.forEach(function (tier) {
         MATERIALS_DB.forEach(function (m) {
-          if (m.categoria === categoria && m.tier === tier && (!q || m._blob.indexOf(q) !== -1)) out.push(m);
+          if (m.categoria === categoria && m.tier === tier && (!q || m._blob.indexOf(q) !== -1)) {
+            out.push(typeof aplicarOverrideMaterial === 'function' ? aplicarOverrideMaterial(m) : m);
+          }
         });
       });
     });
@@ -8301,7 +8581,11 @@
   }
   function bombaById(id) {
     if (!id) return null;
-    for (var i = 0; i < BOMBAS_DB.length; i++) if (BOMBAS_DB[i].id === id) return BOMBAS_DB[i];
+    for (var i = 0; i < BOMBAS_DB.length; i++) {
+      if (BOMBAS_DB[i].id === id) {
+        return typeof aplicarOverrideBomba === 'function' ? aplicarOverrideBomba(BOMBAS_DB[i]) : BOMBAS_DB[i];
+      }
+    }
     return null;
   }
   function polvoraBombaById(id) {
@@ -8426,7 +8710,11 @@
   }
   function herbalById(id) {
     if (!id) return null;
-    for (var i = 0; i < HERBAL_DB.length; i++) if (HERBAL_DB[i].id === id) return HERBAL_DB[i];
+    for (var i = 0; i < HERBAL_DB.length; i++) {
+      if (HERBAL_DB[i].id === id) {
+        return typeof aplicarOverrideHerbal === 'function' ? aplicarOverrideHerbal(HERBAL_DB[i]) : HERBAL_DB[i];
+      }
+    }
     return null;
   }
 
@@ -9923,7 +10211,8 @@
   var CHAVES_MESA = [
     { key: 'forjador-regras-casa-v1', secao: 'regrasCasa', label: 'Regras da Casa da mesa' },
     { key: 'forjador-homebrew-mats-v1', secao: 'homebrewMateriais', label: 'Materiais Homebrew' },
-    { key: 'forjador-homebrew-equips-v1', secao: 'homebrewEquips', label: 'Equipamentos Homebrew' }
+    { key: 'forjador-homebrew-equips-v1', secao: 'homebrewEquips', label: 'Equipamentos Homebrew' },
+    { key: 'forjador-editor-v1', secao: 'editorOverrides', label: 'Modo Editor do Catálogo' }
   ];
 
   var CHAVES_NAVEGADOR = [
@@ -10620,7 +10909,7 @@
   // v4 (v9.0): perfis[] e mesas[] com checksum próprio. A raiz continua igual à do v3
   // (personagem ativo + mesa dele), então um arquivo v4 ainda abre na v8.9.
   var BACKUP_SCHEMA_V = 4;
-  var SECOES_DE_MESA = ['regrasCasa', 'homebrewMateriais', 'homebrewEquips'];
+  var SECOES_DE_MESA = ['regrasCasa', 'homebrewMateriais', 'homebrewEquips', 'editorOverrides'];
   var SECOES_DO_NAVEGADOR = ['preferenciasCartao'];
 
   function gerarChecksumBackup(limpo) {
@@ -10657,6 +10946,7 @@
     { key: 'notasOficina', label: 'Caderno da Oficina e Lembretes', escalar: false },
     { key: 'diario', label: 'Diário de Campanha', escalar: false },
     { key: 'regrasCasa', label: 'Regras da Casa da mesa', escalar: true },
+    { key: 'editorOverrides', label: 'Modo Editor do Catálogo', escalar: true },
     { key: 'preferenciasCartao', label: 'Preferências do Cartão PNG', escalar: true }
   ];
 
@@ -10969,6 +11259,9 @@
     if (data.regrasCasa && typeof data.regrasCasa === 'object') {
       out.regrasCasa = sanitizarRegrasCasa(data.regrasCasa);
     }
+    if (data.editorOverrides && typeof data.editorOverrides === 'object' && typeof sanitizarEditorOverrides === 'function') {
+      out.editorOverrides = sanitizarEditorOverrides(data.editorOverrides);
+    }
     if (data.preferenciasCartao && typeof data.preferenciasCartao === 'object') {
       out.preferenciasCartao = sanitizarPrefsCartao(data.preferenciasCartao);
     }
@@ -11010,6 +11303,10 @@
     }
     if (key === 'homebrewMateriais') return limpo.homebrewMateriais.length + (limpo.homebrewMateriais.length === 1 ? ' material' : ' materiais');
     if (key === 'homebrewEquips') return limpo.homebrewEquips.length + (limpo.homebrewEquips.length === 1 ? ' equipamento' : ' equipamentos');
+    if (key === 'editorOverrides' && typeof contarEdicoesEditor === 'function') {
+      var nEd = contarEdicoesEditor(limpo.editorOverrides);
+      return nEd + (nEd === 1 ? ' item editado' : ' itens editados');
+    }
     if (key === 'itensSintonizados') return limpo.itensSintonizados.length + (limpo.itensSintonizados.length === 1 ? ' item' : ' itens');
     if (key === 'notasOficina') {
       var nL = limpo.notasOficina.lembretes.length;
@@ -21322,6 +21619,295 @@
     });
   }
   renderHomebrewEquips();
+  // v9.6: UI do Modo Editor do Catálogo (dentro de Personagens e Mesas -> aba Mesas)
+  (function initEditorCatalogo() {
+    try {
+      var rawEd = localStorage.getItem(EDITOR_OVERRIDES_KEY);
+      if (rawEd) EDITOR_OVERRIDES = sanitizarEditorOverrides(JSON.parse(rawEd));
+    } catch (e) { EDITOR_OVERRIDES = editorOverridesVazio(); }
+
+    var catSel = document.getElementById('ed-cat-sel');
+    var itemSel = document.getElementById('ed-item-sel');
+    var countEl = document.getElementById('ed-count-badge');
+    var hintEl = document.getElementById('ed-orig-hint');
+    var fieldsMat = document.getElementById('ed-fields-mat');
+    var fieldsEquip = document.getElementById('ed-fields-equip');
+    var fieldsBomba = document.getElementById('ed-fields-bomba');
+    var fieldsHerbal = document.getElementById('ed-fields-herbal');
+
+    var matMultIn = document.getElementById('ed-mat-mult');
+    var matDurSel = document.getElementById('ed-mat-dur');
+    var matModIn = document.getElementById('ed-mat-mod');
+    var matVantIn = document.getElementById('ed-mat-vant');
+    var matDesvIn = document.getElementById('ed-mat-desv');
+
+    var eqPdeIn = document.getElementById('ed-eq-pde');
+    var eqPesoIn = document.getElementById('ed-eq-peso');
+
+    var bmPrecoIn = document.getElementById('ed-bm-preco');
+    var bmCdIn = document.getElementById('ed-bm-cd');
+    var bmEfeitoIn = document.getElementById('ed-bm-efeito');
+
+    var hbPrecoIn = document.getElementById('ed-hb-preco');
+    var hbEfeitoIn = document.getElementById('ed-hb-efeito');
+
+    var saveBtn = document.getElementById('ed-save-btn');
+    var resetItemBtn = document.getElementById('ed-reset-item-btn');
+    var resetAllBtn = document.getElementById('ed-reset-all-btn');
+    var listEl = document.getElementById('ed-list');
+
+    function salvarEditorStorage() {
+      safeStorageSet(EDITOR_OVERRIDES_KEY, JSON.stringify(EDITOR_OVERRIDES));
+    }
+
+    function aplicarMudancasEditorNaTela() {
+      if (typeof render === 'function') render();
+      if (typeof renderBombas === 'function') renderBombas();
+      if (typeof renderHerbal === 'function') renderHerbal();
+      if (typeof renderEnciclopedia === 'function' && document.getElementById('enciclo-dialog') && document.getElementById('enciclo-dialog').open) {
+        renderEnciclopedia();
+      }
+      renderEditorUI();
+    }
+
+    function popularItensCategoria() {
+      if (!catSel || !itemSel) return;
+      var cat = catSel.value || 'materiais';
+      var prev = itemSel.value;
+      itemSel.innerHTML = '';
+      var arr = [];
+      if (cat === 'materiais') {
+        arr = MATERIALS_DB.map(function (m) { return { id: m.id, label: m.nome + ' (Tier ' + m.tier + ' · ×' + m.mult + ')' + (EDITOR_OVERRIDES.materiais[m.id] ? ' [Editado]' : '') }; });
+      } else if (cat === 'equips') {
+        arr = EQUIP_DB.map(function (e) { return { id: e.nome, label: e.nome + ' (' + e.pde + ' PO)' + (EDITOR_OVERRIDES.equips[e.nome] ? ' [Editado]' : '') }; });
+      } else if (cat === 'bombas') {
+        arr = BOMBAS_DB.map(function (b) { return { id: b.id, label: b.nome + ' (' + b.preco + ' PO)' + (EDITOR_OVERRIDES.bombas[b.id] ? ' [Editado]' : '') }; });
+      } else if (cat === 'herbal') {
+        arr = HERBAL_DB.map(function (h) { return { id: h.id, label: h.nome + ' (' + h.preco + ' PO)' + (EDITOR_OVERRIDES.herbal[h.id] ? ' [Editado]' : '') }; });
+      }
+      arr.forEach(function (it) {
+        var o = document.createElement('option');
+        o.value = it.id;
+        o.textContent = it.label;
+        itemSel.appendChild(o);
+      });
+      if (prev && arr.some(function (x) { return x.id === prev; })) itemSel.value = prev;
+      preencherCamposItem();
+    }
+
+    function preencherCamposItem() {
+      if (!catSel || !itemSel) return;
+      var cat = catSel.value || 'materiais';
+      var id = itemSel.value;
+      if (fieldsMat) fieldsMat.hidden = cat !== 'materiais';
+      if (fieldsEquip) fieldsEquip.hidden = cat !== 'equips';
+      if (fieldsBomba) fieldsBomba.hidden = cat !== 'bombas';
+      if (fieldsHerbal) fieldsHerbal.hidden = cat !== 'herbal';
+
+      var ov = (EDITOR_OVERRIDES[cat] && EDITOR_OVERRIDES[cat][id]) || null;
+      if (resetItemBtn) resetItemBtn.hidden = !ov;
+
+      if (cat === 'materiais') {
+        var origM = MATERIALS_DB.filter(function (m) { return m.id === id; })[0];
+        if (hintEl && origM) hintEl.textContent = 'Padrão do Guia: ×' + origM.mult + ' · Dureza ' + origM.dureza + ' · Mod ' + origM.mod + ' (o nome "' + origM.nome + '" não muda).';
+        if (matMultIn) matMultIn.value = ov && ov.mult !== undefined ? String(ov.mult) : '';
+        if (matDurSel) matDurSel.value = (ov && ov.dureza) || '';
+        if (matModIn) matModIn.value = (ov && ov.mod) || '';
+        if (matVantIn) matVantIn.value = (ov && ov.vantExtra) || '';
+        if (matDesvIn) matDesvIn.value = (ov && ov.desvExtra) || '';
+      } else if (cat === 'equips') {
+        var origE = EQUIP_DB.filter(function (e) { return e.nome === id; })[0];
+        if (hintEl && origE) hintEl.textContent = 'Padrão do Guia: PDE ' + origE.pde + ' PO · Peso ' + (origE.pesoKg != null ? origE.pesoKg + ' kg' : '—') + ' (o nome "' + origE.nome + '" não muda).';
+        if (eqPdeIn) eqPdeIn.value = ov && ov.pde !== undefined ? String(ov.pde) : '';
+        if (eqPesoIn) eqPesoIn.value = ov && ov.pesoKg !== undefined ? String(ov.pesoKg) : '';
+      } else if (cat === 'bombas') {
+        var origB = BOMBAS_DB.filter(function (b) { return b.id === id; })[0];
+        if (hintEl && origB) hintEl.textContent = 'Padrão do Guia: ' + origB.preco + ' PO · CD Fab. ' + origB.cd + ' (o nome "' + origB.nome + '" não muda).';
+        if (bmPrecoIn) bmPrecoIn.value = ov && ov.preco !== undefined ? String(ov.preco) : '';
+        if (bmCdIn) bmCdIn.value = ov && ov.cd !== undefined ? String(ov.cd) : '';
+        if (bmEfeitoIn) bmEfeitoIn.value = (ov && ov.efeitoExtra) || '';
+      } else if (cat === 'herbal') {
+        var origH = HERBAL_DB.filter(function (h) { return h.id === id; })[0];
+        if (hintEl && origH) hintEl.textContent = 'Padrão do Guia: ' + origH.preco + ' PO (o nome "' + origH.nome + '" não muda).';
+        if (hbPrecoIn) hbPrecoIn.value = ov && ov.preco !== undefined ? String(ov.preco) : '';
+        if (hbEfeitoIn) hbEfeitoIn.value = (ov && ov.efeitoExtra) || '';
+      }
+    }
+
+    function renderEditorUI() {
+      var total = contarEdicoesEditor(EDITOR_OVERRIDES);
+      if (countEl) countEl.textContent = total === 0 ? 'padrão do Guia' : (total + (total === 1 ? ' editado' : ' editados'));
+      if (resetAllBtn) resetAllBtn.hidden = total === 0;
+      popularItensCategoria();
+
+      if (!listEl) return;
+      listEl.innerHTML = '';
+      var entradas = [];
+      Object.keys(EDITOR_OVERRIDES.materiais).forEach(function (id) {
+        var m = MATERIALS_DB.filter(function (x) { return x.id === id; })[0];
+        entradas.push({ cat: 'materiais', catLabel: 'Material', id: id, nome: m ? m.nome : id, ov: EDITOR_OVERRIDES.materiais[id] });
+      });
+      Object.keys(EDITOR_OVERRIDES.equips).forEach(function (nome) {
+        entradas.push({ cat: 'equips', catLabel: 'Equipamento', id: nome, nome: nome, ov: EDITOR_OVERRIDES.equips[nome] });
+      });
+      Object.keys(EDITOR_OVERRIDES.bombas).forEach(function (id) {
+        var b = BOMBAS_DB.filter(function (x) { return x.id === id; })[0];
+        entradas.push({ cat: 'bombas', catLabel: 'Bomba', id: id, nome: b ? b.nome : id, ov: EDITOR_OVERRIDES.bombas[id] });
+      });
+      Object.keys(EDITOR_OVERRIDES.herbal).forEach(function (id) {
+        var h = HERBAL_DB.filter(function (x) { return x.id === id; })[0];
+        entradas.push({ cat: 'herbal', catLabel: 'Herbalismo', id: id, nome: h ? h.nome : id, ov: EDITOR_OVERRIDES.herbal[id] });
+      });
+
+      if (!entradas.length) {
+        var p = document.createElement('p');
+        p.className = 'mao-obra-note';
+        p.textContent = 'Nenhum item oficial editado nesta mesa.';
+        listEl.appendChild(p);
+        return;
+      }
+
+      entradas.forEach(function (ent) {
+        var card = document.createElement('div');
+        card.className = 'forj-card';
+        var info = document.createElement('div');
+        info.className = 'forj-card-info';
+        var tit = document.createElement('strong');
+        tit.textContent = ent.nome + ' ';
+        var tag = document.createElement('span');
+        tag.className = 'forj-card-meta';
+        tag.textContent = '(' + ent.catLabel + ' · Editado)';
+        tit.appendChild(tag);
+        var meta = document.createElement('span');
+        meta.className = 'forj-card-meta';
+        var resumo = [];
+        if (ent.ov.mult !== undefined) resumo.push('×' + ent.ov.mult);
+        if (ent.ov.dureza) resumo.push('Dureza ' + ent.ov.dureza);
+        if (ent.ov.mod) resumo.push('Mod ' + ent.ov.mod);
+        if (ent.ov.pde !== undefined) resumo.push('PDE ' + ent.ov.pde + ' PO');
+        if (ent.ov.pesoKg !== undefined) resumo.push(ent.ov.pesoKg + ' kg');
+        if (ent.ov.preco !== undefined) resumo.push(ent.ov.preco + ' PO');
+        if (ent.ov.cd !== undefined) resumo.push('CD ' + ent.ov.cd);
+        if (ent.ov.vantExtra) resumo.push('+Vantagem');
+        if (ent.ov.desvExtra) resumo.push('+Desvantagem');
+        if (ent.ov.efeitoExtra) resumo.push('+Efeito');
+        meta.textContent = resumo.join(' · ');
+        info.appendChild(tit);
+        info.appendChild(meta);
+
+        var acoes = document.createElement('div');
+        acoes.className = 'forj-card-actions';
+        var btnEd = document.createElement('button');
+        btnEd.type = 'button';
+        btnEd.className = 'btn-ghost';
+        btnEd.textContent = 'Editar';
+        btnEd.addEventListener('click', function () {
+          if (catSel) catSel.value = ent.cat;
+          popularItensCategoria();
+          if (itemSel) itemSel.value = ent.id;
+          preencherCamposItem();
+        });
+        var btnRest = document.createElement('button');
+        btnRest.type = 'button';
+        btnRest.className = 'btn-reset';
+        btnRest.textContent = 'Restaurar livro';
+        btnRest.addEventListener('click', function () {
+          var prev = JSON.stringify(EDITOR_OVERRIDES);
+          delete EDITOR_OVERRIDES[ent.cat][ent.id];
+          salvarEditorStorage();
+          aplicarMudancasEditorNaTela();
+          showToast(ent.nome + ' voltou ao padrão do livro.', 'Desfazer', function () {
+            EDITOR_OVERRIDES = sanitizarEditorOverrides(JSON.parse(prev));
+            salvarEditorStorage();
+            aplicarMudancasEditorNaTela();
+          }, 8000);
+        });
+        acoes.appendChild(btnEd);
+        acoes.appendChild(btnRest);
+        card.appendChild(info);
+        card.appendChild(acoes);
+        listEl.appendChild(card);
+      });
+    }
+
+    if (catSel) catSel.addEventListener('change', popularItensCategoria);
+    if (itemSel) itemSel.addEventListener('change', preencherCamposItem);
+
+    if (saveBtn) {
+      saveBtn.addEventListener('click', function () {
+        if (!catSel || !itemSel || !itemSel.value) return;
+        var cat = catSel.value;
+        var id = itemSel.value;
+        var prev = JSON.stringify(EDITOR_OVERRIDES);
+        var bruto = {};
+        if (cat === 'materiais') {
+          bruto = {
+            mult: matMultIn ? matMultIn.value : '',
+            dureza: matDurSel ? matDurSel.value : '',
+            mod: matModIn ? matModIn.value : '',
+            vantExtra: matVantIn ? matVantIn.value : '',
+            desvExtra: matDesvIn ? matDesvIn.value : ''
+          };
+        } else if (cat === 'equips') {
+          bruto = { pde: eqPdeIn ? eqPdeIn.value : '', pesoKg: eqPesoIn ? eqPesoIn.value : '' };
+        } else if (cat === 'bombas') {
+          bruto = { preco: bmPrecoIn ? bmPrecoIn.value : '', cd: bmCdIn ? bmCdIn.value : '', efeitoExtra: bmEfeitoIn ? bmEfeitoIn.value : '' };
+        } else if (cat === 'herbal') {
+          bruto = { preco: hbPrecoIn ? hbPrecoIn.value : '', efeitoExtra: hbEfeitoIn ? hbEfeitoIn.value : '' };
+        }
+        var temp = JSON.parse(JSON.stringify(EDITOR_OVERRIDES));
+        temp[cat][id] = bruto;
+        var sanit = sanitizarEditorOverrides(temp);
+        if (!sanit[cat][id]) {
+          showToast('Preencha ao menos um campo para salvar a edição.');
+          return;
+        }
+        EDITOR_OVERRIDES = sanit;
+        salvarEditorStorage();
+        aplicarMudancasEditorNaTela();
+        showToast('Edição da mesa salva.', 'Desfazer', function () {
+          EDITOR_OVERRIDES = sanitizarEditorOverrides(JSON.parse(prev));
+          salvarEditorStorage();
+          aplicarMudancasEditorNaTela();
+        }, 8000);
+      });
+    }
+
+    if (resetItemBtn) {
+      resetItemBtn.addEventListener('click', function () {
+        if (!catSel || !itemSel || !itemSel.value) return;
+        var cat = catSel.value;
+        var id = itemSel.value;
+        if (!EDITOR_OVERRIDES[cat][id]) return;
+        var prev = JSON.stringify(EDITOR_OVERRIDES);
+        delete EDITOR_OVERRIDES[cat][id];
+        salvarEditorStorage();
+        aplicarMudancasEditorNaTela();
+        showToast('Item restaurado para o padrão do livro.', 'Desfazer', function () {
+          EDITOR_OVERRIDES = sanitizarEditorOverrides(JSON.parse(prev));
+          salvarEditorStorage();
+          aplicarMudancasEditorNaTela();
+        }, 8000);
+      });
+    }
+
+    if (resetAllBtn) {
+      resetAllBtn.addEventListener('click', function () {
+        var prev = JSON.stringify(EDITOR_OVERRIDES);
+        EDITOR_OVERRIDES = editorOverridesVazio();
+        salvarEditorStorage();
+        aplicarMudancasEditorNaTela();
+        showToast('Todas as edições da mesa foram restauradas ao padrão do livro.', 'Desfazer', function () {
+          EDITOR_OVERRIDES = sanitizarEditorOverrides(JSON.parse(prev));
+          salvarEditorStorage();
+          aplicarMudancasEditorNaTela();
+        }, 8000);
+      });
+    }
+
+    window.renderEditorCatalogoUI = renderEditorUI;
+    renderEditorUI();
+  })();
   // Projetos Favoritos (todas as oficinas)
   var FAVORITOS_KEY = 'forjador-favoritos-v1';
   var favoritos = [];
@@ -24637,6 +25223,7 @@
       { id: 'regras-casa', grupo: 'Mesa', rotulo: 'Regras da Casa da mesa', palavras: 'ajustes horas desconto', run: abrirPainel('regras-casa-details') },
       { id: 'hb-mat', grupo: 'Mesa', rotulo: 'Materiais Homebrew da mesa', palavras: 'material proprio criar', run: abrirPainel('hb-mat-details') },
       { id: 'hb-equip', grupo: 'Mesa', rotulo: 'Equipamentos Homebrew da mesa', palavras: 'arma armadura escudo proprio', run: abrirPainel('hb-equip-details') },
+      { id: 'editor-cat', grupo: 'Mesa', rotulo: 'Modo Editor do Catálogo da mesa', palavras: 'editar preco vantagem desvantagem livro override', run: abrirPainel('editor-catalogo-details') },
       { id: 'arsenal', grupo: 'Personagem', rotulo: 'Abrir o Arsenal', palavras: 'durabilidade itens carga equipado', run: abrirPainel('durabilidade-details') },
       { id: 'sessao', grupo: 'Sessão', rotulo: sessaoAtiva ? 'Encerrar a sessão' : 'Iniciar sessão', palavras: 'modo sessao', run: cliqueEm('forj-sessao-btn') },
       { id: 'diario', grupo: 'Sessão', rotulo: 'Abrir o Diário de Campanha', palavras: 'sessoes historico', run: cliqueEm('forj-diario-btn') },
@@ -24942,6 +25529,7 @@
       notasOficina: JSON.parse(JSON.stringify(typeof notasOficina !== 'undefined' ? notasOficina : { texto: '', lembretes: [] })),
       diario: JSON.parse(JSON.stringify(typeof diarioCampanha !== 'undefined' ? diarioCampanha : [])),
       regrasCasa: JSON.parse(JSON.stringify(typeof REGRAS_CASA !== 'undefined' ? REGRAS_CASA : REGRAS_CASA_PADRAO)),
+      editorOverrides: JSON.parse(JSON.stringify(typeof EDITOR_OVERRIDES !== 'undefined' ? EDITOR_OVERRIDES : { materiais: {}, equips: {}, bombas: {}, herbal: {} })),
       preferenciasCartao: lerPrefsCartaoAtuais()
     };
   }
@@ -25037,6 +25625,11 @@
       if (typeof saveRegrasCasa === 'function') saveRegrasCasa();
       if (typeof renderRegrasCasa === 'function') renderRegrasCasa();
       if (typeof aplicarRegrasCasaEmTudo === 'function') aplicarRegrasCasaEmTudo();
+    }
+    if (dados.editorOverrides && typeof dados.editorOverrides === 'object' && typeof sanitizarEditorOverrides === 'function') {
+      EDITOR_OVERRIDES = sanitizarEditorOverrides(dados.editorOverrides);
+      safeStorageSet(EDITOR_OVERRIDES_KEY, JSON.stringify(EDITOR_OVERRIDES));
+      if (typeof window.renderEditorCatalogoUI === 'function') window.renderEditorCatalogoUI();
     }
     if (dados.preferenciasCartao) {
       gravarPrefsCartao(dados.preferenciasCartao);

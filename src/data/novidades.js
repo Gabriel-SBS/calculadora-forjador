@@ -1,9 +1,20 @@
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v9.5';
+  var NOVIDADES_VERSAO = 'v9.6';
 
   var NOVIDADES = [
+    {
+      versao: 'v9.6',
+      titulo: 'Modo Editor do Catálogo por mesa',
+      novo: [
+        'Modo Editor dentro de Personagens e Mesas (aba Mesas) e na paleta Ctrl+K: ajuste multiplicador, preço, peso, dureza, CD ou acrescente vantagens, desvantagens e efeitos extras em qualquer material, equipamento, bomba ou receita de herbalismo do livro, sem alterar o nome.',
+        'Restaurar padrão do livro em um clique (por item ou tudo de uma vez), sempre com Desfazer. Cada mesa guarda as próprias edições e tudo entra no Backup .json e no Pacote da Mesa.'
+      ],
+      alterado: [
+        'Cache offline atualizado para forjador-v9-6.'
+      ]
+    },
     {
       versao: 'v9.5',
       titulo: 'Modo embutido para a Bancada Multiversal',
