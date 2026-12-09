@@ -764,7 +764,7 @@
     }
     if (diagV9El && typeof simularMigracaoV9 === 'function') {
       var sim = simularMigracaoV9(snap, localStorage);
-      diagV9El.textContent = (sim.pronto ? 'Pronto para v9.0 (Múltiplos Perfis): ' : 'Atenção: ') +
+      diagV9El.textContent = (sim.pronto ? 'Perfil ativo íntegro: ' : 'Atenção: ') +
         sim.perfilNome + ' (Nv. ' + sim.nivel + ') · ' + sim.blocosValidos + '/' + sim.blocosTotal + ' blocos válidos (~' + sim.tamanhoEstimadoKb.toFixed(1).replace('.', ',') + ' KB)' +
         (sim.avisos.length ? ' · ' + sim.avisos.join(' ') : '');
     }
@@ -867,7 +867,7 @@
       var linhas = [
         '=== Diagnóstico — Calculadora do Forjador (' + (typeof NOVIDADES_VERSAO !== 'undefined' ? NOVIDADES_VERSAO : 'v8.9') + ') ===',
         'Armazenamento: ' + uso.totalKb.toFixed(2) + ' KB (' + uso.percentual.toFixed(1) + '%) em ' + uso.itens.length + ' chaves',
-        sim ? ('Prontidão v9.0: ' + (sim.pronto ? 'OK' : 'PENDENTE') + ' — ' + sim.perfilNome + ' (Nv. ' + sim.nivel + ', ' + sim.blocosValidos + '/' + sim.blocosTotal + ' blocos)') : '',
+        sim ? ('Perfil ativo: ' + (sim.pronto ? 'OK' : 'ATENÇÃO') + ' — ' + sim.perfilNome + ' (Nv. ' + sim.nivel + ', ' + sim.blocosValidos + '/' + sim.blocosTotal + ' blocos)') : '',
         'Erros na sessão: ' + errosSessao.length + (errosSessao.length ? (' — ' + errosSessao.map(function (e) { return e.msg; }).join(' | ')) : ''),
         'User-Agent: ' + (typeof navigator !== 'undefined' ? navigator.userAgent : 'desconhecido')
       ].filter(Boolean);
