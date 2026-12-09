@@ -1,7 +1,7 @@
   var OFICINA_KEY = 'forjador-oficina';
   var OFICINA_META = {
     forja: {
-      title: 'Forja de Equipamento',
+      title: 'Oficina do Forjador',
       sub: 'Armas, armaduras, escudos, focos e instrumentos do Guia, com cálculo de custo, materiais e tempo de forja.',
       forjaLabel: 'Modo forja'
     },
