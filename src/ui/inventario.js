@@ -906,7 +906,7 @@
       if (durFiltroStatus === 'desgastados' && (isInf || curIdx >= maxIdx)) return;
       if (durFiltroStatus === 'quebrados' && (isInf || curIdx !== 0)) return;
       if (ARSENAL_ESTADOS.indexOf(durFiltroStatus) !== -1 && estadoArsenal(it) !== durFiltroStatus) return;
-      if (qDur && normalizeSearch((it.nome || '') + ' ' + (it.atualDado || '') + ' ' + (it.maxDado || '') + ' ' + (it.origem || '') + ' ' + ARSENAL_ROTULOS[estadoArsenal(it)]).indexOf(qDur) === -1) return;
+      if (qDur && normalizeSearch((it.nome || '') + ' ' + (it.atualDado || '') + ' ' + (it.maxDado || '') + ' ' + (it.origem || '') + ' ' + (it.efeitos || '') + ' ' + ARSENAL_ROTULOS[estadoArsenal(it)]).indexOf(qDur) === -1) return;
       visDur.push({ it: it, idx: idx });
     });
     if (!visDur.length) {
@@ -952,6 +952,7 @@
       if (it.pesoKg != null) metaTxt.push(fmtKg(it.pesoKg));
       if (it.origem) metaTxt.push(it.origem);
       if (estaSintonizado) metaTxt.push('sintonizado');
+      if (it.efeitos && it.efeitos.trim()) metaTxt.push('efeitos');
       var metaAr = document.createElement('span');
       metaAr.className = 'forj-card-meta arsenal-meta';
       metaAr.textContent = metaTxt.join(' · ');
@@ -1100,6 +1101,17 @@
         acts.appendChild(bCard);
       }
 
+      var temEfeitos = !!(it.efeitos && it.efeitos.trim());
+      var bEfeitos = document.createElement('button');
+      bEfeitos.type = 'button';
+      bEfeitos.className = 'btn-ghost' + (temEfeitos ? ' btn-strong' : '') + ' li-open-btn';
+      bEfeitos.textContent = temEfeitos ? 'Ver efeitos' : 'Efeitos';
+      bEfeitos.title = 'Abrir ficha de efeitos, encantamentos e descrição completa deste item (até 25.000 caracteres)';
+      bEfeitos.addEventListener('click', function () {
+        abrirModalEfeitosArsenal(it);
+      });
+      acts.appendChild(bEfeitos);
+
       var bVender = document.createElement('button');
       bVender.type = 'button';
       bVender.className = 'btn-ghost li-open-btn';
@@ -1221,4 +1233,116 @@
     });
   });
   renderDurabilidade();
+
+  // Modal de Efeitos / Ficha longa do item no Arsenal (até 25.000 caracteres com Markdown)
+  var arsEfDialog = document.getElementById('arsenal-efeitos-dialog');
+  var arsEfTitle = document.getElementById('arsenal-ef-title');
+  var arsEfSub = document.getElementById('arsenal-ef-sub');
+  var arsEfClose = document.getElementById('arsenal-ef-close');
+  var arsEfToolbar = document.getElementById('arsenal-ef-toolbar');
+  var arsEfTexto = document.getElementById('arsenal-ef-texto');
+  var arsEfPreview = document.getElementById('arsenal-ef-preview');
+  var arsEfPreviewBtn = document.getElementById('arsenal-ef-preview-btn');
+  var arsEfChars = document.getElementById('arsenal-ef-chars');
+  var arsEfCopyBtn = document.getElementById('arsenal-ef-copy-btn');
+  var arsEfClearBtn = document.getElementById('arsenal-ef-clear-btn');
+  var arsEfSaveBtn = document.getElementById('arsenal-ef-save-btn');
+  var arsEfItemId = null;
+
+  var arsEfEditorCtrl = typeof ligarEditorNotas === 'function' ? ligarEditorNotas({
+    textarea: arsEfTexto,
+    toolbar: arsEfToolbar,
+    preview: arsEfPreview,
+    toggleBtn: arsEfPreviewBtn
+  }) : null;
+
+  function _arsEfAtualizarContador() {
+    var len = arsEfTexto ? arsEfTexto.value.length : 0;
+    if (arsEfChars) arsEfChars.textContent = len.toLocaleString('pt-BR') + ' / 25.000 caracteres';
+    if (arsEfClearBtn) arsEfClearBtn.hidden = len === 0;
+  }
+
+  function _arsEfItemAtual() {
+    if (!arsEfItemId) return null;
+    for (var i = 0; i < itensDurabilidade.length; i++) {
+      if (itensDurabilidade[i].id === arsEfItemId) return itensDurabilidade[i];
+    }
+    return null;
+  }
+
+  function abrirModalEfeitosArsenal(it) {
+    if (!arsEfDialog || !it) return;
+    arsEfItemId = it.id;
+    if (arsEfTitle) arsEfTitle.textContent = it.nome;
+    var subPartes = [ARSENAL_ROTULOS[estadoArsenal(it)]];
+    if (it.maxDado) subPartes.push(it.maxDado === '∞' ? '∞ Indestrutível' : ('Durabilidade ' + (it.atualDado || it.maxDado)));
+    if (it.origem) subPartes.push(it.origem);
+    if (arsEfSub) arsEfSub.textContent = subPartes.join(' · ');
+    if (arsEfTexto) arsEfTexto.value = it.efeitos || '';
+    _arsEfAtualizarContador();
+    var temTexto = !!(it.efeitos && it.efeitos.trim());
+    if (arsEfEditorCtrl) arsEfEditorCtrl.setModoPreview(temTexto);
+    if (!arsEfDialog.open) arsEfDialog.showModal();
+    if (!temTexto && arsEfTexto) setTimeout(function () { arsEfTexto.focus(); }, 20);
+  }
+
+  function fecharModalEfeitosArsenal() {
+    if (arsEfDialog && arsEfDialog.open) arsEfDialog.close();
+  }
+
+  if (arsEfTexto) arsEfTexto.addEventListener('input', _arsEfAtualizarContador);
+  if (arsEfClose) arsEfClose.addEventListener('click', fecharModalEfeitosArsenal);
+  if (arsEfDialog) {
+    arsEfDialog.addEventListener('click', function (ev) {
+      if (ev.target === arsEfDialog) fecharModalEfeitosArsenal();
+    });
+  }
+  if (arsEfCopyBtn) {
+    arsEfCopyBtn.addEventListener('click', function () {
+      var txt = arsEfTexto ? arsEfTexto.value.trim() : '';
+      if (!txt) { showToast('Nenhum efeito escrito para copiar.'); return; }
+      copiarTexto(txt).then(function () {
+        morphBtn(arsEfCopyBtn, ICON_CHECK + ' Copiado');
+        showToast('Efeitos copiados.');
+      }, function () {
+        showToast('Não consegui copiar automaticamente neste navegador.');
+      });
+    });
+  }
+  if (arsEfSaveBtn) {
+    arsEfSaveBtn.addEventListener('click', function () {
+      var it = _arsEfItemAtual();
+      if (!it || !arsEfTexto) return;
+      var novo = arsEfTexto.value.slice(0, 25000);
+      if (novo.trim()) it.efeitos = novo;
+      else delete it.efeitos;
+      saveDurabilidade();
+      renderDurabilidade();
+      if (arsEfEditorCtrl && novo.trim()) arsEfEditorCtrl.setModoPreview(true);
+      showToast('Efeitos salvos em ' + it.nome + '.');
+    });
+  }
+  if (arsEfClearBtn) {
+    arsEfClearBtn.addEventListener('click', function () {
+      var it = _arsEfItemAtual();
+      if (!it || !arsEfTexto) return;
+      var anterior = it.efeitos || '';
+      arsEfTexto.value = '';
+      delete it.efeitos;
+      _arsEfAtualizarContador();
+      if (arsEfEditorCtrl) arsEfEditorCtrl.setModoPreview(false);
+      saveDurabilidade();
+      renderDurabilidade();
+      showToast('Efeitos limpos em ' + it.nome + '.', 'Desfazer', function () {
+        if (anterior) it.efeitos = anterior;
+        saveDurabilidade();
+        renderDurabilidade();
+        if (arsEfItemId === it.id && arsEfTexto) {
+          arsEfTexto.value = anterior;
+          _arsEfAtualizarContador();
+          if (arsEfEditorCtrl) arsEfEditorCtrl.setModoPreview(!!anterior.trim());
+        }
+      });
+    });
+  }
 

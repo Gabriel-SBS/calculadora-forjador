@@ -2042,3 +2042,19 @@ test('Anotações formatadas (renderMarkdownNotas): títulos, listas, estilos, q
   assert.doesNotMatch(html, /<script>/);
   assert.match(html, /&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
 });
+
+test('Arsenal Efeitos (v9.6): suporta ficha longa (5k+ chars) com #, negrito, itálico, • e sanitização no Backup', () => {
+  const bloco = '# Miragem\n\n*Revólver mágico — Requer sintonia*\n\n**Dano:** 3d8 perfurante\n\n# Mira Suspensa\n\n• Primeiro acerto causa +1d8 psíquico.\n• Ignora meia cobertura.\n\n';
+  const longo = bloco + 'Parágrafo extra de campanha. '.repeat(220); // > 6.000 caracteres
+  assert.ok(longo.length > 5000);
+  const it = app.novoItemArsenal({ nome: 'Miragem', maxDado: 'd12', efeitos: longo });
+  assert.equal(it.efeitos, longo);
+  const san = app.sanitizarDurabilidade([it]);
+  assert.equal(san.length, 1);
+  assert.equal(san[0].efeitos, longo);
+  const html = app.renderMarkdownNotas(san[0].efeitos);
+  assert.match(html, /<h3>Miragem<\/h3>/);
+  assert.match(html, /<em>Revólver mágico — Requer sintonia<\/em>/);
+  assert.match(html, /<strong>Dano:<\/strong> 3d8 perfurante/);
+  assert.match(html, /<ul><li>Primeiro acerto causa \+1d8 psíquico\.<\/li><li>Ignora meia cobertura\.<\/li><\/ul>/);
+});

@@ -118,6 +118,7 @@
       if (ARSENAL_ESTADOS.indexOf(it.estado) !== -1) item.estado = it.estado;
       if (it.pesoKg != null && num(it.pesoKg, -1) >= 0) item.pesoKg = Math.round(num(it.pesoKg, 0) * 100) / 100;
       if (typeof it.origem === 'string' && it.origem.trim()) item.origem = it.origem.trim().slice(0, 80);
+      if (typeof it.efeitos === 'string' && it.efeitos.trim()) item.efeitos = it.efeitos.slice(0, 25000);
       if (it.sintonizado === true) item.sintonizado = true;
       out.push(item);
     });

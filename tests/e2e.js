@@ -897,6 +897,24 @@ async function fecharFicha(page) {
   await page.click('#notas-preview-btn');
   const taVisible = await page.locator('#notas-texto').isVisible();
   if (!taVisible) throw new Error('Voltar para Editar no Caderno não reexibiu o textarea');
+
+  // v9.6: Ficha de Efeitos longa em card do Arsenal (ex.: Miragem)
+  const arsOpen = await page.locator('#durabilidade-details').evaluate((el) => el.open);
+  if (!arsOpen) await page.locator('#durabilidade-details > summary').click();
+  await page.locator('#dur-item-nome').fill('Miragem');
+  await page.locator('#dur-add-btn').click();
+  await page.locator('#dur-list .forj-card', { hasText: 'Miragem' }).locator('button', { hasText: 'Efeitos' }).click();
+  await page.locator('#arsenal-efeitos-dialog[open]').waitFor();
+  const textoMiragem = '# Miragem\n\n*Revólver mágico — Requer sintonia*\n\n**Dano:** 3d8 perfurante\n\n# Mira Suspensa\n\n• Primeiro acerto causa +1d8 psíquico.\n• Ignora meia cobertura.';
+  await page.locator('#arsenal-ef-texto').fill(textoMiragem);
+  await page.click('#arsenal-ef-save-btn');
+  const efPrevHtml = await page.locator('#arsenal-ef-preview').innerHTML();
+  if (!/<h3>Miragem<\/h3>/.test(efPrevHtml) || !/<em>Revólver mágico/.test(efPrevHtml) || !/<strong>Dano:<\/strong>/.test(efPrevHtml) || !/<ul><li>Primeiro acerto/.test(efPrevHtml)) {
+    throw new Error('Ficha de efeitos do Arsenal não renderizou formatada: ' + efPrevHtml);
+  }
+  await page.click('#arsenal-ef-close');
+  const btnVerEf = await page.locator('#dur-list .forj-card', { hasText: 'Miragem' }).locator('button', { hasText: 'Ver efeitos' }).count();
+  if (btnVerEf < 1) throw new Error('Botão do card do Arsenal não mudou para Ver efeitos após salvar');
   await fecharFicha(page);
   });
 
