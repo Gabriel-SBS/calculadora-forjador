@@ -228,23 +228,10 @@
   var refAplicarBtn = document.getElementById('forj-aplicar-nivel-btn');
   var refTbodyEl = document.getElementById('forj-ref-tbody');
   var refBadgeEl = document.getElementById('forj-ref-badge');
-  var perfilNomeInput = document.getElementById('perfil-nome');
-
-  if (perfilNomeInput) {
-    var perfilNomeTimer = null;
-    perfilNomeInput.addEventListener('input', function () {
-      state.nomePersonagem = perfilNomeInput.value.slice(0, 60);
-      clearTimeout(perfilNomeTimer);
-      perfilNomeTimer = setTimeout(function () { saveState(); }, 200);
-    });
-  }
 
   function renderForjadorRef() {
     var nv = Math.max(1, Math.min(20, Math.floor(num(state.nivelForjador, 1))));
     state.nivelForjador = nv;
-    if (perfilNomeInput && document.activeElement !== perfilNomeInput) {
-      perfilNomeInput.value = typeof state.nomePersonagem === 'string' ? state.nomePersonagem : '';
-    }
     var linAtual = FORJADOR_NIVEIS[nv - 1] || FORJADOR_NIVEIS[0];
     if (refBadgeEl) refBadgeEl.textContent = 'Nv. ' + nv + ' · BP +' + linAtual.bp;
     if (typeof renderSintonizados === 'function') renderSintonizados();
