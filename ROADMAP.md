@@ -31,7 +31,7 @@ A v9.0 trouxe muita coisa de uma vez. Este ciclo existe para lapidar esses recur
 - [x] **v9.2 — Base, estabilidade e testes por bloco**
   Suíte E2E dividida em blocos nomeados com suporte a `--only=`, verificação do medidor de espaço no Diagnóstico e base alinhada com o Cozinheiro para o pareamento na Bancada Multiversal.
 
-- [ ] **v9.3 — Ponte Bancada Multiversal e Transferência entre Personagens**
+- [x] **v9.3 — Ponte Bancada Multiversal e Transferência entre Personagens**
   Exportar e importar o pacote `bancada-pacote-v1` (Carteira PO/PP/PC, Estoque dos 8 Ramos e Regras de Economia) entre o Forjador e o Cozinheiro, além de transferir ouro, ramos e itens entre personagens locais com Desfazer.
 
 - [ ] **v9.4 — Impressão limpa, Macros VTT e Estatísticas da Oficina**

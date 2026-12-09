@@ -877,3 +877,85 @@
       });
     });
   }
+
+  // v9.3: Ponte Bancada Multiversal (Forjador <-> Cozinheiro)
+  var ponteExportBtn = document.getElementById('ponte-export-btn');
+  var ponteImportBtn = document.getElementById('ponte-import-btn');
+  var ponteFileInput = document.getElementById('ponte-file-input');
+  var pontePreviewBox = document.getElementById('ponte-preview-box');
+  var pontePreviewMeta = document.getElementById('ponte-preview-meta');
+  var ponteApplyMerge = document.getElementById('ponte-apply-merge');
+  var ponteApplyReplace = document.getElementById('ponte-apply-replace');
+  var ponteCancelBtn = document.getElementById('ponte-cancel-btn');
+  var pontePendente = null;
+
+  if (ponteExportBtn && typeof montarPacoteBancada === 'function') {
+    ponteExportBtn.addEventListener('click', function () {
+      var snap = coletarSnapshotAtual();
+      var pacote = montarPacoteBancada({
+        carteira: snap.carteira,
+        estoqueRamos: snap.estoqueRamos,
+        regrasCasa: snap.regrasCasa
+      });
+      var nomeSlug = slugArquivo((state && state.nomePersonagem) || 'forjador');
+      var arq = 'bancada-forjador-' + nomeSlug + '.json';
+      baixarArquivoJson(pacote, arq);
+      showToast('Pacote Bancada exportado (' + arq + '). Importe no Cozinheiro.');
+    });
+  }
+
+  if (ponteImportBtn && ponteFileInput) {
+    ponteImportBtn.addEventListener('click', function () { ponteFileInput.click(); });
+    ponteFileInput.addEventListener('change', function () {
+      var file = ponteFileInput.files && ponteFileInput.files[0];
+      ponteFileInput.value = '';
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        var val;
+        try { val = validarPacoteBancada(JSON.parse(String(reader.result || ''))); } catch (e) { val = { ok: false, erro: 'Arquivo JSON inválido.' }; }
+        if (!val.ok) { showToast(val.erro); return; }
+        pontePendente = val;
+        var partes = ['Origem: ' + val.origem];
+        if (val.carteira) partes.push('Carteira: ' + fmtMoeda(carteiraParaPc(val.carteira) / 100));
+        if (val.estoqueRamos) {
+          var totR = Object.keys(val.estoqueRamos).reduce(function (a, k) { return a + (val.estoqueRamos[k] || 0); }, 0);
+          partes.push('Ramos: ' + totR + ' un.');
+        }
+        if (val.regrasEconomia) partes.push('Artesão ' + val.regrasEconomia.artesaoDescPct + '% · Eco ' + val.regrasEconomia.multEconomia + '×');
+        partes.push(val.checksumOk ? 'Integridade OK' : 'Aviso: checksum diferente');
+        if (pontePreviewMeta) pontePreviewMeta.textContent = partes.join(' · ');
+        if (pontePreviewBox) pontePreviewBox.hidden = false;
+      };
+      reader.readAsText(file);
+    });
+  }
+
+  function aplicarPontePendente(modo) {
+    if (!pontePendente || typeof aplicarPacoteBancada !== 'function') return;
+    var anterior = coletarSnapshotAtual();
+    salvarPontoRecuperacao('Antes de importar pacote Bancada', anterior);
+    var res = aplicarPacoteBancada(anterior, pontePendente, modo);
+    var novoSnap = Object.assign({}, anterior, {
+      carteira: res.carteira,
+      estoqueRamos: res.estoqueRamos,
+      regrasCasa: res.regrasCasa
+    });
+    aplicarDadosBackup(novoSnap);
+    pontePendente = null;
+    if (pontePreviewBox) pontePreviewBox.hidden = true;
+    renderDiagnostico();
+    showToast(modo === 'merge' ? 'Pacote Bancada somado aos seus dados.' : 'Pacote Bancada aplicado.', 'Desfazer', function () {
+      aplicarDadosBackup(anterior);
+      renderDiagnostico();
+    }, 8000);
+  }
+
+  if (ponteApplyMerge) ponteApplyMerge.addEventListener('click', function () { aplicarPontePendente('merge'); });
+  if (ponteApplyReplace) ponteApplyReplace.addEventListener('click', function () { aplicarPontePendente('replace'); });
+  if (ponteCancelBtn) {
+    ponteCancelBtn.addEventListener('click', function () {
+      pontePendente = null;
+      if (pontePreviewBox) pontePreviewBox.hidden = true;
+    });
+  }

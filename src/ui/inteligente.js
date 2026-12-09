@@ -322,6 +322,7 @@
       { id: 'bk-exp', grupo: 'Dados', rotulo: 'Exportar backup', palavras: 'salvar json', run: cliqueEm('backup-export-btn') },
       { id: 'bk-imp', grupo: 'Dados', rotulo: 'Importar backup', palavras: 'carregar json', run: cliqueEm('backup-import-btn') },
       { id: 'diag', grupo: 'Dados', rotulo: 'Diagnóstico e Ponto de Recuperação', palavras: 'reparar erro', run: cliqueEm('diag-open-btn') },
+      { id: 'ponte-bancada', grupo: 'Dados', rotulo: 'Ponte Bancada Multiversal (Cozinheiro)', palavras: 'cozinheiro pacote sincronizar ramos carteira', run: cliqueEm('diag-open-btn') },
       { id: 'tema', grupo: 'Tela', rotulo: 'Alternar tema claro/escuro', palavras: 'noturno', run: cliqueEm('theme-btn') },
       { id: 'novidades', grupo: 'Tela', rotulo: 'Ver Novidades', palavras: 'versao changelog', run: cliqueEm('novidades-btn') },
       { id: 'atalhos', grupo: 'Tela', rotulo: 'Ver atalhos de teclado', palavras: 'teclas ajuda', atalho: '?', run: abrirAtalhos }

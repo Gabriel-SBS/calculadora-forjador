@@ -1,9 +1,20 @@
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v9.2';
+  var NOVIDADES_VERSAO = 'v9.3';
 
   var NOVIDADES = [
+    {
+      versao: 'v9.3',
+      titulo: 'Ponte Bancada Multiversal e transferência entre personagens',
+      novo: [
+        'Ponte Bancada Multiversal dentro do Diagnóstico (ou pela paleta Ctrl+K): exporte um pacote bancada-pacote-v1 com Carteira (PO/PP/PC), Estoque dos 8 Ramos e Regras de Economia para levar ao Cozinheiro, ou importe um pacote/backup vindo do Cozinheiro somando ou substituindo, sempre com Desfazer.',
+        'Transferência entre personagens em Personagens e Mesas: envie PO, ramos de Herbalismo ou um item do Arsenal do personagem ativo para outro personagem salvo no mesmo navegador, com histórico na Carteira e Desfazer.'
+      ],
+      alterado: [
+        'Cache offline atualizado para forjador-v9-3.'
+      ]
+    },
     {
       versao: 'v9.2',
       titulo: 'Base pronta para a Bancada',
