@@ -37,7 +37,7 @@ A v9.0 trouxe muita coisa de uma vez. Este ciclo existe para lapidar esses recur
 - [x] **v9.4 — Impressão limpa, Macros VTT e Estatísticas da Oficina**
   Folha limpa de impressão (`@media print` / PDF) na Ficha, botões de Macro Roll20 e Macro Foundry no Cartão PNG e bloco de Estatísticas da Oficina.
 
-- [ ] **v9.5 — Modo embutido (`?embed=1`) e ponte `postMessage`**
+- [x] **v9.5 — Modo embutido (`?embed=1`) e ponte `postMessage`**
   Protocolo `postMessage` (`bancada:pronto`, `bancada:tema`, `bancada:abrir-aba`, `bancada:pedir-resumo`) idêntico ao Cozinheiro para abrir o Forjador dentro do site da Bancada Multiversal.
 
 - [ ] **v9.6 — Integrações**

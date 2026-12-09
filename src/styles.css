@@ -3966,3 +3966,9 @@
   .print-sheet li { margin-bottom: 2px; }
   .print-sheet p { margin: 4px 0; }
 }
+
+/* v9.5 — Modo embutido (?embed=1) para a Bancada Multiversal */
+[data-embed="1"] .page { padding-top: 12px; padding-bottom: 16px; }
+[data-embed="1"] .hero .sub,
+[data-embed="1"] #novidades-btn,
+[data-embed="1"] footer { display: none !important; }

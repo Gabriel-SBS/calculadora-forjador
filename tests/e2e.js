@@ -824,6 +824,29 @@ async function fecharFicha(page) {
   await fecharFicha(page);
   });
 
+  // v9.5: Modo Embutido (?embed=1) e protocolo postMessage (bancada:tema e bancada:abrir-aba)
+  await runStage('embed', async () => {
+  const embedPage = await context.newPage();
+  await embedPage.goto(fileUrl + '?embed=1');
+  const dataEmbed = await embedPage.evaluate(() => document.documentElement.getAttribute('data-embed'));
+  if (dataEmbed !== '1') throw new Error('Modo ?embed=1 não ativou data-embed="1"');
+  const novVis = await embedPage.locator('#novidades-btn').isVisible();
+  if (novVis) throw new Error('Botão Novidades continuou visível em ?embed=1');
+  await embedPage.evaluate(() => {
+    window.postMessage({ tipo: 'bancada:tema', tema: 'light' }, '*');
+    window.postMessage({ tipo: 'bancada:abrir-aba', aba: 'herbalismo' }, '*');
+  });
+  await embedPage.waitForTimeout(100);
+  const embedState = await embedPage.evaluate(() => ({
+    tema: document.documentElement.getAttribute('data-theme'),
+    ofi: document.documentElement.getAttribute('data-oficina')
+  }));
+  if (embedState.tema !== 'light' || embedState.ofi !== 'herbalismo') {
+    throw new Error('postMessage em ?embed=1 falhou: ' + JSON.stringify(embedState));
+  }
+  await embedPage.close();
+  });
+
   // Auditoria mobile 390px sem overflow horizontal nas 4 abas
   await runStage('mobile', async () => {
   await page.setViewportSize({ width: 390, height: 844 });

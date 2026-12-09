@@ -3994,6 +3994,12 @@
   .print-sheet p { margin: 4px 0; }
 }
 
+/* v9.5 — Modo embutido (?embed=1) para a Bancada Multiversal */
+[data-embed="1"] .page { padding-top: 12px; padding-bottom: 16px; }
+[data-embed="1"] .hero .sub,
+[data-embed="1"] #novidades-btn,
+[data-embed="1"] footer { display: none !important; }
+
 </style>
 </head>
 <body>
@@ -4029,7 +4035,7 @@
         <button type="button" class="nov-btn" id="novidades-btn" title="Ver o que mudou em cada versão">
           <span class="nov-dot" aria-hidden="true"></span>
           <span>Novidades</span>
-          <span class="nov-btn-ver" id="novidades-ver">v9.4</span>
+          <span class="nov-btn-ver" id="novidades-ver">v9.5</span>
         </button>
       </div>
       <p class="sub" id="hero-sub">Custo de criação de um item, combinando o desconto de Artesão com a mão de obra dispensada pelo Forjador.</p>
@@ -6927,9 +6933,20 @@
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v9.4';
+  var NOVIDADES_VERSAO = 'v9.5';
 
   var NOVIDADES = [
+    {
+      versao: 'v9.5',
+      titulo: 'Modo embutido para a Bancada Multiversal',
+      novo: [
+        'Modo Embutido (?embed=1): esconde cabeçalho longo e rodapé para a calculadora abrir limpa dentro de um iframe na Bancada Multiversal.',
+        'Protocolo postMessage alinhado com o Cozinheiro (bancada:pronto, bancada:tema, bancada:abrir-aba e bancada:pedir-resumo) usando fonte bancada-forjador.'
+      ],
+      alterado: [
+        'Cache offline atualizado para forjador-v9-5.'
+      ]
+    },
     {
       versao: 'v9.4',
       titulo: 'Impressão limpa, macros VTT e estatísticas da oficina',
@@ -25715,6 +25732,61 @@
       pontePendente = null;
       if (pontePreviewBox) pontePreviewBox.hidden = true;
     });
+  }
+  // v9.5: Modo Embutido (?embed=1) e protocolo postMessage para a Bancada Multiversal
+  var isEmbedMode = /[?&]embed=1(?:&|$)/.test(window.location.search || '');
+  if (isEmbedMode) {
+    document.documentElement.setAttribute('data-embed', '1');
+  }
+
+  function emitirEventoBancada(tipo, dados) {
+    if (!isEmbedMode || !window.parent || window.parent === window) return;
+    try {
+      window.parent.postMessage(montarEventoBancada(tipo, dados), '*');
+    } catch (e) {}
+  }
+
+  function coletarResumoEmbed() {
+    var nome = (typeof nomeDoPersonagemAtual === 'function' && nomeDoPersonagemAtual()) || (state && state.nomePersonagem) || 'Forjador';
+    var saldoPo = typeof carteiraParaPc === 'function' && typeof carteira !== 'undefined'
+      ? Math.round((carteiraParaPc(carteira) / 100) * 100) / 100
+      : 0;
+    var resumoTxt = '';
+    if (typeof gerarResumoSessaoDiscord === 'function' && typeof coletarSnapshotAtual === 'function') {
+      try { resumoTxt = gerarResumoSessaoDiscord(coletarSnapshotAtual()); } catch (e) {}
+    }
+    return {
+      personagem: nome,
+      nivel: (state && state.nivelForjador) || 1,
+      arquetipo: (state && state.arquetipoForjador) || 'geral',
+      oficina: (state && state.oficina) || 'forja',
+      ouroPo: saldoPo,
+      resumoMestre: resumoTxt
+    };
+  }
+
+  if (typeof window !== 'undefined') {
+    window.addEventListener('message', function (ev) {
+      var msg = ev && ev.data;
+      if (!msg || typeof msg !== 'object') return;
+      if (msg.tipo === 'bancada:tema' && (msg.tema === 'light' || msg.tema === 'dark')) {
+        document.documentElement.setAttribute('data-theme', msg.tema);
+        var temaKey = document.documentElement.getAttribute('data-tema-key') || 'tema';
+        try { localStorage.setItem(temaKey, msg.tema); } catch (e) {}
+      } else if (msg.tipo === 'bancada:abrir-aba' && (msg.aba === 'forja' || msg.aba === 'arcano' || msg.aba === 'bombas' || msg.aba === 'herbalismo')) {
+        if (typeof setOficina === 'function') setOficina(msg.aba);
+      } else if (msg.tipo === 'bancada:pedir-resumo') {
+        emitirEventoBancada('bancada:resumo', coletarResumoEmbed());
+      }
+    });
+
+    if (isEmbedMode) {
+      emitirEventoBancada('bancada:pronto', {
+        versao: typeof NOVIDADES_VERSAO !== 'undefined' ? NOVIDADES_VERSAO : 'v9.5',
+        oficina: (state && state.oficina) || 'forja',
+        tema: document.documentElement.getAttribute('data-theme') || 'dark'
+      });
+    }
   }
 })();
 

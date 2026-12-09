@@ -1,9 +1,20 @@
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v9.4';
+  var NOVIDADES_VERSAO = 'v9.5';
 
   var NOVIDADES = [
+    {
+      versao: 'v9.5',
+      titulo: 'Modo embutido para a Bancada Multiversal',
+      novo: [
+        'Modo Embutido (?embed=1): esconde cabeçalho longo e rodapé para a calculadora abrir limpa dentro de um iframe na Bancada Multiversal.',
+        'Protocolo postMessage alinhado com o Cozinheiro (bancada:pronto, bancada:tema, bancada:abrir-aba e bancada:pedir-resumo) usando fonte bancada-forjador.'
+      ],
+      alterado: [
+        'Cache offline atualizado para forjador-v9-5.'
+      ]
+    },
     {
       versao: 'v9.4',
       titulo: 'Impressão limpa, macros VTT e estatísticas da oficina',
