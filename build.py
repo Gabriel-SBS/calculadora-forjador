@@ -60,6 +60,7 @@ APP_PARTS = [
     SRC / "ui" / "inteligente.js",
     SRC / "ui" / "listas.js",
     SRC / "ui" / "backup.js",
+    SRC / "ui" / "embed.js",
 ]
 
 
