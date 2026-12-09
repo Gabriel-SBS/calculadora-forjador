@@ -319,6 +319,7 @@
       { id: 'perfis', grupo: 'Personagem', rotulo: 'Gerenciar personagens e mesas', palavras: 'perfil trocar', atalho: 'Alt+P', run: function () { abrirPerfisDialog(); } },
       { id: 'perfil-novo', grupo: 'Personagem', rotulo: 'Novo personagem', palavras: 'perfil criar', run: function () { abrirPerfisDialog({ focarNovo: true }); } },
       { id: 'ficha', grupo: 'Dados', rotulo: 'Baixar a Ficha da Oficina (.md)', palavras: 'markdown exportar', run: cliqueEm('ficha-md-export-btn') },
+      { id: 'print-ficha', grupo: 'Dados', rotulo: 'Imprimir ficha limpa / PDF', palavras: 'imprimir pdf folha', run: cliqueEm('ficha-print-btn') },
       { id: 'bk-exp', grupo: 'Dados', rotulo: 'Exportar backup', palavras: 'salvar json', run: cliqueEm('backup-export-btn') },
       { id: 'bk-imp', grupo: 'Dados', rotulo: 'Importar backup', palavras: 'carregar json', run: cliqueEm('backup-import-btn') },
       { id: 'diag', grupo: 'Dados', rotulo: 'Diagnóstico e Ponto de Recuperação', palavras: 'reparar erro', run: cliqueEm('diag-open-btn') },
