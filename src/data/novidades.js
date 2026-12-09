@@ -9,7 +9,8 @@
       titulo: 'Modo Editor do Catálogo por mesa',
       novo: [
         'Modo Editor dentro de Personagens e Mesas (aba Mesas) e na paleta Ctrl+K: ajuste multiplicador, preço, peso, dureza, CD ou acrescente vantagens, desvantagens e efeitos extras em qualquer material, equipamento, bomba ou receita de herbalismo do livro, sem alterar o nome.',
-        'Restaurar padrão do livro em um clique (por item ou tudo de uma vez), sempre com Desfazer. Cada mesa guarda as próprias edições e tudo entra no Backup .json e no Pacote da Mesa.'
+        'Restaurar padrão do livro em um clique (por item ou tudo de uma vez), sempre com Desfazer. Cada mesa guarda as próprias edições e tudo entra no Backup .json e no Pacote da Mesa.',
+        'Caderno da Oficina com barra de formatação (negrito, itálico, tachado, código, títulos, listas com tópicos/numeradas, citações, divisor e quebra de linha), Enter inteligente em listas, atalhos Ctrl+B/Ctrl+I e botão Visualizar.'
       ],
       alterado: [
         'Cache offline atualizado para forjador-v9-6.'

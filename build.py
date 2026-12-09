@@ -42,6 +42,7 @@ APP_PARTS = [
     SRC / "core" / "combo.js",
     SRC / "core" / "campo-moeda.js",
     SRC / "core" / "menu-sel.js",
+    SRC / "core" / "notas-md.js",
     SRC / "ui" / "perfis.js",
     SRC / "ui" / "forja.js",
     SRC / "ui" / "lista.js",

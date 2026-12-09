@@ -2066,7 +2066,22 @@
                 <button type="button" class="btn-ghost li-open-btn" id="notas-copy-btn">Copiar notas</button>
               </div>
             </div>
-            <textarea id="notas-texto" class="notas-textarea" rows="4" maxlength="8000" placeholder="NPCs, ferreiros, preços de cidade, pedidos do grupo, pistas de materiais raros..."></textarea>
+            <div class="notas-toolbar" id="notas-toolbar" role="toolbar" aria-label="Formatação das anotações">
+              <button type="button" class="notas-fmt-btn" data-nota-fmt="bold" title="Negrito (Ctrl+B)"><strong>B</strong></button>
+              <button type="button" class="notas-fmt-btn" data-nota-fmt="italic" title="Itálico (Ctrl+I)"><em>I</em></button>
+              <button type="button" class="notas-fmt-btn" data-nota-fmt="strike" title="Tachado"><s>S</s></button>
+              <button type="button" class="notas-fmt-btn" data-nota-fmt="code" title="Código / destaque">&lt;/&gt;</button>
+              <span class="notas-toolbar-sep" aria-hidden="true"></span>
+              <button type="button" class="notas-fmt-btn" data-nota-fmt="heading" title="Subtítulo (##)">H</button>
+              <button type="button" class="notas-fmt-btn" data-nota-fmt="ul" title="Lista com tópicos (-)">• Lista</button>
+              <button type="button" class="notas-fmt-btn" data-nota-fmt="ol" title="Lista numerada (1.)">1. Lista</button>
+              <button type="button" class="notas-fmt-btn" data-nota-fmt="quote" title="Citação (&gt;)">❝</button>
+              <button type="button" class="notas-fmt-btn" data-nota-fmt="hr" title="Linha divisória (---)">—</button>
+              <button type="button" class="notas-fmt-btn" data-nota-fmt="br" title="Quebra de linha">↵</button>
+              <button type="button" class="btn-ghost li-open-btn notas-preview-toggle" id="notas-preview-btn" aria-pressed="false" title="Alternar entre edição e visualização formatada">Visualizar</button>
+            </div>
+            <textarea id="notas-texto" class="notas-textarea" rows="6" maxlength="8000" placeholder="NPCs, ferreiros, preços de cidade, pedidos do grupo...&#10;Dica: use **negrito**, *itálico*, - tópicos e Enter para quebrar linha."></textarea>
+            <div id="notas-preview" class="notas-preview" hidden></div>
           </div>
           <p class="magicos-block-title" style="margin:10px 0 6px">Lembretes rápidos da mesa</p>
           <div class="forj-inline-form">
