@@ -705,6 +705,80 @@ async function fecharFicha(page) {
   await page.setViewportSize({ width: 1280, height: 900 });
   });
 
+  // v9.3: Ponte Bancada Multiversal (exportar/importar pacote Cozinheiro) + Transferência entre Personagens com Desfazer
+  await runStage('ponte', async () => {
+  // Garante saldo e 2 personagens quando roda isolado via --only=ponte
+  await page.evaluate(() => {
+    const idx = JSON.parse(localStorage.getItem('forjador-indice-v1') || 'null');
+    if (idx && idx.perfis.length < 2) {
+      idx.perfis.push({ id: 'p_ponte_dest', mesaId: idx.mesaAtivaId, nome: 'Bardo Teste', cor: 'safira', nivel: 3, arquetipo: 'geral', criadoEm: new Date().toISOString(), atualizadoEm: new Date().toISOString() });
+      localStorage.setItem('forjador-indice-v1', JSON.stringify(idx));
+    }
+    const cart = JSON.parse(localStorage.getItem('forjador-carteira-v1') || '{"po":0,"pp":0,"pc":0,"hist":[]}');
+    if ((cart.po || 0) < 50) {
+      cart.po = 100;
+      localStorage.setItem('forjador-carteira-v1', JSON.stringify(cart));
+    }
+  });
+  await page.reload();
+
+  // Exportar e importar pacote bancada-pacote-v1 vindo do Cozinheiro
+  await page.click('#diag-open-btn');
+  await page.locator('#diag-dialog[open]').waitFor();
+  const [ponteDl] = await Promise.all([page.waitForEvent('download'), page.click('#ponte-export-btn')]);
+  const ponteJson = JSON.parse(fs.readFileSync(await ponteDl.path(), 'utf8'));
+  if (ponteJson.tipo !== 'bancada-pacote-v1' || ponteJson.origem !== 'forjador') {
+    throw new Error('Pacote Bancada exportado inválido: ' + JSON.stringify(ponteJson));
+  }
+  const lerSaldoPo = () => page.evaluate(() => {
+    const raw = localStorage.getItem('forjador-carteira-v1');
+    return raw ? (JSON.parse(raw).po || 0) : 0;
+  });
+  const saldoAntesPonte = await lerSaldoPo();
+  const pctCoz = JSON.stringify({
+    tipo: 'bancada-pacote-v1',
+    v: 1,
+    origem: 'cozinheiro',
+    carteira: { po: 25, pp: 0, pc: 0 },
+    estoqueRamos: { verde: 3 },
+    regrasEconomia: { artesaoDescPct: 20, multEconomia: 1 }
+  });
+  await page.locator('#ponte-file-input').setInputFiles({
+    name: 'bancada-cozinheiro.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(pctCoz, 'utf8')
+  });
+  await page.locator('#ponte-preview-box').waitFor({ state: 'visible' });
+  await page.click('#ponte-apply-merge');
+  const saldoDepoisPonte = await lerSaldoPo();
+  if (saldoDepoisPonte !== saldoAntesPonte + 25) {
+    throw new Error(`Ponte Bancada merge falhou: ${saldoAntesPonte} -> ${saldoDepoisPonte}`);
+  }
+  await page.click('#toast-undo');
+  const saldoUndoPonte = await lerSaldoPo();
+  if (saldoUndoPonte !== saldoAntesPonte) {
+    throw new Error(`Desfazer da Ponte Bancada falhou: ${saldoUndoPonte} !== ${saldoAntesPonte}`);
+  }
+  await page.click('#diag-close');
+
+  // Transferência entre personagens locais com Desfazer
+  await page.selectOption('#perfil-sel', '__gerenciar');
+  await page.locator('#perfis-dialog[open]').waitFor();
+  await page.locator('#perfis-transf-box').waitFor({ state: 'visible' });
+  await page.fill('#transf-ouro-input', '20');
+  await page.click('#transf-go-btn');
+  const saldoPosTransf = await lerSaldoPo();
+  if (saldoPosTransf !== saldoAntesPonte - 20) {
+    throw new Error(`Transferência entre personagens falhou: ${saldoAntesPonte} -> ${saldoPosTransf}`);
+  }
+  await page.click('#toast-undo');
+  const saldoUndoTransf = await lerSaldoPo();
+  if (saldoUndoTransf !== saldoAntesPonte) {
+    throw new Error(`Desfazer da transferência falhou: ${saldoUndoTransf} !== ${saldoAntesPonte}`);
+  }
+  await page.click('#perfis-close');
+  });
+
   // Auditoria mobile 390px sem overflow horizontal nas 4 abas
   await runStage('mobile', async () => {
   await page.setViewportSize({ width: 390, height: 844 });

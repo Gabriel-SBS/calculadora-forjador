@@ -422,8 +422,96 @@
     renderSeletorPerfis();
     if (perfisDlg && perfisDlg.open) {
       renderListaPerfis();
+      renderTransferenciaPerfis();
       renderListaMesas();
     }
+  }
+
+  var transfBox = document.getElementById('perfis-transf-box');
+  var transfDestSel = document.getElementById('transf-dest-sel');
+  var transfOuroInput = document.getElementById('transf-ouro-input');
+  var transfRamoSel = document.getElementById('transf-ramo-sel');
+  var transfRamoQtd = document.getElementById('transf-ramo-qtd');
+  var transfArsenalSel = document.getElementById('transf-arsenal-sel');
+  var transfGoBtn = document.getElementById('transf-go-btn');
+
+  function renderTransferenciaPerfis() {
+    if (!transfBox || !transfDestSel) return;
+    var indice = indiceAtual();
+    var outros = indice ? indice.perfis.filter(function (p) { return p.id !== indice.perfilAtivoId; }) : [];
+    transfBox.hidden = !outros.length;
+    if (!outros.length) return;
+
+    var prevDest = transfDestSel.value;
+    transfDestSel.innerHTML = '';
+    outros.forEach(function (p) {
+      var o = elPerfil('option', null, p.nome + ' · Nv ' + (p.nivel || 1));
+      o.value = p.id;
+      transfDestSel.appendChild(o);
+    });
+    if (prevDest && outros.some(function (p) { return p.id === prevDest; })) transfDestSel.value = prevDest;
+
+    if (transfRamoSel && typeof RAMOS_DB !== 'undefined') {
+      var estR = typeof coletarSnapshotAtual === 'function' ? (coletarSnapshotAtual().estoqueRamos || {}) : {};
+      transfRamoSel.innerHTML = '';
+      var optN = elPerfil('option', null, 'Nenhum ramo');
+      optN.value = '';
+      transfRamoSel.appendChild(optN);
+      RAMOS_DB.forEach(function (r) {
+        var q = estR[r.id] || 0;
+        if (q > 0) {
+          var o = elPerfil('option', null, r.nome + ' (' + q + ' un.)');
+          o.value = r.id;
+          transfRamoSel.appendChild(o);
+        }
+      });
+    }
+
+    if (transfArsenalSel) {
+      var ars = typeof coletarSnapshotAtual === 'function' ? (coletarSnapshotAtual().itensDurabilidade || []) : [];
+      transfArsenalSel.innerHTML = '';
+      var optA = elPerfil('option', null, 'Nenhum item do Arsenal');
+      optA.value = '';
+      transfArsenalSel.appendChild(optA);
+      ars.forEach(function (it) {
+        var o = elPerfil('option', null, it.nome + ' (' + (it.atualDado || 'd8') + ')');
+        o.value = it.id;
+        transfArsenalSel.appendChild(o);
+      });
+    }
+  }
+
+  if (transfGoBtn && typeof transferirEntrePersonagensForjador === 'function') {
+    transfGoBtn.addEventListener('click', function () {
+      if (!abaPodeGravar()) return;
+      var destId = transfDestSel ? transfDestSel.value : '';
+      var ouroPo = transfOuroInput ? parseFloat(String(transfOuroInput.value || '').replace(',', '.')) || 0 : 0;
+      var ramoId = transfRamoSel ? transfRamoSel.value : '';
+      var ramoQtd = transfRamoQtd ? parseInt(transfRamoQtd.value, 10) || 1 : 1;
+      var arsenalId = transfArsenalSel ? transfArsenalSel.value : '';
+      var anterior = coletarSnapshotAtual();
+      var res = transferirEntrePersonagensForjador(localStorage, destId, {
+        ouroPo: ouroPo,
+        ramoId: ramoId,
+        ramoQtd: ramoQtd,
+        arsenalId: arsenalId
+      });
+      if (!res.ok) { showToast(res.erro); return; }
+      aplicarDadosBackup(Object.assign({}, anterior, {
+        carteira: res.carteira,
+        estoqueRamos: res.estoqueRamos,
+        itensDurabilidade: res.itensDurabilidade
+      }));
+      if (transfOuroInput) transfOuroInput.value = '';
+      if (transfRamoSel) transfRamoSel.value = '';
+      if (transfArsenalSel) transfArsenalSel.value = '';
+      renderPerfisUi();
+      showToast(res.resumo, 'Desfazer', function () {
+        safeStorageSet(res.destinoKey, res.snapAntes.destGaveta);
+        aplicarDadosBackup(anterior);
+        renderPerfisUi();
+      }, 8000);
+    });
   }
 
   function mostrarAbaPerfis(qual) {
@@ -443,6 +531,7 @@
     mostrarAbaPerfis(o.aba || 'perfis');
     if (!perfisDlg.open && perfisDlg.showModal) perfisDlg.showModal();
     renderListaPerfis();
+    renderTransferenciaPerfis();
     renderListaMesas();
     if (o.focarNovo && perfisNovoNome && !perfisNovoNome.disabled) perfisNovoNome.focus();
   }

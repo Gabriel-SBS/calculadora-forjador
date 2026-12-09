@@ -25,6 +25,7 @@ const ARQUIVOS = [
   'regras/inteligente.js',
   'regras/perfis.js',
   'regras/backup.js',
+  'regras/bancada-ponte.js',
 ];
 
 // btoa/atob são da web e não existem num contexto vm vazio
@@ -1804,4 +1805,96 @@ test('Cartão do Personagem junta nível, ouro, equipados e a última sessão', 
   assert.equal(d.pendentes, 1);
   assert.equal(d.ultimaSessao, 'Sessão 3 — A ponte');
   assert.equal(app.dadosCartaoPersonagem({}, { nomePerfil: 'Teste' }).nome, 'Teste');
+});
+
+test('Ponte Bancada v9.3: exporta bancada-pacote-v1, valida Cozinheiro e aplica merge/replace', () => {
+  const pct = app.montarPacoteBancada({
+    carteira: { po: 42, pp: 5, pc: 3, hist: [] },
+    estoqueRamos: { amarelo: 3, vermelho: 1 },
+    regrasCasa: { artesaoDesconto: 25, economiaMult: 1.5 }
+  });
+  assert.equal(pct.tipo, 'bancada-pacote-v1');
+  assert.equal(pct.origem, 'forjador');
+  assert.equal(pct.regrasEconomia.artesaoDescPct, 25);
+  assert.equal(pct.regrasEconomia.multEconomia, 1.5);
+
+  const val = app.validarPacoteBancada(pct);
+  assert.equal(val.ok, true);
+  assert.equal(val.checksumOk, true);
+
+  // Aceita também backup nativo do Cozinheiro
+  const valCoz = app.validarPacoteBancada({
+    app: 'cozinheiro',
+    carteira: { po: 10, pp: 2, pc: 0 },
+    estoqueRamos: { verde: 4 },
+    regrasCasa: { artesaoDescPct: 15, multEconomia: 2 }
+  });
+  assert.equal(valCoz.ok, true);
+  assert.equal(valCoz.origem, 'cozinheiro');
+
+  // Rejeita app desconhecido
+  assert.equal(app.validarPacoteBancada({ app: 'outro', carteira: { po: 1 } }).ok, false);
+
+  const atual = {
+    carteira: { po: 100, pp: 0, pc: 0, hist: [{ id: 'h1', deltaPc: 10000, motivo: 'Inicio', ts: '' }] },
+    estoqueRamos: { amarelo: 2 },
+    regrasCasa: { horasDia: 12, artesaoDesconto: 20, trabalhoBracalCusto: 25, economiaMult: 1, sintonizacaoLimite: 'padrao' }
+  };
+  const merged = app.aplicarPacoteBancada(atual, valCoz, 'merge');
+  assert.equal(merged.carteira.po, 110);
+  assert.equal(merged.carteira.pp, 2);
+  assert.equal(merged.carteira.hist.length, 1);
+  assert.equal(merged.estoqueRamos.amarelo, 2);
+  assert.equal(merged.estoqueRamos.verde, 4);
+  assert.equal(merged.regrasCasa.artesaoDesconto, 15);
+  assert.equal(merged.regrasCasa.economiaMult, 2);
+
+  const replaced = app.aplicarPacoteBancada(atual, valCoz, 'replace');
+  assert.equal(replaced.carteira.po, 10);
+  assert.equal(replaced.estoqueRamos.amarelo, undefined);
+  assert.equal(replaced.estoqueRamos.verde, 4);
+});
+
+test('Transferência entre Personagens v9.3: envia PO, ramos e item do Arsenal sem perder dados', () => {
+  const st = {};
+  app.criarIndiceInicial(st);
+  const criado = app.criarNovoPerfilNoStorage(st, { nome: 'Tharion' });
+  assert.equal(criado.ok, true);
+  st['forjador-carteira-v1'] = JSON.stringify({ po: 80, pp: 0, pc: 0, hist: [] });
+  st['forjador-ramos-estoque-v1'] = JSON.stringify({ amarelo: 5 });
+  st['forjador-durabilidade-v1'] = JSON.stringify([{ id: 'it_1', nome: 'Adaga de Prata', maxDado: 'd8', atualDado: 'd8', estado: 'equipado', sintonizado: true }]);
+
+  const res = app.transferirEntrePersonagensForjador(st, criado.perfil.id, {
+    ouroPo: 30,
+    ramoId: 'amarelo',
+    ramoQtd: 2,
+    arsenalId: 'it_1'
+  });
+  assert.equal(res.ok, true);
+  assert.equal(res.carteira.po, 50);
+  assert.equal(res.estoqueRamos.amarelo, 3);
+  assert.equal(res.itensDurabilidade.length, 0);
+
+  const gavDest = JSON.parse(st[res.destinoKey]);
+  const cartDest = JSON.parse(gavDest['forjador-carteira-v1']);
+  const ramDest = JSON.parse(gavDest['forjador-ramos-estoque-v1']);
+  const arsDest = JSON.parse(gavDest['forjador-durabilidade-v1']);
+  assert.equal(cartDest.po, 30);
+  assert.equal(ramDest.amarelo, 2);
+  assert.equal(arsDest.length, 1);
+  assert.equal(arsDest[0].nome, 'Adaga de Prata');
+  assert.equal(arsDest[0].estado, 'mochila');
+  assert.equal(arsDest[0].sintonizado, false);
+
+  // Bloqueia saldo insuficiente
+  const falha = app.transferirEntrePersonagensForjador(st, criado.perfil.id, { ouroPo: 500 });
+  assert.equal(falha.ok, false);
+});
+
+test('Envelope postMessage montarEventoBancada usa fonte bancada-forjador', () => {
+  const ev = app.montarEventoBancada('bancada:pronto', { versao: 'v9.3' });
+  assert.equal(ev.fonte, 'bancada-forjador');
+  assert.equal(ev.app, 'forjador');
+  assert.equal(ev.tipo, 'bancada:pronto');
+  assert.equal(ev.dados.versao, 'v9.3');
 });

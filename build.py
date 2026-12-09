@@ -37,6 +37,7 @@ APP_PARTS = [
     SRC / "regras" / "inteligente.js",
     SRC / "regras" / "perfis.js",
     SRC / "regras" / "backup.js",
+    SRC / "regras" / "bancada-ponte.js",
     SRC / "core" / "combo.js",
     SRC / "core" / "campo-moeda.js",
     SRC / "core" / "menu-sel.js",
