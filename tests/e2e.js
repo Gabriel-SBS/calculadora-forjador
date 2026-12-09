@@ -407,8 +407,8 @@ async function fecharFicha(page) {
     throw new Error('Medidor de armazenamento inesperado no Diagnóstico: ' + storageMetaTxt);
   }
   const v9Txt = await page.locator('#diag-v9-summary').innerText();
-  if (!v9Txt.includes('Pronto para v9.0') || !v9Txt.includes('Jordan')) {
-    throw new Error('Prontidão v9.0 inesperada no Diagnóstico: ' + v9Txt);
+  if (!v9Txt.includes('Perfil ativo íntegro') || !v9Txt.includes('Jordan')) {
+    throw new Error('Saúde do perfil ativo inesperada no Diagnóstico: ' + v9Txt);
   }
   await page.click('#diag-repair-btn');
   await page.click('#diag-clear-session-btn');

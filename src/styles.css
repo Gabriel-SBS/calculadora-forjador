@@ -3131,8 +3131,6 @@
   }
 
 /* v8.9: Nome do personagem na barra de perfil + Modal de Diagnóstico */
-.forj-perfil-nome input { width: 132px; max-width: 100%; }
-@media (max-width: 560px) { .forj-perfil-nome { flex: 1 1 140px; } .forj-perfil-nome input { width: 100%; } }
 .diag-box {
   border: 1px solid var(--line);
   border-radius: 10px;
