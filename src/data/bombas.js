@@ -119,5 +119,18 @@
       ramos: [{ id: 'laranja', qtd: 2 }, { id: 'roxo', qtd: 1 }],
       efeito: 'Gás fétido (1 min): desvantagem em ataques/testes na área e cheiro impregna por 10 min (vantagem para rastrear por olfato). Bestas e Monstruosidades fazem TR CON ou ficam Amedrontadas (1 min).',
       bombinha: 'Afeta apenas uma criatura (impregnada por 10 min, sem nuvem). Efeito contra Bestas e Monstruosidades funciona normalmente.'
+    },
+    {
+      id: 'necrotica', categoria: 'Elementais e Dano', nome: 'Bomba Necrótica', preco: 75, cargas: 1, cd: 18, raio: '6 m', tr: 'Constituição',
+      receita: '1 carga de pólvora, recipiente, pó de osso de Necromante, 1 ramo Preto + 1 ramo Roxo.',
+      ramos: [{ id: 'preto', qtd: 1 }, { id: 'roxo', qtd: 1 }],
+      efeito: 'Explosão necrótica: 4d6 de dano necrótico e o alvo não pode recuperar pontos de vida até o início do próximo turno (p. 221).',
+      bombinha: 'Afeta apenas uma criatura: 2d6 de dano necrótico e sem recuperação de PV até o início do próximo turno.'
+    },
+    {
+      id: 'eletricidade', categoria: 'Elementais e Dano', nome: 'Bomba de Eletricidade', preco: 75, cargas: 1, cd: 15, raio: '6 m', tr: 'Constituição',
+      receita: '1 carga de pólvora, recipiente, pó de cobre e pó de Elementium Elétrico.',
+      efeito: 'Descarga elétrica (afeta apenas alvos usando ou empunhando metal): 4d6 de dano elétrico e o alvo não pode usar reações até o início do próximo turno (p. 221).',
+      bombinha: 'Afeta apenas uma criatura com metal: 1d4 de dano elétrico e sem reações até o início do próximo turno.'
     }
   ];
