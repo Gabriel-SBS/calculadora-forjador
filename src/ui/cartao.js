@@ -60,6 +60,8 @@
   var cartaoMdDiscordBtn = document.getElementById('cartao-md-discord-btn');
   var cartaoMdVttBtn = document.getElementById('cartao-md-vtt-btn');
   var cartaoJsonVttBtn = document.getElementById('cartao-json-vtt-btn');
+  var cartaoMacroRoll20Btn = document.getElementById('cartao-macro-roll20-btn');
+  var cartaoMacroFoundryBtn = document.getElementById('cartao-macro-foundry-btn');
   var cartaoBaseAtual = null;
   var cartaoReturnFocusEl = null;
 
@@ -1401,6 +1403,30 @@
       copiarTexto(json).then(function () {
         morphBtn(cartaoJsonVttBtn, ICON_CHECK + ' Copiado');
         showToast('JSON (VTT) copiado para a área de transferência.');
+      });
+    });
+  }
+
+  if (cartaoMacroRoll20Btn && typeof gerarMacrosVttForjador === 'function') {
+    cartaoMacroRoll20Btn.addEventListener('click', function () {
+      var it = itemCartaoComEdicao();
+      if (!it) return;
+      var m = gerarMacrosVttForjador(it);
+      copiarTexto(m.roll20).then(function () {
+        morphBtn(cartaoMacroRoll20Btn, ICON_CHECK + ' Copiado');
+        showToast('Macro Roll20 copiada.');
+      });
+    });
+  }
+
+  if (cartaoMacroFoundryBtn && typeof gerarMacrosVttForjador === 'function') {
+    cartaoMacroFoundryBtn.addEventListener('click', function () {
+      var it = itemCartaoComEdicao();
+      if (!it) return;
+      var m = gerarMacrosVttForjador(it);
+      copiarTexto(m.foundry).then(function () {
+        morphBtn(cartaoMacroFoundryBtn, ICON_CHECK + ' Copiado');
+        showToast('Macro Foundry VTT copiada.');
       });
     });
   }

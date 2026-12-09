@@ -1898,3 +1898,48 @@ test('Envelope postMessage montarEventoBancada usa fonte bancada-forjador', () =
   assert.equal(ev.tipo, 'bancada:pronto');
   assert.equal(ev.dados.versao, 'v9.3');
 });
+
+test('Macros VTT v9.4: gera Roll20 e Foundry a partir do item do Cartão', () => {
+  const m = app.gerarMacrosVttForjador({
+    nome: 'Espada Longa de Mithral',
+    sub: 'Arma · Obra-Prima',
+    tier: 'A',
+    modTxt: '+2',
+    durTxt: 'd12',
+    pesoTxt: '0,75 kg',
+    valorTxt: '320 PO',
+    matsTxt: 'Mithral',
+    vant: ['Peso reduzido pela metade'],
+    desv: [],
+    nota: 'Forjada para o paladino'
+  });
+  assert.ok(m.roll20.startsWith('&{template:default}'));
+  assert.ok(m.roll20.includes('{{name=Espada Longa de Mithral}}'));
+  assert.ok(m.roll20.includes('{{Dureza=d12}}'));
+  assert.ok(m.foundry.startsWith('ChatMessage.create('));
+  assert.ok(m.foundry.includes('Espada Longa de Mithral'));
+});
+
+test('Estatísticas da Oficina v9.4: consolida sessões, ouro, Arsenal, estoques e receitas', () => {
+  const st = app.calcEstatisticasOficina({
+    diario: [{ numero: 1 }, { numero: 2 }],
+    carteira: { po: 75, pp: 0, pc: 0, hist: [{ deltaPc: 10000 }, { deltaPc: -2500 }] },
+    itensDurabilidade: [{ nome: 'Espada', pesoKg: 1.5, estado: 'equipado' }, { nome: 'Baú', pesoKg: 10, estado: 'guardado' }],
+    estoqueMateriais: [{ nome: 'Aço', kg: 4 }, { nome: 'Ferro', kg: 1.5 }],
+    estoqueRamos: { amarelo: 3, verde: 2 },
+    receitasDescobertas: { raros: { metal_mithral: { nota: '' } }, magicos: [{ nome: 'Anel' }] },
+    lista: [{ nome: 'A', feito: true }, { nome: 'B', feito: false }]
+  });
+  assert.equal(st.sessoes, 2);
+  assert.equal(st.saldoPo, 75);
+  assert.equal(st.totalEntradasPo, 100);
+  assert.equal(st.totalSaidasPo, 25);
+  assert.equal(st.itensArsenal, 2);
+  assert.equal(st.pesoArsenalKg, 1.5);
+  assert.equal(st.estoqueMatKg, 5.5);
+  assert.equal(st.totalRamos, 5);
+  assert.equal(st.receitasDescobertas, 2);
+  assert.equal(st.itensLista, 2);
+  assert.equal(st.concluidosLista, 1);
+  assert.equal(st.topMaterial, 'Aço');
+});

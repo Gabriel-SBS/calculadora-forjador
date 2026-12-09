@@ -3948,6 +3948,52 @@
 .msel-op.perfil-menu-item[aria-selected="true"] { color: inherit; font-weight: inherit; }
 @media (max-width: 560px) { .msel-menu.perfil-menu { width: 100%; } }
 
+/* v9.4 — Estatísticas da Oficina e folha limpa de impressão (@media print) */
+.estat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+  gap: 8px;
+}
+.estat-card {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+.estat-label {
+  display: block;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: var(--text-dim);
+  margin-bottom: 4px;
+}
+.estat-val {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+}
+.print-sheet { display: none; }
+@media print {
+  body { background: #fff !important; color: #111 !important; margin: 0; padding: 0; }
+  .page, #embers, .forge-glow, dialog, .toast { display: none !important; }
+  .print-sheet {
+    display: block !important;
+    padding: 18px 22px;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 12pt;
+    line-height: 1.45;
+    color: #111;
+  }
+  .print-sheet h1 { margin: 0 0 4px; font-size: 18pt; border-bottom: 1.5px solid #222; padding-bottom: 4px; }
+  .print-sheet .ps-meta { margin: 0 0 12px; font-size: 10pt; color: #444; }
+  .print-sheet h2 { margin: 14px 0 6px; font-size: 12.5pt; text-transform: uppercase; letter-spacing: .04em; border-bottom: 1px solid #bbb; padding-bottom: 2px; }
+  .print-sheet ul { margin: 4px 0 8px 18px; padding: 0; }
+  .print-sheet li { margin-bottom: 2px; }
+  .print-sheet p { margin: 4px 0; }
+}
+
 </style>
 </head>
 <body>
@@ -3983,7 +4029,7 @@
         <button type="button" class="nov-btn" id="novidades-btn" title="Ver o que mudou em cada versão">
           <span class="nov-dot" aria-hidden="true"></span>
           <span>Novidades</span>
-          <span class="nov-btn-ver" id="novidades-ver">v9.3</span>
+          <span class="nov-btn-ver" id="novidades-ver">v9.4</span>
         </button>
       </div>
       <p class="sub" id="hero-sub">Custo de criação de um item, combinando o desconto de Artesão com a mão de obra dispensada pelo Forjador.</p>
@@ -5446,6 +5492,8 @@
             <button type="button" class="btn-ghost" id="cartao-md-discord-btn">Discord</button>
             <button type="button" class="btn-ghost" id="cartao-md-vtt-btn">Obsidian / VTT</button>
             <button type="button" class="btn-ghost" id="cartao-json-vtt-btn" title="Copia JSON estruturado para Foundry VTT, Roll20 ou macros">JSON (VTT)</button>
+            <button type="button" class="btn-ghost" id="cartao-macro-roll20-btn" title="Copia macro pronta para colar no chat do Roll20">Macro Roll20</button>
+            <button type="button" class="btn-ghost" id="cartao-macro-foundry-btn" title="Copia macro de chat para o Foundry VTT">Macro Foundry</button>
           </div>
         </div>
         <div class="cartao-preview-wrap">
@@ -5831,6 +5879,7 @@
         <h2 id="ficha-title">Ficha do personagem</h2>
         <p class="nov-sub" id="ficha-sub">Carteira, Arsenal, anotações e o que o nível libera.</p>
       </div>
+      <button type="button" class="btn-ghost" id="ficha-print-btn" title="Gera uma folha limpa de impressão ou PDF">Imprimir / PDF</button>
       <button type="button" class="nov-close" id="ficha-close" aria-label="Fechar ficha do personagem" title="Fechar">
         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
       </button>
@@ -6002,6 +6051,11 @@
       <details class="magicos" id="forj-eco-details">
         <summary class="magicos-summary">Economia de Ação e Habilidades Ativas <span class="magicos-sub">(resumo do nível e arquétipo)</span></summary>
         <div class="magicos-body" id="forj-eco-body"></div>
+      </details>
+
+      <details class="magicos" id="estat-oficina-details">
+        <summary class="magicos-summary">Estatísticas da Oficina <span class="magicos-sub">(números da campanha, ouro e estoques)</span> <span class="mods-total" id="estat-oficina-badge">0 sessões</span></summary>
+        <div class="magicos-body" id="estat-oficina-body"></div>
       </details>
 
       <details class="magicos" id="forj-ref-details">
@@ -6873,9 +6927,21 @@
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v9.3';
+  var NOVIDADES_VERSAO = 'v9.4';
 
   var NOVIDADES = [
+    {
+      versao: 'v9.4',
+      titulo: 'Impressão limpa, macros VTT e estatísticas da oficina',
+      novo: [
+        'Botão Imprimir / PDF na Ficha do personagem (e na paleta Ctrl+K): gera uma folha limpa em preto e branco com nome, saldo, Arsenal, estoque, lista pendente e últimas sessões do Diário, sem botões nem fundo escuro.',
+        'Botões Macro Roll20 e Macro Foundry no Cartão PNG, copiando o cartão pronto para colar no chat da mesa virtual.',
+        'Seção Estatísticas da Oficina dentro da Ficha com total de sessões, entradas e saídas de ouro, peso do Arsenal, estoque de matéria-prima, ramos, receitas descobertas e material mais estocado.'
+      ],
+      alterado: [
+        'Cache offline atualizado para forjador-v9-4.'
+      ]
+    },
     {
       versao: 'v9.3',
       titulo: 'Ponte Bancada Multiversal e transferência entre personagens',
@@ -11636,6 +11702,97 @@
   function parseJsonSegura(raw, fallback) {
     if (!raw) return fallback;
     try { return JSON.parse(raw); } catch (e) { return fallback; }
+  }
+
+  // v9.4: Macros prontas para Roll20 e Foundry VTT no Cartão PNG
+  function gerarMacrosVttForjador(it) {
+    var d = it || {};
+    var nome = String(d.nome || 'Item da Oficina').trim() || 'Item da Oficina';
+    var escFoundry = function (s) {
+      return String(s || '').replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    };
+    var camposR20 = ['{{name=' + nome + '}}'];
+    if (d.sub) camposR20.push('{{Tipo=' + d.sub + '}}');
+    if (d.tier) camposR20.push('{{Tier=' + d.tier + '}}');
+    if (d.modTxt && d.modTxt !== '—') camposR20.push('{{Modificador=' + d.modTxt + '}}');
+    if (d.durTxt && d.durTxt !== '—') camposR20.push('{{Dureza=' + d.durTxt + '}}');
+    if (d.pesoTxt && d.pesoTxt !== '—') camposR20.push('{{Peso=' + d.pesoTxt + '}}');
+    if (d.valorTxt && d.valorTxt !== '—') camposR20.push('{{Valor=' + d.valorTxt + '}}');
+    if (d.matsTxt) camposR20.push('{{Materiais=' + d.matsTxt + '}}');
+    if (Array.isArray(d.vant) && d.vant.length) camposR20.push('{{Vantagens=' + d.vant.join('; ') + '}}');
+    if (Array.isArray(d.desv) && d.desv.length) camposR20.push('{{Desvantagens=' + d.desv.join('; ') + '}}');
+    if (d.nota) camposR20.push('{{Nota=' + d.nota + '}}');
+
+    var htmlParts = ['<h3>' + escFoundry(nome) + '</h3>'];
+    var linhaMeta = [d.sub, d.tier ? ('Tier ' + d.tier) : '', d.valorTxt && d.valorTxt !== '—' ? d.valorTxt : ''].filter(Boolean).join(' · ');
+    if (linhaMeta) htmlParts.push('<p><em>' + escFoundry(linhaMeta) + '</em></p>');
+    var linhaStats = [
+      d.modTxt && d.modTxt !== '—' ? ('<strong>Mod:</strong> ' + escFoundry(d.modTxt)) : '',
+      d.durTxt && d.durTxt !== '—' ? ('<strong>Dureza:</strong> ' + escFoundry(d.durTxt)) : '',
+      d.pesoTxt && d.pesoTxt !== '—' ? ('<strong>Peso:</strong> ' + escFoundry(d.pesoTxt)) : ''
+    ].filter(Boolean).join(' · ');
+    if (linhaStats) htmlParts.push('<p>' + linhaStats + '</p>');
+    if (d.matsTxt) htmlParts.push('<p><strong>Materiais:</strong> ' + escFoundry(d.matsTxt) + '</p>');
+    if (Array.isArray(d.vant) && d.vant.length) htmlParts.push('<p><strong>Vantagens:</strong> ' + escFoundry(d.vant.join('; ')) + '</p>');
+    if (Array.isArray(d.desv) && d.desv.length) htmlParts.push('<p><strong>Desvantagens:</strong> ' + escFoundry(d.desv.join('; ')) + '</p>');
+    if (d.nota) htmlParts.push('<p><strong>Nota:</strong> ' + escFoundry(d.nota) + '</p>');
+
+    return {
+      roll20: '&{template:default} ' + camposR20.join(' '),
+      foundry: 'ChatMessage.create({ content: "' + htmlParts.join('') + '" });'
+    };
+  }
+
+  // v9.4: Estatísticas da Oficina (resumo consolidado para a Ficha)
+  function calcEstatisticasOficina(snap) {
+    var s = snap || {};
+    var cart = sanitizarCarteira(s.carteira);
+    var entradasPc = 0;
+    var saidasPc = 0;
+    (cart.hist || []).forEach(function (h) {
+      var d = num(h && h.deltaPc, 0);
+      if (d >= 0) entradasPc += d;
+      else saidasPc += Math.abs(d);
+    });
+    var arsenal = Array.isArray(s.itensDurabilidade) ? s.itensDurabilidade : [];
+    var pesoArsenalKg = arsenal.reduce(function (acc, it) {
+      if (it && it.estado === 'guardado') return acc;
+      return acc + Math.max(0, num(it && it.pesoKg, 0));
+    }, 0);
+    var estMat = Array.isArray(s.estoqueMateriais) ? s.estoqueMateriais : [];
+    var estoqueMatKg = estMat.reduce(function (acc, m) { return acc + Math.max(0, num(m && m.kg, 0)); }, 0);
+    var estRamos = _sanitizarRamosPonte(s.estoqueRamos);
+    var totalRamos = Object.keys(estRamos).reduce(function (acc, k) { return acc + (estRamos[k] || 0); }, 0);
+    var rec = s.receitasDescobertas || {};
+    var recRaros = rec.raros && typeof rec.raros === 'object' ? Object.keys(rec.raros).length : 0;
+    var recMag = Array.isArray(rec.magicos) ? rec.magicos.length : 0;
+    var listaArr = Array.isArray(s.lista) ? s.lista : [];
+    var concluidos = listaArr.filter(function (it) { return !!(it && it.feito); }).length;
+
+    var freqMat = {};
+    estMat.forEach(function (m) {
+      if (m && m.nome) freqMat[m.nome] = (freqMat[m.nome] || 0) + Math.max(1, num(m.kg, 1));
+    });
+    var topMat = '—';
+    var topVal = 0;
+    Object.keys(freqMat).forEach(function (k) {
+      if (freqMat[k] > topVal) { topVal = freqMat[k]; topMat = k; }
+    });
+
+    return {
+      sessoes: Array.isArray(s.diario) ? s.diario.length : 0,
+      saldoPo: Math.round((carteiraParaPc(cart) / 100) * 100) / 100,
+      totalEntradasPo: Math.round((entradasPc / 100) * 100) / 100,
+      totalSaidasPo: Math.round((saidasPc / 100) * 100) / 100,
+      itensArsenal: arsenal.length,
+      pesoArsenalKg: Math.round(pesoArsenalKg * 100) / 100,
+      estoqueMatKg: Math.round(estoqueMatKg * 100) / 100,
+      totalRamos: totalRamos,
+      receitasDescobertas: recRaros + recMag,
+      itensLista: listaArr.length,
+      concluidosLista: concluidos,
+      topMaterial: topMat
+    };
   }
 
   // v9.5: Envelope padrão de eventos postMessage para o Modo Embutido (?embed=1)
@@ -18097,6 +18254,8 @@
   var cartaoMdDiscordBtn = document.getElementById('cartao-md-discord-btn');
   var cartaoMdVttBtn = document.getElementById('cartao-md-vtt-btn');
   var cartaoJsonVttBtn = document.getElementById('cartao-json-vtt-btn');
+  var cartaoMacroRoll20Btn = document.getElementById('cartao-macro-roll20-btn');
+  var cartaoMacroFoundryBtn = document.getElementById('cartao-macro-foundry-btn');
   var cartaoBaseAtual = null;
   var cartaoReturnFocusEl = null;
 
@@ -19438,6 +19597,30 @@
       copiarTexto(json).then(function () {
         morphBtn(cartaoJsonVttBtn, ICON_CHECK + ' Copiado');
         showToast('JSON (VTT) copiado para a área de transferência.');
+      });
+    });
+  }
+
+  if (cartaoMacroRoll20Btn && typeof gerarMacrosVttForjador === 'function') {
+    cartaoMacroRoll20Btn.addEventListener('click', function () {
+      var it = itemCartaoComEdicao();
+      if (!it) return;
+      var m = gerarMacrosVttForjador(it);
+      copiarTexto(m.roll20).then(function () {
+        morphBtn(cartaoMacroRoll20Btn, ICON_CHECK + ' Copiado');
+        showToast('Macro Roll20 copiada.');
+      });
+    });
+  }
+
+  if (cartaoMacroFoundryBtn && typeof gerarMacrosVttForjador === 'function') {
+    cartaoMacroFoundryBtn.addEventListener('click', function () {
+      var it = itemCartaoComEdicao();
+      if (!it) return;
+      var m = gerarMacrosVttForjador(it);
+      copiarTexto(m.foundry).then(function () {
+        morphBtn(cartaoMacroFoundryBtn, ICON_CHECK + ' Copiado');
+        showToast('Macro Foundry VTT copiada.');
       });
     });
   }
@@ -23585,6 +23768,110 @@
   var fichaClose = document.getElementById('ficha-close');
   var fichaSub = document.getElementById('ficha-sub');
   var fichaCarteiraBadge = document.getElementById('carteira-badge');
+  var fichaPrintBtn = document.getElementById('ficha-print-btn');
+  var estatDetails = document.getElementById('estat-oficina-details');
+  var estatBadge = document.getElementById('estat-oficina-badge');
+  var estatBody = document.getElementById('estat-oficina-body');
+  var printSheetEl = document.getElementById('print-sheet');
+
+  function renderEstatisticasOficina() {
+    if (!estatBody || typeof calcEstatisticasOficina !== 'function' || typeof coletarSnapshotAtual !== 'function') return;
+    var snap = coletarSnapshotAtual();
+    var st = calcEstatisticasOficina(snap);
+    if (estatBadge) {
+      estatBadge.textContent = st.sessoes + (st.sessoes === 1 ? ' sessão' : ' sessões');
+    }
+    var cards = [
+      { label: 'Sessões no Diário', val: String(st.sessoes) },
+      { label: 'Saldo atual', val: fmtMoeda(st.saldoPo) },
+      { label: 'Entradas / Saídas', val: '+' + fmtMoeda(st.totalEntradasPo) + ' / −' + fmtMoeda(st.totalSaidasPo) },
+      { label: 'Itens no Arsenal', val: st.itensArsenal + ' (' + fmtKg(st.pesoArsenalKg) + ')' },
+      { label: 'Matéria-prima', val: fmtKg(st.estoqueMatKg) },
+      { label: 'Ramos de Herbalismo', val: st.totalRamos + ' un.' },
+      { label: 'Receitas descobertas', val: String(st.receitasDescobertas) },
+      { label: 'Lista da sessão', val: st.concluidosLista + '/' + st.itensLista + ' concluídos' },
+      { label: 'Material mais estocado', val: st.topMaterial }
+    ];
+    estatBody.innerHTML = '';
+    var grid = document.createElement('div');
+    grid.className = 'estat-grid';
+    cards.forEach(function (c) {
+      var card = document.createElement('div');
+      card.className = 'estat-card';
+      var lbl = document.createElement('span');
+      lbl.className = 'estat-label';
+      lbl.textContent = c.label;
+      var val = document.createElement('span');
+      val.className = 'estat-val';
+      val.textContent = c.val;
+      card.appendChild(lbl);
+      card.appendChild(val);
+      grid.appendChild(card);
+    });
+    estatBody.appendChild(grid);
+  }
+
+  function montarFolhaImpressao() {
+    var el = printSheetEl || document.getElementById('print-sheet');
+    if (!el || typeof coletarSnapshotAtual !== 'function') return '';
+    var snap = coletarSnapshotAtual();
+    var st = typeof calcEstatisticasOficina === 'function' ? calcEstatisticasOficina(snap) : null;
+    var nome = (typeof nomeDoPersonagemAtual === 'function' && nomeDoPersonagemAtual()) || (snap.state && snap.state.nomePersonagem) || 'Forjador';
+    var nv = (snap.state && snap.state.nivelForjador) || 1;
+    var arq = (snap.state && snap.state.arquetipoForjador) || 'geral';
+    var arqLabel = (typeof ARQ_LABEL !== 'undefined' && ARQ_LABEL[arq]) ? ARQ_LABEL[arq] : arq;
+    var esc = function (t) {
+      return String(t || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    };
+    var html = [];
+    html.push('<h1>' + esc(nome) + ' — Ficha da Oficina</h1>');
+    html.push('<p class="ps-meta">Forjador Nv. ' + esc(nv) + ' · ' + esc(arqLabel) + ' · Saldo: ' + esc(fmtMoeda(carteiraParaPc(snap.carteira) / 100)) + '</p>');
+
+    if (st) {
+      html.push('<h2>Resumo da Campanha</h2>');
+      html.push('<p>Sessões: ' + st.sessoes + ' · Arsenal: ' + st.itensArsenal + ' itens (' + esc(fmtKg(st.pesoArsenalKg)) + ') · Estoque: ' + esc(fmtKg(st.estoqueMatKg)) + ' · Ramos: ' + st.totalRamos + ' un. · Receitas descobertas: ' + st.receitasDescobertas + '</p>');
+    }
+
+    var ars = Array.isArray(snap.itensDurabilidade) ? snap.itensDurabilidade : [];
+    if (ars.length) {
+      html.push('<h2>Arsenal (' + ars.length + ')</h2><ul>');
+      ars.forEach(function (it) {
+        html.push('<li><strong>' + esc(it.nome) + '</strong> — ' + esc(it.atualDado || 'd8') + (it.pesoKg ? (' · ' + esc(fmtKg(it.pesoKg))) : '') + (it.estado ? (' · ' + esc(it.estado)) : '') + (it.origem ? (' (' + esc(it.origem) + ')') : '') + '</li>');
+      });
+      html.push('</ul>');
+    }
+
+    var mats = Array.isArray(snap.estoqueMateriais) ? snap.estoqueMateriais : [];
+    if (mats.length) {
+      html.push('<h2>Estoque de Matéria-Prima</h2><ul>');
+      mats.forEach(function (m) {
+        html.push('<li>' + esc(m.nome) + ': ' + esc(fmtKg(m.kg)) + (m.notas ? (' (' + esc(m.notas) + ')') : '') + '</li>');
+      });
+      html.push('</ul>');
+    }
+
+    var pendentes = (Array.isArray(snap.lista) ? snap.lista : []).filter(function (it) { return !it.feito; });
+    if (pendentes.length) {
+      html.push('<h2>Lista pendente (' + pendentes.length + ')</h2><ul>');
+      pendentes.forEach(function (it) {
+        html.push('<li>' + esc(it.nome) + (it.qtd > 1 ? (' ×' + it.qtd) : '') + ' — ' + esc(fmtMoeda(it.valor || 0)) + (it.horas ? (' · ' + it.horas + 'h') : '') + '</li>');
+      });
+      html.push('</ul>');
+    }
+
+    var diarioArr = Array.isArray(snap.diario) ? snap.diario.slice(0, 3) : [];
+    if (diarioArr.length) {
+      html.push('<h2>Últimas sessões do Diário</h2><ul>');
+      diarioArr.forEach(function (d) {
+        html.push('<li><strong>Sessão ' + esc(d.numero || '') + (d.titulo ? (' — ' + esc(d.titulo)) : '') + '</strong>' + (d.notas ? (': ' + esc(d.notas)) : '') + '</li>');
+      });
+      html.push('</ul>');
+    }
+
+    var out = html.join('');
+    el.innerHTML = out;
+    return out;
+  }
 
   function abrirFicha() {
     if (!fichaDlg) return;
@@ -23592,7 +23879,21 @@
       var nome = nomeDoPersonagemAtual();
       fichaSub.textContent = (nome ? nome + ': ' : '') + 'Carteira, Arsenal, anotações e o que o nível libera.';
     }
+    renderEstatisticasOficina();
     if (!fichaDlg.open && fichaDlg.showModal) fichaDlg.showModal();
+  }
+
+  if (estatDetails) {
+    estatDetails.addEventListener('toggle', function () {
+      if (estatDetails.open) renderEstatisticasOficina();
+    });
+  }
+
+  if (fichaPrintBtn) {
+    fichaPrintBtn.addEventListener('click', function () {
+      montarFolhaImpressao();
+      if (typeof window !== 'undefined' && typeof window.print === 'function') window.print();
+    });
   }
 
   function fecharFicha() {
@@ -24296,6 +24597,7 @@
       { id: 'perfis', grupo: 'Personagem', rotulo: 'Gerenciar personagens e mesas', palavras: 'perfil trocar', atalho: 'Alt+P', run: function () { abrirPerfisDialog(); } },
       { id: 'perfil-novo', grupo: 'Personagem', rotulo: 'Novo personagem', palavras: 'perfil criar', run: function () { abrirPerfisDialog({ focarNovo: true }); } },
       { id: 'ficha', grupo: 'Dados', rotulo: 'Baixar a Ficha da Oficina (.md)', palavras: 'markdown exportar', run: cliqueEm('ficha-md-export-btn') },
+      { id: 'print-ficha', grupo: 'Dados', rotulo: 'Imprimir ficha limpa / PDF', palavras: 'imprimir pdf folha', run: cliqueEm('ficha-print-btn') },
       { id: 'bk-exp', grupo: 'Dados', rotulo: 'Exportar backup', palavras: 'salvar json', run: cliqueEm('backup-export-btn') },
       { id: 'bk-imp', grupo: 'Dados', rotulo: 'Importar backup', palavras: 'carregar json', run: cliqueEm('backup-import-btn') },
       { id: 'diag', grupo: 'Dados', rotulo: 'Diagnóstico e Ponto de Recuperação', palavras: 'reparar erro', run: cliqueEm('diag-open-btn') },
@@ -26692,5 +26994,6 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
 }
 </script>
 
+<section id="print-sheet" class="print-sheet" aria-hidden="true"></section>
 </body>
 </html>

@@ -779,6 +779,51 @@ async function fecharFicha(page) {
   await page.click('#perfis-close');
   });
 
+  // v9.4: Macros Roll20/Foundry no Cartão PNG, Estatísticas da Oficina e Folha de Impressão limpa
+  await runStage('v94', async () => {
+  await page.click('#tab-forja');
+  await page.fill('#pde', '15');
+  if (!(await page.locator('#cartao-item-btn').isVisible())) {
+    await page.locator('#materials-wrap input').first().click();
+    await page.locator('#materials-wrap input').first().fill('Ferro');
+    await page.locator('#materials-wrap [role="option"]').first().click();
+  }
+  await page.click('#cartao-item-btn');
+  await page.locator('#cartao-dialog[open]').waitFor();
+  await page.evaluate(() => {
+    window.__copiados = [];
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: (t) => { window.__copiados.push(t); return Promise.resolve(); } }
+    });
+  });
+  await page.click('#cartao-macro-roll20-btn');
+  await page.click('#cartao-macro-foundry-btn');
+  const macrosCop = await page.evaluate(() => window.__copiados);
+  if (macrosCop.length < 2 || !macrosCop[0].startsWith('&{template:default}') || !macrosCop[1].startsWith('ChatMessage.create(')) {
+    throw new Error('Macros VTT no Cartão PNG falharam: ' + JSON.stringify(macrosCop));
+  }
+  await page.click('#cartao-close');
+
+  await abrirFicha(page);
+  await page.evaluate(() => {
+    window.__printed = false;
+    window.print = () => { window.__printed = true; };
+    document.getElementById('estat-oficina-details').open = true;
+  });
+  const estatCards = await page.locator('#estat-oficina-body .estat-card').count();
+  if (estatCards < 8) throw new Error('Estatísticas da Oficina incompletas: ' + estatCards);
+  await page.click('#ficha-print-btn');
+  const printState = await page.evaluate(() => ({
+    printed: window.__printed,
+    html: document.getElementById('print-sheet').innerHTML
+  }));
+  if (!printState.printed || !/Ficha da Oficina/.test(printState.html)) {
+    throw new Error('Folha limpa de impressão não foi gerada: ' + JSON.stringify(printState));
+  }
+  await fecharFicha(page);
+  });
+
   // Auditoria mobile 390px sem overflow horizontal nas 4 abas
   await runStage('mobile', async () => {
   await page.setViewportSize({ width: 390, height: 844 });

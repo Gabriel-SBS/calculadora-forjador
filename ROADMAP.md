@@ -34,7 +34,7 @@ A v9.0 trouxe muita coisa de uma vez. Este ciclo existe para lapidar esses recur
 - [x] **v9.3 — Ponte Bancada Multiversal e Transferência entre Personagens**
   Exportar e importar o pacote `bancada-pacote-v1` (Carteira PO/PP/PC, Estoque dos 8 Ramos e Regras de Economia) entre o Forjador e o Cozinheiro, além de transferir ouro, ramos e itens entre personagens locais com Desfazer.
 
-- [ ] **v9.4 — Impressão limpa, Macros VTT e Estatísticas da Oficina**
+- [x] **v9.4 — Impressão limpa, Macros VTT e Estatísticas da Oficina**
   Folha limpa de impressão (`@media print` / PDF) na Ficha, botões de Macro Roll20 e Macro Foundry no Cartão PNG e bloco de Estatísticas da Oficina.
 
 - [ ] **v9.5 — Modo embutido (`?embed=1`) e ponte `postMessage`**

@@ -262,6 +262,97 @@
     try { return JSON.parse(raw); } catch (e) { return fallback; }
   }
 
+  // v9.4: Macros prontas para Roll20 e Foundry VTT no Cartão PNG
+  function gerarMacrosVttForjador(it) {
+    var d = it || {};
+    var nome = String(d.nome || 'Item da Oficina').trim() || 'Item da Oficina';
+    var escFoundry = function (s) {
+      return String(s || '').replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    };
+    var camposR20 = ['{{name=' + nome + '}}'];
+    if (d.sub) camposR20.push('{{Tipo=' + d.sub + '}}');
+    if (d.tier) camposR20.push('{{Tier=' + d.tier + '}}');
+    if (d.modTxt && d.modTxt !== '—') camposR20.push('{{Modificador=' + d.modTxt + '}}');
+    if (d.durTxt && d.durTxt !== '—') camposR20.push('{{Dureza=' + d.durTxt + '}}');
+    if (d.pesoTxt && d.pesoTxt !== '—') camposR20.push('{{Peso=' + d.pesoTxt + '}}');
+    if (d.valorTxt && d.valorTxt !== '—') camposR20.push('{{Valor=' + d.valorTxt + '}}');
+    if (d.matsTxt) camposR20.push('{{Materiais=' + d.matsTxt + '}}');
+    if (Array.isArray(d.vant) && d.vant.length) camposR20.push('{{Vantagens=' + d.vant.join('; ') + '}}');
+    if (Array.isArray(d.desv) && d.desv.length) camposR20.push('{{Desvantagens=' + d.desv.join('; ') + '}}');
+    if (d.nota) camposR20.push('{{Nota=' + d.nota + '}}');
+
+    var htmlParts = ['<h3>' + escFoundry(nome) + '</h3>'];
+    var linhaMeta = [d.sub, d.tier ? ('Tier ' + d.tier) : '', d.valorTxt && d.valorTxt !== '—' ? d.valorTxt : ''].filter(Boolean).join(' · ');
+    if (linhaMeta) htmlParts.push('<p><em>' + escFoundry(linhaMeta) + '</em></p>');
+    var linhaStats = [
+      d.modTxt && d.modTxt !== '—' ? ('<strong>Mod:</strong> ' + escFoundry(d.modTxt)) : '',
+      d.durTxt && d.durTxt !== '—' ? ('<strong>Dureza:</strong> ' + escFoundry(d.durTxt)) : '',
+      d.pesoTxt && d.pesoTxt !== '—' ? ('<strong>Peso:</strong> ' + escFoundry(d.pesoTxt)) : ''
+    ].filter(Boolean).join(' · ');
+    if (linhaStats) htmlParts.push('<p>' + linhaStats + '</p>');
+    if (d.matsTxt) htmlParts.push('<p><strong>Materiais:</strong> ' + escFoundry(d.matsTxt) + '</p>');
+    if (Array.isArray(d.vant) && d.vant.length) htmlParts.push('<p><strong>Vantagens:</strong> ' + escFoundry(d.vant.join('; ')) + '</p>');
+    if (Array.isArray(d.desv) && d.desv.length) htmlParts.push('<p><strong>Desvantagens:</strong> ' + escFoundry(d.desv.join('; ')) + '</p>');
+    if (d.nota) htmlParts.push('<p><strong>Nota:</strong> ' + escFoundry(d.nota) + '</p>');
+
+    return {
+      roll20: '&{template:default} ' + camposR20.join(' '),
+      foundry: 'ChatMessage.create({ content: "' + htmlParts.join('') + '" });'
+    };
+  }
+
+  // v9.4: Estatísticas da Oficina (resumo consolidado para a Ficha)
+  function calcEstatisticasOficina(snap) {
+    var s = snap || {};
+    var cart = sanitizarCarteira(s.carteira);
+    var entradasPc = 0;
+    var saidasPc = 0;
+    (cart.hist || []).forEach(function (h) {
+      var d = num(h && h.deltaPc, 0);
+      if (d >= 0) entradasPc += d;
+      else saidasPc += Math.abs(d);
+    });
+    var arsenal = Array.isArray(s.itensDurabilidade) ? s.itensDurabilidade : [];
+    var pesoArsenalKg = arsenal.reduce(function (acc, it) {
+      if (it && it.estado === 'guardado') return acc;
+      return acc + Math.max(0, num(it && it.pesoKg, 0));
+    }, 0);
+    var estMat = Array.isArray(s.estoqueMateriais) ? s.estoqueMateriais : [];
+    var estoqueMatKg = estMat.reduce(function (acc, m) { return acc + Math.max(0, num(m && m.kg, 0)); }, 0);
+    var estRamos = _sanitizarRamosPonte(s.estoqueRamos);
+    var totalRamos = Object.keys(estRamos).reduce(function (acc, k) { return acc + (estRamos[k] || 0); }, 0);
+    var rec = s.receitasDescobertas || {};
+    var recRaros = rec.raros && typeof rec.raros === 'object' ? Object.keys(rec.raros).length : 0;
+    var recMag = Array.isArray(rec.magicos) ? rec.magicos.length : 0;
+    var listaArr = Array.isArray(s.lista) ? s.lista : [];
+    var concluidos = listaArr.filter(function (it) { return !!(it && it.feito); }).length;
+
+    var freqMat = {};
+    estMat.forEach(function (m) {
+      if (m && m.nome) freqMat[m.nome] = (freqMat[m.nome] || 0) + Math.max(1, num(m.kg, 1));
+    });
+    var topMat = '—';
+    var topVal = 0;
+    Object.keys(freqMat).forEach(function (k) {
+      if (freqMat[k] > topVal) { topVal = freqMat[k]; topMat = k; }
+    });
+
+    return {
+      sessoes: Array.isArray(s.diario) ? s.diario.length : 0,
+      saldoPo: Math.round((carteiraParaPc(cart) / 100) * 100) / 100,
+      totalEntradasPo: Math.round((entradasPc / 100) * 100) / 100,
+      totalSaidasPo: Math.round((saidasPc / 100) * 100) / 100,
+      itensArsenal: arsenal.length,
+      pesoArsenalKg: Math.round(pesoArsenalKg * 100) / 100,
+      estoqueMatKg: Math.round(estoqueMatKg * 100) / 100,
+      totalRamos: totalRamos,
+      receitasDescobertas: recRaros + recMag,
+      itensLista: listaArr.length,
+      concluidosLista: concluidos,
+      topMaterial: topMat
+    };
+  }
+
   // v9.5: Envelope padrão de eventos postMessage para o Modo Embutido (?embed=1)
   function montarEventoBancada(tipo, dados) {
     return {

@@ -1,9 +1,21 @@
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v9.3';
+  var NOVIDADES_VERSAO = 'v9.4';
 
   var NOVIDADES = [
+    {
+      versao: 'v9.4',
+      titulo: 'Impressão limpa, macros VTT e estatísticas da oficina',
+      novo: [
+        'Botão Imprimir / PDF na Ficha do personagem (e na paleta Ctrl+K): gera uma folha limpa em preto e branco com nome, saldo, Arsenal, estoque, lista pendente e últimas sessões do Diário, sem botões nem fundo escuro.',
+        'Botões Macro Roll20 e Macro Foundry no Cartão PNG, copiando o cartão pronto para colar no chat da mesa virtual.',
+        'Seção Estatísticas da Oficina dentro da Ficha com total de sessões, entradas e saídas de ouro, peso do Arsenal, estoque de matéria-prima, ramos, receitas descobertas e material mais estocado.'
+      ],
+      alterado: [
+        'Cache offline atualizado para forjador-v9-4.'
+      ]
+    },
     {
       versao: 'v9.3',
       titulo: 'Ponte Bancada Multiversal e transferência entre personagens',
