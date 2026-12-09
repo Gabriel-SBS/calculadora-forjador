@@ -875,6 +875,31 @@ async function fecharFicha(page) {
   await page.click('#perfis-close');
   });
 
+  // v9.6: Caderno formatado (barra B/I/lista, Enter inteligente em tópicos e Visualizar/Editar)
+  await runStage('notas', async () => {
+  await abrirFicha(page);
+  const detOpen = await page.locator('#notas-oficina-details').evaluate((el) => el.open);
+  if (!detOpen) await page.locator('#notas-oficina-details > summary').click();
+  await page.locator('#notas-texto').fill('Item 1');
+  await page.locator('#notas-toolbar [data-nota-fmt="ul"]').click();
+  await page.locator('#notas-texto').press('End');
+  await page.locator('#notas-texto').press('Enter');
+  await page.locator('#notas-texto').type('Item 2 ');
+  await page.locator('#notas-toolbar [data-nota-fmt="bold"]').click();
+  await page.locator('#notas-texto').press('End');
+  await page.locator('#notas-texto').type(' ');
+  await page.locator('#notas-toolbar [data-nota-fmt="italic"]').click();
+  await page.click('#notas-preview-btn');
+  const prevHtml = await page.locator('#notas-preview').innerHTML();
+  if (!/<ul>/.test(prevHtml) || !/Item 1/.test(prevHtml) || !/<strong>negrito<\/strong>/.test(prevHtml) || !/<em>itálico<\/em>/.test(prevHtml)) {
+    throw new Error('Pré-visualização formatada do Caderno falhou: ' + prevHtml);
+  }
+  await page.click('#notas-preview-btn');
+  const taVisible = await page.locator('#notas-texto').isVisible();
+  if (!taVisible) throw new Error('Voltar para Editar no Caderno não reexibiu o textarea');
+  await fecharFicha(page);
+  });
+
   // Auditoria mobile 390px sem overflow horizontal nas 4 abas
   await runStage('mobile', async () => {
   await page.setViewportSize({ width: 390, height: 844 });
