@@ -1,9 +1,20 @@
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v9.1';
+  var NOVIDADES_VERSAO = 'v9.2';
 
   var NOVIDADES = [
+    {
+      versao: 'v9.2',
+      titulo: 'Base pronta para a Bancada',
+      novo: [
+        'Os testes de ponta a ponta agora aceitam --only= para rodar blocos isolados (oficinas, backup, pwa, diagnostico, perfis, sessao, arsenal, paleta e mobile), acelerando as próximas entregas.'
+      ],
+      alterado: [
+        'Diagnóstico coberto nos testes automatizados com checagem do medidor de espaço salvo no navegador (KB / 5 MB) e do ponto de recuperação.',
+        'Cache offline do PWA atualizado para forjador-v9-2.'
+      ]
+    },
     {
       versao: 'v9.1',
       titulo: 'Abas mais enxutas',
