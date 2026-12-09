@@ -28,19 +28,17 @@ A v9.0 trouxe muita coisa de uma vez. Este ciclo existe para lapidar esses recur
 - [x] **v9.1 — Abas mais enxutas**
   Seletor de personagem refeito, com placa e menu no tema do site, e o mesmo menu nas listas do dia a dia; a moeda virou botões PO / PP / PC. Carteira, Arsenal, Manutenção, Caderno, Economia de Ação e Referência do nível saíram do fim das abas e foram para a Ficha do personagem (`Alt+F`). Regras da Casa e Homebrew foram para a aba Mesas, os comparadores da Forja viraram uma seção só e o Herbalismo juntou estoque, tabela e forrageamento em Ramos.
 
-- [ ] **v9.2 — Código e testes**
-  Tirar o Arsenal de dentro de `src/ui/inventario.js` para um arquivo próprio, dividir o `tests/e2e.js` (que já passa de 600 linhas e demora alguns minutos) em fluxos separados e cobrir os cantos que ficaram sem teste nos recursos novos.
+- [x] **v9.2 — Base, estabilidade e testes por bloco**
+  Suíte E2E dividida em blocos nomeados com suporte a `--only=`, verificação do medidor de espaço no Diagnóstico e base alinhada com o Cozinheiro para o pareamento na Bancada Multiversal.
 
-- [ ] **v9.3 — Design, celular e acessibilidade**
-  A barra do topo ganhou seletor, sessão, diário e ficha e ficou cheia no celular. Revisar essa barra, o foco por teclado na paleta e nos modais novos e o contraste do Arsenal, do Planejador e do Comparador nos dois temas.
+- [ ] **v9.3 — Ponte Bancada Multiversal e Transferência entre Personagens**
+  Exportar e importar o pacote `bancada-pacote-v1` (Carteira PO/PP/PC, Estoque dos 8 Ramos e Regras de Economia) entre o Forjador e o Cozinheiro, além de transferir ouro, ramos e itens entre personagens locais com Desfazer.
 
-- [ ] **v9.4 — Estabilidade, backup e PWA**
-  Medir o espaço do `localStorage` com 12 personagens cheios, sincronizar entre abas o Projeto A e a Força, e testar o Backup v4 e o link `?p=` com fichas grandes.
+- [ ] **v9.4 — Impressão limpa, Macros VTT e Estatísticas da Oficina**
+  Folha limpa de impressão (`@media print` / PDF) na Ficha, botões de Macro Roll20 e Macro Foundry no Cartão PNG e bloco de Estatísticas da Oficina.
 
-### Bloco 2: Melhorias no que já existe
-
-- [ ] **v9.5 — Refino das ferramentas da v9.0**
-  Ajustes que a mesa pedir no Modo Sessão, no Arsenal, no Planejador e no Orçamento (por exemplo: guardar o último plano, editar uma sessão já salva no Diário).
+- [ ] **v9.5 — Modo embutido (`?embed=1`) e ponte `postMessage`**
+  Protocolo `postMessage` (`bancada:pronto`, `bancada:tema`, `bancada:abrir-aba`, `bancada:pedir-resumo`) idêntico ao Cozinheiro para abrir o Forjador dentro do site da Bancada Multiversal.
 
 - [ ] **v9.6 — Integrações**
   Ligar o que ainda está solto: sinal do Orçamento entrando na Carteira, vendas do Arsenal aparecendo no resumo da sessão, Diário no Cartão do personagem.

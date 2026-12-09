@@ -1,10 +1,20 @@
 'use strict';
 // Teste ponta a ponta (Playwright) da Calculadora do Forjador.
 // Rode via skill/playwright ou com Playwright instalado: node tests/e2e.js
+// Para rodar só alguns fluxos: node tests/e2e.js --only=diagnostico,mobile
 const { chromium } = require('playwright');
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+
+const onlyArg = process.argv.find((a) => a.startsWith('--only='));
+const onlySet = onlyArg ? new Set(onlyArg.slice(7).split(',').map((s) => s.trim()).filter(Boolean)) : null;
+const rodados = [];
+async function runStage(nome, fn) {
+  if (onlySet && !onlySet.has(nome)) return;
+  await fn();
+  rodados.push(nome);
+}
 
 // v9.1: Carteira, Arsenal, Manutenção e Caderno moram no diálogo da Ficha
 async function abrirFicha(page) {
@@ -31,6 +41,7 @@ async function fecharFicha(page) {
   await page.reload();
 
   // 1) Enciclopédia + Receitas Descobertas + Aplicar na Forja
+  await runStage('oficinas', async () => {
   await page.locator('#enciclo-open-btn').click();
   await page.locator('#enc-funcao').selectOption('armadura');
   await page.locator('#enc-flags [data-encflag="leve"]').click();
@@ -232,8 +243,10 @@ async function fecharFicha(page) {
   if (!/Ferro/.test(ferroTxt)) throw new Error('Tag Mochila na Enciclopédia falhou: ' + ferroTxt);
   await ferroCard.getByRole('button', { name: '+ Comparar' }).click();
   await page.locator('#enciclo-close').click();
+  });
 
   // 6) Backup .json: modal de prévia seletiva, Mesclar e Desfazer
+  await runStage('backup', async () => {
   const backupJson = JSON.stringify({
     app: 'forjador',
     versaoBackup: 2,
@@ -278,8 +291,10 @@ async function fecharFicha(page) {
   await page.waitForFunction(() => document.querySelectorAll('#lista-items .lista-item').length >= 2, null, { timeout: 4000 }).catch(() => {});
   const listaMergedCount = await page.locator('#lista-items .lista-item').count();
   if (listaMergedCount !== 2) throw new Error('Link ?l= não somou à lista existente: ' + listaMergedCount);
+  });
 
   // 8) PWA offline real via servidor HTTP local + Service Worker + context.setOffline(true)
+  await runStage('pwa', async () => {
   const rootDir = path.resolve(__dirname, '..');
   const server = http.createServer((req, res) => {
     const cleanUrl = (req.url || '/').split('?')[0];
@@ -335,8 +350,10 @@ async function fecharFicha(page) {
     if (server.closeAllConnections) server.closeAllConnections();
     server.close();
   }
+  });
 
   // 9) v8.8: Cartão PNG (ícone + cor + JSON VTT), Regras da Casa (+ selo no topo + reset) e Homebrew (Desvantagens + Duplicar)
+  await runStage('homebrew', async () => {
   await page.click('#tab-forja');
   await page.fill('#pde', '15');
   await page.click('#cartao-item-btn');
@@ -368,11 +385,23 @@ async function fecharFicha(page) {
   const hbCount = await page.locator('#hb-mat-list .forj-card').count();
   if (hbCount < 2) throw new Error('Botão Duplicar não duplicou Material Homebrew: ' + hbCount);
   await page.click('#perfis-close');
+  });
 
-  // 10) v8.9: Nome do personagem, modal de Diagnóstico (prontidão v9.0, reparar, limpar sessão + Ponto de Recuperação) e auditoria 390px
+  // 10) v8.9: Nome do personagem, modal de Diagnóstico (medidor de armazenamento, prontidão v9.0, reparar, limpar sessão + Ponto de Recuperação)
+  await runStage('diagnostico', async () => {
+  if ((await page.locator('#lista-items .lista-item').count()) === 0) {
+    await page.evaluate(() => {
+      localStorage.setItem('forjador-lista-v1', JSON.stringify([{ id: 'diag_1', oficina: 'forja', nome: 'Adaga de Ferro', valor: 2, horas: 1, qtd: 1 }]));
+    });
+    await page.reload();
+  }
   await page.fill('#perfil-nome', 'Jordan');
   await page.waitForTimeout(260);
   await page.click('#diag-open-btn');
+  const storageMetaTxt = await page.locator('#diag-storage-meta').innerText();
+  if (!/KB usados de 5\.120 KB/.test(storageMetaTxt)) {
+    throw new Error('Medidor de armazenamento inesperado no Diagnóstico: ' + storageMetaTxt);
+  }
   const v9Txt = await page.locator('#diag-v9-summary').innerText();
   if (!v9Txt.includes('Pronto para v9.0') || !v9Txt.includes('Jordan')) {
     throw new Error('Prontidão v9.0 inesperada no Diagnóstico: ' + v9Txt);
@@ -401,8 +430,10 @@ async function fecharFicha(page) {
   // Espera a recarga de verdade: sem isso a leitura logo abaixo às vezes pegava a página antiga
   await Promise.all([page.waitForEvent('load'), page.click('#perfil-tab-reload')]);
   if (await page.locator('#perfil-tab-banner').isVisible()) throw new Error('Banner de outra aba continuou após recarregar');
+  });
 
   // v9.0 Etapa 1: criar Tharion, alternar sem misturar Carteira/Lista e criar segunda mesa
+  await runStage('perfis', async () => {
   const lerStorage = () => page.evaluate(() => ({
     carteira: localStorage.getItem('forjador-carteira-v1'),
     lista: localStorage.getItem('forjador-lista-v1'),
@@ -513,8 +544,10 @@ async function fecharFicha(page) {
   if ((await qtdPerfis(abaLink)) !== antesLink + 1) throw new Error('Importar do link não criou o personagem');
   await abaLink.close();
   await page.reload();
+  });
 
   // v9.0 Etapa 3: Modo Sessão sobrevive ao recarregar, registra descanso e vai para o Diário
+  await runStage('sessao', async () => {
   await page.click('#forj-sessao-btn');
   const seloTxt = await page.textContent('#forj-sessao-selo');
   if (!/Sessão \d+ em andamento/.test(seloTxt)) throw new Error('Selo da sessão não apareceu: ' + seloTxt);
@@ -551,8 +584,10 @@ async function fecharFicha(page) {
   if (vazaDiario > 2) throw new Error(`Diário vaza ${vazaDiario}px em 390px`);
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.click('#diario-close');
+  });
 
   // v9.0 Etapa 4: Arsenal (estado, carga, venda), Planejador de Downtime e Orçamento
+  await runStage('arsenal', async () => {
   await abrirFicha(page);
   await page.evaluate(() => { document.getElementById('durabilidade-details').open = true; });
   await page.fill('#dur-item-nome', 'Martelo de Teste');
@@ -619,8 +654,10 @@ async function fecharFicha(page) {
   if (vazaPlan > 2) throw new Error(`Planejador vaza ${vazaPlan}px em 390px`);
   await page.click('#downtime-close');
   await page.setViewportSize({ width: 1280, height: 900 });
+  });
 
   // v9.0 Etapa 5: Ctrl+K, atalhos (?), Enciclopédia inteligente, Comparador A vs B e Cartão do Personagem
+  await runStage('paleta', async () => {
   await page.click('body');
   await page.keyboard.press('Control+k');
   await page.locator('#paleta-dialog[open]').waitFor();
@@ -666,8 +703,10 @@ async function fecharFicha(page) {
   if (vazaPaleta > 2) throw new Error(`Paleta vaza ${vazaPaleta}px em 390px`);
   await page.keyboard.press('Escape');
   await page.setViewportSize({ width: 1280, height: 900 });
+  });
 
   // Auditoria mobile 390px sem overflow horizontal nas 4 abas
+  await runStage('mobile', async () => {
   await page.setViewportSize({ width: 390, height: 844 });
   for (const tabId of ['#tab-forja', '#tab-arcano', '#tab-bombas', '#tab-herbalismo']) {
     await page.click(tabId);
@@ -683,11 +722,12 @@ async function fecharFicha(page) {
       throw new Error(`Overflow horizontal de ${overflow}px em 390px na aba ${tabId}: ${culprits.join(', ')}`);
     }
   }
+  });
 
   if (errors.length) {
     throw new Error('Erros no console/página: ' + errors.join(' | '));
   }
-  console.log('E2E OK — 16 fluxos (incluindo Diagnóstico, Ponto de Recuperação, Personagens e Mesas, Backup v4, Pacote da Mesa, link de personagem, Modo Sessão e Diário, Arsenal, Planejador e Orçamento, Ctrl+K, Comparador A vs B e Cartão do Personagem, troca de perfil em outra aba, 390px mobile e PWA offline) verificados com 0 erros.');
+  console.log(`E2E OK — ${rodados.length} blocos (${rodados.join(', ')}) verificados com 0 erros.`);
   await browser.close();
 })().catch((err) => {
   console.error(err);
