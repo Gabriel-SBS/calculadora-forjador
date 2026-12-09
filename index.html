@@ -4102,10 +4102,6 @@
       </button>
       <select id="perfil-sel" class="perfil-sel-nativo" tabindex="-1" aria-hidden="true"></select>
     </div>
-    <div class="forj-perfil-item forj-perfil-nome">
-      <label for="perfil-nome">Personagem</label>
-      <input id="perfil-nome" type="text" maxlength="60" placeholder="Ex.: Jordan" />
-    </div>
     <div class="forj-perfil-item">
       <label for="perfil-nivel">Nível</label>
       <input id="perfil-nivel" type="number" min="1" max="20" step="1" value="1" inputmode="numeric" />
@@ -12598,8 +12594,6 @@
         // O estado em memória salvaria o nome antigo por cima
         state.nomePersonagem = nome;
         saveState();
-        var campo = document.getElementById('perfil-nome');
-        if (campo) campo.value = nome;
       }
       var res = atualizarPerfilNoStorage(localStorage, p.id, { nome: nome });
       if (!res.ok) { showToast(res.erro); return; }
@@ -12909,15 +12903,6 @@
     perfilMenuBtn.addEventListener('pointerdown', atualizarMetaAtivo);
   }
 
-  var perfilNomeCampo = document.getElementById('perfil-nome');
-  if (perfilNomeCampo) {
-    var perfilNomeMetaTimer = null;
-    perfilNomeCampo.addEventListener('input', function () {
-      clearTimeout(perfilNomeMetaTimer);
-      // Depois do debounce de 200 ms do saveState
-      perfilNomeMetaTimer = setTimeout(atualizarMetaAtivo, 260);
-    });
-  }
   ['perfil-nivel', 'perfil-arquetipo'].forEach(function (id) {
     var c = document.getElementById(id);
     if (c) c.addEventListener('change', function () { setTimeout(atualizarMetaAtivo, 0); });
@@ -21507,23 +21492,10 @@
   var refAplicarBtn = document.getElementById('forj-aplicar-nivel-btn');
   var refTbodyEl = document.getElementById('forj-ref-tbody');
   var refBadgeEl = document.getElementById('forj-ref-badge');
-  var perfilNomeInput = document.getElementById('perfil-nome');
-
-  if (perfilNomeInput) {
-    var perfilNomeTimer = null;
-    perfilNomeInput.addEventListener('input', function () {
-      state.nomePersonagem = perfilNomeInput.value.slice(0, 60);
-      clearTimeout(perfilNomeTimer);
-      perfilNomeTimer = setTimeout(function () { saveState(); }, 200);
-    });
-  }
 
   function renderForjadorRef() {
     var nv = Math.max(1, Math.min(20, Math.floor(num(state.nivelForjador, 1))));
     state.nivelForjador = nv;
-    if (perfilNomeInput && document.activeElement !== perfilNomeInput) {
-      perfilNomeInput.value = typeof state.nomePersonagem === 'string' ? state.nomePersonagem : '';
-    }
     var linAtual = FORJADOR_NIVEIS[nv - 1] || FORJADOR_NIVEIS[0];
     if (refBadgeEl) refBadgeEl.textContent = 'Nv. ' + nv + ' · BP +' + linAtual.bp;
     if (typeof renderSintonizados === 'function') renderSintonizados();

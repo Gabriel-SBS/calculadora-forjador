@@ -395,8 +395,12 @@ async function fecharFicha(page) {
     });
     await page.reload();
   }
-  await page.fill('#perfil-nome', 'Jordan');
-  await page.waitForTimeout(260);
+  await page.selectOption('#perfil-sel', '__gerenciar');
+  await page.locator('#perfis-dialog[open]').waitFor();
+  await page.locator('#perfis-lista .perfis-card').first().getByRole('button', { name: 'Renomear' }).click();
+  await page.locator('#perfis-lista .perfis-confirma input').fill('Jordan');
+  await page.locator('#perfis-lista .perfis-confirma button[type="submit"]').click();
+  await page.click('#perfis-close');
   await page.click('#diag-open-btn');
   const storageMetaTxt = await page.locator('#diag-storage-meta').innerText();
   if (!/KB usados de 5\.120 KB/.test(storageMetaTxt)) {
@@ -458,7 +462,7 @@ async function fecharFicha(page) {
   if (noTharion.indice.perfilAtivoId === jordanId) throw new Error('Não trocou para o Tharion');
   if (noTharion.carteira === antes.carteira && antes.carteira) throw new Error('Tharion herdou a Carteira do Jordan');
   if (noTharion.lista === antes.lista && antes.lista && antes.lista !== '[]') throw new Error('Tharion herdou a Lista do Jordan');
-  if ((await page.inputValue('#perfil-nome')) !== 'Tharion') throw new Error('Campo Personagem não mostra Tharion');
+  if ((await page.textContent('#perfil-sel-nome')) !== 'Tharion') throw new Error('Placa do personagem não mostra Tharion');
   if (!(await page.title()).includes('Tharion')) throw new Error('Título da aba não mudou para Tharion');
 
   await Promise.all([page.waitForEvent('load'), page.selectOption('#perfil-sel', jordanId)]);

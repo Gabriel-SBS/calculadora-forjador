@@ -287,8 +287,6 @@
         // O estado em memória salvaria o nome antigo por cima
         state.nomePersonagem = nome;
         saveState();
-        var campo = document.getElementById('perfil-nome');
-        if (campo) campo.value = nome;
       }
       var res = atualizarPerfilNoStorage(localStorage, p.id, { nome: nome });
       if (!res.ok) { showToast(res.erro); return; }
@@ -598,15 +596,6 @@
     perfilMenuBtn.addEventListener('pointerdown', atualizarMetaAtivo);
   }
 
-  var perfilNomeCampo = document.getElementById('perfil-nome');
-  if (perfilNomeCampo) {
-    var perfilNomeMetaTimer = null;
-    perfilNomeCampo.addEventListener('input', function () {
-      clearTimeout(perfilNomeMetaTimer);
-      // Depois do debounce de 200 ms do saveState
-      perfilNomeMetaTimer = setTimeout(atualizarMetaAtivo, 260);
-    });
-  }
   ['perfil-nivel', 'perfil-arquetipo'].forEach(function (id) {
     var c = document.getElementById(id);
     if (c) c.addEventListener('change', function () { setTimeout(atualizarMetaAtivo, 0); });
