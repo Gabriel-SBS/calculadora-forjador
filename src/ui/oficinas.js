@@ -12,7 +12,7 @@
     },
     bombas: {
       title: 'Bombas e Munições',
-      sub: 'As 16 bombas e bombinhas (p. 216–220), munições com modificações (p. 160) e as 11 pólvoras do Guia.',
+      sub: 'As 18 bombas e bombinhas (p. 216–221), munições com modificações (p. 160) e as 11 pólvoras do Guia.',
       forjaLabel: 'Modo pólvora'
     },
     herbalismo: {

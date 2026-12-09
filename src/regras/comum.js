@@ -65,5 +65,6 @@
       if (fixo >= 3 && fixo <= 6) return fixo;
     }
     var nv = Math.max(1, Math.min(20, Math.floor(num(nivel, 1))));
+    if (nv >= 18) return 5;
     return (nv >= 10 || modoProgressao === false) ? 4 : 3;
   }

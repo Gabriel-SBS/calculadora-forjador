@@ -58,7 +58,7 @@ const ESTRUTURA_LEVE = app.MODS_DB.findIndex((m) => m[0] === 'Estrutura Leve');
 
 test('Catálogos têm as quantidades exatas do Guia de Xyleff Sualky', () => {
   assert.equal(app.MATERIALS_DB.length, 69);
-  assert.equal(app.BOMBAS_DB.length, 16);
+  assert.equal(app.BOMBAS_DB.length, 18);
   assert.equal(app.POLVORAS_BOMBA_DB.length, 11);
   assert.equal(app.HERBAL_DB.length, 23);
   assert.equal(app.RAMOS_DB.length, 8);
@@ -1942,4 +1942,40 @@ test('Estatísticas da Oficina v9.4: consolida sessões, ouro, Arsenal, estoques
   assert.equal(st.itensLista, 2);
   assert.equal(st.concluidosLista, 1);
   assert.equal(st.topMaterial, 'Aço');
+});
+
+test('Vistoria do livro v9.5.4: sintonização nv. 18 (5), Aprimoramento Meticuloso (4/5 itens/h), Peso Leve não acumula, forcaPesado e Material Vivo', () => {
+  assert.equal(app.getLimiteSintonizacao(18, true), 5);
+  assert.equal(app.getLimiteSintonizacao(10, true), 4);
+  assert.equal(app.getLimiteSintonizacao(9, true), 3);
+
+  const p11 = app.forjadorProgresso(11, 'geral');
+  assert.equal(p11.itensPorHoraManut, 4);
+  assert.ok(p11.aprimoramentos.some((a) => a.id === 'ca_11'));
+  const p15 = app.forjadorProgresso(15, 'geral');
+  assert.equal(p15.itensPorHoraManut, 5);
+  assert.ok(p15.aprimoramentos.some((a) => a.id === 'sinergia_maestria'));
+  const pArc7 = app.forjadorProgresso(7, 'arcano');
+  assert.ok(pArc7.aprimoramentos.some((a) => a.id === 'elemental_arcano'));
+  assert.ok(pArc7.aprimoramentos.some((a) => a.id === 'conjuracao_arcano'));
+
+  // Dois materiais leves (Mithral + Ébano) não acumulam ÷2 -> ÷4 (p. 177-197)
+  const peso2Leves = app.forjaPeso(estado({
+    equipNome: 'Espada Longa',
+    materials: [linhaMaterial('metal_mithral'), linhaMaterial('metal_ebano')]
+  }));
+  approx(peso2Leves.mult, 0.5);
+
+  // forcaPesado (+8h) entra em forjaTempo mesmo se s.peso estiver vazio
+  const tIron = app.forjaTempo(estado({
+    tipoItem: 'arma',
+    peso: '',
+    materials: [linhaMaterial('veg_iron_wood')]
+  }));
+  assert.equal(tIron.baseHoras, 96 + 8);
+
+  // Comparador zera conserto para Material Vivo
+  const matVivo = app.materialById('org_coral');
+  const compVivo = app.forjaMaterialUnico(estado({ pde: '50', modo: 'conserto' }), matVivo);
+  assert.equal(compVivo.final, 0);
 });
