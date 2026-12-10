@@ -40,11 +40,12 @@ A v9.0 trouxe muita coisa de uma vez. Este ciclo existe para lapidar esses recur
 - [x] **v9.5 — Modo embutido (`?embed=1`) e ponte `postMessage`**
   Protocolo `postMessage` (`bancada:pronto`, `bancada:tema`, `bancada:abrir-aba`, `bancada:pedir-resumo`) idêntico ao Cozinheiro para abrir o Forjador dentro do site da Bancada Multiversal.
 
-- [ ] **v9.6 — Integrações**
-  Ligar o que ainda está solto: sinal do Orçamento entrando na Carteira, vendas do Arsenal aparecendo no resumo da sessão, Diário no Cartão do personagem.
+- [x] **v9.6 — Modo Editor na Enciclopédia, Ficha de Efeitos no Arsenal e Guia visual**
+  Modo Editor do Catálogo por mesa (lápis em cada material da Enciclopédia, sem mudar o nome do livro), Ficha de Efeitos de até 25 mil caracteres nos cards do Arsenal, Caderno com barra de formatação e botão Guia com tutorial em prints.
+  - [x] **v9.6.1 (patch)** — Economia da campanha aceita qualquer valor de 0,5× a 2×, para a ponte com o Cozinheiro não arredondar 1,2× para 1×. Cache `forjador-v9-6-1`.
 
-- [ ] **v9.7 — Qualidade de vida na mesa**
-  Mais comandos na paleta `Ctrl+K` e menos cliques nos fluxos que mais se repetem durante a sessão.
+- [ ] **v9.7 — Integrações e qualidade de vida na mesa**
+  O que estava previsto para a v9.6 e ficou para depois: sinal do Orçamento entrando na Carteira, vendas do Arsenal aparecendo no resumo da sessão, Diário no Cartão do personagem. Junto, mais comandos na paleta `Ctrl+K` e menos cliques nos fluxos que mais se repetem durante a sessão.
 
 ### Bloco 3: Conteúdo novo e preparação
 

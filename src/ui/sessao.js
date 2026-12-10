@@ -910,7 +910,17 @@
     if (rcHorasEl) rcHorasEl.value = String(rc.horasDia);
     if (rcArtesaoEl) rcArtesaoEl.value = String(rc.artesaoDesconto);
     if (rcTbCustoEl) rcTbCustoEl.value = String(rc.trabalhoBracalCusto);
-    if (rcEcoMultEl) rcEcoMultEl.value = String(rc.economiaMult);
+    if (rcEcoMultEl) {
+      // Valor fora das 4 opções (ex.: 1,2× vindo do Cozinheiro pela ponte) ganha opção própria
+      var ecoVal = String(rc.economiaMult);
+      if (!Array.prototype.some.call(rcEcoMultEl.options, function (o) { return o.value === ecoVal; })) {
+        var opt = document.createElement('option');
+        opt.value = ecoVal;
+        opt.textContent = ecoVal.replace('.', ',') + '× (personalizado)';
+        rcEcoMultEl.appendChild(opt);
+      }
+      rcEcoMultEl.value = ecoVal;
+    }
     if (rcSintLimEl) rcSintLimEl.value = String(rc.sintonizacaoLimite);
     if (rcBadgeTopEl) rcBadgeTopEl.hidden = !ativo;
     if (rcCountEl) {

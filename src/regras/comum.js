@@ -22,8 +22,9 @@
     base.artesaoDesconto = Math.max(0, Math.min(50, desc));
     var tb = Math.round(num(obj.trabalhoBracalCusto, 25));
     base.trabalhoBracalCusto = Math.max(0, Math.min(500, tb));
+    // Mesma faixa do Cozinheiro (0,5× a 2×, passo de 0,05) para a ponte não arredondar valores
     var em = num(obj.economiaMult, 1);
-    if ([0.5, 1, 1.5, 2].indexOf(em) !== -1) base.economiaMult = em;
+    if (em >= 0.5 && em <= 2) base.economiaMult = Math.round(em * 20) / 20;
     var sint = String(obj.sintonizacaoLimite != null ? obj.sintonizacaoLimite : 'padrao');
     if (['padrao', '3', '4', '5', '6'].indexOf(sint) !== -1) base.sintonizacaoLimite = sint;
     return base;
@@ -55,7 +56,7 @@
 
   function getEconomiaMult(rc) {
     var r = rc || REGRAS_CASA;
-    return r && [0.5, 1, 1.5, 2].indexOf(r.economiaMult) !== -1 ? r.economiaMult : 1;
+    return r && typeof r.economiaMult === 'number' && r.economiaMult >= 0.5 && r.economiaMult <= 2 ? r.economiaMult : 1;
   }
 
   function getLimiteSintonizacao(nivel, modoProgressao, rc) {

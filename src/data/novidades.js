@@ -1,9 +1,16 @@
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v9.6';
+  var NOVIDADES_VERSAO = 'v9.6.1';
 
   var NOVIDADES = [
+    {
+      versao: 'v9.6.1',
+      titulo: 'Ponte com o Cozinheiro sem perder a Economia da campanha',
+      alterado: [
+        'A Economia da campanha agora aceita qualquer valor de 0,5× a 2× (antes só 0,5, 1, 1,5 e 2). Um 1,2× vindo do Cozinheiro pela ponte chega como 1,2× em vez de virar 1×, e aparece no seletor como personalizado.',        'Cache offline atualizado para forjador-v9-6-1.'
+      ]
+    },
     {
       versao: 'v9.6',
       titulo: 'Modo Editor na Enciclopédia, Ficha de Efeitos no Arsenal e Guia visual',
