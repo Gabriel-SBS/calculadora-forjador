@@ -6,13 +6,12 @@
   var NOVIDADES = [
     {
       versao: 'v9.6',
-      titulo: 'Modo Editor do Catálogo por mesa',
+      titulo: 'Modo Editor na Enciclopédia, Ficha de Efeitos no Arsenal e Guia visual',
       novo: [
-        'Modo Editor dentro de Personagens e Mesas (aba Mesas) e na paleta Ctrl+K: ajuste multiplicador, preço, peso, dureza, CD ou acrescente vantagens, desvantagens e efeitos extras em qualquer material, equipamento, bomba ou receita de herbalismo do livro, sem alterar o nome.',
-        'Restaurar padrão do livro em um clique (por item ou tudo de uma vez), sempre com Desfazer. Cada mesa guarda as próprias edições e tudo entra no Backup .json e no Pacote da Mesa.',
-        'Caderno da Oficina com barra de formatação (negrito, itálico, tachado, código, títulos, listas com tópicos/numeradas, citações, divisor e quebra de linha), Enter inteligente em listas, atalhos Ctrl+B/Ctrl+I e botão Visualizar.',
-        'Ficha de Efeitos nos cards do Arsenal: botão Efeitos / Ver efeitos abre uma janela dedicada com até 25.000 caracteres, títulos (# e ##), negrito, itálico, tópicos, quebras de linha e modo leitura formatada para itens longos de campanha.',
-        'Botão Guia no topo (e no Ctrl+K): tutorial visual com prints mostrando onde encontrar Mesas, Modo Editor, Arsenal, Caderno formatado, Diário e atalhos, com botão "Abrir agora" em cada passo.'
+        'Modo Editor por mesa: ligue na aba Mesas (dentro de Personagens e Mesas) para liberar um ícone de lápis em cada material da Enciclopédia. Dá para ajustar multiplicador, preço, dureza, CD ou acrescentar vantagens e desvantagens sem mudar o nome do livro, e restaurar ao padrão em um clique.',
+        'Ficha de Efeitos nos cards do Arsenal: botão Efeitos / Ver efeitos com até 25 mil caracteres, títulos (# e ##), negrito, itálico, tópicos e modo leitura para itens longos de campanha.',
+        'Caderno da Oficina com barra de formatação (negrito, itálico, títulos, listas, citações e quebra de linha), Enter automático em listas, Ctrl+B/Ctrl+I e botão Visualizar.',
+        'Botão Guia no topo (e no Ctrl+K): tutorial com prints mostrando onde fica cada recurso e um botão para ir direto até ele.'
       ],
       alterado: [
         'Cache offline atualizado para forjador-v9-6.'
