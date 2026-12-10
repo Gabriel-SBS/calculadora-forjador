@@ -851,28 +851,44 @@ async function fecharFicha(page) {
   await embedPage.close();
   });
 
-  // v9.6: Modo Editor do Catálogo (editar preço/vantagem/desvantagem sem mudar nome e restaurar padrão do livro)
+  // v9.6: Modo Editor do Catálogo (toggle na Mesa -> lápis na Enciclopédia -> modal polido -> restaurar livro)
   await runStage('editor', async () => {
   await page.selectOption('#perfil-sel', '__gerenciar');
   await page.locator('#perfis-dialog[open]').waitFor();
   await page.click('#perfis-aba-mesas');
   await page.locator('#editor-catalogo-details > summary').click();
-  await page.selectOption('#ed-cat-sel', 'materiais');
-  await page.selectOption('#ed-item-sel', 'metal_mithral');
+  // Liga o Modo Editor na aba Mesas
+  await page.click('#ed-mode-switch');
+  const pillTxt = await page.textContent('#ed-mode-pill');
+  if (pillTxt !== 'Ativo') throw new Error('Toggle do Modo Editor não ativou: ' + pillTxt);
+  // Abre a Enciclopédia direto pelo botão
+  await page.click('#ed-open-enc-btn');
+  await page.locator('#enciclo-dialog[open]').waitFor();
+  const bannerVis = await page.locator('#enc-editor-banner').isVisible();
+  if (!bannerVis) throw new Error('Banner do Modo Editor não apareceu na Enciclopédia');
+  await page.locator('#enc-grid .enc-card', { hasText: 'Mithral' }).locator('.ed-pencil-btn').click();
+  await page.locator('#editor-item-dialog[open]').waitFor();
   await page.fill('#ed-mat-mult', '250');
   await page.fill('#ed-mat-vant', 'Brilha perto de fadas');
   await page.fill('#ed-mat-desv', 'Atrai dragões');
   await page.click('#ed-save-btn');
-  const edBadge = await page.textContent('#ed-count-badge');
-  if (edBadge !== '1 editado') throw new Error('Badge do Modo Editor inesperada: ' + edBadge);
-  const edListTxt = await page.locator('#ed-list').innerText();
-  if (!edListTxt.includes('Mithral') || !edListTxt.includes('×250')) {
-    throw new Error('Lista do Modo Editor não mostrou Mithral editado: ' + edListTxt);
+  await page.waitForFunction(() => !document.getElementById('editor-item-dialog').open);
+  const mithralCardTxt = await page.locator('#enc-grid .enc-card', { hasText: 'Mithral' }).innerText();
+  if (!mithralCardTxt.includes('×250') || !/editado/i.test(mithralCardTxt) || !mithralCardTxt.includes('Brilha perto de fadas')) {
+    throw new Error('Enciclopédia não refletiu edição em Mithral: ' + mithralCardTxt);
   }
-  await page.locator('#ed-list button:has-text("Restaurar livro")').first().click();
-  const edBadgeRest = await page.textContent('#ed-count-badge');
-  if (edBadgeRest !== 'padrão do Guia') throw new Error('Restaurar padrão do livro falhou: ' + edBadgeRest);
-  await page.click('#perfis-close');
+  // Restaura ao padrão do livro pelo próprio modal polido
+  await page.locator('#enc-grid .enc-card', { hasText: 'Mithral' }).locator('.ed-pencil-btn').click();
+  await page.locator('#editor-item-dialog[open]').waitFor();
+  await page.click('#ed-reset-item-btn');
+  await page.waitForFunction(() => !document.getElementById('editor-item-dialog').open);
+  const mithralRestTxt = await page.locator('#enc-grid .enc-card', { hasText: 'Mithral' }).innerText();
+  if (!mithralRestTxt.includes('×175')) throw new Error('Restaurar padrão do livro falhou: ' + mithralRestTxt);
+  // Desliga Modo Editor pelo banner
+  await page.click('#enc-editor-off-btn');
+  const pencilAfterOff = await page.locator('#enc-grid .ed-pencil-btn').count();
+  if (pencilAfterOff !== 0) throw new Error('Lápis continuou aparecendo após desligar Modo Editor');
+  await page.keyboard.press('Escape');
   });
 
   // v9.6: Caderno formatado (barra B/I/lista, Enter inteligente em tópicos e Visualizar/Editar)

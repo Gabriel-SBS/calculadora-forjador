@@ -55,6 +55,7 @@
     { key: 'forjador-modo-forja', label: 'Animação de partículas' },
     { key: 'forjador-ultimo-backup-v1', label: 'Data do último backup' },
     { key: 'forjador-novidades-visto', label: 'Versão vista em Novidades' },
+    { key: 'forjador-editor-ativo-v1', label: 'Modo Editor na Enciclopédia' },
     { key: INDICE_PERFIS_KEY, label: 'Índice de Perfis e Mesas' },
     { key: TROCA_LOCK_KEY, label: 'Marcador de troca segura' },
     { key: LIXEIRA_PERFIL_KEY, label: 'Último personagem excluído' },

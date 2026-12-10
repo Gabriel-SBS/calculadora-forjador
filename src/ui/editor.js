@@ -1,289 +1,417 @@
-  // v9.6: UI do Modo Editor do Catálogo (dentro de Personagens e Mesas -> aba Mesas)
-  (function initEditorCatalogo() {
-    try {
-      var rawEd = localStorage.getItem(EDITOR_OVERRIDES_KEY);
-      if (rawEd) EDITOR_OVERRIDES = sanitizarEditorOverrides(JSON.parse(rawEd));
-    } catch (e) { EDITOR_OVERRIDES = editorOverridesVazio(); }
+  // UI do Modo Editor do Catálogo (toggle na aba Mesas + lápis na Enciclopédia + modal polido de edição)
+  var EDITOR_ATIVO_KEY = 'forjador-editor-ativo-v1';
+  var modoEditorAtivo = false;
+  try {
+    modoEditorAtivo = localStorage.getItem(EDITOR_ATIVO_KEY) === '1';
+  } catch (e) {}
 
-    var catSel = document.getElementById('ed-cat-sel');
-    var itemSel = document.getElementById('ed-item-sel');
-    var countEl = document.getElementById('ed-count-badge');
-    var hintEl = document.getElementById('ed-orig-hint');
-    var fieldsMat = document.getElementById('ed-fields-mat');
-    var fieldsEquip = document.getElementById('ed-fields-equip');
-    var fieldsBomba = document.getElementById('ed-fields-bomba');
-    var fieldsHerbal = document.getElementById('ed-fields-herbal');
+  function isModoEditorAtivo() {
+    return !!modoEditorAtivo;
+  }
 
-    var matMultIn = document.getElementById('ed-mat-mult');
-    var matDurSel = document.getElementById('ed-mat-dur');
-    var matModIn = document.getElementById('ed-mat-mod');
-    var matVantIn = document.getElementById('ed-mat-vant');
-    var matDesvIn = document.getElementById('ed-mat-desv');
+  var edModeSwitch = document.getElementById('ed-mode-switch');
+  var edModePill = document.getElementById('ed-mode-pill');
+  var edOpenEncBtn = document.getElementById('ed-open-enc-btn');
+  var edEncBanner = document.getElementById('enc-editor-banner');
+  var edEncOffBtn = document.getElementById('enc-editor-off-btn');
 
-    var eqPdeIn = document.getElementById('ed-eq-pde');
-    var eqPesoIn = document.getElementById('ed-eq-peso');
+  var edCatSel = document.getElementById('ed-cat-sel');
+  var edItemSel = document.getElementById('ed-item-sel');
+  var edOpenItemBtn = document.getElementById('ed-open-item-btn');
+  var edBadgeEl = document.getElementById('ed-count-badge');
+  var edListEl = document.getElementById('ed-list');
+  var edResetAllBtn = document.getElementById('ed-reset-all-btn');
 
-    var bmPrecoIn = document.getElementById('ed-bm-preco');
-    var bmCdIn = document.getElementById('ed-bm-cd');
-    var bmEfeitoIn = document.getElementById('ed-bm-efeito');
+  // Modal polido de edição do item
+  var edDlg = document.getElementById('editor-item-dialog');
+  var edDlgClose = document.getElementById('ed-dlg-close');
+  var edDlgCancel = document.getElementById('ed-dlg-cancel-btn');
+  var edDlgCat = document.getElementById('ed-dlg-cat');
+  var edDlgEditedPill = document.getElementById('ed-dlg-edited-pill');
+  var edDlgName = document.getElementById('ed-dlg-name');
+  var edOrigHint = document.getElementById('ed-orig-hint');
+  var edSaveBtn = document.getElementById('ed-save-btn');
+  var edResetItemBtn = document.getElementById('ed-reset-item-btn');
 
-    var hbPrecoIn = document.getElementById('ed-hb-preco');
-    var hbEfeitoIn = document.getElementById('ed-hb-efeito');
+  var edFieldsMat = document.getElementById('ed-fields-mat');
+  var edFieldsEquip = document.getElementById('ed-fields-equip');
+  var edFieldsBomba = document.getElementById('ed-fields-bomba');
+  var edFieldsHerbal = document.getElementById('ed-fields-herbal');
 
-    var saveBtn = document.getElementById('ed-save-btn');
-    var resetItemBtn = document.getElementById('ed-reset-item-btn');
-    var resetAllBtn = document.getElementById('ed-reset-all-btn');
-    var listEl = document.getElementById('ed-list');
+  var edMatMult = document.getElementById('ed-mat-mult');
+  var edMatDur = document.getElementById('ed-mat-dur');
+  var edMatMod = document.getElementById('ed-mat-mod');
+  var edMatVant = document.getElementById('ed-mat-vant');
+  var edMatDesv = document.getElementById('ed-mat-desv');
+  var edEqPde = document.getElementById('ed-eq-pde');
+  var edEqPeso = document.getElementById('ed-eq-peso');
+  var edBmPreco = document.getElementById('ed-bm-preco');
+  var edBmCd = document.getElementById('ed-bm-cd');
+  var edBmEfeito = document.getElementById('ed-bm-efeito');
+  var edHbPreco = document.getElementById('ed-hb-preco');
+  var edHbEfeito = document.getElementById('ed-hb-efeito');
 
-    function salvarEditorStorage() {
-      safeStorageSet(EDITOR_OVERRIDES_KEY, JSON.stringify(EDITOR_OVERRIDES));
+  var edModalCat = 'materiais';
+  var edModalChave = '';
+
+  function _edCatalogoOriginal(cat) {
+    if (cat === 'materiais') return typeof MATERIALS_DB !== 'undefined' ? MATERIALS_DB : [];
+    if (cat === 'equips') return typeof EQUIP_DB !== 'undefined' ? EQUIP_DB : [];
+    if (cat === 'bombas') return typeof BOMBAS_DB !== 'undefined' ? BOMBAS_DB : [];
+    if (cat === 'herbal') return typeof HERBAL_DB !== 'undefined' ? HERBAL_DB : [];
+    return [];
+  }
+
+  function _edChaveItem(cat, item) {
+    return cat === 'equips' ? item.nome : item.id;
+  }
+
+  function _edBuscarOriginal(cat, chave) {
+    var lista = _edCatalogoOriginal(cat);
+    for (var i = 0; i < lista.length; i++) {
+      if (_edChaveItem(cat, lista[i]) === chave) return lista[i];
     }
+    return null;
+  }
 
-    function aplicarMudancasEditorNaTela() {
-      if (typeof render === 'function') render();
-      if (typeof renderBombas === 'function') renderBombas();
-      if (typeof renderHerbal === 'function') renderHerbal();
-      if (typeof renderEnciclopedia === 'function' && document.getElementById('enciclo-dialog') && document.getElementById('enciclo-dialog').open) {
-        renderEnciclopedia();
-      }
-      renderEditorUI();
+  function _edCatLabel(cat) {
+    return cat === 'materiais' ? 'Material' : (cat === 'equips' ? 'Equipamento' : (cat === 'bombas' ? 'Bomba' : 'Herbalismo'));
+  }
+
+  function saveEditorOverrides() {
+    safeStorageSet(EDITOR_OVERRIDES_KEY, JSON.stringify(EDITOR_OVERRIDES));
+  }
+
+  function sincronizarToggleModoEditor() {
+    var on = isModoEditorAtivo();
+    if (edModeSwitch) {
+      edModeSwitch.setAttribute('aria-checked', on ? 'true' : 'false');
+      edModeSwitch.classList.toggle('is-on', on);
     }
+    if (edModePill) {
+      edModePill.textContent = on ? 'Ativo' : 'Desligado';
+      edModePill.classList.toggle('is-on', on);
+    }
+    if (edEncBanner) edEncBanner.hidden = !on;
+  }
 
-    function popularItensCategoria() {
-      if (!catSel || !itemSel) return;
-      var cat = catSel.value || 'materiais';
-      var prev = itemSel.value;
-      itemSel.innerHTML = '';
-      var arr = [];
+  function setModoEditorAtivo(on, silencioso) {
+    modoEditorAtivo = !!on;
+    safeStorageSet(EDITOR_ATIVO_KEY, modoEditorAtivo ? '1' : '0');
+    sincronizarToggleModoEditor();
+    if (typeof renderEnciclopedia === 'function') renderEnciclopedia();
+    if (!silencioso) {
+      showToast(modoEditorAtivo
+        ? 'Modo Editor ligado: clique no lápis em qualquer item da Enciclopédia para editar.'
+        : 'Modo Editor desligado (as edições já salvas nesta mesa continuam valendo).');
+    }
+  }
+
+  function _reaplicarTudoAposEditor() {
+    saveEditorOverrides();
+    if (typeof update === 'function') update();
+    if (typeof renderEnciclopedia === 'function') renderEnciclopedia();
+    if (typeof renderComparador === 'function') renderComparador();
+    if (typeof renderBombas === 'function') renderBombas();
+    if (typeof renderHerbalismo === 'function') renderHerbalismo();
+    renderEditorUI();
+  }
+
+  function _preencherItensSelect() {
+    if (!edCatSel || !edItemSel) return;
+    var cat = edCatSel.value || 'materiais';
+    var lista = _edCatalogoOriginal(cat);
+    var ovCat = (EDITOR_OVERRIDES && EDITOR_OVERRIDES[cat]) || {};
+    var prev = edItemSel.value;
+    edItemSel.innerHTML = '';
+    lista.forEach(function (it) {
+      var ch = _edChaveItem(cat, it);
+      var opt = document.createElement('option');
+      opt.value = ch;
+      var suf = ovCat[ch] ? ' · editado' : '';
+      if (cat === 'materiais') opt.textContent = it.nome + ' (Tier ' + it.tier + ' · ×' + it.mult + ')' + suf;
+      else if (cat === 'equips') opt.textContent = it.nome + ' (' + it.pde + ' PO)' + suf;
+      else opt.textContent = it.nome + ' (' + it.preco + ' PO)' + suf;
+      edItemSel.appendChild(opt);
+    });
+    if (prev && Array.prototype.some.call(edItemSel.options, function (o) { return o.value === prev; })) {
+      edItemSel.value = prev;
+    }
+  }
+
+  function abrirModalEditorItem(cat, chave) {
+    if (!edDlg) return;
+    var orig = _edBuscarOriginal(cat, chave);
+    if (!orig) { showToast('Item não encontrado no catálogo do Guia.'); return; }
+    edModalCat = cat;
+    edModalChave = chave;
+    var ov = (EDITOR_OVERRIDES[cat] && EDITOR_OVERRIDES[cat][chave]) || null;
+
+    if (edDlgCat) edDlgCat.textContent = _edCatLabel(cat);
+    if (edDlgName) edDlgName.textContent = orig.nome;
+    if (edDlgEditedPill) edDlgEditedPill.hidden = !ov;
+    if (edResetItemBtn) edResetItemBtn.hidden = !ov;
+
+    if (edFieldsMat) edFieldsMat.hidden = cat !== 'materiais';
+    if (edFieldsEquip) edFieldsEquip.hidden = cat !== 'equips';
+    if (edFieldsBomba) edFieldsBomba.hidden = cat !== 'bombas';
+    if (edFieldsHerbal) edFieldsHerbal.hidden = cat !== 'herbal';
+
+    if (edOrigHint) {
       if (cat === 'materiais') {
-        arr = MATERIALS_DB.map(function (m) { return { id: m.id, label: m.nome + ' (Tier ' + m.tier + ' · ×' + m.mult + ')' + (EDITOR_OVERRIDES.materiais[m.id] ? ' [Editado]' : '') }; });
+        edOrigHint.innerHTML = '<strong>Padrão do Guia:</strong> Tier ' + orig.tier + ' · Multiplicador ×' + orig.mult + ' · Dureza ' + orig.dureza + ' · Modificador ' + orig.mod;
       } else if (cat === 'equips') {
-        arr = EQUIP_DB.map(function (e) { return { id: e.nome, label: e.nome + ' (' + e.pde + ' PO)' + (EDITOR_OVERRIDES.equips[e.nome] ? ' [Editado]' : '') }; });
+        edOrigHint.innerHTML = '<strong>Padrão do Guia:</strong> PDE ' + orig.pde + ' PO · Peso ' + (orig.pesoKg || 0) + ' kg';
       } else if (cat === 'bombas') {
-        arr = BOMBAS_DB.map(function (b) { return { id: b.id, label: b.nome + ' (' + b.preco + ' PO)' + (EDITOR_OVERRIDES.bombas[b.id] ? ' [Editado]' : '') }; });
-      } else if (cat === 'herbal') {
-        arr = HERBAL_DB.map(function (h) { return { id: h.id, label: h.nome + ' (' + h.preco + ' PO)' + (EDITOR_OVERRIDES.herbal[h.id] ? ' [Editado]' : '') }; });
-      }
-      arr.forEach(function (it) {
-        var o = document.createElement('option');
-        o.value = it.id;
-        o.textContent = it.label;
-        itemSel.appendChild(o);
-      });
-      if (prev && arr.some(function (x) { return x.id === prev; })) itemSel.value = prev;
-      preencherCamposItem();
-    }
-
-    function preencherCamposItem() {
-      if (!catSel || !itemSel) return;
-      var cat = catSel.value || 'materiais';
-      var id = itemSel.value;
-      if (fieldsMat) fieldsMat.hidden = cat !== 'materiais';
-      if (fieldsEquip) fieldsEquip.hidden = cat !== 'equips';
-      if (fieldsBomba) fieldsBomba.hidden = cat !== 'bombas';
-      if (fieldsHerbal) fieldsHerbal.hidden = cat !== 'herbal';
-
-      var ov = (EDITOR_OVERRIDES[cat] && EDITOR_OVERRIDES[cat][id]) || null;
-      if (resetItemBtn) resetItemBtn.hidden = !ov;
-
-      if (cat === 'materiais') {
-        var origM = MATERIALS_DB.filter(function (m) { return m.id === id; })[0];
-        if (hintEl && origM) hintEl.textContent = 'Padrão do Guia: ×' + origM.mult + ' · Dureza ' + origM.dureza + ' · Mod ' + origM.mod + ' (o nome "' + origM.nome + '" não muda).';
-        if (matMultIn) matMultIn.value = ov && ov.mult !== undefined ? String(ov.mult) : '';
-        if (matDurSel) matDurSel.value = (ov && ov.dureza) || '';
-        if (matModIn) matModIn.value = (ov && ov.mod) || '';
-        if (matVantIn) matVantIn.value = (ov && ov.vantExtra) || '';
-        if (matDesvIn) matDesvIn.value = (ov && ov.desvExtra) || '';
-      } else if (cat === 'equips') {
-        var origE = EQUIP_DB.filter(function (e) { return e.nome === id; })[0];
-        if (hintEl && origE) hintEl.textContent = 'Padrão do Guia: PDE ' + origE.pde + ' PO · Peso ' + (origE.pesoKg != null ? origE.pesoKg + ' kg' : '—') + ' (o nome "' + origE.nome + '" não muda).';
-        if (eqPdeIn) eqPdeIn.value = ov && ov.pde !== undefined ? String(ov.pde) : '';
-        if (eqPesoIn) eqPesoIn.value = ov && ov.pesoKg !== undefined ? String(ov.pesoKg) : '';
-      } else if (cat === 'bombas') {
-        var origB = BOMBAS_DB.filter(function (b) { return b.id === id; })[0];
-        if (hintEl && origB) hintEl.textContent = 'Padrão do Guia: ' + origB.preco + ' PO · CD Fab. ' + origB.cd + ' (o nome "' + origB.nome + '" não muda).';
-        if (bmPrecoIn) bmPrecoIn.value = ov && ov.preco !== undefined ? String(ov.preco) : '';
-        if (bmCdIn) bmCdIn.value = ov && ov.cd !== undefined ? String(ov.cd) : '';
-        if (bmEfeitoIn) bmEfeitoIn.value = (ov && ov.efeitoExtra) || '';
-      } else if (cat === 'herbal') {
-        var origH = HERBAL_DB.filter(function (h) { return h.id === id; })[0];
-        if (hintEl && origH) hintEl.textContent = 'Padrão do Guia: ' + origH.preco + ' PO (o nome "' + origH.nome + '" não muda).';
-        if (hbPrecoIn) hbPrecoIn.value = ov && ov.preco !== undefined ? String(ov.preco) : '';
-        if (hbEfeitoIn) hbEfeitoIn.value = (ov && ov.efeitoExtra) || '';
+        edOrigHint.innerHTML = '<strong>Padrão do Guia:</strong> Preço ' + orig.preco + ' PO · CD ' + orig.cd + ' · Duração/Efeito padrão do livro';
+      } else {
+        edOrigHint.innerHTML = '<strong>Padrão do Guia:</strong> Preço ' + orig.preco + ' PO · Efeito padrão do livro';
       }
     }
 
-    function renderEditorUI() {
-      var total = contarEdicoesEditor(EDITOR_OVERRIDES);
-      if (countEl) countEl.textContent = total === 0 ? 'padrão do Guia' : (total + (total === 1 ? ' editado' : ' editados'));
-      if (resetAllBtn) resetAllBtn.hidden = total === 0;
-      popularItensCategoria();
+    if (cat === 'materiais') {
+      if (edMatMult) { edMatMult.value = ov && ov.mult !== undefined ? String(ov.mult) : ''; edMatMult.placeholder = 'Manter ×' + orig.mult; }
+      if (edMatDur) edMatDur.value = ov && ov.dureza ? ov.dureza : '';
+      if (edMatMod) { edMatMod.value = ov && ov.mod ? ov.mod : ''; edMatMod.placeholder = 'Manter ' + orig.mod; }
+      if (edMatVant) edMatVant.value = ov && ov.vantExtra ? ov.vantExtra : '';
+      if (edMatDesv) edMatDesv.value = ov && ov.desvExtra ? ov.desvExtra : '';
+    } else if (cat === 'equips') {
+      if (edEqPde) { edEqPde.value = ov && ov.pde !== undefined ? String(ov.pde) : ''; edEqPde.placeholder = 'Manter ' + orig.pde + ' PO'; }
+      if (edEqPeso) { edEqPeso.value = ov && ov.pesoKg !== undefined ? String(ov.pesoKg) : ''; edEqPeso.placeholder = 'Manter ' + (orig.pesoKg || 0) + ' kg'; }
+    } else if (cat === 'bombas') {
+      if (edBmPreco) { edBmPreco.value = ov && ov.preco !== undefined ? String(ov.preco) : ''; edBmPreco.placeholder = 'Manter ' + orig.preco + ' PO'; }
+      if (edBmCd) { edBmCd.value = ov && ov.cd !== undefined ? String(ov.cd) : ''; edBmCd.placeholder = 'Manter CD ' + orig.cd; }
+      if (edBmEfeito) edBmEfeito.value = ov && ov.efeitoExtra ? ov.efeitoExtra : '';
+    } else if (cat === 'herbal') {
+      if (edHbPreco) { edHbPreco.value = ov && ov.preco !== undefined ? String(ov.preco) : ''; edHbPreco.placeholder = 'Manter ' + orig.preco + ' PO'; }
+      if (edHbEfeito) edHbEfeito.value = ov && ov.efeitoExtra ? ov.efeitoExtra : '';
+    }
 
-      if (!listEl) return;
-      listEl.innerHTML = '';
-      var entradas = [];
-      Object.keys(EDITOR_OVERRIDES.materiais).forEach(function (id) {
-        var m = MATERIALS_DB.filter(function (x) { return x.id === id; })[0];
-        entradas.push({ cat: 'materiais', catLabel: 'Material', id: id, nome: m ? m.nome : id, ov: EDITOR_OVERRIDES.materiais[id] });
-      });
-      Object.keys(EDITOR_OVERRIDES.equips).forEach(function (nome) {
-        entradas.push({ cat: 'equips', catLabel: 'Equipamento', id: nome, nome: nome, ov: EDITOR_OVERRIDES.equips[nome] });
-      });
-      Object.keys(EDITOR_OVERRIDES.bombas).forEach(function (id) {
-        var b = BOMBAS_DB.filter(function (x) { return x.id === id; })[0];
-        entradas.push({ cat: 'bombas', catLabel: 'Bomba', id: id, nome: b ? b.nome : id, ov: EDITOR_OVERRIDES.bombas[id] });
-      });
-      Object.keys(EDITOR_OVERRIDES.herbal).forEach(function (id) {
-        var h = HERBAL_DB.filter(function (x) { return x.id === id; })[0];
-        entradas.push({ cat: 'herbal', catLabel: 'Herbalismo', id: id, nome: h ? h.nome : id, ov: EDITOR_OVERRIDES.herbal[id] });
-      });
+    if (!edDlg.open) edDlg.showModal();
+  }
 
-      if (!entradas.length) {
-        var p = document.createElement('p');
-        p.className = 'mao-obra-note';
-        p.textContent = 'Nenhum item oficial editado nesta mesa.';
-        listEl.appendChild(p);
-        return;
-      }
+  function fecharModalEditorItem() {
+    if (edDlg && edDlg.open) edDlg.close();
+  }
 
-      entradas.forEach(function (ent) {
+  function _resumoOverride(cat, ov) {
+    var p = [];
+    if (cat === 'materiais') {
+      if (ov.mult !== undefined) p.push('×' + ov.mult);
+      if (ov.dureza) p.push('Dureza ' + ov.dureza);
+      if (ov.mod) p.push('Mod ' + ov.mod);
+      if (ov.vantExtra) p.push('+ ' + ov.vantExtra);
+      if (ov.desvExtra) p.push('− ' + ov.desvExtra);
+    } else if (cat === 'equips') {
+      if (ov.pde !== undefined) p.push('PDE ' + ov.pde + ' PO');
+      if (ov.pesoKg !== undefined) p.push(ov.pesoKg + ' kg');
+    } else if (cat === 'bombas') {
+      if (ov.preco !== undefined) p.push(ov.preco + ' PO');
+      if (ov.cd !== undefined) p.push('CD ' + ov.cd);
+      if (ov.efeitoExtra) p.push('+ ' + ov.efeitoExtra);
+    } else if (cat === 'herbal') {
+      if (ov.preco !== undefined) p.push(ov.preco + ' PO');
+      if (ov.efeitoExtra) p.push('+ ' + ov.efeitoExtra);
+    }
+    return p.join(' · ');
+  }
+
+  function renderEditorUI() {
+    sincronizarToggleModoEditor();
+    var total = contarEdicoesEditor(EDITOR_OVERRIDES);
+    if (edBadgeEl) {
+      edBadgeEl.textContent = total ? (total + (total === 1 ? ' editado' : ' editados')) : 'padrão do Guia';
+    }
+    if (edResetAllBtn) edResetAllBtn.hidden = total === 0;
+    _preencherItensSelect();
+    if (!edListEl) return;
+    edListEl.innerHTML = '';
+    if (!total) {
+      var p0 = document.createElement('p');
+      p0.className = 'mao-obra-note';
+      p0.textContent = 'Nenhum item oficial editado nesta mesa.';
+      edListEl.appendChild(p0);
+      return;
+    }
+    ['materiais', 'equips', 'bombas', 'herbal'].forEach(function (cat) {
+      var mapa = EDITOR_OVERRIDES[cat] || {};
+      Object.keys(mapa).forEach(function (chave) {
+        var ov = mapa[chave];
+        var orig = _edBuscarOriginal(cat, chave);
         var card = document.createElement('div');
         card.className = 'forj-card';
-        var info = document.createElement('div');
-        info.className = 'forj-card-info';
-        var tit = document.createElement('strong');
-        tit.textContent = ent.nome + ' ';
+        var head = document.createElement('div');
+        head.className = 'forj-card-head';
+        var title = document.createElement('span');
+        title.className = 'forj-card-title';
+        title.textContent = (orig ? orig.nome : chave) + ' ';
         var tag = document.createElement('span');
         tag.className = 'forj-card-meta';
-        tag.textContent = '(' + ent.catLabel + ' · Editado)';
-        tit.appendChild(tag);
-        var meta = document.createElement('span');
-        meta.className = 'forj-card-meta';
-        var resumo = [];
-        if (ent.ov.mult !== undefined) resumo.push('×' + ent.ov.mult);
-        if (ent.ov.dureza) resumo.push('Dureza ' + ent.ov.dureza);
-        if (ent.ov.mod) resumo.push('Mod ' + ent.ov.mod);
-        if (ent.ov.pde !== undefined) resumo.push('PDE ' + ent.ov.pde + ' PO');
-        if (ent.ov.pesoKg !== undefined) resumo.push(ent.ov.pesoKg + ' kg');
-        if (ent.ov.preco !== undefined) resumo.push(ent.ov.preco + ' PO');
-        if (ent.ov.cd !== undefined) resumo.push('CD ' + ent.ov.cd);
-        if (ent.ov.vantExtra) resumo.push('+Vantagem');
-        if (ent.ov.desvExtra) resumo.push('+Desvantagem');
-        if (ent.ov.efeitoExtra) resumo.push('+Efeito');
-        meta.textContent = resumo.join(' · ');
-        info.appendChild(tit);
-        info.appendChild(meta);
+        tag.textContent = '(' + _edCatLabel(cat) + ')';
+        title.appendChild(tag);
 
-        var acoes = document.createElement('div');
-        acoes.className = 'forj-card-actions';
-        var btnEd = document.createElement('button');
-        btnEd.type = 'button';
-        btnEd.className = 'btn-ghost';
-        btnEd.textContent = 'Editar';
-        btnEd.addEventListener('click', function () {
-          if (catSel) catSel.value = ent.cat;
-          popularItensCategoria();
-          if (itemSel) itemSel.value = ent.id;
-          preencherCamposItem();
+        var acts = document.createElement('div');
+        acts.className = 'forj-card-actions';
+        var btnEdit = document.createElement('button');
+        btnEdit.type = 'button';
+        btnEdit.className = 'btn-ghost li-open-btn';
+        btnEdit.textContent = '✎ Editar';
+        btnEdit.addEventListener('click', function () {
+          abrirModalEditorItem(cat, chave);
         });
-        var btnRest = document.createElement('button');
-        btnRest.type = 'button';
-        btnRest.className = 'btn-reset';
-        btnRest.textContent = 'Restaurar livro';
-        btnRest.addEventListener('click', function () {
+        var btnDel = document.createElement('button');
+        btnDel.type = 'button';
+        btnDel.className = 'btn-reset';
+        btnDel.textContent = 'Restaurar livro';
+        btnDel.addEventListener('click', function () {
           var prev = JSON.stringify(EDITOR_OVERRIDES);
-          delete EDITOR_OVERRIDES[ent.cat][ent.id];
-          salvarEditorStorage();
-          aplicarMudancasEditorNaTela();
-          showToast(ent.nome + ' voltou ao padrão do livro.', 'Desfazer', function () {
+          delete EDITOR_OVERRIDES[cat][chave];
+          _reaplicarTudoAposEditor();
+          showToast((orig ? orig.nome : chave) + ' voltou ao padrão do livro.', 'Desfazer', function () {
             EDITOR_OVERRIDES = sanitizarEditorOverrides(JSON.parse(prev));
-            salvarEditorStorage();
-            aplicarMudancasEditorNaTela();
-          }, 8000);
+            _reaplicarTudoAposEditor();
+          });
         });
-        acoes.appendChild(btnEd);
-        acoes.appendChild(btnRest);
-        card.appendChild(info);
-        card.appendChild(acoes);
-        listEl.appendChild(card);
+        acts.appendChild(btnEdit);
+        acts.appendChild(btnDel);
+        head.appendChild(title);
+        head.appendChild(acts);
+        card.appendChild(head);
+        var meta = document.createElement('p');
+        meta.className = 'forj-card-meta';
+        meta.style.margin = '4px 0 0';
+        meta.textContent = _resumoOverride(cat, ov);
+        card.appendChild(meta);
+        edListEl.appendChild(card);
       });
-    }
+    });
+  }
 
-    if (catSel) catSel.addEventListener('change', popularItensCategoria);
-    if (itemSel) itemSel.addEventListener('change', preencherCamposItem);
+  if (edModeSwitch) {
+    edModeSwitch.addEventListener('click', function () {
+      setModoEditorAtivo(!isModoEditorAtivo());
+    });
+  }
+  if (edEncOffBtn) {
+    edEncOffBtn.addEventListener('click', function () {
+      setModoEditorAtivo(false);
+    });
+  }
+  if (edOpenEncBtn) {
+    edOpenEncBtn.addEventListener('click', function () {
+      var perfisDlg = document.getElementById('perfis-dialog');
+      if (perfisDlg && perfisDlg.open) perfisDlg.close();
+      var encBtn = document.getElementById('enciclo-open-btn');
+      if (encBtn) encBtn.click();
+    });
+  }
+  if (edCatSel) edCatSel.addEventListener('change', _preencherItensSelect);
+  if (edOpenItemBtn) {
+    edOpenItemBtn.addEventListener('click', function () {
+      var cat = edCatSel ? edCatSel.value : 'materiais';
+      var chave = edItemSel ? edItemSel.value : '';
+      if (!chave) { showToast('Escolha um item para editar.'); return; }
+      abrirModalEditorItem(cat, chave);
+    });
+  }
 
-    if (saveBtn) {
-      saveBtn.addEventListener('click', function () {
-        if (!catSel || !itemSel || !itemSel.value) return;
-        var cat = catSel.value;
-        var id = itemSel.value;
-        var prev = JSON.stringify(EDITOR_OVERRIDES);
-        var bruto = {};
-        if (cat === 'materiais') {
-          bruto = {
-            mult: matMultIn ? matMultIn.value : '',
-            dureza: matDurSel ? matDurSel.value : '',
-            mod: matModIn ? matModIn.value : '',
-            vantExtra: matVantIn ? matVantIn.value : '',
-            desvExtra: matDesvIn ? matDesvIn.value : ''
-          };
-        } else if (cat === 'equips') {
-          bruto = { pde: eqPdeIn ? eqPdeIn.value : '', pesoKg: eqPesoIn ? eqPesoIn.value : '' };
-        } else if (cat === 'bombas') {
-          bruto = { preco: bmPrecoIn ? bmPrecoIn.value : '', cd: bmCdIn ? bmCdIn.value : '', efeitoExtra: bmEfeitoIn ? bmEfeitoIn.value : '' };
-        } else if (cat === 'herbal') {
-          bruto = { preco: hbPrecoIn ? hbPrecoIn.value : '', efeitoExtra: hbEfeitoIn ? hbEfeitoIn.value : '' };
+  if (edDlgClose) edDlgClose.addEventListener('click', fecharModalEditorItem);
+  if (edDlgCancel) edDlgCancel.addEventListener('click', fecharModalEditorItem);
+  if (edDlg) {
+    edDlg.addEventListener('click', function (ev) {
+      if (ev.target === edDlg) fecharModalEditorItem();
+    });
+  }
+
+  if (edSaveBtn) {
+    edSaveBtn.addEventListener('click', function () {
+      var cat = edModalCat;
+      var chave = edModalChave;
+      if (!chave) return;
+      var raw = {};
+      if (cat === 'materiais') {
+        raw = {
+          mult: edMatMult ? edMatMult.value : '',
+          dureza: edMatDur ? edMatDur.value : '',
+          mod: edMatMod ? edMatMod.value : '',
+          vantExtra: edMatVant ? edMatVant.value : '',
+          desvExtra: edMatDesv ? edMatDesv.value : ''
+        };
+      } else if (cat === 'equips') {
+        raw = {
+          pde: edEqPde ? edEqPde.value : '',
+          pesoKg: edEqPeso ? edEqPeso.value : ''
+        };
+      } else if (cat === 'bombas') {
+        raw = {
+          preco: edBmPreco ? edBmPreco.value : '',
+          cd: edBmCd ? edBmCd.value : '',
+          efeitoExtra: edBmEfeito ? edBmEfeito.value : ''
+        };
+      } else if (cat === 'herbal') {
+        raw = {
+          preco: edHbPreco ? edHbPreco.value : '',
+          efeitoExtra: edHbEfeito ? edHbEfeito.value : ''
+        };
+      }
+      var testeObj = editorOverridesVazio();
+      testeObj[cat][chave] = raw;
+      var limpo = sanitizarEditorOverrides(testeObj)[cat][chave] || null;
+      var prev = JSON.stringify(EDITOR_OVERRIDES);
+      var orig = _edBuscarOriginal(cat, chave);
+      if (!limpo) {
+        if (EDITOR_OVERRIDES[cat] && EDITOR_OVERRIDES[cat][chave]) {
+          delete EDITOR_OVERRIDES[cat][chave];
+          _reaplicarTudoAposEditor();
+          fecharModalEditorItem();
+          showToast((orig ? orig.nome : chave) + ' voltou ao padrão do livro.', 'Desfazer', function () {
+            EDITOR_OVERRIDES = sanitizarEditorOverrides(JSON.parse(prev));
+            _reaplicarTudoAposEditor();
+          });
+        } else {
+          showToast('Preencha ao menos um campo para salvar uma edição.');
         }
-        var temp = JSON.parse(JSON.stringify(EDITOR_OVERRIDES));
-        temp[cat][id] = bruto;
-        var sanit = sanitizarEditorOverrides(temp);
-        if (!sanit[cat][id]) {
-          showToast('Preencha ao menos um campo para salvar a edição.');
-          return;
-        }
-        EDITOR_OVERRIDES = sanit;
-        salvarEditorStorage();
-        aplicarMudancasEditorNaTela();
-        showToast('Edição da mesa salva.', 'Desfazer', function () {
-          EDITOR_OVERRIDES = sanitizarEditorOverrides(JSON.parse(prev));
-          salvarEditorStorage();
-          aplicarMudancasEditorNaTela();
-        }, 8000);
+        return;
+      }
+      if (!EDITOR_OVERRIDES[cat]) EDITOR_OVERRIDES[cat] = {};
+      EDITOR_OVERRIDES[cat][chave] = limpo;
+      _reaplicarTudoAposEditor();
+      fecharModalEditorItem();
+      showToast('Edição salva em ' + (orig ? orig.nome : chave) + '.', 'Desfazer', function () {
+        EDITOR_OVERRIDES = sanitizarEditorOverrides(JSON.parse(prev));
+        _reaplicarTudoAposEditor();
       });
-    }
+    });
+  }
 
-    if (resetItemBtn) {
-      resetItemBtn.addEventListener('click', function () {
-        if (!catSel || !itemSel || !itemSel.value) return;
-        var cat = catSel.value;
-        var id = itemSel.value;
-        if (!EDITOR_OVERRIDES[cat][id]) return;
-        var prev = JSON.stringify(EDITOR_OVERRIDES);
-        delete EDITOR_OVERRIDES[cat][id];
-        salvarEditorStorage();
-        aplicarMudancasEditorNaTela();
-        showToast('Item restaurado para o padrão do livro.', 'Desfazer', function () {
-          EDITOR_OVERRIDES = sanitizarEditorOverrides(JSON.parse(prev));
-          salvarEditorStorage();
-          aplicarMudancasEditorNaTela();
-        }, 8000);
+  if (edResetItemBtn) {
+    edResetItemBtn.addEventListener('click', function () {
+      var cat = edModalCat;
+      var chave = edModalChave;
+      if (!chave || !EDITOR_OVERRIDES[cat] || !EDITOR_OVERRIDES[cat][chave]) return;
+      var orig = _edBuscarOriginal(cat, chave);
+      var prev = JSON.stringify(EDITOR_OVERRIDES);
+      delete EDITOR_OVERRIDES[cat][chave];
+      _reaplicarTudoAposEditor();
+      fecharModalEditorItem();
+      showToast((orig ? orig.nome : chave) + ' voltou ao padrão do livro.', 'Desfazer', function () {
+        EDITOR_OVERRIDES = sanitizarEditorOverrides(JSON.parse(prev));
+        _reaplicarTudoAposEditor();
       });
-    }
+    });
+  }
 
-    if (resetAllBtn) {
-      resetAllBtn.addEventListener('click', function () {
-        var prev = JSON.stringify(EDITOR_OVERRIDES);
-        EDITOR_OVERRIDES = editorOverridesVazio();
-        salvarEditorStorage();
-        aplicarMudancasEditorNaTela();
-        showToast('Todas as edições da mesa foram restauradas ao padrão do livro.', 'Desfazer', function () {
-          EDITOR_OVERRIDES = sanitizarEditorOverrides(JSON.parse(prev));
-          salvarEditorStorage();
-          aplicarMudancasEditorNaTela();
-        }, 8000);
+  if (edResetAllBtn) {
+    edResetAllBtn.addEventListener('click', function () {
+      if (!contarEdicoesEditor(EDITOR_OVERRIDES)) return;
+      var prev = JSON.stringify(EDITOR_OVERRIDES);
+      EDITOR_OVERRIDES = editorOverridesVazio();
+      _reaplicarTudoAposEditor();
+      showToast('Todas as edições da mesa voltaram ao padrão do livro.', 'Desfazer', function () {
+        EDITOR_OVERRIDES = sanitizarEditorOverrides(JSON.parse(prev));
+        _reaplicarTudoAposEditor();
       });
-    }
+    });
+  }
 
-    window.renderEditorCatalogoUI = renderEditorUI;
-    renderEditorUI();
-  })();
+  renderEditorUI();
