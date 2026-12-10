@@ -391,10 +391,28 @@
       meta.textContent = m.categoria + ' · ×' + m.mult + ' · ' + m.dureza + ' · ' + m.mod;
       left.appendChild(tb);
       left.appendChild(nm);
+      if (m.editado) {
+        var edTag = document.createElement('span');
+        edTag.className = 'ed-badge-edited';
+        edTag.textContent = 'Editado';
+        left.appendChild(edTag);
+      }
       left.appendChild(meta);
 
       var acts = document.createElement('div');
       acts.className = 'forj-card-actions';
+      if (typeof isModoEditorAtivo === 'function' && isModoEditorAtivo() && !m.homebrew) {
+        var edBtn = document.createElement('button');
+        edBtn.type = 'button';
+        edBtn.className = 'ed-pencil-btn' + (m.editado ? ' is-edited' : '');
+        edBtn.title = 'Editar ' + m.nome + ' nesta mesa (Modo Editor)';
+        edBtn.setAttribute('aria-label', 'Editar ' + m.nome);
+        edBtn.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg><span>Editar</span>';
+        edBtn.addEventListener('click', function () {
+          if (typeof abrirModalEditorItem === 'function') abrirModalEditorItem('materiais', m.id);
+        });
+        acts.appendChild(edBtn);
+      }
       if (m.tier === 'A' || m.tier === 'S') {
         var known = isReceitaConhecida(m.id);
         var recBtn = document.createElement('button');

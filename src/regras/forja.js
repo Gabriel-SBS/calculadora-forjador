@@ -274,7 +274,10 @@
   }
 
   function todosMateriais() {
-    return HOMEBREW_MATERIALS.concat(MATERIALS_DB);
+    var base = MATERIALS_DB.map(function (m) {
+      return typeof aplicarOverrideMaterial === 'function' ? aplicarOverrideMaterial(m) : m;
+    });
+    return HOMEBREW_MATERIALS.concat(base);
   }
 
   function materialById(id) {
@@ -283,19 +286,28 @@
       if (HOMEBREW_MATERIALS[h].id === id) return HOMEBREW_MATERIALS[h];
     }
     for (var i = 0; i < MATERIALS_DB.length; i++) {
-      if (MATERIALS_DB[i].id === id) return MATERIALS_DB[i];
+      if (MATERIALS_DB[i].id === id) {
+        return typeof aplicarOverrideMaterial === 'function' ? aplicarOverrideMaterial(MATERIALS_DB[i]) : MATERIALS_DB[i];
+      }
     }
     return null;
   }
 
   function todosEquips() {
-    return HOMEBREW_EQUIPS.concat(EQUIP_DB);
+    var base = EQUIP_DB.map(function (e) {
+      return typeof aplicarOverrideEquip === 'function' ? aplicarOverrideEquip(e) : e;
+    });
+    return HOMEBREW_EQUIPS.concat(base);
   }
 
   function equipByNome(nome) {
     if (!nome) return null;
     for (var h = 0; h < HOMEBREW_EQUIPS.length; h++) if (HOMEBREW_EQUIPS[h].nome === nome) return HOMEBREW_EQUIPS[h];
-    for (var i = 0; i < EQUIP_DB.length; i++) if (EQUIP_DB[i].nome === nome) return EQUIP_DB[i];
+    for (var i = 0; i < EQUIP_DB.length; i++) {
+      if (EQUIP_DB[i].nome === nome) {
+        return typeof aplicarOverrideEquip === 'function' ? aplicarOverrideEquip(EQUIP_DB[i]) : EQUIP_DB[i];
+      }
+    }
     return null;
   }
 
@@ -316,7 +328,9 @@
     CATEGORIA_ORDER.forEach(function (categoria) {
       TIER_ORDER.forEach(function (tier) {
         MATERIALS_DB.forEach(function (m) {
-          if (m.categoria === categoria && m.tier === tier && (!q || m._blob.indexOf(q) !== -1)) out.push(m);
+          if (m.categoria === categoria && m.tier === tier && (!q || m._blob.indexOf(q) !== -1)) {
+            out.push(typeof aplicarOverrideMaterial === 'function' ? aplicarOverrideMaterial(m) : m);
+          }
         });
       });
     });

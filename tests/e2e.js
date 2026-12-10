@@ -851,6 +851,89 @@ async function fecharFicha(page) {
   await embedPage.close();
   });
 
+  // v9.6: Modo Editor do Catálogo (toggle na Mesa -> lápis na Enciclopédia -> modal polido -> restaurar livro)
+  await runStage('editor', async () => {
+  await page.selectOption('#perfil-sel', '__gerenciar');
+  await page.locator('#perfis-dialog[open]').waitFor();
+  await page.click('#perfis-aba-mesas');
+  await page.locator('#editor-catalogo-details > summary').click();
+  // Liga o Modo Editor na aba Mesas
+  await page.click('#ed-mode-switch');
+  const pillTxt = await page.textContent('#ed-mode-pill');
+  if (pillTxt !== 'Ativo') throw new Error('Toggle do Modo Editor não ativou: ' + pillTxt);
+  // Abre a Enciclopédia direto pelo botão
+  await page.click('#ed-open-enc-btn');
+  await page.locator('#enciclo-dialog[open]').waitFor();
+  const bannerVis = await page.locator('#enc-editor-banner').isVisible();
+  if (!bannerVis) throw new Error('Banner do Modo Editor não apareceu na Enciclopédia');
+  await page.locator('#enc-grid .enc-card', { hasText: 'Mithral' }).locator('.ed-pencil-btn').click();
+  await page.locator('#editor-item-dialog[open]').waitFor();
+  await page.fill('#ed-mat-mult', '250');
+  await page.fill('#ed-mat-vant', 'Brilha perto de fadas');
+  await page.fill('#ed-mat-desv', 'Atrai dragões');
+  await page.click('#ed-save-btn');
+  await page.waitForFunction(() => !document.getElementById('editor-item-dialog').open);
+  const mithralCardTxt = await page.locator('#enc-grid .enc-card', { hasText: 'Mithral' }).innerText();
+  if (!mithralCardTxt.includes('×250') || !/editado/i.test(mithralCardTxt) || !mithralCardTxt.includes('Brilha perto de fadas')) {
+    throw new Error('Enciclopédia não refletiu edição em Mithral: ' + mithralCardTxt);
+  }
+  // Restaura ao padrão do livro pelo próprio modal polido
+  await page.locator('#enc-grid .enc-card', { hasText: 'Mithral' }).locator('.ed-pencil-btn').click();
+  await page.locator('#editor-item-dialog[open]').waitFor();
+  await page.click('#ed-reset-item-btn');
+  await page.waitForFunction(() => !document.getElementById('editor-item-dialog').open);
+  const mithralRestTxt = await page.locator('#enc-grid .enc-card', { hasText: 'Mithral' }).innerText();
+  if (!mithralRestTxt.includes('×175')) throw new Error('Restaurar padrão do livro falhou: ' + mithralRestTxt);
+  // Desliga Modo Editor pelo banner
+  await page.click('#enc-editor-off-btn');
+  const pencilAfterOff = await page.locator('#enc-grid .ed-pencil-btn').count();
+  if (pencilAfterOff !== 0) throw new Error('Lápis continuou aparecendo após desligar Modo Editor');
+  await page.keyboard.press('Escape');
+  });
+
+  // v9.6: Caderno formatado (barra B/I/lista, Enter inteligente em tópicos e Visualizar/Editar)
+  await runStage('notas', async () => {
+  await abrirFicha(page);
+  const detOpen = await page.locator('#notas-oficina-details').evaluate((el) => el.open);
+  if (!detOpen) await page.locator('#notas-oficina-details > summary').click();
+  await page.locator('#notas-texto').fill('Item 1');
+  await page.locator('#notas-toolbar [data-nota-fmt="ul"]').click();
+  await page.locator('#notas-texto').press('End');
+  await page.locator('#notas-texto').press('Enter');
+  await page.locator('#notas-texto').type('Item 2 ');
+  await page.locator('#notas-toolbar [data-nota-fmt="bold"]').click();
+  await page.locator('#notas-texto').press('End');
+  await page.locator('#notas-texto').type(' ');
+  await page.locator('#notas-toolbar [data-nota-fmt="italic"]').click();
+  await page.click('#notas-preview-btn');
+  const prevHtml = await page.locator('#notas-preview').innerHTML();
+  if (!/<ul>/.test(prevHtml) || !/Item 1/.test(prevHtml) || !/<strong>negrito<\/strong>/.test(prevHtml) || !/<em>itálico<\/em>/.test(prevHtml)) {
+    throw new Error('Pré-visualização formatada do Caderno falhou: ' + prevHtml);
+  }
+  await page.click('#notas-preview-btn');
+  const taVisible = await page.locator('#notas-texto').isVisible();
+  if (!taVisible) throw new Error('Voltar para Editar no Caderno não reexibiu o textarea');
+
+  // v9.6: Ficha de Efeitos longa em card do Arsenal (ex.: Miragem)
+  const arsOpen = await page.locator('#durabilidade-details').evaluate((el) => el.open);
+  if (!arsOpen) await page.locator('#durabilidade-details > summary').click();
+  await page.locator('#dur-item-nome').fill('Miragem');
+  await page.locator('#dur-add-btn').click();
+  await page.locator('#dur-list .forj-card', { hasText: 'Miragem' }).locator('button', { hasText: 'Efeitos' }).click();
+  await page.locator('#arsenal-efeitos-dialog[open]').waitFor();
+  const textoMiragem = '# Miragem\n\n*Revólver mágico — Requer sintonia*\n\n**Dano:** 3d8 perfurante\n\n# Mira Suspensa\n\n• Primeiro acerto causa +1d8 psíquico.\n• Ignora meia cobertura.';
+  await page.locator('#arsenal-ef-texto').fill(textoMiragem);
+  await page.click('#arsenal-ef-save-btn');
+  const efPrevHtml = await page.locator('#arsenal-ef-preview').innerHTML();
+  if (!/<h3>Miragem<\/h3>/.test(efPrevHtml) || !/<em>Revólver mágico/.test(efPrevHtml) || !/<strong>Dano:<\/strong>/.test(efPrevHtml) || !/<ul><li>Primeiro acerto/.test(efPrevHtml)) {
+    throw new Error('Ficha de efeitos do Arsenal não renderizou formatada: ' + efPrevHtml);
+  }
+  await page.click('#arsenal-ef-close');
+  const btnVerEf = await page.locator('#dur-list .forj-card', { hasText: 'Miragem' }).locator('button', { hasText: 'Ver efeitos' }).count();
+  if (btnVerEf < 1) throw new Error('Botão do card do Arsenal não mudou para Ver efeitos após salvar');
+  await fecharFicha(page);
+  });
+
   // Auditoria mobile 390px sem overflow horizontal nas 4 abas
   await runStage('mobile', async () => {
   await page.setViewportSize({ width: 390, height: 844 });

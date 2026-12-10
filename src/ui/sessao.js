@@ -714,6 +714,15 @@
   var notasBadgeEl = document.getElementById('notas-badge');
   var notasCharsEl = document.getElementById('notas-chars');
   var notasTextoEl = document.getElementById('notas-texto');
+  var notasToolbarEl = document.getElementById('notas-toolbar');
+  var notasPreviewEl = document.getElementById('notas-preview');
+  var notasPreviewBtn = document.getElementById('notas-preview-btn');
+  var notasEditorCtrl = typeof ligarEditorNotas === 'function' ? ligarEditorNotas({
+    textarea: notasTextoEl,
+    toolbar: notasToolbarEl,
+    preview: notasPreviewEl,
+    toggleBtn: notasPreviewBtn
+  }) : null;
   var notasCopyBtn = document.getElementById('notas-copy-btn');
   var lembInputEl = document.getElementById('lembrete-input');
   var lembAddBtn = document.getElementById('lembrete-add-btn');
@@ -731,6 +740,7 @@
     var pend = lembs.filter(function (l) { return !l.feito; }).length;
     var feitos = lembs.length - pend;
     if (notasTextoEl && document.activeElement !== notasTextoEl) notasTextoEl.value = txt;
+    if (notasEditorCtrl) notasEditorCtrl.syncPreview();
     if (notasCharsEl) notasCharsEl.textContent = txt.length + (txt.length === 1 ? ' caractere' : ' caracteres');
     if (notasBadgeEl) {
       var partesB = [];

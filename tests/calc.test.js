@@ -13,8 +13,10 @@ const ARQUIVOS = [
   'data/ramos.js',
   'data/herbalismo.js',
   'core/util.js',
+  'core/notas-md.js',
   'regras/estado.js',
   'regras/comum.js',
+  'regras/editor.js',
   'regras/forja.js',
   'regras/bombas.js',
   'regras/herbalismo.js',
@@ -101,7 +103,8 @@ test('Pesos em kg do Guia e materiais que mudam o peso', () => {
 
 test('Arquivos compartilhados com o Cozinheiro não dependem de nada da Forja', () => {
   const compartilhados = [
-    'core/util.js', 'core/icones.js', 'core/combo.js', 'core/campo-moeda.js', 'core/menu-sel.js',
+    'core/util.js',
+  'core/notas-md.js', 'core/icones.js', 'core/combo.js', 'core/campo-moeda.js', 'core/menu-sel.js',
     'data/ramos.js', 'regras/comum.js', 'ui/controles.js', 'ui/tema.js',
   ];
   // Nomes que só existem na Forja: chaves e ids dela, constantes de classe e catálogos
@@ -1978,4 +1981,80 @@ test('Vistoria do livro v9.5.4: sintonização nv. 18 (5), Aprimoramento Meticul
   const matVivo = app.materialById('org_coral');
   const compVivo = app.forjaMaterialUnico(estado({ pde: '50', modo: 'conserto' }), matVivo);
   assert.equal(compVivo.final, 0);
+});
+
+test('Modo Editor v9.6: edita preço/vantagem/desvantagem sem mudar nome e restaura ao padrão do livro', () => {
+  const mithralOrig = app.materialById('metal_mithral');
+  assert.equal(mithralOrig.mult, 175);
+  assert.equal(mithralOrig.nome, 'Mithral');
+
+  app.EDITOR_OVERRIDES = app.sanitizarEditorOverrides({
+    materiais: {
+      metal_mithral: { mult: 250, vantExtra: 'Brilha perto de fadas', desvExtra: 'Atrai dragões' }
+    },
+    bombas: {
+      polvora: { preco: 120, cd: 18, efeitoExtra: 'Incendeia o chão por 1 rodada' }
+    }
+  });
+  const mithralEd = app.materialById('metal_mithral');
+  assert.equal(mithralEd.nome, 'Mithral');
+  assert.equal(mithralEd.mult, 250);
+  assert.equal(mithralEd.editado, true);
+  assert.ok(mithralEd.vantagens.includes('[Mesa] Brilha perto de fadas'));
+  assert.ok(mithralEd.desvantagens.includes('[Mesa] Atrai dragões'));
+
+  const polvEd = app.bombaById('polvora');
+  assert.equal(polvEd.preco, 120);
+  assert.equal(polvEd.cd, 18);
+  assert.ok(polvEd.efeito.includes('[Mesa] Incendeia o chão'));
+
+  // Excluir edição devolve exatamente o padrão do livro
+  app.EDITOR_OVERRIDES = app.editorOverridesVazio();
+  const mithralRest = app.materialById('metal_mithral');
+  assert.equal(mithralRest.mult, 175);
+  assert.equal(mithralRest.editado, undefined);
+  assert.equal(app.bombaById('polvora').preco, 50);
+});
+
+test('Anotações formatadas (renderMarkdownNotas): títulos, listas, estilos, quebras e escape XSS', () => {
+  const md = [
+    '## Ferreiros da Capital',
+    'Linha 1',
+    'Linha 2 com **negrito**, *itálico*, ~~tachado~~ e `código`',
+    '',
+    '- Comprar **Prata**',
+    '- Falar com *Bran*',
+    '',
+    '1. Primeiro passo',
+    '2. Segundo passo',
+    '',
+    '> Dica do mestre',
+    '---',
+    '<script>alert(1)</script>'
+  ].join('\n');
+  const html = app.renderMarkdownNotas(md);
+  assert.match(html, /<h4>Ferreiros da Capital<\/h4>/);
+  assert.match(html, /Linha 1<br>Linha 2 com <strong>negrito<\/strong>, <em>itálico<\/em>, <del>tachado<\/del> e <code>código<\/code>/);
+  assert.match(html, /<ul><li>Comprar <strong>Prata<\/strong><\/li><li>Falar com <em>Bran<\/em><\/li><\/ul>/);
+  assert.match(html, /<ol><li>Primeiro passo<\/li><li>Segundo passo<\/li><\/ol>/);
+  assert.match(html, /<blockquote>Dica do mestre<\/blockquote>/);
+  assert.match(html, /<hr>/);
+  assert.doesNotMatch(html, /<script>/);
+  assert.match(html, /&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
+});
+
+test('Arsenal Efeitos (v9.6): suporta ficha longa (5k+ chars) com #, negrito, itálico, • e sanitização no Backup', () => {
+  const bloco = '# Miragem\n\n*Revólver mágico — Requer sintonia*\n\n**Dano:** 3d8 perfurante\n\n# Mira Suspensa\n\n• Primeiro acerto causa +1d8 psíquico.\n• Ignora meia cobertura.\n\n';
+  const longo = bloco + 'Parágrafo extra de campanha. '.repeat(220); // > 6.000 caracteres
+  assert.ok(longo.length > 5000);
+  const it = app.novoItemArsenal({ nome: 'Miragem', maxDado: 'd12', efeitos: longo });
+  assert.equal(it.efeitos, longo);
+  const san = app.sanitizarDurabilidade([it]);
+  assert.equal(san.length, 1);
+  assert.equal(san[0].efeitos, longo);
+  const html = app.renderMarkdownNotas(san[0].efeitos);
+  assert.match(html, /<h3>Miragem<\/h3>/);
+  assert.match(html, /<em>Revólver mágico — Requer sintonia<\/em>/);
+  assert.match(html, /<strong>Dano:<\/strong> 3d8 perfurante/);
+  assert.match(html, /<ul><li>Primeiro acerto causa \+1d8 psíquico\.<\/li><li>Ignora meia cobertura\.<\/li><\/ul>/);
 });

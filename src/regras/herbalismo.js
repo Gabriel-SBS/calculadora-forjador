@@ -1,6 +1,10 @@
   function herbalById(id) {
     if (!id) return null;
-    for (var i = 0; i < HERBAL_DB.length; i++) if (HERBAL_DB[i].id === id) return HERBAL_DB[i];
+    for (var i = 0; i < HERBAL_DB.length; i++) {
+      if (HERBAL_DB[i].id === id) {
+        return typeof aplicarOverrideHerbal === 'function' ? aplicarOverrideHerbal(HERBAL_DB[i]) : HERBAL_DB[i];
+      }
+    }
     return null;
   }
 

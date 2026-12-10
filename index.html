@@ -3130,9 +3130,45 @@
     border: 1px solid color-mix(in srgb, var(--good) 35%, transparent);
     margin-left: 6px;
   }
+  .notas-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: 6px;
+  }
+  .notas-fmt-btn {
+    padding: 4px 8px;
+    min-height: 28px;
+    border-radius: 7px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--ink);
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    line-height: 1;
+  }
+  .notas-fmt-btn:hover:not(:disabled) {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .notas-fmt-btn:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+  .notas-toolbar-sep {
+    width: 1px;
+    height: 16px;
+    background: var(--line);
+    margin: 0 2px;
+  }
+  .notas-preview-toggle {
+    margin-left: auto;
+  }
   .notas-textarea {
     width: 100%;
-    min-height: 92px;
+    min-height: 120px;
     resize: vertical;
     padding: 9px 11px;
     border-radius: 10px;
@@ -3146,6 +3182,335 @@
   .notas-textarea:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 1px;
+  }
+  .notas-preview {
+    min-height: 120px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--ink);
+    font-size: 13px;
+    line-height: 1.55;
+    word-break: break-word;
+  }
+  .notas-preview h3, .notas-preview h4, .notas-preview h5 {
+    margin: 8px 0 4px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .notas-preview h3 { font-size: 15px; }
+  .notas-preview h4 { font-size: 14px; }
+  .notas-preview h5 { font-size: 13px; }
+  .notas-preview p { margin: 0 0 8px; }
+  .notas-preview p:last-child { margin-bottom: 0; }
+  .notas-preview ul, .notas-preview ol { margin: 4px 0 8px 18px; padding: 0; }
+  .notas-preview li { margin-bottom: 3px; }
+  .notas-preview blockquote {
+    margin: 6px 0;
+    padding: 4px 10px;
+    border-left: 3px solid var(--accent);
+    color: var(--ink-muted, var(--ink));
+    opacity: 0.9;
+  }
+  .notas-preview hr {
+    border: 0;
+    border-top: 1px solid var(--line);
+    margin: 8px 0;
+  }
+  .notas-preview code {
+    padding: 1px 5px;
+    border-radius: 5px;
+    background: var(--surface, rgba(127, 127, 127, 0.14));
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+  }
+  .notas-preview-empty {
+    opacity: 0.7;
+    font-style: italic;
+  }
+  .arsenal-efeitos-dialog {
+    max-width: 780px;
+    width: min(780px, calc(100vw - 24px));
+  }
+  .arsenal-efeitos-dialog .nov-card {
+    max-width: none;
+    width: 100%;
+  }
+  .arsenal-ef-textarea {
+    min-height: 280px;
+    max-height: 60vh;
+    font-size: 13.5px;
+    line-height: 1.55;
+  }
+  .arsenal-ef-preview {
+    min-height: 280px;
+    max-height: 60vh;
+    overflow-y: auto;
+    padding: 14px 16px;
+    font-size: 13.5px;
+    line-height: 1.6;
+  }
+  .arsenal-ef-preview h3 {
+    font-size: 17px;
+    margin: 14px 0 6px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--line);
+  }
+  .arsenal-ef-preview h3:first-child {
+    margin-top: 0;
+  }
+  .arsenal-ef-preview h4 {
+    font-size: 15px;
+    margin: 12px 0 4px;
+  }
+  .arsenal-ef-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .tutorial-dialog {
+    max-width: 1020px;
+    width: min(1020px, calc(100vw - 24px));
+  }
+  .tutorial-dialog .nov-card {
+    max-width: none;
+    width: 100%;
+    max-height: calc(100dvh - 24px);
+  }
+  .tutorial-dialog .nov-body {
+    overflow-y: auto;
+  }
+  .tut-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-bottom: 12px;
+  }
+  .tut-head-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+  .tut-step-title {
+    margin: 0;
+    font-size: 16px;
+    color: var(--ink);
+  }
+  .tut-onde {
+    margin: 0 0 10px;
+    padding: 5px 9px;
+    border-radius: 8px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    font-size: 12.5px;
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .tut-img-wrap {
+    flex: 0 0 auto;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    margin-bottom: 10px;
+  }
+  .tut-img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: none;
+    background: var(--surface-2);
+  }
+  .tut-img-fallback {
+    padding: 18px 14px;
+    margin: 0;
+    text-align: center;
+  }
+  .tut-texto {
+    margin: 0 0 12px;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--ink);
+  }
+  .tut-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  /* Modo Editor polido (toggle na mesa + lápis na Enciclopédia + modal de edição) */
+  .ed-toggle-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+  }
+  .ed-toggle-title {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .ed-state-pill {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    color: var(--ink-muted, var(--ink));
+  }
+  .ed-state-pill.is-on {
+    background: color-mix(in srgb, var(--accent) 16%, transparent);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .ed-other-box {
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px dashed var(--line);
+    background: var(--surface);
+  }
+  .ed-enc-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 12px;
+    margin-bottom: 10px;
+    border-radius: 10px;
+    border: 1px solid var(--accent);
+    background: color-mix(in srgb, var(--accent) 10%, var(--surface-2));
+    font-size: 12.5px;
+    color: var(--ink);
+  }
+  .ed-pencil-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--accent);
+    background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+    color: var(--accent);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 140ms ease, transform 120ms ease;
+  }
+  .ed-pencil-btn:hover {
+    background: var(--accent);
+    color: #fff;
+  }
+  .ed-pencil-btn.is-edited {
+    background: var(--accent);
+    color: #fff;
+  }
+  .ed-badge-edited {
+    display: inline-block;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--accent) 15%, transparent);
+    border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+    color: var(--accent);
+  }
+  .editor-item-dialog {
+    max-width: 680px;
+    width: min(680px, calc(100vw - 24px));
+  }
+  .editor-item-dialog .nov-card {
+    max-width: none;
+    width: 100%;
+  }
+  .ed-dlg-pills {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 4px;
+  }
+  .ed-cat-pill {
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    color: var(--ink-muted, var(--ink));
+  }
+  .ed-dlg-title-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .ed-dlg-orig {
+    padding: 9px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    font-size: 12.5px;
+    color: var(--ink);
+    margin-bottom: 14px;
+  }
+  .ed-dlg-section {
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    margin-bottom: 12px;
+  }
+  .ed-dlg-sec-title {
+    margin: 0 0 10px;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ink-muted, var(--ink));
+  }
+  .ed-textarea {
+    width: 100%;
+    min-height: 68px;
+    resize: vertical;
+    padding: 8px 10px;
+    border-radius: 9px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--ink);
+    font: inherit;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .ed-dlg-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 10px;
+    margin-top: 4px;
+    border-top: 1px solid var(--line);
+  }
+  .ed-reset-danger {
+    color: #c53030;
   }
   .lembrete-row.is-done .forj-card-title {
     text-decoration: line-through;
@@ -4059,7 +4424,10 @@
         <button type="button" class="nov-btn" id="novidades-btn" title="Ver o que mudou em cada versão">
           <span class="nov-dot" aria-hidden="true"></span>
           <span>Novidades</span>
-          <span class="nov-btn-ver" id="novidades-ver">v9.5</span>
+          <span class="nov-btn-ver" id="novidades-ver">v9.6</span>
+        </button>
+        <button type="button" class="nov-btn tut-btn" id="tutorial-btn" title="Guia visual com prints mostrando onde fica cada função">
+          <span>Guia</span>
         </button>
       </div>
       <p class="sub" id="hero-sub">Custo de criação de um item, combinando o desconto de Artesão com a mão de obra dispensada pelo Forjador.</p>
@@ -5591,6 +5959,10 @@
           <button type="button" class="btn-reset" id="enc-clear-btn" hidden>Limpar filtros</button>
         </div>
       </div>
+      <div class="ed-enc-banner" id="enc-editor-banner" hidden>
+        <span><strong>✎ Modo Editor ligado:</strong> clique no lápis em qualquer material para ajustar valores ou regras desta mesa.</span>
+        <button type="button" class="btn-reset" id="enc-editor-off-btn">Desligar</button>
+      </div>
       <div class="enc-grid" id="enc-grid"></div>
     </div>
   </div>
@@ -5959,7 +6331,7 @@
               </select>
               <button type="button" class="btn-ghost" id="carteira-div-btn" title="Divide o valor digitado pelo grupo e soma sua parte na Carteira">Dividir saque</button>
             </span>
-            <button type="button" class="btn-ghost" id="carteira-troco-btn" hidden title="Consolida PP e PC acumulados em PO/PP/PC">Converter troco</button>
+            <button type="button" class="btn-ghost" id="carteira-troco-btn" hidden title="Junta PP e PC acumulados em PO/PP/PC">Converter troco</button>
             <button type="button" class="btn-ghost" id="carteira-item-btn">Pagar item atual</button>
             <button type="button" class="btn-ghost" id="carteira-lista-btn" hidden>Pagar Lista pendente</button>
             <button type="button" class="btn-reset" id="carteira-hist-clear" hidden>limpar histórico</button>
@@ -6063,7 +6435,22 @@
                 <button type="button" class="btn-ghost li-open-btn" id="notas-copy-btn">Copiar notas</button>
               </div>
             </div>
-            <textarea id="notas-texto" class="notas-textarea" rows="4" maxlength="8000" placeholder="NPCs, ferreiros, preços de cidade, pedidos do grupo, pistas de materiais raros..."></textarea>
+            <div class="notas-toolbar" id="notas-toolbar" role="toolbar" aria-label="Formatação das anotações">
+              <button type="button" class="notas-fmt-btn" data-nota-fmt="bold" title="Negrito (Ctrl+B)"><strong>B</strong></button>
+              <button type="button" class="notas-fmt-btn" data-nota-fmt="italic" title="Itálico (Ctrl+I)"><em>I</em></button>
+              <button type="button" class="notas-fmt-btn" data-nota-fmt="strike" title="Tachado"><s>S</s></button>
+              <button type="button" class="notas-fmt-btn" data-nota-fmt="code" title="Código / destaque">&lt;/&gt;</button>
+              <span class="notas-toolbar-sep" aria-hidden="true"></span>
+              <button type="button" class="notas-fmt-btn" data-nota-fmt="heading" title="Subtítulo (##)">H</button>
+              <button type="button" class="notas-fmt-btn" data-nota-fmt="ul" title="Lista com tópicos (-)">• Lista</button>
+              <button type="button" class="notas-fmt-btn" data-nota-fmt="ol" title="Lista numerada (1.)">1. Lista</button>
+              <button type="button" class="notas-fmt-btn" data-nota-fmt="quote" title="Citação (&gt;)">❝</button>
+              <button type="button" class="notas-fmt-btn" data-nota-fmt="hr" title="Linha divisória (---)">—</button>
+              <button type="button" class="notas-fmt-btn" data-nota-fmt="br" title="Quebra de linha">↵</button>
+              <button type="button" class="btn-ghost li-open-btn notas-preview-toggle" id="notas-preview-btn" aria-pressed="false" title="Alternar entre edição e visualização formatada">Visualizar</button>
+            </div>
+            <textarea id="notas-texto" class="notas-textarea" rows="6" maxlength="8000" placeholder="NPCs, ferreiros, preços de cidade, pedidos do grupo...&#10;Dica: use **negrito**, *itálico*, - tópicos e Enter para quebrar linha."></textarea>
+            <div id="notas-preview" class="notas-preview" hidden></div>
           </div>
           <p class="magicos-block-title" style="margin:10px 0 6px">Lembretes rápidos da mesa</p>
           <div class="forj-inline-form">
@@ -6363,6 +6750,43 @@
             <div class="forj-card-list" id="hb-eq-list"></div>
           </div>
         </details>
+
+        <details class="magicos" id="editor-catalogo-details">
+          <summary class="magicos-summary">Modo Editor do Catálogo <span class="magicos-sub">(habilite o lápis na Enciclopédia para editar itens do Guia)</span> <span class="mods-total" id="ed-count-badge">padrão do Guia</span></summary>
+          <div class="magicos-body">
+            <div class="ed-toggle-card">
+              <div class="ed-toggle-copy">
+                <p class="ed-toggle-title">Modo Editor na Enciclopédia <span class="ed-state-pill" id="ed-mode-pill">Desligado</span></p>
+                <p class="mao-obra-note" style="margin:2px 0 0">Quando ligado, cada material na Enciclopédia ganha um ícone de lápis para ajustar valores e acrescentar regras só nesta mesa (sem mudar o nome do livro).</p>
+              </div>
+              <button type="button" class="switch ed-switch" id="ed-mode-switch" role="switch" aria-checked="false" aria-label="Habilitar Modo Editor na Enciclopédia"></button>
+            </div>
+            <div class="forj-hb-actions" style="margin:10px 0">
+              <button type="button" class="btn-ghost btn-strong" id="ed-open-enc-btn">Abrir Enciclopédia</button>
+              <button type="button" class="btn-reset" id="ed-reset-all-btn" hidden>Restaurar todos</button>
+            </div>
+            <div class="ed-other-box">
+              <p class="magicos-block-title" style="margin:0 0 6px">Editar outros catálogos da mesa</p>
+              <div class="mg-grid">
+                <div class="field-group">
+                  <label for="ed-cat-sel">Catálogo</label>
+                  <select id="ed-cat-sel">
+                    <option value="materiais" selected>Materiais (69)</option>
+                    <option value="equips">Equipamentos</option>
+                    <option value="bombas">Bombas (18)</option>
+                    <option value="herbal">Herbalismo (23)</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label for="ed-item-sel">Item do Guia</label>
+                  <select id="ed-item-sel"></select>
+                </div>
+              </div>
+              <button type="button" class="btn-ghost li-open-btn" id="ed-open-item-btn">✎ Abrir tela de edição</button>
+            </div>
+            <div class="forj-card-list" id="ed-list" style="margin-top:10px"></div>
+          </div>
+        </details>
         </div>
         <div class="diag-box">
           <p class="diag-title">Pacote da Mesa</p>
@@ -6379,6 +6803,205 @@
             <button type="button" class="btn-reset" id="mesas-pacote-cancelar">Cancelar</button>
           </div>
         </div>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="nov-dialog arsenal-efeitos-dialog" id="arsenal-efeitos-dialog" aria-labelledby="arsenal-ef-title">
+  <div class="nov-card">
+    <header class="nov-head">
+      <div>
+        <h2 id="arsenal-ef-title">Efeitos do item</h2>
+        <p class="nov-sub" id="arsenal-ef-sub">Descrição, encantamentos, propriedades e regras especiais do item</p>
+      </div>
+      <button type="button" class="nov-close" id="arsenal-ef-close" aria-label="Fechar efeitos do item" title="Fechar">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <div class="nov-body">
+      <div class="notas-toolbar" id="arsenal-ef-toolbar" role="toolbar" aria-label="Formatação dos efeitos do item">
+        <button type="button" class="notas-fmt-btn" data-nota-fmt="h1" title="Título (#)">H1</button>
+        <button type="button" class="notas-fmt-btn" data-nota-fmt="heading" title="Subtítulo (##)">H2</button>
+        <span class="notas-toolbar-sep" aria-hidden="true"></span>
+        <button type="button" class="notas-fmt-btn" data-nota-fmt="bold" title="Negrito (Ctrl+B)"><strong>B</strong></button>
+        <button type="button" class="notas-fmt-btn" data-nota-fmt="italic" title="Itálico (Ctrl+I)"><em>I</em></button>
+        <button type="button" class="notas-fmt-btn" data-nota-fmt="strike" title="Tachado"><s>S</s></button>
+        <button type="button" class="notas-fmt-btn" data-nota-fmt="code" title="Código / destaque">&lt;/&gt;</button>
+        <span class="notas-toolbar-sep" aria-hidden="true"></span>
+        <button type="button" class="notas-fmt-btn" data-nota-fmt="ul" title="Lista com tópicos (-)">• Lista</button>
+        <button type="button" class="notas-fmt-btn" data-nota-fmt="ol" title="Lista numerada (1.)">1. Lista</button>
+        <button type="button" class="notas-fmt-btn" data-nota-fmt="quote" title="Citação (&gt;)">❝</button>
+        <button type="button" class="notas-fmt-btn" data-nota-fmt="hr" title="Linha divisória (---)">—</button>
+        <button type="button" class="notas-fmt-btn" data-nota-fmt="br" title="Quebra de linha">↵</button>
+        <button type="button" class="btn-ghost li-open-btn notas-preview-toggle" id="arsenal-ef-preview-btn" aria-pressed="false" title="Alternar entre edição e visualização formatada">Visualizar</button>
+      </div>
+      <textarea id="arsenal-ef-texto" class="notas-textarea arsenal-ef-textarea" rows="14" maxlength="25000" placeholder="# Nome do Item&#10;&#10;*Arma mágica — Requer sintonia*&#10;&#10;**Propriedades:** ...&#10;&#10;# Habilidade Especial&#10;• Efeito 1&#10;• Efeito 2"></textarea>
+      <div id="arsenal-ef-preview" class="notas-preview arsenal-ef-preview" hidden></div>
+      <div class="arsenal-ef-foot">
+        <span class="forj-card-meta" id="arsenal-ef-chars">0 / 25.000 caracteres</span>
+        <div class="forj-card-actions">
+          <button type="button" class="btn-ghost li-open-btn" id="arsenal-ef-copy-btn">Copiar texto</button>
+          <button type="button" class="btn-reset" id="arsenal-ef-clear-btn" hidden>Limpar</button>
+          <button type="button" class="btn-ghost btn-strong li-open-btn" id="arsenal-ef-save-btn">Salvar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="nov-dialog editor-item-dialog" id="editor-item-dialog" aria-labelledby="ed-dlg-title">
+  <div class="nov-card">
+    <header class="nov-head">
+      <div>
+        <div class="ed-dlg-pills">
+          <span class="ed-cat-pill" id="ed-dlg-cat">Material</span>
+          <span class="ed-badge-edited" id="ed-dlg-edited-pill" hidden>Editado nesta mesa</span>
+        </div>
+        <h2 id="ed-dlg-title" class="ed-dlg-title-row">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span id="ed-dlg-name">Item do Guia</span>
+        </h2>
+        <p class="nov-sub">O nome do livro continua travado. O que ficar em branco mantém o padrão do Guia.</p>
+      </div>
+      <button type="button" class="nov-close" id="ed-dlg-close" aria-label="Fechar editor do item" title="Fechar">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <div class="nov-body">
+      <div class="ed-dlg-orig" id="ed-orig-hint"></div>
+
+      <div id="ed-fields-mat">
+        <div class="ed-dlg-section">
+          <p class="ed-dlg-sec-title">Ajustes mecânicos</p>
+          <div class="forj-hb-grid">
+            <div class="field-group">
+              <label for="ed-mat-mult">Multiplicador</label>
+              <input id="ed-mat-mult" type="number" min="0" step="0.5" placeholder="Manter padrão" inputmode="decimal" />
+            </div>
+            <div class="field-group">
+              <label for="ed-mat-dur">Dureza</label>
+              <select id="ed-mat-dur">
+                <option value="">Padrão</option>
+                <option value="d4">d4</option>
+                <option value="d6">d6</option>
+                <option value="d8">d8</option>
+                <option value="d10">d10</option>
+                <option value="d12">d12</option>
+                <option value="d20">d20</option>
+                <option value="d100">d100</option>
+                <option value="∞">∞</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="ed-mat-mod">Modificador</label>
+              <input id="ed-mat-mod" type="text" maxlength="8" placeholder="Ex.: +2" />
+            </div>
+          </div>
+        </div>
+        <div class="ed-dlg-section">
+          <p class="ed-dlg-sec-title">Regras e efeitos extras da mesa</p>
+          <div class="mg-grid">
+            <div class="field-group">
+              <label for="ed-mat-vant">Acrescentar vantagem</label>
+              <textarea id="ed-mat-vant" class="ed-textarea" rows="3" maxlength="320" placeholder="Ex.: Brilha perto de fadas e concede +1 contra elas"></textarea>
+            </div>
+            <div class="field-group">
+              <label for="ed-mat-desv">Acrescentar desvantagem</label>
+              <textarea id="ed-mat-desv" class="ed-textarea" rows="3" maxlength="320" placeholder="Ex.: Atrai dragões em até 1 km"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="ed-fields-equip" hidden>
+        <div class="ed-dlg-section">
+          <p class="ed-dlg-sec-title">Ajustes do equipamento</p>
+          <div class="mg-grid">
+            <div class="field-group">
+              <label for="ed-eq-pde">Preço base / PDE (PO)</label>
+              <input id="ed-eq-pde" type="number" min="0" step="0.5" placeholder="Manter padrão" inputmode="decimal" />
+            </div>
+            <div class="field-group">
+              <label for="ed-eq-peso">Peso (kg)</label>
+              <input id="ed-eq-peso" type="number" min="0" step="0.1" placeholder="Manter padrão" inputmode="decimal" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="ed-fields-bomba" hidden>
+        <div class="ed-dlg-section">
+          <p class="ed-dlg-sec-title">Ajustes da bomba</p>
+          <div class="mg-grid">
+            <div class="field-group">
+              <label for="ed-bm-preco">Preço (PO)</label>
+              <input id="ed-bm-preco" type="number" min="0" step="1" placeholder="Manter padrão" inputmode="decimal" />
+            </div>
+            <div class="field-group">
+              <label for="ed-bm-cd">CD de fabricação</label>
+              <input id="ed-bm-cd" type="number" min="1" max="40" step="1" placeholder="Manter padrão" inputmode="numeric" />
+            </div>
+          </div>
+          <div class="field-group">
+            <label for="ed-bm-efeito">Efeito extra da mesa</label>
+            <textarea id="ed-bm-efeito" class="ed-textarea" rows="3" maxlength="320" placeholder="Ex.: Empurra 3 m em falha no TR de Força"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div id="ed-fields-herbal" hidden>
+        <div class="ed-dlg-section">
+          <p class="ed-dlg-sec-title">Ajustes da receita de Herbalismo</p>
+          <div class="field-group">
+            <label for="ed-hb-preco">Preço (PO)</label>
+            <input id="ed-hb-preco" type="number" min="0" step="1" placeholder="Manter padrão" inputmode="decimal" />
+          </div>
+          <div class="field-group">
+            <label for="ed-hb-efeito">Efeito extra da mesa</label>
+            <textarea id="ed-hb-efeito" class="ed-textarea" rows="3" maxlength="320" placeholder="Ex.: Dura o dobro em clima frio"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="ed-dlg-foot">
+        <button type="button" class="btn-reset ed-reset-danger" id="ed-reset-item-btn" hidden>Restaurar padrão do livro</button>
+        <div class="forj-card-actions" style="margin-left:auto">
+          <button type="button" class="btn-ghost li-open-btn" id="ed-dlg-cancel-btn">Cancelar</button>
+          <button type="button" class="btn-ghost btn-strong li-open-btn" id="ed-save-btn">Salvar alterações</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="nov-dialog tutorial-dialog" id="tutorial-dialog" aria-labelledby="tut-title">
+  <div class="nov-card">
+    <header class="nov-head">
+      <div>
+        <h2 id="tut-title">Guia da Oficina do Forjador</h2>
+        <p class="nov-sub">Onde encontrar cada ferramenta e como usar no dia a dia da mesa</p>
+      </div>
+      <button type="button" class="nov-close" id="tutorial-close" aria-label="Fechar guia" title="Fechar">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <div class="nov-body">
+      <div class="tut-nav" id="tut-nav" role="navigation" aria-label="Capítulos do guia"></div>
+      <div class="tut-head-row">
+        <h3 id="tut-step-title" class="tut-step-title"></h3>
+        <span class="forj-card-meta" id="tut-step-lbl">1 de 8</span>
+      </div>
+      <p class="tut-onde" id="tut-onde"></p>
+      <div class="tut-img-wrap" id="tut-img-wrap">
+        <img id="tut-img" class="tut-img" src="./assets/tutorial/01-oficinas.jpg" alt="Tela inicial da Oficina do Forjador com as 4 abas e cálculo de item" loading="lazy" />
+        <p id="tut-img-fallback" class="mao-obra-note tut-img-fallback" hidden>Imagem disponível na versão online (GitHub Pages) ou com a pasta <code>assets/tutorial/</code> junto ao arquivo.</p>
+      </div>
+      <p class="tut-texto" id="tut-texto"></p>
+      <div class="tut-foot">
+        <button type="button" class="btn-ghost li-open-btn" id="tut-prev-btn">← Anterior</button>
+        <button type="button" class="btn-ghost btn-strong li-open-btn" id="tut-go-btn">Abrir agora</button>
+        <button type="button" class="btn-ghost li-open-btn" id="tut-next-btn">Próximo →</button>
       </div>
     </div>
   </div>
@@ -6967,9 +7590,22 @@
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v9.5';
+  var NOVIDADES_VERSAO = 'v9.6';
 
   var NOVIDADES = [
+    {
+      versao: 'v9.6',
+      titulo: 'Modo Editor na Enciclopédia, Ficha de Efeitos no Arsenal e Guia visual',
+      novo: [
+        'Modo Editor por mesa: ligue na aba Mesas (dentro de Personagens e Mesas) para liberar um ícone de lápis em cada material da Enciclopédia. Dá para ajustar multiplicador, preço, dureza, CD ou acrescentar vantagens e desvantagens sem mudar o nome do livro, e restaurar ao padrão em um clique.',
+        'Ficha de Efeitos nos cards do Arsenal: botão Efeitos / Ver efeitos com até 25 mil caracteres, títulos (# e ##), negrito, itálico, tópicos e modo leitura para itens longos de campanha.',
+        'Caderno da Oficina com barra de formatação (negrito, itálico, títulos, listas, citações e quebra de linha), Enter automático em listas, Ctrl+B/Ctrl+I e botão Visualizar.',
+        'Botão Guia no topo (e no Ctrl+K): tutorial com prints mostrando onde fica cada recurso e um botão para ir direto até ele.'
+      ],
+      alterado: [
+        'Cache offline atualizado para forjador-v9-6.'
+      ]
+    },
     {
       versao: 'v9.5',
       titulo: 'Modo embutido para a Bancada Multiversal',
@@ -7071,7 +7707,7 @@
       novo: [
         'Cartão PNG 2× HD com 10 ícones vetoriais desenhados à mão (Espada, Machado, Arco, Armadura, Escudo, Cajado, Anel, Bomba, Poção e Lira) com detecção automática, 6 cores de destaque personalizadas (Ouro, Rubi, Esmeralda, Safira, Ametista e Obsidiana), botão "Copiar imagem" direto para colar no Discord/WhatsApp e botão "JSON (VTT)" para Foundry/Roll20.',
         'Bloco de Regras da Casa (100% igual ao Guia por padrão): ajuste horas de trabalho por dia (4h–12h), desconto do talento Artesão (0–50%), investimento de Trabalho Braçal, multiplicador de economia da campanha (0,5× a 2×) e limite de Sintonização, com selo discreto no topo quando ativo e botão para voltar ao padrão com Desfazer.',
-        'Novas exportações: botão "CSV" na Lista da sessão (com acentos prontos para Excel e Google Sheets) e botão "exportar ficha (.md)" no rodapé consolidando toda a oficina para arquivar no Obsidian ou Notion.',
+        'Novas exportações: botão "CSV" na Lista da sessão (com acentos prontos para Excel e Google Sheets) e botão "exportar ficha (.md)" no rodapé juntando toda a oficina para guardar no Obsidian ou Notion.',
         'Materiais Homebrew agora têm campo de Desvantagens, botão "Duplicar" (também em Equipamentos Homebrew) e busca rápida a partir de 3 materiais salvos.'
       ],
       alterado: [
@@ -7111,12 +7747,12 @@
       titulo: 'Qualidade de vida na mesa nas 4 abas, Resumo p/ Mestre e Carteira rápida',
       novo: [
         'Botão "Resumo p/ Mestre" na barra do topo para copiar em 1 clique um relatório completo da sessão pronto para o Discord (nível, Carteira, Lista, Estoque, Manutenção, Durabilidade, Pólvora, Ramos e Receitas).',
-        'Na Carteira: atalhos de saque/gasto (+10, +25, +50, +100, −5 e −10 PO), botão "Dividir saque" (÷2 a ÷6 jogadores) e botão "Converter troco" (consolida PP/PC acumulados), todos com Desfazer.',
+        'Na Carteira: atalhos de saque/gasto (+10, +25, +50, +100, −5 e −10 PO), botão "Dividir saque" (÷2 a ÷6 jogadores) e botão "Converter troco" (junta PP e PC acumulados), todos com Desfazer.',
         'Atalhos de mesa nas 4 abas: presets de PDE e "Salvar favorito" direto no resultado (Forja); "Inverter ⇄" em Transmutação e presets de custo mágico (Arcano); "Copiar ficha tática" e chip 2× (Bombas); atalhos de 1 clique para Óleo de Linhaça, Cura Menor, Cura Maior, Antitoxina e Pomada (Herbalismo).',
         'Atalhos de teclado (teclas 1 a 4 trocam de oficina; Alt+C abre Carteira; Alt+L vai à Lista; Alt+E abre Enciclopédia; Alt+R copia Resumo p/ Mestre).'
       ],
       alterado: [
-        'A barra das 4 oficinas agora acompanha o topo da tela ao rolar, permitindo trocar de aba em 1 clique sem subir a página.',
+        'A barra das 4 oficinas agora acompanha o topo da tela ao rolar, para trocar de aba em 1 clique sem precisar subir a página.',
         'Cache offline atualizado para forjador-v8-6 e suíte ampliada para 54 testes unitários.'
       ]
     },
@@ -7697,6 +8333,156 @@
     if (nv >= 18) return 5;
     return (nv >= 10 || modoProgressao === false) ? 4 : 3;
   }
+  // v9.6: Modo Editor do Catálogo (camada de overrides por Mesa — nunca altera o nome nem o catálogo original do Guia)
+  var EDITOR_OVERRIDES_KEY = 'forjador-editor-v1';
+
+  function editorOverridesVazio() {
+    return { materiais: {}, equips: {}, bombas: {}, herbal: {} };
+  }
+
+  var EDITOR_OVERRIDES = editorOverridesVazio();
+
+  function _limparTextoExtra(v) {
+    return typeof v === 'string' ? v.trim().slice(0, 320) : '';
+  }
+
+  function sanitizarEditorOverrides(obj) {
+    var out = editorOverridesVazio();
+    if (!obj || typeof obj !== 'object') return out;
+
+    if (obj.materiais && typeof obj.materiais === 'object') {
+      Object.keys(obj.materiais).forEach(function (id) {
+        var o = obj.materiais[id];
+        if (!id || !o || typeof o !== 'object') return;
+        var limpo = {};
+        if (o.mult !== undefined && o.mult !== '' && o.mult !== null) {
+          var m = num(o.mult, -1);
+          if (m >= 0) limpo.mult = Math.round(m * 100) / 100;
+        }
+        if (typeof o.dureza === 'string' && ['d4', 'd6', 'd8', 'd10', 'd12', 'd20', 'd100', '∞'].indexOf(o.dureza) !== -1) {
+          limpo.dureza = o.dureza;
+        }
+        if (typeof o.mod === 'string' && o.mod.trim()) {
+          limpo.mod = o.mod.trim().slice(0, 8);
+        }
+        var ve = _limparTextoExtra(o.vantExtra);
+        if (ve) limpo.vantExtra = ve;
+        var de = _limparTextoExtra(o.desvExtra);
+        if (de) limpo.desvExtra = de;
+        if (Object.keys(limpo).length) out.materiais[id] = limpo;
+      });
+    }
+
+    if (obj.equips && typeof obj.equips === 'object') {
+      Object.keys(obj.equips).forEach(function (nome) {
+        var o = obj.equips[nome];
+        if (!nome || !o || typeof o !== 'object') return;
+        var limpo = {};
+        if (o.pde !== undefined && o.pde !== '' && o.pde !== null) {
+          var p = num(o.pde, -1);
+          if (p >= 0) limpo.pde = Math.round(p * 100) / 100;
+        }
+        if (o.pesoKg !== undefined && o.pesoKg !== '' && o.pesoKg !== null) {
+          var kg = num(o.pesoKg, -1);
+          if (kg >= 0) limpo.pesoKg = Math.round(kg * 100) / 100;
+        }
+        if (Object.keys(limpo).length) out.equips[nome] = limpo;
+      });
+    }
+
+    if (obj.bombas && typeof obj.bombas === 'object') {
+      Object.keys(obj.bombas).forEach(function (id) {
+        var o = obj.bombas[id];
+        if (!id || !o || typeof o !== 'object') return;
+        var limpo = {};
+        if (o.preco !== undefined && o.preco !== '' && o.preco !== null) {
+          var pr = num(o.preco, -1);
+          if (pr >= 0) limpo.preco = Math.round(pr * 100) / 100;
+        }
+        if (o.cd !== undefined && o.cd !== '' && o.cd !== null) {
+          var cd = Math.floor(num(o.cd, -1));
+          if (cd >= 1 && cd <= 40) limpo.cd = cd;
+        }
+        var ee = _limparTextoExtra(o.efeitoExtra);
+        if (ee) limpo.efeitoExtra = ee;
+        if (Object.keys(limpo).length) out.bombas[id] = limpo;
+      });
+    }
+
+    if (obj.herbal && typeof obj.herbal === 'object') {
+      Object.keys(obj.herbal).forEach(function (id) {
+        var o = obj.herbal[id];
+        if (!id || !o || typeof o !== 'object') return;
+        var limpo = {};
+        if (o.preco !== undefined && o.preco !== '' && o.preco !== null) {
+          var pr = num(o.preco, -1);
+          if (pr >= 0) limpo.preco = Math.round(pr * 100) / 100;
+        }
+        var ee = _limparTextoExtra(o.efeitoExtra);
+        if (ee) limpo.efeitoExtra = ee;
+        if (Object.keys(limpo).length) out.herbal[id] = limpo;
+      });
+    }
+
+    return out;
+  }
+
+  function contarEdicoesEditor(ov) {
+    var e = ov || EDITOR_OVERRIDES;
+    if (!e || typeof e !== 'object') return 0;
+    return Object.keys(e.materiais || {}).length +
+      Object.keys(e.equips || {}).length +
+      Object.keys(e.bombas || {}).length +
+      Object.keys(e.herbal || {}).length;
+  }
+
+  function aplicarOverrideMaterial(m, ov) {
+    if (!m || m.homebrew) return m;
+    var map = (ov || EDITOR_OVERRIDES).materiais;
+    var o = map && map[m.id];
+    if (!o) return m;
+    var copia = Object.assign({}, m, { editado: true });
+    if (o.mult !== undefined) copia.mult = o.mult;
+    if (o.dureza) copia.dureza = o.dureza;
+    if (o.mod) copia.mod = o.mod;
+    if (o.vantExtra) copia.vantagens = (m.vantagens ? m.vantagens + ' · ' : '') + '[Mesa] ' + o.vantExtra;
+    if (o.desvExtra) copia.desvantagens = (m.desvantagens ? m.desvantagens + ' · ' : '') + '[Mesa] ' + o.desvExtra;
+    return copia;
+  }
+
+  function aplicarOverrideEquip(e, ov) {
+    if (!e || e.homebrew) return e;
+    var map = (ov || EDITOR_OVERRIDES).equips;
+    var o = map && map[e.nome];
+    if (!o) return e;
+    var copia = Object.assign({}, e, { editado: true });
+    if (o.pde !== undefined) copia.pde = o.pde;
+    if (o.pesoKg !== undefined) copia.pesoKg = o.pesoKg;
+    return copia;
+  }
+
+  function aplicarOverrideBomba(b, ov) {
+    if (!b) return b;
+    var map = (ov || EDITOR_OVERRIDES).bombas;
+    var o = map && map[b.id];
+    if (!o) return b;
+    var copia = Object.assign({}, b, { editado: true });
+    if (o.preco !== undefined) copia.preco = o.preco;
+    if (o.cd !== undefined) copia.cd = o.cd;
+    if (o.efeitoExtra) copia.efeito = (b.efeito ? b.efeito + ' · ' : '') + '[Mesa] ' + o.efeitoExtra;
+    return copia;
+  }
+
+  function aplicarOverrideHerbal(h, ov) {
+    if (!h) return h;
+    var map = (ov || EDITOR_OVERRIDES).herbal;
+    var o = map && map[h.id];
+    if (!o) return h;
+    var copia = Object.assign({}, h, { editado: true });
+    if (o.preco !== undefined) copia.preco = o.preco;
+    if (o.efeitoExtra) copia.efeito = (h.efeito ? h.efeito + ' · ' : '') + '[Mesa] ' + o.efeitoExtra;
+    return copia;
+  }
   var CATEGORIA_ORDER = ['Metais', 'Vegetais', 'Geológicos', 'Orgânicos'];
   var TIER_ORDER = ['D', 'C', 'B', 'A', 'S'];
   var CATEGORIA_ALIASES = {
@@ -7973,7 +8759,10 @@
   }
 
   function todosMateriais() {
-    return HOMEBREW_MATERIALS.concat(MATERIALS_DB);
+    var base = MATERIALS_DB.map(function (m) {
+      return typeof aplicarOverrideMaterial === 'function' ? aplicarOverrideMaterial(m) : m;
+    });
+    return HOMEBREW_MATERIALS.concat(base);
   }
 
   function materialById(id) {
@@ -7982,19 +8771,28 @@
       if (HOMEBREW_MATERIALS[h].id === id) return HOMEBREW_MATERIALS[h];
     }
     for (var i = 0; i < MATERIALS_DB.length; i++) {
-      if (MATERIALS_DB[i].id === id) return MATERIALS_DB[i];
+      if (MATERIALS_DB[i].id === id) {
+        return typeof aplicarOverrideMaterial === 'function' ? aplicarOverrideMaterial(MATERIALS_DB[i]) : MATERIALS_DB[i];
+      }
     }
     return null;
   }
 
   function todosEquips() {
-    return HOMEBREW_EQUIPS.concat(EQUIP_DB);
+    var base = EQUIP_DB.map(function (e) {
+      return typeof aplicarOverrideEquip === 'function' ? aplicarOverrideEquip(e) : e;
+    });
+    return HOMEBREW_EQUIPS.concat(base);
   }
 
   function equipByNome(nome) {
     if (!nome) return null;
     for (var h = 0; h < HOMEBREW_EQUIPS.length; h++) if (HOMEBREW_EQUIPS[h].nome === nome) return HOMEBREW_EQUIPS[h];
-    for (var i = 0; i < EQUIP_DB.length; i++) if (EQUIP_DB[i].nome === nome) return EQUIP_DB[i];
+    for (var i = 0; i < EQUIP_DB.length; i++) {
+      if (EQUIP_DB[i].nome === nome) {
+        return typeof aplicarOverrideEquip === 'function' ? aplicarOverrideEquip(EQUIP_DB[i]) : EQUIP_DB[i];
+      }
+    }
     return null;
   }
 
@@ -8015,7 +8813,9 @@
     CATEGORIA_ORDER.forEach(function (categoria) {
       TIER_ORDER.forEach(function (tier) {
         MATERIALS_DB.forEach(function (m) {
-          if (m.categoria === categoria && m.tier === tier && (!q || m._blob.indexOf(q) !== -1)) out.push(m);
+          if (m.categoria === categoria && m.tier === tier && (!q || m._blob.indexOf(q) !== -1)) {
+            out.push(typeof aplicarOverrideMaterial === 'function' ? aplicarOverrideMaterial(m) : m);
+          }
         });
       });
     });
@@ -8301,7 +9101,11 @@
   }
   function bombaById(id) {
     if (!id) return null;
-    for (var i = 0; i < BOMBAS_DB.length; i++) if (BOMBAS_DB[i].id === id) return BOMBAS_DB[i];
+    for (var i = 0; i < BOMBAS_DB.length; i++) {
+      if (BOMBAS_DB[i].id === id) {
+        return typeof aplicarOverrideBomba === 'function' ? aplicarOverrideBomba(BOMBAS_DB[i]) : BOMBAS_DB[i];
+      }
+    }
     return null;
   }
   function polvoraBombaById(id) {
@@ -8426,7 +9230,11 @@
   }
   function herbalById(id) {
     if (!id) return null;
-    for (var i = 0; i < HERBAL_DB.length; i++) if (HERBAL_DB[i].id === id) return HERBAL_DB[i];
+    for (var i = 0; i < HERBAL_DB.length; i++) {
+      if (HERBAL_DB[i].id === id) {
+        return typeof aplicarOverrideHerbal === 'function' ? aplicarOverrideHerbal(HERBAL_DB[i]) : HERBAL_DB[i];
+      }
+    }
     return null;
   }
 
@@ -9319,6 +10127,7 @@
     };
     if (d.pesoKg != null && num(d.pesoKg, -1) >= 0) item.pesoKg = Math.round(num(d.pesoKg, 0) * 100) / 100;
     if (typeof d.origem === 'string' && d.origem.trim()) item.origem = d.origem.trim().slice(0, 80);
+    if (typeof d.efeitos === 'string' && d.efeitos.trim()) item.efeitos = d.efeitos.slice(0, 25000);
     return item;
   }
   // Planejador de Downtime e Orçamento da Oficina (v9.0). Tudo em cima da Lista:
@@ -9923,7 +10732,8 @@
   var CHAVES_MESA = [
     { key: 'forjador-regras-casa-v1', secao: 'regrasCasa', label: 'Regras da Casa da mesa' },
     { key: 'forjador-homebrew-mats-v1', secao: 'homebrewMateriais', label: 'Materiais Homebrew' },
-    { key: 'forjador-homebrew-equips-v1', secao: 'homebrewEquips', label: 'Equipamentos Homebrew' }
+    { key: 'forjador-homebrew-equips-v1', secao: 'homebrewEquips', label: 'Equipamentos Homebrew' },
+    { key: 'forjador-editor-v1', secao: 'editorOverrides', label: 'Modo Editor do Catálogo' }
   ];
 
   var CHAVES_NAVEGADOR = [
@@ -9934,6 +10744,7 @@
     { key: 'forjador-modo-forja', label: 'Animação de partículas' },
     { key: 'forjador-ultimo-backup-v1', label: 'Data do último backup' },
     { key: 'forjador-novidades-visto', label: 'Versão vista em Novidades' },
+    { key: 'forjador-editor-ativo-v1', label: 'Modo Editor na Enciclopédia' },
     { key: INDICE_PERFIS_KEY, label: 'Índice de Perfis e Mesas' },
     { key: TROCA_LOCK_KEY, label: 'Marcador de troca segura' },
     { key: LIXEIRA_PERFIL_KEY, label: 'Último personagem excluído' },
@@ -10620,7 +11431,7 @@
   // v4 (v9.0): perfis[] e mesas[] com checksum próprio. A raiz continua igual à do v3
   // (personagem ativo + mesa dele), então um arquivo v4 ainda abre na v8.9.
   var BACKUP_SCHEMA_V = 4;
-  var SECOES_DE_MESA = ['regrasCasa', 'homebrewMateriais', 'homebrewEquips'];
+  var SECOES_DE_MESA = ['regrasCasa', 'homebrewMateriais', 'homebrewEquips', 'editorOverrides'];
   var SECOES_DO_NAVEGADOR = ['preferenciasCartao'];
 
   function gerarChecksumBackup(limpo) {
@@ -10657,6 +11468,7 @@
     { key: 'notasOficina', label: 'Caderno da Oficina e Lembretes', escalar: false },
     { key: 'diario', label: 'Diário de Campanha', escalar: false },
     { key: 'regrasCasa', label: 'Regras da Casa da mesa', escalar: true },
+    { key: 'editorOverrides', label: 'Modo Editor do Catálogo', escalar: true },
     { key: 'preferenciasCartao', label: 'Preferências do Cartão PNG', escalar: true }
   ];
 
@@ -10735,6 +11547,7 @@
       if (ARSENAL_ESTADOS.indexOf(it.estado) !== -1) item.estado = it.estado;
       if (it.pesoKg != null && num(it.pesoKg, -1) >= 0) item.pesoKg = Math.round(num(it.pesoKg, 0) * 100) / 100;
       if (typeof it.origem === 'string' && it.origem.trim()) item.origem = it.origem.trim().slice(0, 80);
+      if (typeof it.efeitos === 'string' && it.efeitos.trim()) item.efeitos = it.efeitos.slice(0, 25000);
       if (it.sintonizado === true) item.sintonizado = true;
       out.push(item);
     });
@@ -10969,6 +11782,9 @@
     if (data.regrasCasa && typeof data.regrasCasa === 'object') {
       out.regrasCasa = sanitizarRegrasCasa(data.regrasCasa);
     }
+    if (data.editorOverrides && typeof data.editorOverrides === 'object' && typeof sanitizarEditorOverrides === 'function') {
+      out.editorOverrides = sanitizarEditorOverrides(data.editorOverrides);
+    }
     if (data.preferenciasCartao && typeof data.preferenciasCartao === 'object') {
       out.preferenciasCartao = sanitizarPrefsCartao(data.preferenciasCartao);
     }
@@ -11010,6 +11826,10 @@
     }
     if (key === 'homebrewMateriais') return limpo.homebrewMateriais.length + (limpo.homebrewMateriais.length === 1 ? ' material' : ' materiais');
     if (key === 'homebrewEquips') return limpo.homebrewEquips.length + (limpo.homebrewEquips.length === 1 ? ' equipamento' : ' equipamentos');
+    if (key === 'editorOverrides' && typeof contarEdicoesEditor === 'function') {
+      var nEd = contarEdicoesEditor(limpo.editorOverrides);
+      return nEd + (nEd === 1 ? ' item editado' : ' itens editados');
+    }
     if (key === 'itensSintonizados') return limpo.itensSintonizados.length + (limpo.itensSintonizados.length === 1 ? ' item' : ' itens');
     if (key === 'notasOficina') {
       var nL = limpo.notasOficina.lembretes.length;
@@ -12365,6 +13185,299 @@
     if (mselAberto && !mselAberto.wrap.contains(ev.target)) fecharMselAberto(false);
   });
   window.addEventListener('resize', function () { fecharMselAberto(false); });
+  // Formatação leve de anotações (Markdown compatível com Discord) + barra de edição e pré-visualização segura.
+  // Sem dependências de Forjador ou Cozinheiro — compartilhado entre as ferramentas.
+
+  function _escHtmlNota(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function _fmtInlineNota(escaped) {
+    // 1) Protege trechos de código inline para não formatar * ou ~ dentro deles
+    var codes = [];
+    var s = escaped.replace(/`([^`\n]+)`/g, function (_, inner) {
+      var idx = codes.length;
+      codes.push('<code>' + inner + '</code>');
+      return '\u0000CODE' + idx + '\u0000';
+    });
+    // 2) Negrito (**texto**), tachado (~~texto~~), itálico (*texto*)
+    s = s.replace(/\*\*([^\n*]+(?:\*(?!\*)[^\n*]*)*)\*\*/g, '<strong>$1</strong>');
+    s = s.replace(/~~([^\n~]+)~~/g, '<del>$1</del>');
+    s = s.replace(/(^|[^*])\*([^\n*]+)\*(?!\*)/g, '$1<em>$2</em>');
+    // 3) Restaura código inline
+    s = s.replace(/\u0000CODE(\d+)\u0000/g, function (_, idx) {
+      return codes[Number(idx)] || '';
+    });
+    return s;
+  }
+
+  function renderMarkdownNotas(raw) {
+    var txt = String(raw == null ? '' : raw).replace(/\r\n?/g, '\n');
+    if (!txt.trim()) {
+      return '<p class="notas-preview-empty">Nenhuma anotação ainda. Clique em <strong>Editar</strong> para escrever.</p>';
+    }
+    var lines = txt.split('\n');
+    var out = [];
+    var listType = ''; // 'ul' | 'ol' | ''
+    var para = [];
+
+    function flushPara() {
+      if (!para.length) return;
+      out.push('<p>' + para.map(function (l) { return _fmtInlineNota(_escHtmlNota(l)); }).join('<br>') + '</p>');
+      para = [];
+    }
+    function closeList() {
+      if (!listType) return;
+      out.push('</' + listType + '>');
+      listType = '';
+    }
+
+    for (var i = 0; i < lines.length; i++) {
+      var line = lines[i];
+      var trimmed = line.trim();
+
+      if (!trimmed) {
+        flushPara();
+        closeList();
+        continue;
+      }
+
+      if (/^(-{3,}|\*{3,})$/.test(trimmed)) {
+        flushPara();
+        closeList();
+        out.push('<hr>');
+        continue;
+      }
+
+      var hMatch = line.match(/^(#{1,3})\s+(.+)$/);
+      if (hMatch) {
+        flushPara();
+        closeList();
+        var lvl = hMatch[1].length;
+        var tag = lvl === 1 ? 'h3' : (lvl === 2 ? 'h4' : 'h5');
+        out.push('<' + tag + '>' + _fmtInlineNota(_escHtmlNota(hMatch[2].trim())) + '</' + tag + '>');
+        continue;
+      }
+
+      var qMatch = line.match(/^>\s?(.*)$/);
+      if (qMatch) {
+        flushPara();
+        closeList();
+        out.push('<blockquote>' + _fmtInlineNota(_escHtmlNota(qMatch[1])) + '</blockquote>');
+        continue;
+      }
+
+      var ulMatch = line.match(/^\s*[-*•]\s+(.+)$/);
+      if (ulMatch) {
+        flushPara();
+        if (listType && listType !== 'ul') closeList();
+        if (!listType) { out.push('<ul>'); listType = 'ul'; }
+        out.push('<li>' + _fmtInlineNota(_escHtmlNota(ulMatch[1])) + '</li>');
+        continue;
+      }
+
+      var olMatch = line.match(/^\s*\d+[.)]\s+(.+)$/);
+      if (olMatch) {
+        flushPara();
+        if (listType && listType !== 'ol') closeList();
+        if (!listType) { out.push('<ol>'); listType = 'ol'; }
+        out.push('<li>' + _fmtInlineNota(_escHtmlNota(olMatch[1])) + '</li>');
+        continue;
+      }
+
+      closeList();
+      para.push(line);
+    }
+
+    flushPara();
+    closeList();
+    return out.join('');
+  }
+
+  function aplicarAcaoNota(ta, acao, onChange) {
+    if (!ta) return;
+    var val = ta.value || '';
+    var start = ta.selectionStart != null ? ta.selectionStart : val.length;
+    var end = ta.selectionEnd != null ? ta.selectionEnd : start;
+    var sel = val.slice(start, end);
+    var novoVal = val;
+    var novoStart = start;
+    var novoEnd = end;
+
+    function envolver(pre, pos, placeholder) {
+      var corpo = sel || placeholder;
+      novoVal = val.slice(0, start) + pre + corpo + pos + val.slice(end);
+      novoStart = start + pre.length;
+      novoEnd = novoStart + corpo.length;
+    }
+
+    function prefixarLinhas(fnPrefix) {
+      var lineStart = val.lastIndexOf('\n', start - 1) + 1;
+      var lineEnd = val.indexOf('\n', end);
+      if (lineEnd === -1) lineEnd = val.length;
+      var bloco = val.slice(lineStart, lineEnd);
+      var linhas = bloco.split('\n');
+      var transformadas = linhas.map(fnPrefix);
+      var joined = transformadas.join('\n');
+      novoVal = val.slice(0, lineStart) + joined + val.slice(lineEnd);
+      novoStart = lineStart;
+      novoEnd = lineStart + joined.length;
+    }
+
+    if (acao === 'bold') {
+      envolver('**', '**', 'negrito');
+    } else if (acao === 'italic') {
+      envolver('*', '*', 'itálico');
+    } else if (acao === 'strike') {
+      envolver('~~', '~~', 'tachado');
+    } else if (acao === 'code') {
+      envolver('`', '`', 'código');
+    } else if (acao === 'h1') {
+      prefixarLinhas(function (l) {
+        return /^#\s+/.test(l) ? l.replace(/^#\s+/, '') : ('# ' + (l.replace(/^#{2,3}\s+/, '') || 'Título'));
+      });
+    } else if (acao === 'heading') {
+      prefixarLinhas(function (l) {
+        return /^#{2,3}\s+/.test(l) ? l.replace(/^#{2,3}\s+/, '') : ('## ' + (l.replace(/^#\s+/, '') || 'Subtítulo'));
+      });
+    } else if (acao === 'ul') {
+      prefixarLinhas(function (l) {
+        return /^\s*[-*•]\s+/.test(l) ? l.replace(/^\s*[-*•]\s+/, '') : ('- ' + l);
+      });
+    } else if (acao === 'ol') {
+      prefixarLinhas(function (l, i) {
+        return /^\s*\d+[.)]\s+/.test(l) ? l.replace(/^\s*\d+[.)]\s+/, '') : ((i + 1) + '. ' + l);
+      });
+    } else if (acao === 'quote') {
+      prefixarLinhas(function (l) {
+        return /^>\s?/.test(l) ? l.replace(/^>\s?/, '') : ('> ' + l);
+      });
+    } else if (acao === 'hr') {
+      var sep = (start > 0 && val[start - 1] !== '\n' ? '\n' : '') + '---\n';
+      novoVal = val.slice(0, start) + sep + val.slice(end);
+      novoStart = novoEnd = start + sep.length;
+    } else if (acao === 'br') {
+      novoVal = val.slice(0, start) + '\n' + val.slice(end);
+      novoStart = novoEnd = start + 1;
+    } else {
+      return;
+    }
+
+    ta.value = novoVal;
+    ta.focus();
+    if (typeof ta.setSelectionRange === 'function') {
+      ta.setSelectionRange(novoStart, novoEnd);
+    }
+    if (typeof onChange === 'function') onChange();
+    else ta.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
+  function ligarEditorNotas(opts) {
+    if (!opts || !opts.textarea) return null;
+    var ta = opts.textarea;
+    var toolbar = opts.toolbar;
+    var preview = opts.preview;
+    var toggleBtn = opts.toggleBtn;
+    var modoPreview = false;
+
+    function atualizarPreview() {
+      if (preview) preview.innerHTML = renderMarkdownNotas(ta.value);
+    }
+
+    function setModoPreview(on) {
+      modoPreview = !!on;
+      if (modoPreview) atualizarPreview();
+      ta.hidden = modoPreview;
+      if (preview) preview.hidden = !modoPreview;
+      if (toolbar) {
+        var fmtBtns = toolbar.querySelectorAll('[data-nota-fmt]');
+        fmtBtns.forEach(function (b) { b.disabled = modoPreview; });
+      }
+      if (toggleBtn) {
+        toggleBtn.textContent = modoPreview ? 'Editar' : 'Visualizar';
+        toggleBtn.setAttribute('aria-pressed', modoPreview ? 'true' : 'false');
+      }
+    }
+
+    if (toolbar) {
+      toolbar.addEventListener('click', function (ev) {
+        var btn = ev.target && ev.target.closest ? ev.target.closest('[data-nota-fmt]') : null;
+        if (!btn || btn.disabled) return;
+        aplicarAcaoNota(ta, btn.getAttribute('data-nota-fmt'));
+      });
+    }
+
+    if (toggleBtn) {
+      toggleBtn.addEventListener('click', function () {
+        setModoPreview(!modoPreview);
+      });
+    }
+
+    ta.addEventListener('keydown', function (ev) {
+      var mod = ev.ctrlKey || ev.metaKey;
+      if (mod && !ev.altKey) {
+        var k = String(ev.key || '').toLowerCase();
+        if (k === 'b') { ev.preventDefault(); aplicarAcaoNota(ta, 'bold'); return; }
+        if (k === 'i') { ev.preventDefault(); aplicarAcaoNota(ta, 'italic'); return; }
+      }
+      // Enter inteligente em listas (- , 1. , > )
+      if (ev.key === 'Enter' && !ev.shiftKey && !mod && !ev.altKey) {
+        var pos = ta.selectionStart;
+        if (pos !== ta.selectionEnd) return;
+        var val = ta.value || '';
+        var lineStart = val.lastIndexOf('\n', pos - 1) + 1;
+        var line = val.slice(lineStart, pos);
+        var mUl = line.match(/^(\s*[-*•]\s+)(.*)$/);
+        var mOl = line.match(/^(\s*)(\d+)([.)]\s+)(.*)$/);
+        var mQt = line.match(/^(>\s+)(.*)$/);
+        if (mUl) {
+          ev.preventDefault();
+          if (!mUl[2].trim()) {
+            ta.value = val.slice(0, lineStart) + val.slice(pos);
+            ta.setSelectionRange(lineStart, lineStart);
+          } else {
+            var insUl = '\n' + mUl[1];
+            ta.value = val.slice(0, pos) + insUl + val.slice(pos);
+            ta.setSelectionRange(pos + insUl.length, pos + insUl.length);
+          }
+          ta.dispatchEvent(new Event('input', { bubbles: true }));
+        } else if (mOl) {
+          ev.preventDefault();
+          if (!mOl[4].trim()) {
+            ta.value = val.slice(0, lineStart) + val.slice(pos);
+            ta.setSelectionRange(lineStart, lineStart);
+          } else {
+            var prox = Number(mOl[2]) + 1;
+            var insOl = '\n' + mOl[1] + prox + mOl[3];
+            ta.value = val.slice(0, pos) + insOl + val.slice(pos);
+            ta.setSelectionRange(pos + insOl.length, pos + insOl.length);
+          }
+          ta.dispatchEvent(new Event('input', { bubbles: true }));
+        } else if (mQt) {
+          ev.preventDefault();
+          if (!mQt[2].trim()) {
+            ta.value = val.slice(0, lineStart) + val.slice(pos);
+            ta.setSelectionRange(lineStart, lineStart);
+          } else {
+            var insQt = '\n> ';
+            ta.value = val.slice(0, pos) + insQt + val.slice(pos);
+            ta.setSelectionRange(pos + insQt.length, pos + insQt.length);
+          }
+          ta.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+      }
+    });
+
+    return {
+      syncPreview: function () { if (modoPreview) atualizarPreview(); },
+      setModoPreview: setModoPreview
+    };
+  }
   // Perfis e Mesas (v9.0). Roda antes de ui/forja.js: se uma troca caiu no meio,
   // termina ela, e garante o índice antes de a tela ler o estado salvo.
   (function bootPerfis() {
@@ -18254,6 +19367,200 @@
       if (ev.target === dialog) fechar();
     });
   })();
+  // Guia visual interativo com prints das funcionalidades da Oficina do Forjador
+  var TUT_PASSOS = [
+    {
+      curto: '1. Oficinas',
+      titulo: 'As 4 oficinas no topo',
+      onde: 'Abas do topo: Forja, Arcano & Alquimia, Bombas e Herbalismo',
+      img: './assets/tutorial/01-oficinas.jpg',
+      alt: 'Tela inicial da Oficina do Forjador com as 4 abas e cálculo de item',
+      texto: 'Troque entre Forja, Arcano & Alquimia, Bombas e Herbalismo pelas abas no topo (ou pelas teclas 1 a 4). Escolha o item e o material para ver o custo, o tempo de trabalho, as vantagens e gerar o Cartão PNG pro Discord.',
+      acaoLabel: 'Ir para a Forja',
+      acao: function () { if (typeof setOficina === 'function') setOficina('forja'); }
+    },
+    {
+      curto: '2. Personagens',
+      titulo: 'Vários personagens na mesma conta',
+      onde: 'Barra do personagem -> clique no nome (Alt+P)',
+      img: './assets/tutorial/02-personagens.jpg',
+      alt: 'Janela Personagens e Mesas mostrando a aba Personagens',
+      texto: 'Cada personagem tem a própria Carteira, Arsenal, Estoques, Caderno e Lista. Clique no nome lá em cima (ou aperte Alt+P) para criar perfis novos, duplicar, passar ouro ou itens de um para o outro e trocar de mesa.',
+      acaoLabel: 'Abrir Personagens',
+      acao: function () { if (typeof abrirPerfisDialog === 'function') abrirPerfisDialog('personagens'); }
+    },
+    {
+      curto: '3. Mesas & Editor',
+      titulo: 'Regras da Casa, Homebrew e Modo Editor',
+      onde: 'Personagens e Mesas (Alt+P) -> aba Mesas -> ligar Modo Editor',
+      img: './assets/tutorial/03-mesas-editor.jpg',
+      alt: 'Aba Mesas com o botão do Modo Editor ligado e a Enciclopédia com ícone de lápis',
+      texto: 'Tudo que pertence à campanha fica na aba Mesas: Regras da Casa, Homebrew e o botão do Modo Editor. Quando você liga o Modo Editor, aparece um lápis em cada material da Enciclopédia para mudar preço, dureza ou acrescentar efeitos da mesa. Se apagar a edição, volta pro padrão do livro.',
+      acaoLabel: 'Abrir Mesas e Modo Editor',
+      acao: function () {
+        if (typeof abrirPerfisDialog === 'function') abrirPerfisDialog('mesas');
+        var det = document.getElementById('editor-catalogo-details');
+        if (det) det.open = true;
+      }
+    },
+    {
+      curto: '4. Ficha & Carteira',
+      titulo: 'Ficha do personagem e Carteira',
+      onde: 'Barra do personagem -> botão Ficha (Alt+F)',
+      img: './assets/tutorial/04-ficha-carteira.jpg',
+      alt: 'Janela Ficha do Personagem com Carteira, Arsenal e seções',
+      texto: 'O botão Ficha já mostra quanto ouro você tem na mão. Lá dentro ficam a Carteira em PO, PP e PC (com histórico e Desfazer), divisão de saque, Manutenção Diária, impressão limpa em PDF e a tabela dos 20 níveis.',
+      acaoLabel: 'Abrir Ficha',
+      acao: function () { if (typeof abrirFicha === 'function') abrirFicha(); }
+    },
+    {
+      curto: '5. Arsenal',
+      titulo: 'Arsenal e onde ficam os efeitos dos itens',
+      onde: 'Ficha (Alt+F) -> Arsenal do Personagem -> botão Efeitos / Ver efeitos',
+      img: './assets/tutorial/05-arsenal-card.jpg',
+      alt: 'Card da arma Miragem no Arsenal destacando o botão Ver efeitos',
+      texto: 'No Arsenal você marca o que está equipado, na mochila ou guardado (já somando o peso pela Força), controla durabilidade, Óleo de Linhaça e venda. O botão Efeitos em cada card abre a ficha completa daquele item.',
+      acaoLabel: 'Abrir Arsenal',
+      acao: function () {
+        if (typeof abrirFicha === 'function') abrirFicha();
+        var det = document.getElementById('durabilidade-details');
+        if (det) { det.open = true; det.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+      }
+    },
+    {
+      curto: '6. Ficha de Efeitos',
+      titulo: 'Efeitos longos de campanha (até 25 mil caracteres)',
+      onde: 'Arsenal -> botão Efeitos / Ver efeitos no card do item',
+      img: './assets/tutorial/06-arsenal-efeitos.jpg',
+      alt: 'Janela Ficha de Efeitos da arma Miragem formatada com títulos e tópicos',
+      texto: 'Feita para itens cheios de encantamentos e regras próprias: aceita até 25 mil caracteres com títulos (# e ##), negrito, itálico, tópicos e quebras de linha. Se o item já tiver texto salvo, ela abre direto no modo de leitura pra facilitar no combate.',
+      acaoLabel: 'Abrir Arsenal',
+      acao: function () {
+        if (typeof abrirFicha === 'function') abrirFicha();
+        var det = document.getElementById('durabilidade-details');
+        if (det) { det.open = true; det.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+      }
+    },
+    {
+      curto: '7. Caderno',
+      titulo: 'Caderno com formatação e lembretes',
+      onde: 'Ficha (Alt+F) -> Caderno da Oficina e Campanha',
+      img: './assets/tutorial/07-caderno.jpg',
+      alt: 'Caderno da Oficina com barra de formatação e pré-visualização',
+      texto: 'Anote NPCs, preços e pistas usando a barrinha de formatação (ou Ctrl+B, Ctrl+I e Enter pra continuar listas). Dá para alternar para Visualizar e ler tudo limpo, ou clicar em Copiar notas e mandar direto no Discord.',
+      acaoLabel: 'Abrir Caderno',
+      acao: function () {
+        if (typeof abrirFicha === 'function') abrirFicha();
+        var det = document.getElementById('notas-oficina-details');
+        if (det) { det.open = true; det.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+      }
+    },
+    {
+      curto: '8. Sessão & Diário',
+      titulo: 'Modo Sessão e Diário de Campanha',
+      onde: 'Barra do personagem -> Iniciar sessão / Diário',
+      img: './assets/tutorial/08-sessao-diario.jpg',
+      alt: 'Janela Diário de Campanha com registro das sessões',
+      texto: 'Clique em Iniciar sessão quando o jogo começar e Encerrar sessão no fim. O site compara quanto ouro entrou e saiu, o que ficou pronto e o que gastou de material, guardando o resumo no Diário pronto pro Discord.',
+      acaoLabel: 'Abrir Diário',
+      acao: function () { var b = document.getElementById('forj-diario-btn'); if (b) b.click(); }
+    },
+    {
+      curto: '9. Busca & Backup',
+      titulo: 'Busca rápida (Ctrl+K) e Backup .json',
+      onde: 'Lupa no canto superior direito (Ctrl+K) e rodapé',
+      img: './assets/tutorial/09-paleta-backup.jpg',
+      alt: 'Paleta de comandos Ctrl+K aberta no topo da página',
+      texto: 'Esqueceu onde fica alguma tela? Aperte Ctrl+K (ou clique na lupa lá em cima) e digite o que precisa. Para passar seus dados do PC pro celular ou trocar ouro e ramos com o Cozinheiro, use Backup e Diagnóstico no rodapé.',
+      acaoLabel: 'Abrir Busca (Ctrl+K)',
+      acao: function () { var b = document.getElementById('paleta-btn'); if (b) b.click(); }
+    }
+  ];
+
+  var tutBtn = document.getElementById('tutorial-btn');
+  var tutDlg = document.getElementById('tutorial-dialog');
+  var tutClose = document.getElementById('tutorial-close');
+  var tutNav = document.getElementById('tut-nav');
+  var tutStepLbl = document.getElementById('tut-step-lbl');
+  var tutTitleEl = document.getElementById('tut-step-title');
+  var tutOndeEl = document.getElementById('tut-onde');
+  var tutImgWrap = document.getElementById('tut-img-wrap');
+  var tutImgEl = document.getElementById('tut-img');
+  var tutImgFallback = document.getElementById('tut-img-fallback');
+  var tutTextoEl = document.getElementById('tut-texto');
+  var tutPrevBtn = document.getElementById('tut-prev-btn');
+  var tutNextBtn = document.getElementById('tut-next-btn');
+  var tutGoBtn = document.getElementById('tut-go-btn');
+  var tutIdx = 0;
+
+  function renderTutorialPasso(i) {
+    tutIdx = Math.max(0, Math.min(TUT_PASSOS.length - 1, i));
+    var p = TUT_PASSOS[tutIdx];
+    if (tutStepLbl) tutStepLbl.textContent = (tutIdx + 1) + ' de ' + TUT_PASSOS.length;
+    if (tutTitleEl) tutTitleEl.textContent = p.titulo;
+    if (tutOndeEl) tutOndeEl.textContent = 'Onde fica: ' + p.onde;
+    if (tutTextoEl) tutTextoEl.textContent = p.texto;
+    if (tutGoBtn) tutGoBtn.textContent = p.acaoLabel || 'Abrir agora';
+    if (tutPrevBtn) tutPrevBtn.disabled = tutIdx === 0;
+    if (tutNextBtn) tutNextBtn.disabled = tutIdx === TUT_PASSOS.length - 1;
+    if (tutImgEl && tutImgFallback) {
+      tutImgFallback.hidden = true;
+      tutImgEl.hidden = false;
+      tutImgEl.alt = p.alt;
+      tutImgEl.src = p.img;
+    }
+    if (tutNav) {
+      var btns = tutNav.querySelectorAll('button');
+      btns.forEach(function (b, bi) {
+        var on = bi === tutIdx;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-current', on ? 'step' : 'false');
+      });
+    }
+  }
+
+  function abrirTutorial(passoIdx) {
+    if (!tutDlg) return;
+    if (tutNav && !tutNav.childElementCount) {
+      TUT_PASSOS.forEach(function (p, idx) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'btn-chip';
+        b.textContent = p.curto;
+        b.addEventListener('click', function () { renderTutorialPasso(idx); });
+        tutNav.appendChild(b);
+      });
+    }
+    renderTutorialPasso(typeof passoIdx === 'number' ? passoIdx : tutIdx);
+    if (!tutDlg.open) tutDlg.showModal();
+  }
+
+  function fecharTutorial() {
+    if (tutDlg && tutDlg.open) tutDlg.close();
+  }
+
+  if (tutImgEl) {
+    tutImgEl.addEventListener('error', function () {
+      tutImgEl.hidden = true;
+      if (tutImgFallback) tutImgFallback.hidden = false;
+    });
+  }
+  if (tutBtn) tutBtn.addEventListener('click', function () { abrirTutorial(0); });
+  if (tutClose) tutClose.addEventListener('click', fecharTutorial);
+  if (tutDlg) {
+    tutDlg.addEventListener('click', function (ev) {
+      if (ev.target === tutDlg) fecharTutorial();
+    });
+  }
+  if (tutPrevBtn) tutPrevBtn.addEventListener('click', function () { renderTutorialPasso(tutIdx - 1); });
+  if (tutNextBtn) tutNextBtn.addEventListener('click', function () { renderTutorialPasso(tutIdx + 1); });
+  if (tutGoBtn) {
+    tutGoBtn.addEventListener('click', function () {
+      var p = TUT_PASSOS[tutIdx];
+      fecharTutorial();
+      if (p && typeof p.acao === 'function') p.acao();
+    });
+  }
   // Cartão de Item Pronto (PNG 2x HD em <canvas> + Markdown para Discord e Obsidian/VTT)
   var CARTAO_TIER_COLORS = {
     D: { main: '#8c857d', soft: 'rgba(140,133,125,0.22)', text: '#d8d2ca' },
@@ -20079,10 +21386,28 @@
       meta.textContent = m.categoria + ' · ×' + m.mult + ' · ' + m.dureza + ' · ' + m.mod;
       left.appendChild(tb);
       left.appendChild(nm);
+      if (m.editado) {
+        var edTag = document.createElement('span');
+        edTag.className = 'ed-badge-edited';
+        edTag.textContent = 'Editado';
+        left.appendChild(edTag);
+      }
       left.appendChild(meta);
 
       var acts = document.createElement('div');
       acts.className = 'forj-card-actions';
+      if (typeof isModoEditorAtivo === 'function' && isModoEditorAtivo() && !m.homebrew) {
+        var edBtn = document.createElement('button');
+        edBtn.type = 'button';
+        edBtn.className = 'ed-pencil-btn' + (m.editado ? ' is-edited' : '');
+        edBtn.title = 'Editar ' + m.nome + ' nesta mesa (Modo Editor)';
+        edBtn.setAttribute('aria-label', 'Editar ' + m.nome);
+        edBtn.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg><span>Editar</span>';
+        edBtn.addEventListener('click', function () {
+          if (typeof abrirModalEditorItem === 'function') abrirModalEditorItem('materiais', m.id);
+        });
+        acts.appendChild(edBtn);
+      }
       if (m.tier === 'A' || m.tier === 'S') {
         var known = isReceitaConhecida(m.id);
         var recBtn = document.createElement('button');
@@ -21322,6 +22647,423 @@
     });
   }
   renderHomebrewEquips();
+  // UI do Modo Editor do Catálogo (toggle na aba Mesas + lápis na Enciclopédia + modal polido de edição)
+  var EDITOR_ATIVO_KEY = 'forjador-editor-ativo-v1';
+  var modoEditorAtivo = false;
+  try {
+    modoEditorAtivo = localStorage.getItem(EDITOR_ATIVO_KEY) === '1';
+  } catch (e) {}
+
+  function isModoEditorAtivo() {
+    return !!modoEditorAtivo;
+  }
+
+  var edModeSwitch = document.getElementById('ed-mode-switch');
+  var edModePill = document.getElementById('ed-mode-pill');
+  var edOpenEncBtn = document.getElementById('ed-open-enc-btn');
+  var edEncBanner = document.getElementById('enc-editor-banner');
+  var edEncOffBtn = document.getElementById('enc-editor-off-btn');
+
+  var edCatSel = document.getElementById('ed-cat-sel');
+  var edItemSel = document.getElementById('ed-item-sel');
+  var edOpenItemBtn = document.getElementById('ed-open-item-btn');
+  var edBadgeEl = document.getElementById('ed-count-badge');
+  var edListEl = document.getElementById('ed-list');
+  var edResetAllBtn = document.getElementById('ed-reset-all-btn');
+
+  // Modal polido de edição do item
+  var edDlg = document.getElementById('editor-item-dialog');
+  var edDlgClose = document.getElementById('ed-dlg-close');
+  var edDlgCancel = document.getElementById('ed-dlg-cancel-btn');
+  var edDlgCat = document.getElementById('ed-dlg-cat');
+  var edDlgEditedPill = document.getElementById('ed-dlg-edited-pill');
+  var edDlgName = document.getElementById('ed-dlg-name');
+  var edOrigHint = document.getElementById('ed-orig-hint');
+  var edSaveBtn = document.getElementById('ed-save-btn');
+  var edResetItemBtn = document.getElementById('ed-reset-item-btn');
+
+  var edFieldsMat = document.getElementById('ed-fields-mat');
+  var edFieldsEquip = document.getElementById('ed-fields-equip');
+  var edFieldsBomba = document.getElementById('ed-fields-bomba');
+  var edFieldsHerbal = document.getElementById('ed-fields-herbal');
+
+  var edMatMult = document.getElementById('ed-mat-mult');
+  var edMatDur = document.getElementById('ed-mat-dur');
+  var edMatMod = document.getElementById('ed-mat-mod');
+  var edMatVant = document.getElementById('ed-mat-vant');
+  var edMatDesv = document.getElementById('ed-mat-desv');
+  var edEqPde = document.getElementById('ed-eq-pde');
+  var edEqPeso = document.getElementById('ed-eq-peso');
+  var edBmPreco = document.getElementById('ed-bm-preco');
+  var edBmCd = document.getElementById('ed-bm-cd');
+  var edBmEfeito = document.getElementById('ed-bm-efeito');
+  var edHbPreco = document.getElementById('ed-hb-preco');
+  var edHbEfeito = document.getElementById('ed-hb-efeito');
+
+  var edModalCat = 'materiais';
+  var edModalChave = '';
+
+  function _edCatalogoOriginal(cat) {
+    if (cat === 'materiais') return typeof MATERIALS_DB !== 'undefined' ? MATERIALS_DB : [];
+    if (cat === 'equips') return typeof EQUIP_DB !== 'undefined' ? EQUIP_DB : [];
+    if (cat === 'bombas') return typeof BOMBAS_DB !== 'undefined' ? BOMBAS_DB : [];
+    if (cat === 'herbal') return typeof HERBAL_DB !== 'undefined' ? HERBAL_DB : [];
+    return [];
+  }
+
+  function _edChaveItem(cat, item) {
+    return cat === 'equips' ? item.nome : item.id;
+  }
+
+  function _edBuscarOriginal(cat, chave) {
+    var lista = _edCatalogoOriginal(cat);
+    for (var i = 0; i < lista.length; i++) {
+      if (_edChaveItem(cat, lista[i]) === chave) return lista[i];
+    }
+    return null;
+  }
+
+  function _edCatLabel(cat) {
+    return cat === 'materiais' ? 'Material' : (cat === 'equips' ? 'Equipamento' : (cat === 'bombas' ? 'Bomba' : 'Herbalismo'));
+  }
+
+  function saveEditorOverrides() {
+    safeStorageSet(EDITOR_OVERRIDES_KEY, JSON.stringify(EDITOR_OVERRIDES));
+  }
+
+  function sincronizarToggleModoEditor() {
+    var on = isModoEditorAtivo();
+    if (edModeSwitch) {
+      edModeSwitch.setAttribute('aria-checked', on ? 'true' : 'false');
+      edModeSwitch.classList.toggle('is-on', on);
+    }
+    if (edModePill) {
+      edModePill.textContent = on ? 'Ativo' : 'Desligado';
+      edModePill.classList.toggle('is-on', on);
+    }
+    if (edEncBanner) edEncBanner.hidden = !on;
+  }
+
+  function setModoEditorAtivo(on, silencioso) {
+    modoEditorAtivo = !!on;
+    safeStorageSet(EDITOR_ATIVO_KEY, modoEditorAtivo ? '1' : '0');
+    sincronizarToggleModoEditor();
+    if (typeof renderEnciclopedia === 'function') renderEnciclopedia();
+    if (!silencioso) {
+      showToast(modoEditorAtivo
+        ? 'Modo Editor ligado: clique no lápis em qualquer item da Enciclopédia para editar.'
+        : 'Modo Editor desligado (as edições já salvas nesta mesa continuam valendo).');
+    }
+  }
+
+  function _reaplicarTudoAposEditor() {
+    saveEditorOverrides();
+    if (typeof update === 'function') update();
+    if (typeof renderEnciclopedia === 'function') renderEnciclopedia();
+    if (typeof renderComparador === 'function') renderComparador();
+    if (typeof renderBombas === 'function') renderBombas();
+    if (typeof renderHerbalismo === 'function') renderHerbalismo();
+    renderEditorUI();
+  }
+
+  function _preencherItensSelect() {
+    if (!edCatSel || !edItemSel) return;
+    var cat = edCatSel.value || 'materiais';
+    var lista = _edCatalogoOriginal(cat);
+    var ovCat = (EDITOR_OVERRIDES && EDITOR_OVERRIDES[cat]) || {};
+    var prev = edItemSel.value;
+    edItemSel.innerHTML = '';
+    lista.forEach(function (it) {
+      var ch = _edChaveItem(cat, it);
+      var opt = document.createElement('option');
+      opt.value = ch;
+      var suf = ovCat[ch] ? ' · editado' : '';
+      if (cat === 'materiais') opt.textContent = it.nome + ' (Tier ' + it.tier + ' · ×' + it.mult + ')' + suf;
+      else if (cat === 'equips') opt.textContent = it.nome + ' (' + it.pde + ' PO)' + suf;
+      else opt.textContent = it.nome + ' (' + it.preco + ' PO)' + suf;
+      edItemSel.appendChild(opt);
+    });
+    if (prev && Array.prototype.some.call(edItemSel.options, function (o) { return o.value === prev; })) {
+      edItemSel.value = prev;
+    }
+  }
+
+  function abrirModalEditorItem(cat, chave) {
+    if (!edDlg) return;
+    var orig = _edBuscarOriginal(cat, chave);
+    if (!orig) { showToast('Item não encontrado no catálogo do Guia.'); return; }
+    edModalCat = cat;
+    edModalChave = chave;
+    var ov = (EDITOR_OVERRIDES[cat] && EDITOR_OVERRIDES[cat][chave]) || null;
+
+    if (edDlgCat) edDlgCat.textContent = _edCatLabel(cat);
+    if (edDlgName) edDlgName.textContent = orig.nome;
+    if (edDlgEditedPill) edDlgEditedPill.hidden = !ov;
+    if (edResetItemBtn) edResetItemBtn.hidden = !ov;
+
+    if (edFieldsMat) edFieldsMat.hidden = cat !== 'materiais';
+    if (edFieldsEquip) edFieldsEquip.hidden = cat !== 'equips';
+    if (edFieldsBomba) edFieldsBomba.hidden = cat !== 'bombas';
+    if (edFieldsHerbal) edFieldsHerbal.hidden = cat !== 'herbal';
+
+    if (edOrigHint) {
+      if (cat === 'materiais') {
+        edOrigHint.innerHTML = '<strong>Padrão do Guia:</strong> Tier ' + orig.tier + ' · Multiplicador ×' + orig.mult + ' · Dureza ' + orig.dureza + ' · Modificador ' + orig.mod;
+      } else if (cat === 'equips') {
+        edOrigHint.innerHTML = '<strong>Padrão do Guia:</strong> PDE ' + orig.pde + ' PO · Peso ' + (orig.pesoKg || 0) + ' kg';
+      } else if (cat === 'bombas') {
+        edOrigHint.innerHTML = '<strong>Padrão do Guia:</strong> Preço ' + orig.preco + ' PO · CD ' + orig.cd + ' · Duração/Efeito padrão do livro';
+      } else {
+        edOrigHint.innerHTML = '<strong>Padrão do Guia:</strong> Preço ' + orig.preco + ' PO · Efeito padrão do livro';
+      }
+    }
+
+    if (cat === 'materiais') {
+      if (edMatMult) { edMatMult.value = ov && ov.mult !== undefined ? String(ov.mult) : ''; edMatMult.placeholder = 'Manter ×' + orig.mult; }
+      if (edMatDur) edMatDur.value = ov && ov.dureza ? ov.dureza : '';
+      if (edMatMod) { edMatMod.value = ov && ov.mod ? ov.mod : ''; edMatMod.placeholder = 'Manter ' + orig.mod; }
+      if (edMatVant) edMatVant.value = ov && ov.vantExtra ? ov.vantExtra : '';
+      if (edMatDesv) edMatDesv.value = ov && ov.desvExtra ? ov.desvExtra : '';
+    } else if (cat === 'equips') {
+      if (edEqPde) { edEqPde.value = ov && ov.pde !== undefined ? String(ov.pde) : ''; edEqPde.placeholder = 'Manter ' + orig.pde + ' PO'; }
+      if (edEqPeso) { edEqPeso.value = ov && ov.pesoKg !== undefined ? String(ov.pesoKg) : ''; edEqPeso.placeholder = 'Manter ' + (orig.pesoKg || 0) + ' kg'; }
+    } else if (cat === 'bombas') {
+      if (edBmPreco) { edBmPreco.value = ov && ov.preco !== undefined ? String(ov.preco) : ''; edBmPreco.placeholder = 'Manter ' + orig.preco + ' PO'; }
+      if (edBmCd) { edBmCd.value = ov && ov.cd !== undefined ? String(ov.cd) : ''; edBmCd.placeholder = 'Manter CD ' + orig.cd; }
+      if (edBmEfeito) edBmEfeito.value = ov && ov.efeitoExtra ? ov.efeitoExtra : '';
+    } else if (cat === 'herbal') {
+      if (edHbPreco) { edHbPreco.value = ov && ov.preco !== undefined ? String(ov.preco) : ''; edHbPreco.placeholder = 'Manter ' + orig.preco + ' PO'; }
+      if (edHbEfeito) edHbEfeito.value = ov && ov.efeitoExtra ? ov.efeitoExtra : '';
+    }
+
+    if (!edDlg.open) edDlg.showModal();
+  }
+
+  function fecharModalEditorItem() {
+    if (edDlg && edDlg.open) edDlg.close();
+  }
+
+  function _resumoOverride(cat, ov) {
+    var p = [];
+    if (cat === 'materiais') {
+      if (ov.mult !== undefined) p.push('×' + ov.mult);
+      if (ov.dureza) p.push('Dureza ' + ov.dureza);
+      if (ov.mod) p.push('Mod ' + ov.mod);
+      if (ov.vantExtra) p.push('+ ' + ov.vantExtra);
+      if (ov.desvExtra) p.push('− ' + ov.desvExtra);
+    } else if (cat === 'equips') {
+      if (ov.pde !== undefined) p.push('PDE ' + ov.pde + ' PO');
+      if (ov.pesoKg !== undefined) p.push(ov.pesoKg + ' kg');
+    } else if (cat === 'bombas') {
+      if (ov.preco !== undefined) p.push(ov.preco + ' PO');
+      if (ov.cd !== undefined) p.push('CD ' + ov.cd);
+      if (ov.efeitoExtra) p.push('+ ' + ov.efeitoExtra);
+    } else if (cat === 'herbal') {
+      if (ov.preco !== undefined) p.push(ov.preco + ' PO');
+      if (ov.efeitoExtra) p.push('+ ' + ov.efeitoExtra);
+    }
+    return p.join(' · ');
+  }
+
+  function renderEditorUI() {
+    sincronizarToggleModoEditor();
+    var total = contarEdicoesEditor(EDITOR_OVERRIDES);
+    if (edBadgeEl) {
+      edBadgeEl.textContent = total ? (total + (total === 1 ? ' editado' : ' editados')) : 'padrão do Guia';
+    }
+    if (edResetAllBtn) edResetAllBtn.hidden = total === 0;
+    _preencherItensSelect();
+    if (!edListEl) return;
+    edListEl.innerHTML = '';
+    if (!total) {
+      var p0 = document.createElement('p');
+      p0.className = 'mao-obra-note';
+      p0.textContent = 'Nenhum item oficial editado nesta mesa.';
+      edListEl.appendChild(p0);
+      return;
+    }
+    ['materiais', 'equips', 'bombas', 'herbal'].forEach(function (cat) {
+      var mapa = EDITOR_OVERRIDES[cat] || {};
+      Object.keys(mapa).forEach(function (chave) {
+        var ov = mapa[chave];
+        var orig = _edBuscarOriginal(cat, chave);
+        var card = document.createElement('div');
+        card.className = 'forj-card';
+        var head = document.createElement('div');
+        head.className = 'forj-card-head';
+        var title = document.createElement('span');
+        title.className = 'forj-card-title';
+        title.textContent = (orig ? orig.nome : chave) + ' ';
+        var tag = document.createElement('span');
+        tag.className = 'forj-card-meta';
+        tag.textContent = '(' + _edCatLabel(cat) + ')';
+        title.appendChild(tag);
+
+        var acts = document.createElement('div');
+        acts.className = 'forj-card-actions';
+        var btnEdit = document.createElement('button');
+        btnEdit.type = 'button';
+        btnEdit.className = 'btn-ghost li-open-btn';
+        btnEdit.textContent = '✎ Editar';
+        btnEdit.addEventListener('click', function () {
+          abrirModalEditorItem(cat, chave);
+        });
+        var btnDel = document.createElement('button');
+        btnDel.type = 'button';
+        btnDel.className = 'btn-reset';
+        btnDel.textContent = 'Restaurar livro';
+        btnDel.addEventListener('click', function () {
+          var prev = JSON.stringify(EDITOR_OVERRIDES);
+          delete EDITOR_OVERRIDES[cat][chave];
+          _reaplicarTudoAposEditor();
+          showToast((orig ? orig.nome : chave) + ' voltou ao padrão do livro.', 'Desfazer', function () {
+            EDITOR_OVERRIDES = sanitizarEditorOverrides(JSON.parse(prev));
+            _reaplicarTudoAposEditor();
+          });
+        });
+        acts.appendChild(btnEdit);
+        acts.appendChild(btnDel);
+        head.appendChild(title);
+        head.appendChild(acts);
+        card.appendChild(head);
+        var meta = document.createElement('p');
+        meta.className = 'forj-card-meta';
+        meta.style.margin = '4px 0 0';
+        meta.textContent = _resumoOverride(cat, ov);
+        card.appendChild(meta);
+        edListEl.appendChild(card);
+      });
+    });
+  }
+
+  if (edModeSwitch) {
+    edModeSwitch.addEventListener('click', function () {
+      setModoEditorAtivo(!isModoEditorAtivo());
+    });
+  }
+  if (edEncOffBtn) {
+    edEncOffBtn.addEventListener('click', function () {
+      setModoEditorAtivo(false);
+    });
+  }
+  if (edOpenEncBtn) {
+    edOpenEncBtn.addEventListener('click', function () {
+      var perfisDlg = document.getElementById('perfis-dialog');
+      if (perfisDlg && perfisDlg.open) perfisDlg.close();
+      var encBtn = document.getElementById('enciclo-open-btn');
+      if (encBtn) encBtn.click();
+    });
+  }
+  if (edCatSel) edCatSel.addEventListener('change', _preencherItensSelect);
+  if (edOpenItemBtn) {
+    edOpenItemBtn.addEventListener('click', function () {
+      var cat = edCatSel ? edCatSel.value : 'materiais';
+      var chave = edItemSel ? edItemSel.value : '';
+      if (!chave) { showToast('Escolha um item para editar.'); return; }
+      abrirModalEditorItem(cat, chave);
+    });
+  }
+
+  if (edDlgClose) edDlgClose.addEventListener('click', fecharModalEditorItem);
+  if (edDlgCancel) edDlgCancel.addEventListener('click', fecharModalEditorItem);
+  if (edDlg) {
+    edDlg.addEventListener('click', function (ev) {
+      if (ev.target === edDlg) fecharModalEditorItem();
+    });
+  }
+
+  if (edSaveBtn) {
+    edSaveBtn.addEventListener('click', function () {
+      var cat = edModalCat;
+      var chave = edModalChave;
+      if (!chave) return;
+      var raw = {};
+      if (cat === 'materiais') {
+        raw = {
+          mult: edMatMult ? edMatMult.value : '',
+          dureza: edMatDur ? edMatDur.value : '',
+          mod: edMatMod ? edMatMod.value : '',
+          vantExtra: edMatVant ? edMatVant.value : '',
+          desvExtra: edMatDesv ? edMatDesv.value : ''
+        };
+      } else if (cat === 'equips') {
+        raw = {
+          pde: edEqPde ? edEqPde.value : '',
+          pesoKg: edEqPeso ? edEqPeso.value : ''
+        };
+      } else if (cat === 'bombas') {
+        raw = {
+          preco: edBmPreco ? edBmPreco.value : '',
+          cd: edBmCd ? edBmCd.value : '',
+          efeitoExtra: edBmEfeito ? edBmEfeito.value : ''
+        };
+      } else if (cat === 'herbal') {
+        raw = {
+          preco: edHbPreco ? edHbPreco.value : '',
+          efeitoExtra: edHbEfeito ? edHbEfeito.value : ''
+        };
+      }
+      var testeObj = editorOverridesVazio();
+      testeObj[cat][chave] = raw;
+      var limpo = sanitizarEditorOverrides(testeObj)[cat][chave] || null;
+      var prev = JSON.stringify(EDITOR_OVERRIDES);
+      var orig = _edBuscarOriginal(cat, chave);
+      if (!limpo) {
+        if (EDITOR_OVERRIDES[cat] && EDITOR_OVERRIDES[cat][chave]) {
+          delete EDITOR_OVERRIDES[cat][chave];
+          _reaplicarTudoAposEditor();
+          fecharModalEditorItem();
+          showToast((orig ? orig.nome : chave) + ' voltou ao padrão do livro.', 'Desfazer', function () {
+            EDITOR_OVERRIDES = sanitizarEditorOverrides(JSON.parse(prev));
+            _reaplicarTudoAposEditor();
+          });
+        } else {
+          showToast('Preencha ao menos um campo para salvar uma edição.');
+        }
+        return;
+      }
+      if (!EDITOR_OVERRIDES[cat]) EDITOR_OVERRIDES[cat] = {};
+      EDITOR_OVERRIDES[cat][chave] = limpo;
+      _reaplicarTudoAposEditor();
+      fecharModalEditorItem();
+      showToast('Edição salva em ' + (orig ? orig.nome : chave) + '.', 'Desfazer', function () {
+        EDITOR_OVERRIDES = sanitizarEditorOverrides(JSON.parse(prev));
+        _reaplicarTudoAposEditor();
+      });
+    });
+  }
+
+  if (edResetItemBtn) {
+    edResetItemBtn.addEventListener('click', function () {
+      var cat = edModalCat;
+      var chave = edModalChave;
+      if (!chave || !EDITOR_OVERRIDES[cat] || !EDITOR_OVERRIDES[cat][chave]) return;
+      var orig = _edBuscarOriginal(cat, chave);
+      var prev = JSON.stringify(EDITOR_OVERRIDES);
+      delete EDITOR_OVERRIDES[cat][chave];
+      _reaplicarTudoAposEditor();
+      fecharModalEditorItem();
+      showToast((orig ? orig.nome : chave) + ' voltou ao padrão do livro.', 'Desfazer', function () {
+        EDITOR_OVERRIDES = sanitizarEditorOverrides(JSON.parse(prev));
+        _reaplicarTudoAposEditor();
+      });
+    });
+  }
+
+  if (edResetAllBtn) {
+    edResetAllBtn.addEventListener('click', function () {
+      if (!contarEdicoesEditor(EDITOR_OVERRIDES)) return;
+      var prev = JSON.stringify(EDITOR_OVERRIDES);
+      EDITOR_OVERRIDES = editorOverridesVazio();
+      _reaplicarTudoAposEditor();
+      showToast('Todas as edições da mesa voltaram ao padrão do livro.', 'Desfazer', function () {
+        EDITOR_OVERRIDES = sanitizarEditorOverrides(JSON.parse(prev));
+        _reaplicarTudoAposEditor();
+      });
+    });
+  }
+
+  renderEditorUI();
   // Projetos Favoritos (todas as oficinas)
   var FAVORITOS_KEY = 'forjador-favoritos-v1';
   var favoritos = [];
@@ -22038,6 +23780,15 @@
   var notasBadgeEl = document.getElementById('notas-badge');
   var notasCharsEl = document.getElementById('notas-chars');
   var notasTextoEl = document.getElementById('notas-texto');
+  var notasToolbarEl = document.getElementById('notas-toolbar');
+  var notasPreviewEl = document.getElementById('notas-preview');
+  var notasPreviewBtn = document.getElementById('notas-preview-btn');
+  var notasEditorCtrl = typeof ligarEditorNotas === 'function' ? ligarEditorNotas({
+    textarea: notasTextoEl,
+    toolbar: notasToolbarEl,
+    preview: notasPreviewEl,
+    toggleBtn: notasPreviewBtn
+  }) : null;
   var notasCopyBtn = document.getElementById('notas-copy-btn');
   var lembInputEl = document.getElementById('lembrete-input');
   var lembAddBtn = document.getElementById('lembrete-add-btn');
@@ -22055,6 +23806,7 @@
     var pend = lembs.filter(function (l) { return !l.feito; }).length;
     var feitos = lembs.length - pend;
     if (notasTextoEl && document.activeElement !== notasTextoEl) notasTextoEl.value = txt;
+    if (notasEditorCtrl) notasEditorCtrl.syncPreview();
     if (notasCharsEl) notasCharsEl.textContent = txt.length + (txt.length === 1 ? ' caractere' : ' caracteres');
     if (notasBadgeEl) {
       var partesB = [];
@@ -23196,7 +24948,7 @@
       if (durFiltroStatus === 'desgastados' && (isInf || curIdx >= maxIdx)) return;
       if (durFiltroStatus === 'quebrados' && (isInf || curIdx !== 0)) return;
       if (ARSENAL_ESTADOS.indexOf(durFiltroStatus) !== -1 && estadoArsenal(it) !== durFiltroStatus) return;
-      if (qDur && normalizeSearch((it.nome || '') + ' ' + (it.atualDado || '') + ' ' + (it.maxDado || '') + ' ' + (it.origem || '') + ' ' + ARSENAL_ROTULOS[estadoArsenal(it)]).indexOf(qDur) === -1) return;
+      if (qDur && normalizeSearch((it.nome || '') + ' ' + (it.atualDado || '') + ' ' + (it.maxDado || '') + ' ' + (it.origem || '') + ' ' + (it.efeitos || '') + ' ' + ARSENAL_ROTULOS[estadoArsenal(it)]).indexOf(qDur) === -1) return;
       visDur.push({ it: it, idx: idx });
     });
     if (!visDur.length) {
@@ -23242,6 +24994,7 @@
       if (it.pesoKg != null) metaTxt.push(fmtKg(it.pesoKg));
       if (it.origem) metaTxt.push(it.origem);
       if (estaSintonizado) metaTxt.push('sintonizado');
+      if (it.efeitos && it.efeitos.trim()) metaTxt.push('efeitos');
       var metaAr = document.createElement('span');
       metaAr.className = 'forj-card-meta arsenal-meta';
       metaAr.textContent = metaTxt.join(' · ');
@@ -23390,6 +25143,17 @@
         acts.appendChild(bCard);
       }
 
+      var temEfeitos = !!(it.efeitos && it.efeitos.trim());
+      var bEfeitos = document.createElement('button');
+      bEfeitos.type = 'button';
+      bEfeitos.className = 'btn-ghost' + (temEfeitos ? ' btn-strong' : '') + ' li-open-btn';
+      bEfeitos.textContent = temEfeitos ? 'Ver efeitos' : 'Efeitos';
+      bEfeitos.title = 'Abrir ficha de efeitos, encantamentos e descrição completa deste item (até 25.000 caracteres)';
+      bEfeitos.addEventListener('click', function () {
+        abrirModalEfeitosArsenal(it);
+      });
+      acts.appendChild(bEfeitos);
+
       var bVender = document.createElement('button');
       bVender.type = 'button';
       bVender.className = 'btn-ghost li-open-btn';
@@ -23511,6 +25275,118 @@
     });
   });
   renderDurabilidade();
+
+  // Modal de Efeitos / Ficha longa do item no Arsenal (até 25.000 caracteres com Markdown)
+  var arsEfDialog = document.getElementById('arsenal-efeitos-dialog');
+  var arsEfTitle = document.getElementById('arsenal-ef-title');
+  var arsEfSub = document.getElementById('arsenal-ef-sub');
+  var arsEfClose = document.getElementById('arsenal-ef-close');
+  var arsEfToolbar = document.getElementById('arsenal-ef-toolbar');
+  var arsEfTexto = document.getElementById('arsenal-ef-texto');
+  var arsEfPreview = document.getElementById('arsenal-ef-preview');
+  var arsEfPreviewBtn = document.getElementById('arsenal-ef-preview-btn');
+  var arsEfChars = document.getElementById('arsenal-ef-chars');
+  var arsEfCopyBtn = document.getElementById('arsenal-ef-copy-btn');
+  var arsEfClearBtn = document.getElementById('arsenal-ef-clear-btn');
+  var arsEfSaveBtn = document.getElementById('arsenal-ef-save-btn');
+  var arsEfItemId = null;
+
+  var arsEfEditorCtrl = typeof ligarEditorNotas === 'function' ? ligarEditorNotas({
+    textarea: arsEfTexto,
+    toolbar: arsEfToolbar,
+    preview: arsEfPreview,
+    toggleBtn: arsEfPreviewBtn
+  }) : null;
+
+  function _arsEfAtualizarContador() {
+    var len = arsEfTexto ? arsEfTexto.value.length : 0;
+    if (arsEfChars) arsEfChars.textContent = len.toLocaleString('pt-BR') + ' / 25.000 caracteres';
+    if (arsEfClearBtn) arsEfClearBtn.hidden = len === 0;
+  }
+
+  function _arsEfItemAtual() {
+    if (!arsEfItemId) return null;
+    for (var i = 0; i < itensDurabilidade.length; i++) {
+      if (itensDurabilidade[i].id === arsEfItemId) return itensDurabilidade[i];
+    }
+    return null;
+  }
+
+  function abrirModalEfeitosArsenal(it) {
+    if (!arsEfDialog || !it) return;
+    arsEfItemId = it.id;
+    if (arsEfTitle) arsEfTitle.textContent = it.nome;
+    var subPartes = [ARSENAL_ROTULOS[estadoArsenal(it)]];
+    if (it.maxDado) subPartes.push(it.maxDado === '∞' ? '∞ Indestrutível' : ('Durabilidade ' + (it.atualDado || it.maxDado)));
+    if (it.origem) subPartes.push(it.origem);
+    if (arsEfSub) arsEfSub.textContent = subPartes.join(' · ');
+    if (arsEfTexto) arsEfTexto.value = it.efeitos || '';
+    _arsEfAtualizarContador();
+    var temTexto = !!(it.efeitos && it.efeitos.trim());
+    if (arsEfEditorCtrl) arsEfEditorCtrl.setModoPreview(temTexto);
+    if (!arsEfDialog.open) arsEfDialog.showModal();
+    if (!temTexto && arsEfTexto) setTimeout(function () { arsEfTexto.focus(); }, 20);
+  }
+
+  function fecharModalEfeitosArsenal() {
+    if (arsEfDialog && arsEfDialog.open) arsEfDialog.close();
+  }
+
+  if (arsEfTexto) arsEfTexto.addEventListener('input', _arsEfAtualizarContador);
+  if (arsEfClose) arsEfClose.addEventListener('click', fecharModalEfeitosArsenal);
+  if (arsEfDialog) {
+    arsEfDialog.addEventListener('click', function (ev) {
+      if (ev.target === arsEfDialog) fecharModalEfeitosArsenal();
+    });
+  }
+  if (arsEfCopyBtn) {
+    arsEfCopyBtn.addEventListener('click', function () {
+      var txt = arsEfTexto ? arsEfTexto.value.trim() : '';
+      if (!txt) { showToast('Nenhum efeito escrito para copiar.'); return; }
+      copiarTexto(txt).then(function () {
+        morphBtn(arsEfCopyBtn, ICON_CHECK + ' Copiado');
+        showToast('Efeitos copiados.');
+      }, function () {
+        showToast('Não consegui copiar automaticamente neste navegador.');
+      });
+    });
+  }
+  if (arsEfSaveBtn) {
+    arsEfSaveBtn.addEventListener('click', function () {
+      var it = _arsEfItemAtual();
+      if (!it || !arsEfTexto) return;
+      var novo = arsEfTexto.value.slice(0, 25000);
+      if (novo.trim()) it.efeitos = novo;
+      else delete it.efeitos;
+      saveDurabilidade();
+      renderDurabilidade();
+      if (arsEfEditorCtrl && novo.trim()) arsEfEditorCtrl.setModoPreview(true);
+      showToast('Efeitos salvos em ' + it.nome + '.');
+    });
+  }
+  if (arsEfClearBtn) {
+    arsEfClearBtn.addEventListener('click', function () {
+      var it = _arsEfItemAtual();
+      if (!it || !arsEfTexto) return;
+      var anterior = it.efeitos || '';
+      arsEfTexto.value = '';
+      delete it.efeitos;
+      _arsEfAtualizarContador();
+      if (arsEfEditorCtrl) arsEfEditorCtrl.setModoPreview(false);
+      saveDurabilidade();
+      renderDurabilidade();
+      showToast('Efeitos limpos em ' + it.nome + '.', 'Desfazer', function () {
+        if (anterior) it.efeitos = anterior;
+        saveDurabilidade();
+        renderDurabilidade();
+        if (arsEfItemId === it.id && arsEfTexto) {
+          arsEfTexto.value = anterior;
+          _arsEfAtualizarContador();
+          if (arsEfEditorCtrl) arsEfEditorCtrl.setModoPreview(!!anterior.trim());
+        }
+      });
+    });
+  }
   // Modo Sessão e Diário de Campanha (v9.0). As duas chaves moram na gaveta do
   // personagem, então trocar de perfil leva a sessão em andamento junto.
   var SESSAO_ATIVA_KEY = 'forjador-sessao-ativa-v1';
@@ -24637,6 +26513,7 @@
       { id: 'regras-casa', grupo: 'Mesa', rotulo: 'Regras da Casa da mesa', palavras: 'ajustes horas desconto', run: abrirPainel('regras-casa-details') },
       { id: 'hb-mat', grupo: 'Mesa', rotulo: 'Materiais Homebrew da mesa', palavras: 'material proprio criar', run: abrirPainel('hb-mat-details') },
       { id: 'hb-equip', grupo: 'Mesa', rotulo: 'Equipamentos Homebrew da mesa', palavras: 'arma armadura escudo proprio', run: abrirPainel('hb-equip-details') },
+      { id: 'editor-cat', grupo: 'Mesa', rotulo: 'Modo Editor do Catálogo da mesa', palavras: 'editar preco vantagem desvantagem livro override', run: abrirPainel('editor-catalogo-details') },
       { id: 'arsenal', grupo: 'Personagem', rotulo: 'Abrir o Arsenal', palavras: 'durabilidade itens carga equipado', run: abrirPainel('durabilidade-details') },
       { id: 'sessao', grupo: 'Sessão', rotulo: sessaoAtiva ? 'Encerrar a sessão' : 'Iniciar sessão', palavras: 'modo sessao', run: cliqueEm('forj-sessao-btn') },
       { id: 'diario', grupo: 'Sessão', rotulo: 'Abrir o Diário de Campanha', palavras: 'sessoes historico', run: cliqueEm('forj-diario-btn') },
@@ -24653,6 +26530,7 @@
       { id: 'ponte-bancada', grupo: 'Dados', rotulo: 'Ponte Bancada Multiversal (Cozinheiro)', palavras: 'cozinheiro pacote sincronizar ramos carteira', run: cliqueEm('diag-open-btn') },
       { id: 'tema', grupo: 'Tela', rotulo: 'Alternar tema claro/escuro', palavras: 'noturno', run: cliqueEm('theme-btn') },
       { id: 'novidades', grupo: 'Tela', rotulo: 'Ver Novidades', palavras: 'versao changelog', run: cliqueEm('novidades-btn') },
+      { id: 'tutorial', grupo: 'Tela', rotulo: 'Abrir Guia visual (tutorial com prints)', palavras: 'tutorial guia ajuda onde fica aprender', run: cliqueEm('tutorial-btn') },
       { id: 'atalhos', grupo: 'Tela', rotulo: 'Ver atalhos de teclado', palavras: 'teclas ajuda', atalho: '?', run: abrirAtalhos }
     ];
     if (visivel('lista-section')) {
@@ -24942,6 +26820,7 @@
       notasOficina: JSON.parse(JSON.stringify(typeof notasOficina !== 'undefined' ? notasOficina : { texto: '', lembretes: [] })),
       diario: JSON.parse(JSON.stringify(typeof diarioCampanha !== 'undefined' ? diarioCampanha : [])),
       regrasCasa: JSON.parse(JSON.stringify(typeof REGRAS_CASA !== 'undefined' ? REGRAS_CASA : REGRAS_CASA_PADRAO)),
+      editorOverrides: JSON.parse(JSON.stringify(typeof EDITOR_OVERRIDES !== 'undefined' ? EDITOR_OVERRIDES : { materiais: {}, equips: {}, bombas: {}, herbal: {} })),
       preferenciasCartao: lerPrefsCartaoAtuais()
     };
   }
@@ -25037,6 +26916,11 @@
       if (typeof saveRegrasCasa === 'function') saveRegrasCasa();
       if (typeof renderRegrasCasa === 'function') renderRegrasCasa();
       if (typeof aplicarRegrasCasaEmTudo === 'function') aplicarRegrasCasaEmTudo();
+    }
+    if (dados.editorOverrides && typeof dados.editorOverrides === 'object' && typeof sanitizarEditorOverrides === 'function') {
+      EDITOR_OVERRIDES = sanitizarEditorOverrides(dados.editorOverrides);
+      safeStorageSet(EDITOR_OVERRIDES_KEY, JSON.stringify(EDITOR_OVERRIDES));
+      if (typeof window.renderEditorCatalogoUI === 'function') window.renderEditorCatalogoUI();
     }
     if (dados.preferenciasCartao) {
       gravarPrefsCartao(dados.preferenciasCartao);

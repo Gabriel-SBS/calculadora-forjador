@@ -64,5 +64,6 @@
     };
     if (d.pesoKg != null && num(d.pesoKg, -1) >= 0) item.pesoKg = Math.round(num(d.pesoKg, 0) * 100) / 100;
     if (typeof d.origem === 'string' && d.origem.trim()) item.origem = d.origem.trim().slice(0, 80);
+    if (typeof d.efeitos === 'string' && d.efeitos.trim()) item.efeitos = d.efeitos.slice(0, 25000);
     return item;
   }

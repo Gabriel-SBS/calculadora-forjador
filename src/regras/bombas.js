@@ -1,6 +1,10 @@
   function bombaById(id) {
     if (!id) return null;
-    for (var i = 0; i < BOMBAS_DB.length; i++) if (BOMBAS_DB[i].id === id) return BOMBAS_DB[i];
+    for (var i = 0; i < BOMBAS_DB.length; i++) {
+      if (BOMBAS_DB[i].id === id) {
+        return typeof aplicarOverrideBomba === 'function' ? aplicarOverrideBomba(BOMBAS_DB[i]) : BOMBAS_DB[i];
+      }
+    }
     return null;
   }
   function polvoraBombaById(id) {
