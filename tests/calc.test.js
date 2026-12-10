@@ -1856,6 +1856,11 @@ test('Ponte Bancada v9.3: exporta bancada-pacote-v1, valida Cozinheiro e aplica 
   assert.equal(replaced.carteira.po, 10);
   assert.equal(replaced.estoqueRamos.amarelo, undefined);
   assert.equal(replaced.estoqueRamos.verde, 4);
+
+  // Multiplicador fracionário do Cozinheiro (1,2×) chega inteiro, sem virar 1×
+  const valFrac = app.validarPacoteBancada({ app: 'cozinheiro', regrasCasa: { multEconomia: 1.2 } });
+  assert.equal(app.aplicarPacoteBancada(atual, valFrac, 'merge').regrasCasa.economiaMult, 1.2);
+  assert.equal(app.sanitizarRegrasCasa({ economiaMult: 3 }).economiaMult, 1);
 });
 
 test('Transferência entre Personagens v9.3: envia PO, ramos e item do Arsenal sem perder dados', () => {

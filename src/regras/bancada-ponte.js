@@ -22,17 +22,6 @@
     return out;
   }
 
-  function _snapEconomiaMultForjador(v) {
-    var allowed = [0.5, 1, 1.5, 2];
-    var n = num(v, 1);
-    var best = 1;
-    var bestDist = Infinity;
-    for (var i = 0; i < allowed.length; i++) {
-      var d = Math.abs(n - allowed[i]);
-      if (d < bestDist) { bestDist = d; best = allowed[i]; }
-    }
-    return best;
-  }
 
   function montarPacoteBancada(ctx) {
     var cart = sanitizarCarteira(ctx && ctx.carteira);
@@ -144,7 +133,7 @@
     var novoRc = Object.assign({}, rcAt);
     if (pacote.regrasEconomia) {
       novoRc.artesaoDesconto = Math.max(0, Math.min(50, Math.round(num(pacote.regrasEconomia.artesaoDescPct, rcAt.artesaoDesconto))));
-      novoRc.economiaMult = _snapEconomiaMultForjador(pacote.regrasEconomia.multEconomia);
+      novoRc.economiaMult = sanitizarRegrasCasa({ economiaMult: pacote.regrasEconomia.multEconomia }).economiaMult;
     }
 
     return {

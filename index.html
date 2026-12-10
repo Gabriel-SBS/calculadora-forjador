@@ -4424,7 +4424,7 @@
         <button type="button" class="nov-btn" id="novidades-btn" title="Ver o que mudou em cada versão">
           <span class="nov-dot" aria-hidden="true"></span>
           <span>Novidades</span>
-          <span class="nov-btn-ver" id="novidades-ver">v9.6</span>
+          <span class="nov-btn-ver" id="novidades-ver">v9.6.1</span>
         </button>
         <button type="button" class="nov-btn tut-btn" id="tutorial-btn" title="Guia visual com prints mostrando onde fica cada função">
           <span>Guia</span>
@@ -7590,9 +7590,16 @@
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v9.6';
+  var NOVIDADES_VERSAO = 'v9.6.1';
 
   var NOVIDADES = [
+    {
+      versao: 'v9.6.1',
+      titulo: 'Ponte com o Cozinheiro sem perder a Economia da campanha',
+      alterado: [
+        'A Economia da campanha agora aceita qualquer valor de 0,5× a 2× (antes só 0,5, 1, 1,5 e 2). Um 1,2× vindo do Cozinheiro pela ponte chega como 1,2× em vez de virar 1×, e aparece no seletor como personalizado.',        'Cache offline atualizado para forjador-v9-6-1.'
+      ]
+    },
     {
       versao: 'v9.6',
       titulo: 'Modo Editor na Enciclopédia, Ficha de Efeitos no Arsenal e Guia visual',
@@ -8287,8 +8294,9 @@
     base.artesaoDesconto = Math.max(0, Math.min(50, desc));
     var tb = Math.round(num(obj.trabalhoBracalCusto, 25));
     base.trabalhoBracalCusto = Math.max(0, Math.min(500, tb));
+    // Mesma faixa do Cozinheiro (0,5× a 2×, passo de 0,05) para a ponte não arredondar valores
     var em = num(obj.economiaMult, 1);
-    if ([0.5, 1, 1.5, 2].indexOf(em) !== -1) base.economiaMult = em;
+    if (em >= 0.5 && em <= 2) base.economiaMult = Math.round(em * 20) / 20;
     var sint = String(obj.sintonizacaoLimite != null ? obj.sintonizacaoLimite : 'padrao');
     if (['padrao', '3', '4', '5', '6'].indexOf(sint) !== -1) base.sintonizacaoLimite = sint;
     return base;
@@ -8320,7 +8328,7 @@
 
   function getEconomiaMult(rc) {
     var r = rc || REGRAS_CASA;
-    return r && [0.5, 1, 1.5, 2].indexOf(r.economiaMult) !== -1 ? r.economiaMult : 1;
+    return r && typeof r.economiaMult === 'number' && r.economiaMult >= 0.5 && r.economiaMult <= 2 ? r.economiaMult : 1;
   }
 
   function getLimiteSintonizacao(nivel, modoProgressao, rc) {
@@ -12357,17 +12365,6 @@
     return out;
   }
 
-  function _snapEconomiaMultForjador(v) {
-    var allowed = [0.5, 1, 1.5, 2];
-    var n = num(v, 1);
-    var best = 1;
-    var bestDist = Infinity;
-    for (var i = 0; i < allowed.length; i++) {
-      var d = Math.abs(n - allowed[i]);
-      if (d < bestDist) { bestDist = d; best = allowed[i]; }
-    }
-    return best;
-  }
 
   function montarPacoteBancada(ctx) {
     var cart = sanitizarCarteira(ctx && ctx.carteira);
@@ -12479,7 +12476,7 @@
     var novoRc = Object.assign({}, rcAt);
     if (pacote.regrasEconomia) {
       novoRc.artesaoDesconto = Math.max(0, Math.min(50, Math.round(num(pacote.regrasEconomia.artesaoDescPct, rcAt.artesaoDesconto))));
-      novoRc.economiaMult = _snapEconomiaMultForjador(pacote.regrasEconomia.multEconomia);
+      novoRc.economiaMult = sanitizarRegrasCasa({ economiaMult: pacote.regrasEconomia.multEconomia }).economiaMult;
     }
 
     return {
@@ -23976,7 +23973,17 @@
     if (rcHorasEl) rcHorasEl.value = String(rc.horasDia);
     if (rcArtesaoEl) rcArtesaoEl.value = String(rc.artesaoDesconto);
     if (rcTbCustoEl) rcTbCustoEl.value = String(rc.trabalhoBracalCusto);
-    if (rcEcoMultEl) rcEcoMultEl.value = String(rc.economiaMult);
+    if (rcEcoMultEl) {
+      // Valor fora das 4 opções (ex.: 1,2× vindo do Cozinheiro pela ponte) ganha opção própria
+      var ecoVal = String(rc.economiaMult);
+      if (!Array.prototype.some.call(rcEcoMultEl.options, function (o) { return o.value === ecoVal; })) {
+        var opt = document.createElement('option');
+        opt.value = ecoVal;
+        opt.textContent = ecoVal.replace('.', ',') + '× (personalizado)';
+        rcEcoMultEl.appendChild(opt);
+      }
+      rcEcoMultEl.value = ecoVal;
+    }
     if (rcSintLimEl) rcSintLimEl.value = String(rc.sintonizacaoLimite);
     if (rcBadgeTopEl) rcBadgeTopEl.hidden = !ativo;
     if (rcCountEl) {
