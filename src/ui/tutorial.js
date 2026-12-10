@@ -45,12 +45,12 @@
       acao: function () { if (typeof abrirFicha === 'function') abrirFicha(); }
     },
     {
-      curto: '5. Arsenal & Efeitos',
-      titulo: 'Arsenal e Ficha de Efeitos Longos',
+      curto: '5. Arsenal',
+      titulo: 'Arsenal do Personagem e onde ficam os Efeitos',
       onde: 'Ficha (Alt+F) → Arsenal do Personagem → botão Efeitos / Ver efeitos',
-      img: './assets/tutorial/05-arsenal-efeitos.jpg',
-      alt: 'Janela Ficha de Efeitos da arma Miragem formatada com títulos e tópicos',
-      texto: 'No Arsenal você controla o que está equipado, na mochila ou guardado (com peso pela Força), durabilidade, Óleo de Linhaça e venda. O botão Efeitos em cada card abre uma ficha dedicada de até 25 mil caracteres com títulos (#), negrito, itálico, tópicos e modo leitura para itens complexos de campanha.',
+      img: './assets/tutorial/05-arsenal-card.jpg',
+      alt: 'Card da arma Miragem no Arsenal destacando o botão Ver efeitos',
+      texto: 'No Arsenal você controla o que está equipado, na mochila ou guardado (com peso pela Força), durabilidade, Óleo de Linhaça e venda. Clique em Efeitos / Ver efeitos no card de qualquer item para abrir sua ficha completa.',
       acaoLabel: 'Abrir Arsenal',
       acao: function () {
         if (typeof abrirFicha === 'function') abrirFicha();
@@ -59,10 +59,24 @@
       }
     },
     {
-      curto: '6. Caderno',
+      curto: '6. Ficha de Efeitos',
+      titulo: 'Ficha de Efeitos Longos (até 25 mil caracteres)',
+      onde: 'Arsenal → botão Efeitos / Ver efeitos no card do item',
+      img: './assets/tutorial/06-arsenal-efeitos.jpg',
+      alt: 'Janela Ficha de Efeitos da arma Miragem formatada com títulos e tópicos',
+      texto: 'Feita para itens de campanha com textos enormes: aceita até 25 mil caracteres com títulos (# e ##), negrito, itálico, tópicos (• ou -) e quebras de linha. Abre direto no modo leitura para a hora do combate e tem botão Editar e Copiar texto pro Discord.',
+      acaoLabel: 'Abrir Arsenal',
+      acao: function () {
+        if (typeof abrirFicha === 'function') abrirFicha();
+        var det = document.getElementById('durabilidade-details');
+        if (det) { det.open = true; det.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+      }
+    },
+    {
+      curto: '7. Caderno',
       titulo: 'Caderno Formatado e Lembretes',
       onde: 'Ficha (Alt+F) → Caderno da Oficina e Campanha',
-      img: './assets/tutorial/06-caderno.jpg',
+      img: './assets/tutorial/07-caderno.jpg',
       alt: 'Caderno da Oficina com barra de formatação e pré-visualização',
       texto: 'Use a barra de formatação (ou Ctrl+B, Ctrl+I e Enter automático em listas) para anotar NPCs, preços e pistas com títulos, tópicos e quebras de linha. Clique em Visualizar para ler tudo formatado ou Copiar notas para colar direto no Discord.',
       acaoLabel: 'Abrir Caderno',
@@ -73,20 +87,20 @@
       }
     },
     {
-      curto: '7. Sessão & Diário',
+      curto: '8. Sessão & Diário',
       titulo: 'Modo Sessão e Diário de Campanha',
       onde: 'Barra do personagem → Iniciar sessão / Diário',
-      img: './assets/tutorial/07-sessao-diario.jpg',
+      img: './assets/tutorial/08-sessao-diario.jpg',
       alt: 'Janela Diário de Campanha com registro das sessões',
       texto: 'Clique em Iniciar sessão quando a mesa começar e Encerrar sessão no final: o site compara quanto ouro entrou e saiu, o que foi forjado e o material gasto, salvando tudo no Diário já pronto para copiar no Discord.',
       acaoLabel: 'Abrir Diário',
       acao: function () { var b = document.getElementById('forj-diario-btn'); if (b) b.click(); }
     },
     {
-      curto: '8. Busca & Backup',
+      curto: '9. Busca & Backup',
       titulo: 'Busca Rápida (Ctrl+K) e Backup .json',
       onde: 'Ícone de lupa no canto superior direito (Ctrl+K) e rodapé',
-      img: './assets/tutorial/08-paleta-backup.jpg',
+      img: './assets/tutorial/09-paleta-backup.jpg',
       alt: 'Paleta de comandos Ctrl+K aberta no topo da página',
       texto: 'Não lembra onde fica alguma tela? Aperte Ctrl+K (ou toque na lupa no topo) e digite o que procura. Para levar seus personagens do PC para o celular ou conectar com o Cozinheiro, use Backup e Diagnóstico no rodapé.',
       acaoLabel: 'Abrir Busca (Ctrl+K)',

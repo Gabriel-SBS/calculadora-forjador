@@ -3241,7 +3241,7 @@
     margin-top: 10px;
   }
   .tutorial-dialog .nov-card {
-    max-width: 780px;
+    max-width: 860px;
   }
   .tut-nav {
     display: flex;
@@ -3282,7 +3282,7 @@
     display: block;
     width: 100%;
     height: auto;
-    max-height: 390px;
+    max-height: 460px;
     object-fit: contain;
     background: var(--surface-2);
   }
