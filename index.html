@@ -3267,6 +3267,69 @@
     gap: 8px;
     margin-top: 10px;
   }
+  .tutorial-dialog .nov-card {
+    max-width: 780px;
+  }
+  .tut-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-bottom: 12px;
+  }
+  .tut-head-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+  .tut-step-title {
+    margin: 0;
+    font-size: 16px;
+    color: var(--ink);
+  }
+  .tut-onde {
+    margin: 0 0 10px;
+    padding: 5px 9px;
+    border-radius: 8px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    font-size: 12.5px;
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .tut-img-wrap {
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    margin-bottom: 10px;
+  }
+  .tut-img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 390px;
+    object-fit: contain;
+    background: var(--surface-2);
+  }
+  .tut-img-fallback {
+    padding: 18px 14px;
+    margin: 0;
+    text-align: center;
+  }
+  .tut-texto {
+    margin: 0 0 12px;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--ink);
+  }
+  .tut-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
   .lembrete-row.is-done .forj-card-title {
     text-decoration: line-through;
     opacity: 0.6;
@@ -4180,6 +4243,9 @@
           <span class="nov-dot" aria-hidden="true"></span>
           <span>Novidades</span>
           <span class="nov-btn-ver" id="novidades-ver">v9.6</span>
+        </button>
+        <button type="button" class="nov-btn tut-btn" id="tutorial-btn" title="Guia visual com prints mostrando onde fica cada função">
+          <span>Guia</span>
         </button>
       </div>
       <p class="sub" id="hero-sub">Custo de criação de um item, combinando o desconto de Artesão com a mão de obra dispensada pelo Forjador.</p>
@@ -6666,6 +6732,38 @@
   </div>
 </dialog>
 
+<dialog class="nov-dialog tutorial-dialog" id="tutorial-dialog" aria-labelledby="tut-title">
+  <div class="nov-card">
+    <header class="nov-head">
+      <div>
+        <h2 id="tut-title">Guia da Oficina do Forjador</h2>
+        <p class="nov-sub">Onde encontrar cada ferramenta e como usar no dia a dia da mesa</p>
+      </div>
+      <button type="button" class="nov-close" id="tutorial-close" aria-label="Fechar guia" title="Fechar">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <div class="nov-body">
+      <div class="tut-nav" id="tut-nav" role="navigation" aria-label="Capítulos do guia"></div>
+      <div class="tut-head-row">
+        <h3 id="tut-step-title" class="tut-step-title"></h3>
+        <span class="forj-card-meta" id="tut-step-lbl">1 de 8</span>
+      </div>
+      <p class="tut-onde" id="tut-onde"></p>
+      <div class="tut-img-wrap" id="tut-img-wrap">
+        <img id="tut-img" class="tut-img" src="./assets/tutorial/01-oficinas.jpg" alt="Tela inicial da Oficina do Forjador com as 4 abas e cálculo de item" loading="lazy" />
+        <p id="tut-img-fallback" class="mao-obra-note tut-img-fallback" hidden>Imagem disponível na versão online (GitHub Pages) ou com a pasta <code>assets/tutorial/</code> junto ao arquivo.</p>
+      </div>
+      <p class="tut-texto" id="tut-texto"></p>
+      <div class="tut-foot">
+        <button type="button" class="btn-ghost li-open-btn" id="tut-prev-btn">← Anterior</button>
+        <button type="button" class="btn-ghost btn-strong li-open-btn" id="tut-go-btn">Abrir agora</button>
+        <button type="button" class="btn-ghost li-open-btn" id="tut-next-btn">Próximo →</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
 <div class="pwa-update-bar perfil-tab-banner" id="perfil-tab-banner" role="alert" hidden>
   <span>Outra aba trocou de personagem. Esta aba parou de salvar para não misturar os dados.</span>
   <button type="button" class="btn-ghost btn-strong" id="perfil-tab-reload">Recarregar</button>
@@ -7259,7 +7357,8 @@
         'Modo Editor dentro de Personagens e Mesas (aba Mesas) e na paleta Ctrl+K: ajuste multiplicador, preço, peso, dureza, CD ou acrescente vantagens, desvantagens e efeitos extras em qualquer material, equipamento, bomba ou receita de herbalismo do livro, sem alterar o nome.',
         'Restaurar padrão do livro em um clique (por item ou tudo de uma vez), sempre com Desfazer. Cada mesa guarda as próprias edições e tudo entra no Backup .json e no Pacote da Mesa.',
         'Caderno da Oficina com barra de formatação (negrito, itálico, tachado, código, títulos, listas com tópicos/numeradas, citações, divisor e quebra de linha), Enter inteligente em listas, atalhos Ctrl+B/Ctrl+I e botão Visualizar.',
-        'Ficha de Efeitos nos cards do Arsenal: botão Efeitos / Ver efeitos abre uma janela dedicada com até 25.000 caracteres, títulos (# e ##), negrito, itálico, tópicos, quebras de linha e modo leitura formatada para itens longos de campanha.'
+        'Ficha de Efeitos nos cards do Arsenal: botão Efeitos / Ver efeitos abre uma janela dedicada com até 25.000 caracteres, títulos (# e ##), negrito, itálico, tópicos, quebras de linha e modo leitura formatada para itens longos de campanha.',
+        'Botão Guia no topo (e no Ctrl+K): tutorial visual com prints mostrando onde encontrar Mesas, Modo Editor, Arsenal, Caderno formatado, Diário e atalhos, com botão "Abrir agora" em cada passo.'
       ],
       alterado: [
         'Cache offline atualizado para forjador-v9-6.'
@@ -19025,6 +19124,186 @@
       if (ev.target === dialog) fechar();
     });
   })();
+  // Guia visual interativo com prints das funcionalidades da Oficina do Forjador
+  var TUT_PASSOS = [
+    {
+      curto: '1. Oficinas',
+      titulo: 'As 4 oficinas no topo',
+      onde: 'Abas do topo: Forja · Arcano & Alquimia · Bombas · Herbalismo',
+      img: './assets/tutorial/01-oficinas.jpg',
+      alt: 'Tela inicial da Oficina do Forjador com as 4 abas e cálculo de item',
+      texto: 'Alterne entre Forja, Arcano & Alquimia, Bombas e Herbalismo pelas abas no topo (ou teclas 1 a 4). Escolha o equipamento e o material para ver custo, tempo de produção, vantagens e gerar o Cartão PNG para mandar no Discord.',
+      acaoLabel: 'Ir para a Forja',
+      acao: function () { if (typeof setOficina === 'function') setOficina('forja'); }
+    },
+    {
+      curto: '2. Personagens',
+      titulo: 'Múltiplos Personagens e troca rápida',
+      onde: 'Barra do personagem → seletor de nome (Alt+P)',
+      img: './assets/tutorial/02-personagens.jpg',
+      alt: 'Janela Personagens e Mesas mostrando a aba Personagens',
+      texto: 'Cada personagem tem a própria Carteira, Arsenal, Estoques, Caderno e Lista. Clique no nome do personagem na barra superior (ou aperte Alt+P) para criar perfis novos, duplicar, transferir ouro/itens ou trocar de mesa.',
+      acaoLabel: 'Abrir Personagens',
+      acao: function () { if (typeof abrirPerfisDialog === 'function') abrirPerfisDialog('personagens'); }
+    },
+    {
+      curto: '3. Mesas & Editor',
+      titulo: 'Regras da Casa, Homebrew e Modo Editor',
+      onde: 'Personagens e Mesas (Alt+P) → aba Mesas',
+      img: './assets/tutorial/03-mesas-editor.jpg',
+      alt: 'Aba Mesas com Regras da Casa, Homebrew e Modo Editor do Catálogo aberto',
+      texto: 'As configurações da campanha ficam dentro da aba Mesas. Lá você ajusta Regras da Casa, cadastra materiais/equipamentos Homebrew e usa o Modo Editor para mudar preço, dureza ou acrescentar vantagens e desvantagens em qualquer item do livro (com restauração em um clique).',
+      acaoLabel: 'Abrir Mesas e Modo Editor',
+      acao: function () {
+        if (typeof abrirPerfisDialog === 'function') abrirPerfisDialog('mesas');
+        var det = document.getElementById('editor-catalogo-details');
+        if (det) det.open = true;
+      }
+    },
+    {
+      curto: '4. Ficha & Carteira',
+      titulo: 'Ficha do Personagem e Carteira (PO/PP/PC)',
+      onde: 'Barra do personagem → botão Ficha (Alt+F)',
+      img: './assets/tutorial/04-ficha-carteira.jpg',
+      alt: 'Janela Ficha do Personagem com Carteira, Arsenal e seções',
+      texto: 'O botão Ficha já mostra quanto ouro você tem e concentra Carteira (PO, PP e PC com histórico e Desfazer), divisão de saque, Manutenção Diária, Estatísticas, impressão limpa em PDF e a tabela de referência dos 20 níveis.',
+      acaoLabel: 'Abrir Ficha',
+      acao: function () { if (typeof abrirFicha === 'function') abrirFicha(); }
+    },
+    {
+      curto: '5. Arsenal & Efeitos',
+      titulo: 'Arsenal e Ficha de Efeitos Longos',
+      onde: 'Ficha (Alt+F) → Arsenal do Personagem → botão Efeitos / Ver efeitos',
+      img: './assets/tutorial/05-arsenal-efeitos.jpg',
+      alt: 'Janela Ficha de Efeitos da arma Miragem formatada com títulos e tópicos',
+      texto: 'No Arsenal você controla o que está equipado, na mochila ou guardado (com peso pela Força), durabilidade, Óleo de Linhaça e venda. O botão Efeitos em cada card abre uma ficha dedicada de até 25 mil caracteres com títulos (#), negrito, itálico, tópicos e modo leitura para itens complexos de campanha.',
+      acaoLabel: 'Abrir Arsenal',
+      acao: function () {
+        if (typeof abrirFicha === 'function') abrirFicha();
+        var det = document.getElementById('durabilidade-details');
+        if (det) { det.open = true; det.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+      }
+    },
+    {
+      curto: '6. Caderno',
+      titulo: 'Caderno Formatado e Lembretes',
+      onde: 'Ficha (Alt+F) → Caderno da Oficina e Campanha',
+      img: './assets/tutorial/06-caderno.jpg',
+      alt: 'Caderno da Oficina com barra de formatação e pré-visualização',
+      texto: 'Use a barra de formatação (ou Ctrl+B, Ctrl+I e Enter automático em listas) para anotar NPCs, preços e pistas com títulos, tópicos e quebras de linha. Clique em Visualizar para ler tudo formatado ou Copiar notas para colar direto no Discord.',
+      acaoLabel: 'Abrir Caderno',
+      acao: function () {
+        if (typeof abrirFicha === 'function') abrirFicha();
+        var det = document.getElementById('notas-oficina-details');
+        if (det) { det.open = true; det.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+      }
+    },
+    {
+      curto: '7. Sessão & Diário',
+      titulo: 'Modo Sessão e Diário de Campanha',
+      onde: 'Barra do personagem → Iniciar sessão / Diário',
+      img: './assets/tutorial/07-sessao-diario.jpg',
+      alt: 'Janela Diário de Campanha com registro das sessões',
+      texto: 'Clique em Iniciar sessão quando a mesa começar e Encerrar sessão no final: o site compara quanto ouro entrou e saiu, o que foi forjado e o material gasto, salvando tudo no Diário já pronto para copiar no Discord.',
+      acaoLabel: 'Abrir Diário',
+      acao: function () { var b = document.getElementById('forj-diario-btn'); if (b) b.click(); }
+    },
+    {
+      curto: '8. Busca & Backup',
+      titulo: 'Busca Rápida (Ctrl+K) e Backup .json',
+      onde: 'Ícone de lupa no canto superior direito (Ctrl+K) e rodapé',
+      img: './assets/tutorial/08-paleta-backup.jpg',
+      alt: 'Paleta de comandos Ctrl+K aberta no topo da página',
+      texto: 'Não lembra onde fica alguma tela? Aperte Ctrl+K (ou toque na lupa no topo) e digite o que procura. Para levar seus personagens do PC para o celular ou conectar com o Cozinheiro, use Backup e Diagnóstico no rodapé.',
+      acaoLabel: 'Abrir Busca (Ctrl+K)',
+      acao: function () { var b = document.getElementById('paleta-btn'); if (b) b.click(); }
+    }
+  ];
+
+  var tutBtn = document.getElementById('tutorial-btn');
+  var tutDlg = document.getElementById('tutorial-dialog');
+  var tutClose = document.getElementById('tutorial-close');
+  var tutNav = document.getElementById('tut-nav');
+  var tutStepLbl = document.getElementById('tut-step-lbl');
+  var tutTitleEl = document.getElementById('tut-step-title');
+  var tutOndeEl = document.getElementById('tut-onde');
+  var tutImgWrap = document.getElementById('tut-img-wrap');
+  var tutImgEl = document.getElementById('tut-img');
+  var tutImgFallback = document.getElementById('tut-img-fallback');
+  var tutTextoEl = document.getElementById('tut-texto');
+  var tutPrevBtn = document.getElementById('tut-prev-btn');
+  var tutNextBtn = document.getElementById('tut-next-btn');
+  var tutGoBtn = document.getElementById('tut-go-btn');
+  var tutIdx = 0;
+
+  function renderTutorialPasso(i) {
+    tutIdx = Math.max(0, Math.min(TUT_PASSOS.length - 1, i));
+    var p = TUT_PASSOS[tutIdx];
+    if (tutStepLbl) tutStepLbl.textContent = (tutIdx + 1) + ' de ' + TUT_PASSOS.length;
+    if (tutTitleEl) tutTitleEl.textContent = p.titulo;
+    if (tutOndeEl) tutOndeEl.textContent = 'Onde fica: ' + p.onde;
+    if (tutTextoEl) tutTextoEl.textContent = p.texto;
+    if (tutGoBtn) tutGoBtn.textContent = p.acaoLabel || 'Abrir agora';
+    if (tutPrevBtn) tutPrevBtn.disabled = tutIdx === 0;
+    if (tutNextBtn) tutNextBtn.disabled = tutIdx === TUT_PASSOS.length - 1;
+    if (tutImgEl && tutImgFallback) {
+      tutImgFallback.hidden = true;
+      tutImgEl.hidden = false;
+      tutImgEl.alt = p.alt;
+      tutImgEl.src = p.img;
+    }
+    if (tutNav) {
+      var btns = tutNav.querySelectorAll('button');
+      btns.forEach(function (b, bi) {
+        var on = bi === tutIdx;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-current', on ? 'step' : 'false');
+      });
+    }
+  }
+
+  function abrirTutorial(passoIdx) {
+    if (!tutDlg) return;
+    if (tutNav && !tutNav.childElementCount) {
+      TUT_PASSOS.forEach(function (p, idx) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'btn-chip';
+        b.textContent = p.curto;
+        b.addEventListener('click', function () { renderTutorialPasso(idx); });
+        tutNav.appendChild(b);
+      });
+    }
+    renderTutorialPasso(typeof passoIdx === 'number' ? passoIdx : tutIdx);
+    if (!tutDlg.open) tutDlg.showModal();
+  }
+
+  function fecharTutorial() {
+    if (tutDlg && tutDlg.open) tutDlg.close();
+  }
+
+  if (tutImgEl) {
+    tutImgEl.addEventListener('error', function () {
+      tutImgEl.hidden = true;
+      if (tutImgFallback) tutImgFallback.hidden = false;
+    });
+  }
+  if (tutBtn) tutBtn.addEventListener('click', function () { abrirTutorial(0); });
+  if (tutClose) tutClose.addEventListener('click', fecharTutorial);
+  if (tutDlg) {
+    tutDlg.addEventListener('click', function (ev) {
+      if (ev.target === tutDlg) fecharTutorial();
+    });
+  }
+  if (tutPrevBtn) tutPrevBtn.addEventListener('click', function () { renderTutorialPasso(tutIdx - 1); });
+  if (tutNextBtn) tutNextBtn.addEventListener('click', function () { renderTutorialPasso(tutIdx + 1); });
+  if (tutGoBtn) {
+    tutGoBtn.addEventListener('click', function () {
+      var p = TUT_PASSOS[tutIdx];
+      fecharTutorial();
+      if (p && typeof p.acao === 'function') p.acao();
+    });
+  }
   // Cartão de Item Pronto (PNG 2x HD em <canvas> + Markdown para Discord e Obsidian/VTT)
   var CARTAO_TIER_COLORS = {
     D: { main: '#8c857d', soft: 'rgba(140,133,125,0.22)', text: '#d8d2ca' },
@@ -25848,6 +26127,7 @@
       { id: 'ponte-bancada', grupo: 'Dados', rotulo: 'Ponte Bancada Multiversal (Cozinheiro)', palavras: 'cozinheiro pacote sincronizar ramos carteira', run: cliqueEm('diag-open-btn') },
       { id: 'tema', grupo: 'Tela', rotulo: 'Alternar tema claro/escuro', palavras: 'noturno', run: cliqueEm('theme-btn') },
       { id: 'novidades', grupo: 'Tela', rotulo: 'Ver Novidades', palavras: 'versao changelog', run: cliqueEm('novidades-btn') },
+      { id: 'tutorial', grupo: 'Tela', rotulo: 'Abrir Guia visual (tutorial com prints)', palavras: 'tutorial guia ajuda onde fica aprender', run: cliqueEm('tutorial-btn') },
       { id: 'atalhos', grupo: 'Tela', rotulo: 'Ver atalhos de teclado', palavras: 'teclas ajuda', atalho: '?', run: abrirAtalhos }
     ];
     if (visivel('lista-section')) {

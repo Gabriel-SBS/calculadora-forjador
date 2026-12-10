@@ -327,6 +327,7 @@
       { id: 'ponte-bancada', grupo: 'Dados', rotulo: 'Ponte Bancada Multiversal (Cozinheiro)', palavras: 'cozinheiro pacote sincronizar ramos carteira', run: cliqueEm('diag-open-btn') },
       { id: 'tema', grupo: 'Tela', rotulo: 'Alternar tema claro/escuro', palavras: 'noturno', run: cliqueEm('theme-btn') },
       { id: 'novidades', grupo: 'Tela', rotulo: 'Ver Novidades', palavras: 'versao changelog', run: cliqueEm('novidades-btn') },
+      { id: 'tutorial', grupo: 'Tela', rotulo: 'Abrir Guia visual (tutorial com prints)', palavras: 'tutorial guia ajuda onde fica aprender', run: cliqueEm('tutorial-btn') },
       { id: 'atalhos', grupo: 'Tela', rotulo: 'Ver atalhos de teclado', palavras: 'teclas ajuda', atalho: '?', run: abrirAtalhos }
     ];
     if (visivel('lista-section')) {
