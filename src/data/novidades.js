@@ -118,7 +118,7 @@
       novo: [
         'Cartão PNG 2× HD com 10 ícones vetoriais desenhados à mão (Espada, Machado, Arco, Armadura, Escudo, Cajado, Anel, Bomba, Poção e Lira) com detecção automática, 6 cores de destaque personalizadas (Ouro, Rubi, Esmeralda, Safira, Ametista e Obsidiana), botão "Copiar imagem" direto para colar no Discord/WhatsApp e botão "JSON (VTT)" para Foundry/Roll20.',
         'Bloco de Regras da Casa (100% igual ao Guia por padrão): ajuste horas de trabalho por dia (4h–12h), desconto do talento Artesão (0–50%), investimento de Trabalho Braçal, multiplicador de economia da campanha (0,5× a 2×) e limite de Sintonização, com selo discreto no topo quando ativo e botão para voltar ao padrão com Desfazer.',
-        'Novas exportações: botão "CSV" na Lista da sessão (com acentos prontos para Excel e Google Sheets) e botão "exportar ficha (.md)" no rodapé consolidando toda a oficina para arquivar no Obsidian ou Notion.',
+        'Novas exportações: botão "CSV" na Lista da sessão (com acentos prontos para Excel e Google Sheets) e botão "exportar ficha (.md)" no rodapé juntando toda a oficina para guardar no Obsidian ou Notion.',
         'Materiais Homebrew agora têm campo de Desvantagens, botão "Duplicar" (também em Equipamentos Homebrew) e busca rápida a partir de 3 materiais salvos.'
       ],
       alterado: [
@@ -158,12 +158,12 @@
       titulo: 'Qualidade de vida na mesa nas 4 abas, Resumo p/ Mestre e Carteira rápida',
       novo: [
         'Botão "Resumo p/ Mestre" na barra do topo para copiar em 1 clique um relatório completo da sessão pronto para o Discord (nível, Carteira, Lista, Estoque, Manutenção, Durabilidade, Pólvora, Ramos e Receitas).',
-        'Na Carteira: atalhos de saque/gasto (+10, +25, +50, +100, −5 e −10 PO), botão "Dividir saque" (÷2 a ÷6 jogadores) e botão "Converter troco" (consolida PP/PC acumulados), todos com Desfazer.',
+        'Na Carteira: atalhos de saque/gasto (+10, +25, +50, +100, −5 e −10 PO), botão "Dividir saque" (÷2 a ÷6 jogadores) e botão "Converter troco" (junta PP e PC acumulados), todos com Desfazer.',
         'Atalhos de mesa nas 4 abas: presets de PDE e "Salvar favorito" direto no resultado (Forja); "Inverter ⇄" em Transmutação e presets de custo mágico (Arcano); "Copiar ficha tática" e chip 2× (Bombas); atalhos de 1 clique para Óleo de Linhaça, Cura Menor, Cura Maior, Antitoxina e Pomada (Herbalismo).',
         'Atalhos de teclado (teclas 1 a 4 trocam de oficina; Alt+C abre Carteira; Alt+L vai à Lista; Alt+E abre Enciclopédia; Alt+R copia Resumo p/ Mestre).'
       ],
       alterado: [
-        'A barra das 4 oficinas agora acompanha o topo da tela ao rolar, permitindo trocar de aba em 1 clique sem subir a página.',
+        'A barra das 4 oficinas agora acompanha o topo da tela ao rolar, para trocar de aba em 1 clique sem precisar subir a página.',
         'Cache offline atualizado para forjador-v8-6 e suíte ampliada para 54 testes unitários.'
       ]
     },
