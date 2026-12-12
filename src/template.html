@@ -62,7 +62,7 @@
         <button type="button" class="nov-btn" id="novidades-btn" title="Ver o que mudou em cada versão">
           <span class="nov-dot" aria-hidden="true"></span>
           <span>Novidades</span>
-          <span class="nov-btn-ver" id="novidades-ver">v9.8</span>
+          <span class="nov-btn-ver" id="novidades-ver">v9.9</span>
         </button>
         <button type="button" class="nov-btn tut-btn" id="tutorial-btn" title="Guia visual com prints mostrando onde fica cada função">
           <span>Guia</span>
@@ -1145,11 +1145,16 @@
     </div>
     <div class="result-actions">
       <button type="button" class="btn-ghost btn-strong" id="add-lista-btn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg> Adicionar à lista</button>
-      <button type="button" class="btn-ghost" id="quick-fav-btn" title="Salva o item atual em Projetos Favoritos sem rolar a página">Salvar favorito</button>
-      <button type="button" class="btn-ghost" id="copy-btn">Copiar resultado</button>
-      <button type="button" class="btn-ghost" id="cartao-item-btn" title="Gerar cartão visual em PNG ou Markdown para Discord e VTT">Cartão PNG</button>
-      <button type="button" class="btn-ghost" id="share-btn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11 4.93M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07L13 19.07"/></svg> Copiar link</button>
       <button type="button" class="btn-ghost" id="forja-encantar-btn" hidden>Encantar item →</button>
+      <details class="mais-acoes">
+          <summary class="btn-ghost">Mais <svg class="ico mais-seta" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary>
+          <div class="mais-menu" role="group" aria-label="Mais ações">
+            <button type="button" class="btn-ghost" id="quick-fav-btn" title="Salva o item atual em Projetos Favoritos sem rolar a página">Salvar favorito</button>
+            <button type="button" class="btn-ghost" id="copy-btn">Copiar resultado</button>
+            <button type="button" class="btn-ghost" id="cartao-item-btn" title="Gerar cartão visual em PNG ou Markdown para Discord e VTT">Cartão PNG</button>
+            <button type="button" class="btn-ghost" id="share-btn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11 4.93M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07L13 19.07"/></svg> Copiar link</button>
+          </div>
+        </details>
     </div>
     <div class="result-help-row">
       <button type="button" class="btn-info" data-info-toggle="share-info" aria-expanded="false" aria-controls="share-info"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM12 8v.5M12 11v5"/></svg> Como funciona o compartilhamento?</button>

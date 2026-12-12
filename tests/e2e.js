@@ -29,6 +29,10 @@ async function fecharFicha(page) {
   // Contexto explícito para o teste de duas abas abrir a segunda no mesmo localStorage
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   const page = await context.newPage();
+  // botão guardado no menu "Mais": o clique abre o menu antes, como a pessoa faria
+  const clicarOrig = page.click.bind(page);
+  const abrirMais = (sel) => page.evaluate((s) => { const d = document.querySelector(s); const m = d && d.closest('details.mais-acoes'); if (m) m.open = true; }, sel).catch(() => {});
+  page.click = async (sel, ...r) => { await abrirMais(sel); return clicarOrig(sel, ...r); };
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (msg) => {
@@ -137,7 +141,7 @@ async function fecharFicha(page) {
   if (oleo6 !== 'Óleo: 6d') throw new Error('Descanso longo não reduziu Óleo para 6d: ' + oleo6);
 
   // 4) Cartão PNG (6 estilos e canvas 2x HD)
-  await page.locator('#cartao-item-btn').click();
+  await page.click('#cartao-item-btn');
   await page.locator('#cartao-estilo-seg [data-cestilo="arcano"]').click();
   const dims = await page.evaluate(() => {
     const c = document.getElementById('cartao-canvas');
@@ -787,6 +791,7 @@ async function fecharFicha(page) {
   await runStage('v94', async () => {
   await page.click('#tab-forja');
   await page.fill('#pde', '15');
+  await abrirMais('#cartao-item-btn');
   if (!(await page.locator('#cartao-item-btn').isVisible())) {
     await page.locator('#materials-wrap input').first().click();
     await page.locator('#materials-wrap input').first().fill('Ferro');
