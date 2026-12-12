@@ -152,7 +152,6 @@ async function fecharFicha(page) {
   await page.locator('#herbal-combo-wrap input').fill('Cura Menor');
   await page.locator('#herbal-combo-wrap [role="option"]').first().click();
   await page.locator('#add-lista-btn').click();
-  await page.locator('#herbal-estoque-details > summary').click();
   await page.locator('#herbal-comprar-carteira-btn').click();
   const cartHerb = await page.locator('#carteira-badge').textContent();
   if (cartHerb !== '84 PO') throw new Error('Comprar ramos pela Carteira falhou: ' + cartHerb);

@@ -315,6 +315,20 @@
   }
   renderRamosTable();
 
+  montarRamosMesa(document.getElementById('herbal-ramos-mesa'), function (lista, texto) {
+    var prev = Object.assign({}, estoqueRamos);
+    lista.forEach(function (x) { estoqueRamos[x.id] = Math.min(999, (estoqueRamos[x.id] || 0) + x.qtd); });
+    saveEstoqueRamos();
+    renderEstoqueRamos();
+    if (state && state.oficina === 'herbalismo') updateHerbalismo();
+    showToast(texto + '.', 'Desfazer', function () {
+      estoqueRamos = prev;
+      saveEstoqueRamos();
+      renderEstoqueRamos();
+      if (state && state.oficina === 'herbalismo') updateHerbalismo();
+    });
+  });
+
   function calcHerbal() { return herbalCalc(state); }
 
   var ICON_STAR = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.8 1-6.1-4.4-4.3 6.1-.9z"/></svg>';

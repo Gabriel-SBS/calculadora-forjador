@@ -62,7 +62,7 @@
         <button type="button" class="nov-btn" id="novidades-btn" title="Ver o que mudou em cada versão">
           <span class="nov-dot" aria-hidden="true"></span>
           <span>Novidades</span>
-          <span class="nov-btn-ver" id="novidades-ver">v9.6.2</span>
+          <span class="nov-btn-ver" id="novidades-ver">v9.7</span>
         </button>
         <button type="button" class="nov-btn tut-btn" id="tutorial-btn" title="Guia visual com prints mostrando onde fica cada função">
           <span>Guia</span>
@@ -1320,9 +1320,9 @@
     </div>
   </details>
 
-  <details class="magicos" id="herbal-estoque-details" data-oficina-panel="herbalismo" hidden>
-    <summary class="magicos-summary">Ramos <span class="magicos-sub">(estoque, compras, tabela dos 8 e forrageamento · p. 148)</span> <span class="mods-total" id="herbal-estoque-badge">0 ramos</span></summary>
-    <div class="magicos-body">
+  <section class="vantagens" id="herbal-estoque-details" data-oficina-panel="herbalismo" aria-labelledby="herbal-estoque-titulo" hidden>
+    <h2 class="vantagens-title" id="herbal-estoque-titulo">Estoque dos 8 Ramos <span class="mods-total" id="herbal-estoque-badge">0 ramos</span></h2>
+    <div>
       <div class="label-row">
         <span class="label">Ramos na mochila</span>
         <button type="button" class="btn-reset" id="herbal-estoque-clear">zerar estoque</button>
@@ -1344,11 +1344,13 @@
         <p class="magicos-note" id="herbal-compras-msg">Adicione receitas herbáceas à Lista da sessão para calcular quantos ramos faltam comprar.</p>
         <div class="recipe-ing" id="herbal-compras-pills"></div>
       </div>
-      <p class="magicos-block-title" style="margin:16px 0 6px">Tabela dos 8 ramos <span class="forj-card-meta">(venda pela metade do preço)</span></p>
-      <div class="ramos-grid" id="ramos-grid"></div>
-      <p class="magicos-note">Forragear leva 1 hora (teste de Natureza ou Sobrevivência CD 14 → role 1d20 na tabela abaixo e ganhe 2 ramos). Herbolários renovam o estoque diariamente com 1d20 por cor e 1d4 por quantidade (p. 148).</p>
+      <div id="herbal-ramos-mesa"></div>
+      <details class="magicos ramos-tabela-gaveta">
+        <summary class="magicos-summary">Tabela dos 8 Ramos <span class="magicos-sub">(p. 148 · venda pela metade do preço)</span></summary>
+        <div class="magicos-body"><div class="ramos-grid" id="ramos-grid"></div></div>
+      </details>
     </div>
-  </details>
+  </section>
 
   <details class="magicos" id="receitas-descobertas-details" data-oficina-panel="forja arcano">
     <summary class="magicos-summary">Receitas Descobertas <span class="magicos-sub">(Tier A/S e diagramas mágicos · p. 128)</span> <span class="mods-total" id="receitas-desc-badge">0/33 raros</span></summary>
