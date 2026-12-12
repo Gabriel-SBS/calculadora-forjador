@@ -10,7 +10,7 @@
       novo: [
         'Ao salvar, anotar ou adicionar algo, o botão dá um pulso e fica verde por um instante, para você saber que gravou.',
         'A Ficha, as Novidades e as outras janelas crescem a partir do botão que você tocou. Atrás delas o fundo escurece e fica borrado. Abrindo pelo teclado, a janela aparece direto, sem animação.',
-        'No fim da página a rolagem estica um pouco e volta, em vez de parar seca.',
+        'No fim da página a rolagem estica um pouco e volta.',
         'Salvar favorito, Copiar resultado, Cartão PNG e Copiar link foram para o botão Mais. Adicionar à lista e Encantar item continuam à vista.'
       ],
       alterado: [
@@ -161,8 +161,8 @@
       novo: [
         'Botão "diagnóstico" no rodapé abre o painel de Saúde dos Dados: barra de uso do armazenamento por bloco (KB / 5 MB), contador de erros da sessão, simulador de prontidão para os múltiplos perfis da v9.0, botão "Verificar e reparar dados", botão "Limpar só a sessão" (mantendo ficha, carteira, estoques, receitas e homebrew) e cópia de relatório técnico.',
         'Ponto de Recuperação automático: antes de qualquer ação destrutiva (Restaurar padrão, Importar backup em modo Substituir, Reparar ou Limpar sessão), a calculadora salva um snapshot interno que pode ser restaurado em 1 clique mesmo depois de fechar a aba.',
-        'Campo "Personagem" na barra do topo (ex.: Jordan, Tharion): preenche automaticamente o cabeçalho do Resumo p/ Mestre, o título da Ficha da Oficina (.md) e a assinatura padrão do Cartão PNG — e já será o nome do Perfil 1 na v9.0.',
-        'Backup .json v3 com checksum de integridade (mostra "Integridade verificada" na importação), metadados do perfil e compatibilidade garantida com backups v1, v2 e futuros backups multi-perfil da v9.0.'
+        'Campo "Personagem" na barra do topo (ex.: Jordan, Tharion): preenche automaticamente o cabeçalho do Resumo p/ Mestre, o título da Ficha da Oficina (.md) e a assinatura padrão do Cartão PNG. Na v9.0 ele vira o nome do Perfil 1.',
+        'Backup .json v3 com checksum de integridade (mostra "Integridade verificada" na importação), metadados do perfil, e continua abrindo os backups v1 e v2.'
       ],
       alterado: [
         'Digitação mais leve em celulares com debounce no salvamento do Caderno da Oficina e na atualização da prévia 2× HD do Cartão PNG.',

@@ -32,7 +32,7 @@
         var modTxt = m.mod && m.mod !== '+0' && m.mod !== '0' ? ' · ' + m.mod : '';
         return '×' + m.mult + modTxt;
       },
-      emptyText: 'Material fora do Guia — você pode clicar em Guardar mesmo assim.',
+      emptyText: 'Material fora do Guia. Dá para guardar mesmo assim.',
       selectOnFocus: true,
       openOnFocus: true,
       openEmpty: true,

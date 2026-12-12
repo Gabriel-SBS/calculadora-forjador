@@ -27,7 +27,7 @@ Na Ficha (`Alt+F`) ficam a Carteira (PO, PP e PC com histórico, divisão de saq
 
 O botão Guia no topo abre um tutorial com prints mostrando onde fica cada função e um atalho para ir direto até ela. Pelo teclado, `Ctrl+K` (ou a lupa no topo) busca qualquer tela do site, e `?` lista os atalhos.
 
-No rodapé ficam o Backup `.json` (v4, com verificação de integridade), a exportação da ficha em `.md` e o Diagnóstico, que inclui a Ponte com a Cozinha do Cozinheiro para trocar Carteira, 8 Ramos e Regras de Economia. Nenhum recurso da página rola dados: Modo Sessão, Planejador e Trabalho Braçal só registram o que você rolou na mesa.
+No rodapé ficam o Backup `.json` (v4, com verificação de integridade), a exportação da ficha em `.md` e o Diagnóstico, que inclui a Ponte com a Cozinha do Cozinheiro para trocar Carteira, 8 Ramos e Regras de Economia. Cada dado da página pode ser rolado no app ou digitado com o número da mesa: Trabalho Braçal, o rendimento de munição, pólvora e bombinhas, o Forragear e o Herbolário do dia. Rolando no app, o resultado já vai copiado com cada dado e o total, pronto para colar no Discord.
 
 ## Como montar o arquivo e rodar os testes
 

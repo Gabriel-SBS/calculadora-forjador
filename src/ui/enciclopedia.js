@@ -85,7 +85,7 @@
     if (recNoteEl && state) {
       var prog = forjadorProgresso(state.nivelForjador, state.arquetipoForjador, state);
       recNoteEl.textContent = prog.melhorDosMelhores
-        ? 'No 14º nível (O Melhor dos Melhores, p. 128) você já domina todas as receitas Tier A e S — use este registro para anotar origens e diagramas mágicos da campanha.'
+        ? 'No 14º nível (O Melhor dos Melhores, p. 128) você já domina todas as receitas Tier A e S. Use este registro para anotar origens e diagramas mágicos da campanha.'
         : 'Pelo Guia (p. 128), materiais Tier A e S exigem receitas secretas até o 14º nível. Marque abaixo quais você já descobriu na campanha.';
     }
     var q = normalizeSearch(recFiltroEl ? recFiltroEl.value : '');

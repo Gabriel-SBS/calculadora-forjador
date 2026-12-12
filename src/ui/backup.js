@@ -686,7 +686,7 @@
     // Aviso leve de modo offline/online apenas quando aberta pela web (http/https)
     if (/^https?:$/.test(window.location.protocol)) {
       window.addEventListener('offline', function () {
-        showToast('Sem internet — a calculadora continua funcionando offline.');
+        showToast('Sem internet. A calculadora continua funcionando offline.');
       });
       window.addEventListener('online', function () {
         showToast('Conexão restabelecida.');

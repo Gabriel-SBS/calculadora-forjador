@@ -411,7 +411,7 @@
       var fRow = document.createElement('div');
       fRow.className = 'v-row v-pro';
       fRow.innerHTML = '<span class="v-icon">' + ICON_STAR + '</span><span class="v-text"></span>';
-      fRow.querySelector('.v-text').textContent = 'Essencial para o Forjador (p. 150): protege armas e armaduras contra ferrugem, umidade e a primeira tentativa de quebra durante 1 semana inteira.';
+      fRow.querySelector('.v-text').textContent = 'Protege armas e armaduras contra ferrugem, umidade e a primeira tentativa de quebra por 1 semana (p. 150).';
       item.appendChild(fRow);
     }
     herbalInfoCard.appendChild(item);

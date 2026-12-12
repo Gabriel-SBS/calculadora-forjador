@@ -686,7 +686,7 @@
     if (storageObj) {
       var uso = estimarUsoStorage(storageObj);
       if (uso.percentual > 75) {
-        avisos.push('Armazenamento acima de 75% da cota — recomenda-se exportar um Backup .json antes de criar novos perfis.');
+        avisos.push('O armazenamento passou de 75% da cota. Exporte um Backup .json antes de criar perfis novos.');
       }
     }
     var tamanhoEstimadoBytes = 0;
