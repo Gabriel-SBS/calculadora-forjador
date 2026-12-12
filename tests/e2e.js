@@ -423,6 +423,7 @@ async function fecharFicha(page) {
     localStorage.setItem('forjador-troca-lock-v1', JSON.stringify({ destinoPerfilId: 'perf_x', origemPerfilId: 'perfil_principal' }));
     localStorage.setItem('forjador-carteira-v1', JSON.stringify({ po: 999, pp: 0, pc: 0, hist: [] }));
   });
+  await page.bringToFront(); // aba em segundo plano no headless às vezes atrasava o evento
   await page.locator('#perfil-tab-banner').waitFor({ state: 'visible', timeout: 3000 });
   const congelada = await page.evaluate(() => window._storageFrozen === true);
   if (!congelada) throw new Error('A aba não congelou ao ver a troca de perfil em outra aba');

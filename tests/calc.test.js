@@ -1973,6 +1973,11 @@ test('Vistoria do livro v9.5.4: sintonização nv. 18 (5), Aprimoramento Meticul
     materials: [linhaMaterial('metal_mithral'), linhaMaterial('metal_ebano')]
   }));
   approx(peso2Leves.mult, 0.5);
+  // ...e a metade arredonda para baixo: 1,5 kg vira 0,5 kg, não 0,75
+  const espLonga = app.equipByNome('Espada Longa').pesoKg;
+  approx(peso2Leves.finalKg, Math.floor(espLonga) / 2);
+  const leve15 = app.EQUIP_DB.find((e) => e.pesoKg === 1.5);
+  approx(app.forjaPeso(estado({ equipNome: leve15.nome, materials: [linhaMaterial('metal_mithral')] })).finalKg, 0.5);
 
   // forcaPesado (+8h) entra em forjaTempo mesmo se s.peso estiver vazio
   const tIron = app.forjaTempo(estado({

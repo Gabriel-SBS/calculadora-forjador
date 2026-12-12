@@ -1,9 +1,16 @@
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v9.7';
+  var NOVIDADES_VERSAO = 'v9.7.1';
 
   var NOVIDADES = [
+    {
+      versao: 'v9.7.1',
+      titulo: 'Peso dos materiais leves',
+      alterado: [
+        'Mithral, Ébano, ossos, quitina e os outros materiais leves pesam metade, arredondado para baixo, como diz o livro. Uma arma de 1,5 kg passa a 0,5 kg, não 0,75.'
+      ]
+    },
     {
       versao: 'v9.7',
       titulo: 'Ramos iguais nas três, com Forragear e Herbolário',

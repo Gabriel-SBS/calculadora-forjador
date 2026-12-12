@@ -4441,7 +4441,7 @@
         <button type="button" class="nov-btn" id="novidades-btn" title="Ver o que mudou em cada versão">
           <span class="nov-dot" aria-hidden="true"></span>
           <span>Novidades</span>
-          <span class="nov-btn-ver" id="novidades-ver">v9.7</span>
+          <span class="nov-btn-ver" id="novidades-ver">v9.7.1</span>
         </button>
         <button type="button" class="nov-btn tut-btn" id="tutorial-btn" title="Guia visual com prints mostrando onde fica cada função">
           <span>Guia</span>
@@ -7609,9 +7609,16 @@
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v9.7';
+  var NOVIDADES_VERSAO = 'v9.7.1';
 
   var NOVIDADES = [
+    {
+      versao: 'v9.7.1',
+      titulo: 'Peso dos materiais leves',
+      alterado: [
+        'Mithral, Ébano, ossos, quitina e os outros materiais leves pesam metade, arredondado para baixo, como diz o livro. Uma arma de 1,5 kg passa a 0,5 kg, não 0,75.'
+      ]
+    },
     {
       versao: 'v9.7',
       titulo: 'Ramos iguais nas três, com Forragear e Herbolário',
@@ -9225,6 +9232,9 @@
     return { dureza: bestDureza, mod: modFinal(bestMod, s), obra: !!(s.obraPrima || s.melhorDosMelhores) };
   }
 
+  // Material leve: metade do peso, arredondado para baixo (p. 177-197). A tabela anda de 0,5 em 0,5 kg (1 lb).
+  function metadeParaBaixo(kg) { return Math.floor(kg) / 2; }
+
   function forjaPeso(s) {
     var e = equipByNome(s.equipNome);
     if (!e || e.pesoKg == null) return null;
@@ -9254,7 +9264,8 @@
       mult *= 0.75;
       notas.push('Estrutura Leve −25%');
     }
-    return { baseKg: e.pesoKg, finalKg: e.pesoKg * mult, mult: mult, leveMod: leveMod, forcaPesado: forcaPesado, notas: notas };
+    var finalKg = jaAplicouLeve ? metadeParaBaixo(e.pesoKg) * (mult / 0.5) : e.pesoKg * mult;
+    return { baseKg: e.pesoKg, finalKg: finalKg, mult: mult, leveMod: leveMod, forcaPesado: forcaPesado, notas: notas };
   }
 
   // Comparador: o mesmo item feito só com um material
@@ -9288,7 +9299,7 @@
 
     var eq = equipByNome(s.equipNome);
     var leveMod = (s.mods || []).indexOf(1) !== -1;
-    var pesoKg = eq && eq.pesoKg != null ? eq.pesoKg * (mat.pesoMult || 1) * (leveMod ? 0.75 : 1) : null;
+    var pesoKg = eq && eq.pesoKg != null ? (mat.pesoMult === 0.5 ? metadeParaBaixo(eq.pesoKg) : eq.pesoKg * (mat.pesoMult || 1)) * (leveMod ? 0.75 : 1) : null;
 
     return { mat: mat, final: final, horas: horas, modNum: modFinal(parseInt(mat.mod, 10) || 0, s), dureza: mat.dureza, pesoKg: pesoKg, forcaPesado: !!mat.forcaPesado };
   }
