@@ -1,4 +1,4 @@
-const CACHE = 'forjador-v9-9';
+const CACHE = 'forjador-v9-9-1';
 const PAGINA = './index.html';
 const PRECACHE = [PAGINA, './manifest.webmanifest'];
 
