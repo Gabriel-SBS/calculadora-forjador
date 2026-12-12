@@ -585,7 +585,44 @@
     bombaInfoCard.appendChild(item);
   }
 
+  // Rendimento do lote (p. 171): digite o que saiu na mesa ou role aqui. Pólvora vai para o estoque.
+  var bmRendeBox = document.getElementById('bm-rende');
+  var bmRendeVal = document.getElementById('bm-rende-val');
+  var bmRendeLbl = document.getElementById('bm-rende-lbl');
+  var bmRendeSomar = document.getElementById('bm-rende-somar');
+  function bmRende(formula, rotulo, polvora) {
+    if (!bmRendeBox) return;
+    bmRendeBox.hidden = !formula;
+    if (!formula) return;
+    var q = parseInt(formula, 10), lados = parseInt(formula.split('d')[1], 10);
+    if (bmRendeVal.getAttribute('data-dados') !== formula) bmRendeVal.value = '';
+    bmRendeVal.setAttribute('data-dados', formula);
+    bmRendeVal.min = q; bmRendeVal.max = q * lados;
+    bmRendeVal.placeholder = formula;
+    bmRendeLbl.textContent = 'Rendeu (' + formula + ' ' + rotulo + ')';
+    bmRendeSomar.hidden = !polvora;
+  }
+  if (bmRendeSomar) bmRendeSomar.addEventListener('click', function () {
+    var v = Math.floor(Number(bmRendeVal.value));
+    if (!(v >= Number(bmRendeVal.min) && v <= Number(bmRendeVal.max))) {
+      showToast('Digite quantas cargas rendeu, de ' + bmRendeVal.min + ' a ' + bmRendeVal.max + ', ou role.');
+      return;
+    }
+    var prev = estoquePolvora;
+    estoquePolvora = Math.min(999, estoquePolvora + v);
+    saveEstoquePolvora();
+    bmRendeVal.value = '';
+    updateBombas();
+    showToast('+' + v + (v === 1 ? ' carga' : ' cargas') + ' de pólvora no estoque.', 'Desfazer', function () {
+      estoquePolvora = prev;
+      saveEstoquePolvora();
+      if (state && state.oficina === 'bombas') updateBombas();
+      else renderEstoquePolvora(0);
+    });
+  });
+
   function updateBombas() {
+    bmRende(null);
     bombaArtesaoSub.textContent = '−20% em compras de itens não-mágicos';
     if (bombaArtesaoModoWrap) bombaArtesaoModoWrap.hidden = !state.bombaArtesao;
     if (bombaBpWrap) bombaBpWrap.hidden = !state.bombaMestre;
@@ -650,6 +687,7 @@
         resultTimeEl.textContent = fmt(cm.horas) + 'h';
         resultTimeSubEl.textContent = '· rende 2d4 un.' + (state.bmAjudante ? ' (ajudante)' : '');
       }
+      if (!(cm.modMun && cm.modMun.existente)) bmRende('2d4', 'munições');
       cbTime.textContent = resultTimeEl.textContent + ' ' + resultTimeSubEl.textContent;
 
       resultPropsEl.innerHTML = '';
@@ -725,6 +763,7 @@
       if (kpiTimeLabelEl) kpiTimeLabelEl.textContent = 'Tempo de preparo';
       resultTimeEl.textContent = fmt(cp.horas) + 'h';
       resultTimeSubEl.textContent = '· rende ' + (cp.qtd === 1 ? '1d4' : cp.qtd + 'd4') + ' cargas' + (state.bmAjudante ? ' (ajudante)' : '');
+      bmRende(cp.qtd + 'd4', 'cargas', true);
       cbTime.textContent = resultTimeEl.textContent + ' ' + resultTimeSubEl.textContent;
 
       resultPropsEl.innerHTML = '';
@@ -793,6 +832,7 @@
     if (kpiTimeLabelEl) kpiTimeLabelEl.textContent = cb.isBombinha ? 'Rendimento (1 min/lote)' : 'Rendimento / Kit';
     resultTimeEl.textContent = cb.isBombinha ? (cb.qtd === 1 ? '2d4 un.' : (cb.qtd * 2) + 'd4 un.') : (cb.qtd + (cb.qtd === 1 ? ' bomba' : ' bombas'));
     resultTimeSubEl.textContent = '· Kit de Alquimista';
+    if (cb.isBombinha) bmRende((cb.qtd * 2) + 'd4', 'bombinhas');
     cbTime.textContent = resultTimeEl.textContent + ' ' + resultTimeSubEl.textContent;
 
     var raioChip = (cb.p.id === 'poderosa' && !cb.isBombinha) ? cb.b.raio + ' (×2 Poderosa)' : cb.b.raio;

@@ -62,7 +62,7 @@
         <button type="button" class="nov-btn" id="novidades-btn" title="Ver o que mudou em cada versão">
           <span class="nov-dot" aria-hidden="true"></span>
           <span>Novidades</span>
-          <span class="nov-btn-ver" id="novidades-ver">v9.7.1</span>
+          <span class="nov-btn-ver" id="novidades-ver">v9.8</span>
         </button>
         <button type="button" class="nov-btn tut-btn" id="tutorial-btn" title="Guia visual com prints mostrando onde fica cada função">
           <span>Guia</span>
@@ -1137,6 +1137,12 @@
       <span class="kpi-time-value"><strong id="result-time">—</strong> <span id="result-time-sub"></span></span>
     </div>
     <div class="result-props" id="result-props" hidden></div>
+    <div class="ramos-mesa-linha bm-rende" id="bm-rende" hidden>
+      <label for="bm-rende-val" id="bm-rende-lbl">Rendeu</label>
+      <input type="number" id="bm-rende-val" min="1" max="8" step="1" inputmode="numeric">
+      <button type="button" class="btn-ghost btn-dado" data-rolar="bm-rende-val" id="bm-rende-rolar" aria-label="Rolar o rendimento no app"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2" fill="currentColor"/><circle cx="15" cy="15" r="1.2" fill="currentColor"/><circle cx="15" cy="9" r="1.2" fill="currentColor"/><circle cx="9" cy="15" r="1.2" fill="currentColor"/></svg> Rolar</button>
+      <button type="button" class="btn-ghost btn-strong" id="bm-rende-somar" hidden>Somar ao estoque de pólvora</button>
+    </div>
     <div class="result-actions">
       <button type="button" class="btn-ghost btn-strong" id="add-lista-btn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg> Adicionar à lista</button>
       <button type="button" class="btn-ghost" id="quick-fav-btn" title="Salva o item atual em Projetos Favoritos sem rolar a página">Salvar favorito</button>
@@ -1983,10 +1989,11 @@
               <span class="forj-card-meta" id="tb-dados-badge">1d100 PO</span>
             </div>
             <div class="forj-inline-form">
-              <input id="tb-ganho-input" type="number" min="0" step="1" placeholder="Total rolado na mesa (PO)" inputmode="numeric" aria-label="Total rolado em PO no Trabalho Braçal" />
+              <input id="tb-ganho-input" type="number" min="0" step="1" placeholder="Total rolado (PO)" inputmode="numeric" aria-label="Total rolado em PO no Trabalho Braçal" data-dados="1d100" />
+              <button type="button" class="btn-ghost btn-dado" data-rolar="tb-ganho-input" id="tb-rolar" aria-label="Rolar o Trabalho Braçal no app" data-rotulo="Trabalho Braçal"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2" fill="currentColor"/><circle cx="15" cy="15" r="1.2" fill="currentColor"/><circle cx="15" cy="9" r="1.2" fill="currentColor"/><circle cx="9" cy="15" r="1.2" fill="currentColor"/></svg> Rolar</button>
               <button type="button" class="btn-ghost btn-strong" id="tb-registrar-btn">Registrar Trabalho Braçal</button>
             </div>
-            <p class="mao-obra-note" id="tb-preview-note" style="margin:4px 0 0">Role o dado na mesa e digite o total ganho para lançar o líquido na Carteira.</p>
+            <p class="mao-obra-note" id="tb-preview-note" style="margin:4px 0 0">Role o dado na mesa e digite o total, ou role aqui. O líquido vai para a Carteira.</p>
           </div>
           <div class="forj-filter-row" id="carteira-hist-controls" hidden>
             <div class="enc-flags" id="carteira-hist-chips">

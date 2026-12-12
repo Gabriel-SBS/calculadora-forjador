@@ -1,9 +1,18 @@
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v9.7.1';
+  var NOVIDADES_VERSAO = 'v9.8';
 
   var NOVIDADES = [
+    {
+      versao: 'v9.8',
+      titulo: 'Rendimento dos lotes e rolagem para o Discord',
+      novo: [
+        'Trabalho Braçal: role os d100 aqui ou digite o total da mesa.',
+        'Munição, pólvora e bombinhas ganharam a linha Rendeu: digite o que saiu no 2d4 ou 1d4 do lote, ou role aqui. Na pólvora, Somar ao estoque joga as cargas na mochila, com Desfazer.',
+        'Todo botão Rolar copia o resultado pronto para colar no Discord, com cada dado e o total (ex.: 🎲 Trabalho Braçal: 2d100 (61 + 18) = 79). O botão mostra Copiado por um instante.'
+      ]
+    },
     {
       versao: 'v9.7.1',
       titulo: 'Peso dos materiais leves',

@@ -1400,6 +1400,7 @@
   function update() {
     applyProgressaoUI();
     if (forjaEncantarBtn) forjaEncantarBtn.hidden = state.oficina !== 'forja' || !(forjaBase(state).valor > 0);
+    bmRende(null);
     if (state.oficina === 'arcano') { updateArcano(); return; }
     if (state.oficina === 'bombas') { updateBombas(); return; }
     if (state.oficina === 'herbalismo') { updateHerbalismo(); return; }

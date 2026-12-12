@@ -4441,7 +4441,7 @@
         <button type="button" class="nov-btn" id="novidades-btn" title="Ver o que mudou em cada versão">
           <span class="nov-dot" aria-hidden="true"></span>
           <span>Novidades</span>
-          <span class="nov-btn-ver" id="novidades-ver">v9.7.1</span>
+          <span class="nov-btn-ver" id="novidades-ver">v9.8</span>
         </button>
         <button type="button" class="nov-btn tut-btn" id="tutorial-btn" title="Guia visual com prints mostrando onde fica cada função">
           <span>Guia</span>
@@ -5516,6 +5516,12 @@
       <span class="kpi-time-value"><strong id="result-time">—</strong> <span id="result-time-sub"></span></span>
     </div>
     <div class="result-props" id="result-props" hidden></div>
+    <div class="ramos-mesa-linha bm-rende" id="bm-rende" hidden>
+      <label for="bm-rende-val" id="bm-rende-lbl">Rendeu</label>
+      <input type="number" id="bm-rende-val" min="1" max="8" step="1" inputmode="numeric">
+      <button type="button" class="btn-ghost btn-dado" data-rolar="bm-rende-val" id="bm-rende-rolar" aria-label="Rolar o rendimento no app"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2" fill="currentColor"/><circle cx="15" cy="15" r="1.2" fill="currentColor"/><circle cx="15" cy="9" r="1.2" fill="currentColor"/><circle cx="9" cy="15" r="1.2" fill="currentColor"/></svg> Rolar</button>
+      <button type="button" class="btn-ghost btn-strong" id="bm-rende-somar" hidden>Somar ao estoque de pólvora</button>
+    </div>
     <div class="result-actions">
       <button type="button" class="btn-ghost btn-strong" id="add-lista-btn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg> Adicionar à lista</button>
       <button type="button" class="btn-ghost" id="quick-fav-btn" title="Salva o item atual em Projetos Favoritos sem rolar a página">Salvar favorito</button>
@@ -6362,10 +6368,11 @@
               <span class="forj-card-meta" id="tb-dados-badge">1d100 PO</span>
             </div>
             <div class="forj-inline-form">
-              <input id="tb-ganho-input" type="number" min="0" step="1" placeholder="Total rolado na mesa (PO)" inputmode="numeric" aria-label="Total rolado em PO no Trabalho Braçal" />
+              <input id="tb-ganho-input" type="number" min="0" step="1" placeholder="Total rolado (PO)" inputmode="numeric" aria-label="Total rolado em PO no Trabalho Braçal" data-dados="1d100" />
+              <button type="button" class="btn-ghost btn-dado" data-rolar="tb-ganho-input" id="tb-rolar" aria-label="Rolar o Trabalho Braçal no app" data-rotulo="Trabalho Braçal"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2" fill="currentColor"/><circle cx="15" cy="15" r="1.2" fill="currentColor"/><circle cx="15" cy="9" r="1.2" fill="currentColor"/><circle cx="9" cy="15" r="1.2" fill="currentColor"/></svg> Rolar</button>
               <button type="button" class="btn-ghost btn-strong" id="tb-registrar-btn">Registrar Trabalho Braçal</button>
             </div>
-            <p class="mao-obra-note" id="tb-preview-note" style="margin:4px 0 0">Role o dado na mesa e digite o total ganho para lançar o líquido na Carteira.</p>
+            <p class="mao-obra-note" id="tb-preview-note" style="margin:4px 0 0">Role o dado na mesa e digite o total, ou role aqui. O líquido vai para a Carteira.</p>
           </div>
           <div class="forj-filter-row" id="carteira-hist-controls" hidden>
             <div class="enc-flags" id="carteira-hist-chips">
@@ -7609,9 +7616,18 @@
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v9.7.1';
+  var NOVIDADES_VERSAO = 'v9.8';
 
   var NOVIDADES = [
+    {
+      versao: 'v9.8',
+      titulo: 'Rendimento dos lotes e rolagem para o Discord',
+      novo: [
+        'Trabalho Braçal: role os d100 aqui ou digite o total da mesa.',
+        'Munição, pólvora e bombinhas ganharam a linha Rendeu: digite o que saiu no 2d4 ou 1d4 do lote, ou role aqui. Na pólvora, Somar ao estoque joga as cargas na mochila, com Desfazer.',
+        'Todo botão Rolar copia o resultado pronto para colar no Discord, com cada dado e o total (ex.: 🎲 Trabalho Braçal: 2d100 (61 + 18) = 79). O botão mostra Copiado por um instante.'
+      ]
+    },
     {
       versao: 'v9.7.1',
       titulo: 'Peso dos materiais leves',
@@ -8233,17 +8249,58 @@
     return 1 + (a[0] % lados);
   }
 
-  // Botão [data-rolar="id id2"] preenche cada campo com 1 até o max dele.
+  // "3d100" -> { total, dados: [..] }; null se não for nesse formato
+  function rolarFormula(f) {
+    var m = /^(\d+)d(\d+)$/.exec(String(f || '').trim());
+    if (!m) return null;
+    var dados = [];
+    for (var i = 0; i < +m[1]; i++) dados.push(rolarDado(+m[2]));
+    return { total: dados.reduce(function (t, x) { return t + x; }, 0), dados: dados };
+  }
+
+  function rotuloCampo(inp) {
+    var l = (document.querySelector('label[for="' + inp.id + '"]') || {}).textContent || inp.getAttribute('aria-label') || 'Rolagem';
+    return l.replace(/\s+/g, ' ').trim();
+  }
+
+  // Botão [data-rolar="id id2"] preenche cada campo: soma os dados de data-dados="2d8"
+  // se o campo tiver, senão 1 até o max dele. Dispara input e change, como quem digitou,
+  // e copia o resultado num texto pronto para colar no Discord.
   document.addEventListener('click', function (ev) {
     var b = ev.target.closest && ev.target.closest('[data-rolar]');
     if (!b) return;
-    b.getAttribute('data-rolar').split(' ').forEach(function (id) {
+    var ids = b.getAttribute('data-rolar'), nome = b.getAttribute('data-rotulo');
+    var lista = ids.split(' '), partes = [];
+    lista.forEach(function (id) {
       var inp = document.getElementById(id);
       if (!inp) return;
-      inp.value = rolarDado(Number(inp.max) || 20);
+      var f = inp.getAttribute('data-dados') || ('1d' + (Number(inp.max) || 20));
+      var r = rolarFormula(f);
+      inp.value = r.total;
+      partes.push((nome && lista.length === 1 ? '' : rotuloCampo(inp) + ': ') + f + (r.dados.length > 1 ? ' (' + r.dados.join(' + ') + ')' : '') + ' = **' + r.total + '**');
+      inp.removeAttribute('data-resultado');
       inp.dispatchEvent(new Event('input', { bubbles: true }));
+      inp.dispatchEvent(new Event('change', { bubbles: true }));
+      // quem trata o campo pode dizer o que o número significa (cor do ramo, tempero...)
+      if (inp.getAttribute('data-resultado')) partes[partes.length - 1] += ' → ' + inp.getAttribute('data-resultado');
     });
+    if (!partes.length) return;
+    copiarRolagem(b, '🎲 ' + (nome ? '**' + nome + '**' + (lista.length === 1 ? ': ' : ' · ') : '') + partes.join(' · '),
+      function () { return document.querySelector('[data-rolar="' + ids + '"]'); });
   });
+
+  // Copia o texto da rolagem e mostra "Copiado" no botão. achar(): o botão de novo, se a tela redesenhou.
+  function copiarRolagem(b, txt, achar) {
+    if (!navigator.clipboard || !navigator.clipboard.writeText) return;
+    var html = b.innerHTML, aria = b.getAttribute('aria-label');
+    navigator.clipboard.writeText(txt).then(function () {
+      if (!b.isConnected && achar) b = achar();
+      if (!b) return;
+      b.innerHTML = ICO_DADO + ' Copiado';
+      b.setAttribute('aria-label', 'Rolagem copiada para colar no Discord');
+      setTimeout(function () { b.innerHTML = html; if (aria) b.setAttribute('aria-label', aria); else b.removeAttribute('aria-label'); }, 1500);
+    }, function () {});
+  }
 
   function ramoDoD20(n) {
     for (var i = 0; i < RAMOS_DB.length; i++) {
@@ -8254,8 +8311,9 @@
 
   var ICO_DADO = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2" fill="currentColor"/><circle cx="15" cy="15" r="1.2" fill="currentColor"/><circle cx="15" cy="9" r="1.2" fill="currentColor"/><circle cx="9" cy="15" r="1.2" fill="currentColor"/></svg>';
 
-  function botaoDado(ids, rotulo, aria) {
-    return '<button type="button" class="btn-ghost btn-dado" data-rolar="' + ids + '" aria-label="' + aria + '">' + ICO_DADO + ' ' + rotulo + '</button>';
+  // nome: como a rolagem aparece no texto copiado para o Discord
+  function botaoDado(ids, rotulo, aria, nome) {
+    return '<button type="button" class="btn-ghost btn-dado" data-rolar="' + ids + '" aria-label="' + aria + '"' + (nome ? ' data-rotulo="' + nome + '"' : '') + '>' + ICO_DADO + ' ' + rotulo + '</button>';
   }
 
   // Tabela dos 8 Ramos (p. 148): faixa do d20, preço e venda.
@@ -8284,7 +8342,7 @@
           '<div class="ramos-mesa-linha">' +
             '<label class="sr-only" for="rm-forr">Resultado do d20 do forrageamento</label>' +
             '<input type="number" id="rm-forr" min="1" max="20" step="1" inputmode="numeric" placeholder="d20">' +
-            botaoDado('rm-forr', 'Rolar', 'Rolar 1d20 no app') +
+            botaoDado('rm-forr', 'Rolar', 'Rolar 1d20 no app', 'Forragear') +
             '<button type="button" class="btn-ghost btn-strong" id="rm-forr-ok" disabled>Somar ' + qtd + ' ramos</button>' +
           '</div>' +
           '<p class="ramos-mesa-res" id="rm-forr-res" aria-live="polite">Role o d20 na mesa e digite, ou role aqui.</p>' +
@@ -8302,7 +8360,7 @@
             '<input type="number" id="rm-herb-cor" min="1" max="20" step="1" inputmode="numeric">' +
             '<label for="rm-herb-qtd">Qtd. (d4)</label>' +
             '<input type="number" id="rm-herb-qtd" min="1" max="4" step="1" inputmode="numeric">' +
-            botaoDado('rm-herb-cor rm-herb-qtd', 'Rolar', 'Rolar 1d20 e 1d4 no app') +
+            botaoDado('rm-herb-cor rm-herb-qtd', 'Rolar', 'Rolar 1d20 e 1d4 no app', 'Herbolário') +
             '<button type="button" class="btn-ghost" id="rm-herb-ok">Anotar lote</button>' +
           '</div>' +
           '<ul class="ramos-loja" id="rm-loja" aria-live="polite"></ul>' +
@@ -8323,7 +8381,13 @@
       var n = lerD(forr, 20);
       var r = n && ramoDoD20(n);
       forrOk.disabled = !r;
+      if (r) forr.setAttribute('data-resultado', 'Ramo ' + r.nome);
       forrRes.innerHTML = r ? 'Saiu ' + n + ': <span class="ramo-dot ramo-' + r.id + '"></span> <strong>Ramo ' + r.nome + '</strong>.' : 'Digite um número de 1 a 20.';
+    });
+    var herbCorEl = raiz.querySelector('#rm-herb-cor');
+    herbCorEl.addEventListener('input', function () {
+      var r = ramoDoD20(lerD(herbCorEl, 20));
+      if (r) herbCorEl.setAttribute('data-resultado', 'Ramo ' + r.nome);
     });
     forrOk.addEventListener('click', function () {
       var r = ramoDoD20(lerD(forr, 20));
@@ -8348,8 +8412,14 @@
     raiz.querySelector('#rm-loja-rolar').addEventListener('click', function () {
       var n = Math.max(1, Math.min(20, Math.round(Number(raiz.querySelector('#rm-lotes').value)) || 4));
       loja = {};
-      for (var i = 0; i < n; i++) anotar(rolarDado(20), rolarDado(4));
+      var lotes = [];
+      for (var i = 0; i < n; i++) {
+        var c = rolarDado(20), q = rolarDado(4);
+        anotar(c, q);
+        lotes.push('d20 ' + c + ' → ' + ramoDoD20(c).nome + ' ×' + q);
+      }
       desenharLoja();
+      copiarRolagem(this, '🎲 **Herbolário do dia** (' + n + ' lotes): ' + lotes.join(' · '));
     });
     raiz.querySelector('#rm-herb-ok').addEventListener('click', function () {
       var c = raiz.querySelector('#rm-herb-cor'), q = raiz.querySelector('#rm-herb-qtd');
@@ -15901,6 +15971,7 @@
   function update() {
     applyProgressaoUI();
     if (forjaEncantarBtn) forjaEncantarBtn.hidden = state.oficina !== 'forja' || !(forjaBase(state).valor > 0);
+    bmRende(null);
     if (state.oficina === 'arcano') { updateArcano(); return; }
     if (state.oficina === 'bombas') { updateBombas(); return; }
     if (state.oficina === 'herbalismo') { updateHerbalismo(); return; }
@@ -18356,7 +18427,44 @@
     bombaInfoCard.appendChild(item);
   }
 
+  // Rendimento do lote (p. 171): digite o que saiu na mesa ou role aqui. Pólvora vai para o estoque.
+  var bmRendeBox = document.getElementById('bm-rende');
+  var bmRendeVal = document.getElementById('bm-rende-val');
+  var bmRendeLbl = document.getElementById('bm-rende-lbl');
+  var bmRendeSomar = document.getElementById('bm-rende-somar');
+  function bmRende(formula, rotulo, polvora) {
+    if (!bmRendeBox) return;
+    bmRendeBox.hidden = !formula;
+    if (!formula) return;
+    var q = parseInt(formula, 10), lados = parseInt(formula.split('d')[1], 10);
+    if (bmRendeVal.getAttribute('data-dados') !== formula) bmRendeVal.value = '';
+    bmRendeVal.setAttribute('data-dados', formula);
+    bmRendeVal.min = q; bmRendeVal.max = q * lados;
+    bmRendeVal.placeholder = formula;
+    bmRendeLbl.textContent = 'Rendeu (' + formula + ' ' + rotulo + ')';
+    bmRendeSomar.hidden = !polvora;
+  }
+  if (bmRendeSomar) bmRendeSomar.addEventListener('click', function () {
+    var v = Math.floor(Number(bmRendeVal.value));
+    if (!(v >= Number(bmRendeVal.min) && v <= Number(bmRendeVal.max))) {
+      showToast('Digite quantas cargas rendeu, de ' + bmRendeVal.min + ' a ' + bmRendeVal.max + ', ou role.');
+      return;
+    }
+    var prev = estoquePolvora;
+    estoquePolvora = Math.min(999, estoquePolvora + v);
+    saveEstoquePolvora();
+    bmRendeVal.value = '';
+    updateBombas();
+    showToast('+' + v + (v === 1 ? ' carga' : ' cargas') + ' de pólvora no estoque.', 'Desfazer', function () {
+      estoquePolvora = prev;
+      saveEstoquePolvora();
+      if (state && state.oficina === 'bombas') updateBombas();
+      else renderEstoquePolvora(0);
+    });
+  });
+
   function updateBombas() {
+    bmRende(null);
     bombaArtesaoSub.textContent = '−20% em compras de itens não-mágicos';
     if (bombaArtesaoModoWrap) bombaArtesaoModoWrap.hidden = !state.bombaArtesao;
     if (bombaBpWrap) bombaBpWrap.hidden = !state.bombaMestre;
@@ -18421,6 +18529,7 @@
         resultTimeEl.textContent = fmt(cm.horas) + 'h';
         resultTimeSubEl.textContent = '· rende 2d4 un.' + (state.bmAjudante ? ' (ajudante)' : '');
       }
+      if (!(cm.modMun && cm.modMun.existente)) bmRende('2d4', 'munições');
       cbTime.textContent = resultTimeEl.textContent + ' ' + resultTimeSubEl.textContent;
 
       resultPropsEl.innerHTML = '';
@@ -18496,6 +18605,7 @@
       if (kpiTimeLabelEl) kpiTimeLabelEl.textContent = 'Tempo de preparo';
       resultTimeEl.textContent = fmt(cp.horas) + 'h';
       resultTimeSubEl.textContent = '· rende ' + (cp.qtd === 1 ? '1d4' : cp.qtd + 'd4') + ' cargas' + (state.bmAjudante ? ' (ajudante)' : '');
+      bmRende(cp.qtd + 'd4', 'cargas', true);
       cbTime.textContent = resultTimeEl.textContent + ' ' + resultTimeSubEl.textContent;
 
       resultPropsEl.innerHTML = '';
@@ -18564,6 +18674,7 @@
     if (kpiTimeLabelEl) kpiTimeLabelEl.textContent = cb.isBombinha ? 'Rendimento (1 min/lote)' : 'Rendimento / Kit';
     resultTimeEl.textContent = cb.isBombinha ? (cb.qtd === 1 ? '2d4 un.' : (cb.qtd * 2) + 'd4 un.') : (cb.qtd + (cb.qtd === 1 ? ' bomba' : ' bombas'));
     resultTimeSubEl.textContent = '· Kit de Alquimista';
+    if (cb.isBombinha) bmRende((cb.qtd * 2) + 'd4', 'bombinhas');
     cbTime.textContent = resultTimeEl.textContent + ' ' + resultTimeSubEl.textContent;
 
     var raioChip = (cb.p.id === 'poderosa' && !cb.isBombinha) ? cb.b.raio + ' (×2 Poderosa)' : cb.b.raio;
@@ -24714,6 +24825,7 @@
     var prog = forjadorProgresso(nv, state ? state.arquetipoForjador : 'geral', state);
     var custoInv = getTrabalhoBracalCusto();
     if (tbDadosBadgeEl) tbDadosBadgeEl.textContent = prog.trabalhoBracalDados + ' PO';
+    if (tbGanhoInputEl) tbGanhoInputEl.setAttribute('data-dados', prog.trabalhoBracalDados);
     if (tbPreviewNoteEl) {
       var rawG = tbGanhoInputEl ? tbGanhoInputEl.value : '';
       if (rawG !== '' && isFinite(parseFloat(rawG))) {
@@ -24722,7 +24834,7 @@
         var sinal = liq > 0 ? '+' : (liq < 0 ? '−' : '');
         tbPreviewNoteEl.textContent = 'Investe ' + fmtMoeda(custoInv) + ', recebe ' + fmtMoeda(g) + ' → líquido: ' + sinal + fmtMoeda(Math.abs(liq)) + '.';
       } else {
-        tbPreviewNoteEl.textContent = 'Role ' + prog.trabalhoBracalDados + ' na mesa (investe ' + fmtMoeda(custoInv) + ') e digite o total ganho para lançar o líquido na Carteira.';
+        tbPreviewNoteEl.textContent = 'Role ' + prog.trabalhoBracalDados + ' na mesa e digite o total, ou role aqui (investe ' + fmtMoeda(custoInv) + '). O líquido vai para a Carteira.';
       }
     }
   }
@@ -24732,7 +24844,7 @@
     tbRegistrarBtnEl.addEventListener('click', function () {
       var raw = tbGanhoInputEl ? tbGanhoInputEl.value.trim() : '';
       if (raw === '' || !isFinite(parseFloat(raw)) || parseFloat(raw) < 0) {
-        showToast('Digite o total em PO rolado na mesa para registrar o Trabalho Braçal.');
+        showToast('Digite o total em PO rolado na mesa, ou role aqui, para registrar o Trabalho Braçal.');
         if (tbGanhoInputEl) tbGanhoInputEl.focus();
         return;
       }

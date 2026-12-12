@@ -455,6 +455,7 @@
     var prog = forjadorProgresso(nv, state ? state.arquetipoForjador : 'geral', state);
     var custoInv = getTrabalhoBracalCusto();
     if (tbDadosBadgeEl) tbDadosBadgeEl.textContent = prog.trabalhoBracalDados + ' PO';
+    if (tbGanhoInputEl) tbGanhoInputEl.setAttribute('data-dados', prog.trabalhoBracalDados);
     if (tbPreviewNoteEl) {
       var rawG = tbGanhoInputEl ? tbGanhoInputEl.value : '';
       if (rawG !== '' && isFinite(parseFloat(rawG))) {
@@ -463,7 +464,7 @@
         var sinal = liq > 0 ? '+' : (liq < 0 ? '−' : '');
         tbPreviewNoteEl.textContent = 'Investe ' + fmtMoeda(custoInv) + ', recebe ' + fmtMoeda(g) + ' → líquido: ' + sinal + fmtMoeda(Math.abs(liq)) + '.';
       } else {
-        tbPreviewNoteEl.textContent = 'Role ' + prog.trabalhoBracalDados + ' na mesa (investe ' + fmtMoeda(custoInv) + ') e digite o total ganho para lançar o líquido na Carteira.';
+        tbPreviewNoteEl.textContent = 'Role ' + prog.trabalhoBracalDados + ' na mesa e digite o total, ou role aqui (investe ' + fmtMoeda(custoInv) + '). O líquido vai para a Carteira.';
       }
     }
   }
@@ -473,7 +474,7 @@
     tbRegistrarBtnEl.addEventListener('click', function () {
       var raw = tbGanhoInputEl ? tbGanhoInputEl.value.trim() : '';
       if (raw === '' || !isFinite(parseFloat(raw)) || parseFloat(raw) < 0) {
-        showToast('Digite o total em PO rolado na mesa para registrar o Trabalho Braçal.');
+        showToast('Digite o total em PO rolado na mesa, ou role aqui, para registrar o Trabalho Braçal.');
         if (tbGanhoInputEl) tbGanhoInputEl.focus();
         return;
       }

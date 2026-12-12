@@ -934,6 +934,41 @@ async function fecharFicha(page) {
   await fecharFicha(page);
   });
 
+  // Dados: rolar no app preenche o campo e copia o resultado para o Discord
+  await runStage('dados', async () => {
+  await page.evaluate(() => { window._copiado = ''; Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: (t) => { window._copiado = t; return Promise.resolve(); } } }); });
+  await abrirFicha(page);
+  await page.evaluate(() => { document.getElementById('carteira-details').open = true; });
+  await page.click('#tb-rolar');
+  const tbV = Number(await page.inputValue('#tb-ganho-input'));
+  if (!(tbV >= 1)) throw new Error('Rolar o Trabalho Braçal não preencheu o campo: ' + tbV);
+  await page.waitForFunction(() => window._copiado);
+  const tbTxt = await page.evaluate(() => window._copiado);
+  if (!/^🎲 \*\*Trabalho Braçal\*\*: \d+d100 .*= \*\*\d+\*\*$/.test(tbTxt)) throw new Error('Texto copiado do Trabalho Braçal: ' + tbTxt);
+  await page.locator('#tb-ganho-input').fill('');
+  await fecharFicha(page);
+  // Pólvora: o rendimento (1d4) rolado vai para o estoque
+  await page.click('#tab-bombas');
+  await page.click('[data-bmtipo="polvora"]');
+  await page.click('#bm-polv-wrap input');
+  await page.fill('#bm-polv-wrap input', 'refinada');
+  await page.keyboard.press('Enter');
+  await page.locator('#bm-rende').waitFor({ state: 'visible' });
+  const estoque = () => page.evaluate(() => Number(localStorage.getItem('forjador-polvora-estoque-v1') || 0));
+  const antes = await estoque();
+  await page.evaluate(() => { window._copiado = ''; });
+  await page.click('#bm-rende-rolar');
+  const rv = Number(await page.inputValue('#bm-rende-val'));
+  if (!(rv >= 1 && rv <= 4)) throw new Error('Rendimento de 1d4 fora da faixa: ' + rv);
+  await page.waitForFunction(() => window._copiado);
+  await page.click('#bm-rende-somar');
+  const depois = await estoque();
+  if (depois !== antes + rv) throw new Error('Rendimento não foi para o estoque de pólvora: ' + antes + ' + ' + rv + ' → ' + depois);
+  await page.click('#toast-undo');
+  await page.click('#tab-forja');
+  if (await page.locator('#bm-rende').isVisible()) throw new Error('Linha de rendimento ficou na Forja');
+  });
+
   // Auditoria mobile 390px sem overflow horizontal nas 4 abas
   await runStage('mobile', async () => {
   await page.setViewportSize({ width: 390, height: 844 });
