@@ -20,7 +20,7 @@ SRC = ROOT / "src"
 APP_PARTS = [
     SRC / "data" / "forja.js",
     SRC / "data" / "bombas.js",
-    SRC / "data" / "ramos.js",
+    SRC / "core" / "ramos.js",
     SRC / "data" / "herbalismo.js",
     SRC / "data" / "novidades.js",
     SRC / "core" / "util.js",
@@ -51,7 +51,7 @@ APP_PARTS = [
     SRC / "ui" / "oficinas.js",
     SRC / "ui" / "bombas.js",
     SRC / "ui" / "herbalismo.js",
-    SRC / "ui" / "novidades.js",
+    SRC / "core" / "novidades.js",
     SRC / "ui" / "tutorial.js",
     SRC / "ui" / "cartao.js",
     SRC / "ui" / "enciclopedia.js",
@@ -70,16 +70,20 @@ APP_PARTS = [
 ]
 
 
+# CSS: cores da classe, telas do app e o bloco igual nas três (core/comum.css)
+CSS_PARTS = ["tema.css", "styles.css", "core/comum.css"]
+
+
 def read(path: Path) -> str:
     return path.read_text(encoding="utf-8")
 
 
 def build() -> Path:
     template = read(SRC / "template.html")
-    styles = read(SRC / "styles.css")
+    styles = "".join(read(SRC / p) for p in CSS_PARTS)
     app_js = "\n".join(read(p).rstrip("\n") for p in APP_PARTS)
-    controles_js = read(SRC / "ui" / "controles.js").rstrip("\n")
-    tema_js = read(SRC / "ui" / "tema.js").rstrip("\n")
+    controles_js = read(SRC / "core" / "controles.js").rstrip("\n")
+    tema_js = read(SRC / "core" / "tema.js").rstrip("\n")
     particulas_js = read(SRC / "ui" / "particulas.js").rstrip("\n")
 
     out = (

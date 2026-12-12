@@ -10,7 +10,7 @@ const SRC = path.join(__dirname, '..', 'src');
 const ARQUIVOS = [
   'data/forja.js',
   'data/bombas.js',
-  'data/ramos.js',
+  'core/ramos.js',
   'data/herbalismo.js',
   'core/util.js',
   'core/notas-md.js',
@@ -105,7 +105,7 @@ test('Arquivos compartilhados com o Cozinheiro não dependem de nada da Forja', 
   const compartilhados = [
     'core/util.js',
   'core/notas-md.js', 'core/icones.js', 'core/combo.js', 'core/campo-moeda.js', 'core/menu-sel.js',
-    'data/ramos.js', 'regras/comum.js', 'ui/controles.js', 'ui/tema.js',
+    'core/ramos.js', 'regras/comum.js', 'core/controles.js', 'core/tema.js',
   ];
   // Nomes que só existem na Forja: chaves e ids dela, constantes de classe e catálogos
   const daForja = /forjador|forja|FORJADOR_|MATERIALS_DB|EQUIP_DB|BOMBAS_DB|HERBAL_DB|MODS_DB|MUNICAO_|STORAGE_KEY|state/;

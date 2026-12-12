@@ -25,6 +25,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&family=Work+Sans:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
+  /* Cores e medidas da Oficina do Forjador: uma paleta por oficina. */
   :root {
     /* Cores do tema claro */
     --bg: #ede6d9;
@@ -269,6 +270,7 @@
     --ember-hot: #c9f2a7;
   }
 
+  /* Telas desta calculadora. As cores ficam em tema.css; o que é igual nas três, em core/comum.css. */
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
   html { color-scheme: light dark; }
@@ -19760,9 +19762,9 @@
     saveState();
     update();
   });
-  // Modal "O que tem de novo" — histórico de versões fora das 4 oficinas
+  // Janela "O que tem de novo": histórico de versões. Cada app guarda o que já viu na chave do seu APP_ID
   (function initNovidades() {
-    var KEY_VISTO = 'forjador-novidades-visto';
+    var KEY_VISTO = APP_ID + '-novidades-visto';
     var dialog = document.getElementById('novidades-dialog');
     var body = document.getElementById('novidades-body');
     var btnTop = document.getElementById('novidades-btn');
@@ -19901,7 +19903,6 @@
     if (btnFoot) btnFoot.addEventListener('click', abrir);
     if (btnClose) btnClose.addEventListener('click', fechar);
 
-    // Fecha ao clicar no fundo escuro fora do cartão do modal
     dialog.addEventListener('click', function (ev) {
       if (ev.target === dialog) fechar();
     });
